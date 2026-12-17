@@ -119,7 +119,7 @@ Every change keeps the docs true ([ADR-023](DECISIONS.md#adr-023-document-every-
 
 ## 9. Releasing
 
-1. Set the version in `CMakeLists.txt` (`project(... VERSION x.y.z)`) and `pkgver` in `packaging/aur/PKGBUILD` (reset `pkgrel` to 1).
+1. Set the version in `CMakeLists.txt` (`project(... VERSION x.y.z)`) and `pkgver` in `packaging/aur/PKGBUILD` (reset `pkgrel` to 1). The recipe's checksum is of the tag, so update it after tagging (`makepkg -g` in a scratch copy) and commit that before publishing to the AUR.
 2. Commit, then `git tag vx.y.z` and `git push origin main vx.y.z`. Both `get.sh` and the package recipe install the tag.
 3. For the AUR, copy `PKGBUILD` into the AUR repository, run `makepkg --printsrcinfo > .SRCINFO` there, commit both and push. This needs the owner's AUR account and SSH key.
 

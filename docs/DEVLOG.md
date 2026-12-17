@@ -115,3 +115,10 @@ A dated journal of the work. Newest sessions go at the bottom.
 - Released publicly (ADR-037).
 - Audited the history before publishing: only the no-reply address; no home path, token or private link. Creating the GitHub release with `gh release create` was refused (it asked for the `workflow` scope); creating it through the API worked.
 - Verified the public install and package recipe from GitHub, then updated the installed copy.
+
+## 2026-12-17: Preparing the AUR package
+
+**Request:** Walk me through putting it on the AUR.
+
+- Added the maintainer line (no-reply address) and pinned the checksum of `v0.1.0`. The account, SSH key and push are the user's steps.
+
