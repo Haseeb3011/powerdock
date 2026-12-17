@@ -54,7 +54,7 @@ QT_FORCE_STDERR_LOGGING=1 ./build/bin/powerdock
 
 It installs `~/.local/bin/powerdock` and `~/.local/share/applications/io.github.haseeb3011.powerdock.desktop`.
 
-To remove: untick **Open it with the Super key** (this gives the key back), untick "Start PowerDock when I log in", run `pkill powerdock`, then delete those two files.
+To remove: `./uninstall.sh` (add `--purge` to delete the settings too). To test it without touching your own dock and shortcuts, run it under `dbus-run-session` with a temporary `HOME`, a stand-in `org.kde.kglobalaccel` service and a stand-in `pkill`.
 
 ## 4. Testing
 

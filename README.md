@@ -96,15 +96,15 @@ Use either the package or `~/.local`, not both: the copy in `~/.local` takes pri
 
 ## Uninstall
 
-1. In the settings, untick **Open it with the Super key** and **Start PowerDock when I log in**.
-2. Quit it with `pkill powerdock`, then remove it the way you installed it:
+One command, however you installed it:
 
 ```sh
-sudo pacman -R powerdock                  # package
-rm -rf ~/.local/bin/powerdock ~/.local/share/applications/io.github.haseeb3011.powerdock.desktop ~/.cache/powerdock   # ~/.local
+curl -fsSL https://raw.githubusercontent.com/Haseeb3011/powerdock/main/uninstall.sh | bash
 ```
 
-Your settings stay in `~/.config/powerdockrc` until you delete that file.
+From a clone, `./uninstall.sh` does the same. It quits PowerDock, gives the Super key back to whatever had it, removes the login entry, and deletes what was installed into `~/.local`. Your settings are kept; add `--purge` (`| bash -s -- --purge`) to delete them too.
+
+If you installed the package, it finishes by showing the command that removes it (`sudo pacman -R powerdock`). Run the script **before** that, so PowerDock can still give the Super key back.
 
 ## Using it
 

@@ -37,6 +37,9 @@ public:
     /// Make the Super key open the launcher, or give the key back to whoever had it.
     Q_INVOKABLE void setSuperKeyEnabled(bool enabled);
 
+    /// For `--cleanup`: drop the shortcut and give the Super key back, without a running dock.
+    static void releaseSuperKey();
+
 Q_SIGNALS:
     void appsChanged();
     void toggleRequested();

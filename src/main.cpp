@@ -17,6 +17,8 @@
 
 #include <Plasma/Theme>
 
+#include "applauncher.h"
+#include "dockapp.h"
 #include "powerdocksettings.h"
 
 // On first run, pin the same apps as the user's existing Plasma task manager,
@@ -80,11 +82,22 @@ int main(int argc, char **argv)
     parser.addOption(previewOption);
     const QCommandLineOption launcherOption(QStringLiteral("launcher"), i18n("Open or close the app launcher."));
     parser.addOption(launcherOption);
+    const QCommandLineOption cleanupOption(
+        QStringLiteral("cleanup"),
+        i18n("Give back the Super key and remove the login entry, before uninstalling. Quit the dock first."));
+    parser.addOption(cleanupOption);
     about.setupCommandLine(&parser);
     parser.process(app);
     about.processCommandLine(&parser);
 
     KCrash::initialize();
+    // Handled before the single-instance check, which would pass it to a running dock.
+    if (parser.isSet(cleanupOption)) {
+        AppLauncher::releaseSuperKey();
+        DockApp::removeAutostart();
+        return 0;
+    }
+
     KDBusService service(KDBusService::Unique);
 
     if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE")) {

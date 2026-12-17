@@ -97,3 +97,10 @@ A dated journal of the work. Newest sessions go at the bottom.
 - The dock was not seen on screen afterwards: Visibility had been set back to Dodge windows and it was hidden behind windows. KWin reports its surface, and the log shows no QML errors.
 - Retook the settings screenshot. Renamed the GitHub repository. The local folder is still called `KDock`.
 
+## 2026-12-17: Uninstaller, and previews approved in principle
+
+**Request:** Make it possible to uninstall. Window previews are approved, but show all the options before locking them in.
+
+- Added `--cleanup` and `uninstall.sh` (ADR-036, BUG-030). Tested on a private D-Bus session with a stand-in shortcut service and temporary homes.
+- Previews stay off by default until the user picks from the options.
+

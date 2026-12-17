@@ -37,6 +37,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [027](#bug-027-deprecated-sync-in-the-super-key-code) | Deprecated `sync()` in the Super key code | Fixed |
 | [028](#bug-028-launcher-button-showed-an-apple-logo) | Launcher button showed an Apple logo | Fixed |
 | [029](#bug-029-the-app-identified-itself-as-a-kde-project) | The app identified itself as a KDE project | Fixed |
+| [030](#bug-030-removing-powerdock-could-leave-the-super-key-dead) | Removing PowerDock could leave the Super key dead | Fixed |
 
 ---
 
@@ -267,4 +268,12 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** KDE's conventions were copied into a project that isn't part of KDE.
 - **Fix:** the ID and module are `io.github.haseeb3011.powerdock`; `main.cpp` sets the organisation domain, homepage and bug address to the project's own.
 - **Status:** Fixed.
+
+## BUG-030: Removing PowerDock could leave the Super key dead
+
+- **Found:** 2026-12-17, when the user asked about uninstalling.
+- **Symptom:** deleting PowerDock (by hand or with `pacman -R`) without first unticking **Open it with the Super key** would leave Meta assigned to the removed program.
+- **Cause:** the key was only given back from inside the running app.
+- **Fix:** `powerdock --cleanup` and `uninstall.sh` (ADR-036).
+- **Status:** Fixed; checked against a stand-in shortcut service, not the real one.
 

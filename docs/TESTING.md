@@ -32,6 +32,16 @@ Not tried: installing the package with pacman, the real GitHub URL (the reposito
 
 After the rename to PowerDock (2026-12-17): clean rebuild with no warnings, 4/4 tests; installed copy running with the previous settings, Super shortcut registered to it.
 
+Uninstaller (2026-12-17), private D-Bus session, stand-in shortcut service and `pkill`, temporary `HOME`:
+
+| Check | Result |
+|---|---|
+| PowerDock had the Super key | Unregisters its shortcut, gives Plasma's launcher Alt+F1 and Meta, removes the files, keeps settings |
+| Never had it, `--purge` | No key change; settings removed |
+| Program already deleted | Says the key must be set by hand; still cleans up |
+
+Not tried against Plasma's real shortcut service, or with a package installed.
+
 There are no automated UI tests. No input-injection tool is available on the development machine.
 
 ## Verified on screen (screenshots, 2026-12-17)

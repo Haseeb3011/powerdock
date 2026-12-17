@@ -43,6 +43,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [033](#adr-033-preparing-to-publish) | Preparing to publish | Accepted; name settled in ADR-035 |
 | [034](#adr-034-installing-and-updating) | Installing and updating | Accepted |
 | [035](#adr-035-the-name-powerdock-and-the-app-id) | The name PowerDock, and the app ID | Accepted |
+| [036](#adr-036-an-uninstaller) | An uninstaller | Accepted |
 
 ---
 
@@ -385,4 +386,11 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Checks:** no `powerdock` package on the AUR or in the pacman repositories, nothing in the KDE Store or Flathub, and no Linux dock of that name found by web search. There are several small, unrelated GitHub repositories and an empty GitHub organisation `Powerdock`; an App Store app "Power Dock" charges electric vehicles; `powerdock.com` is registered. Trademarks were not checked. In KDE, "power" also refers to power management, which was pointed out to the user.
 - **Decision:** the app, command, package, settings file (`powerdockrc`), install script variables (`POWERDOCK_*`) and GitHub repository become `powerdock` / PowerDock. The app ID becomes `io.github.haseeb3011.powerdock` (BUG-029).
 - **Migration:** done once, by hand, on the only installed machine. The app has no migration code, since nothing had been released.
+
+## ADR-036: An uninstaller
+
+- **Status:** Accepted, 2026-12-17.
+- **Context:** The user asked about uninstalling. It was a list of manual steps, and skipping the first left the Super key assigned to a program that no longer existed (BUG-030).
+- **Decision:** `powerdock --cleanup` does the per-user undo (shortcut, Super key, login entry), because only the program knows the recorded previous owner. `uninstall.sh`, which can be piped from `curl`, quits the dock, runs it and deletes the `~/.local` files and cache. Settings are kept unless `--purge`. It never runs `sudo`; for a package it prints the `pacman` command.
+- **Not done:** no uninstall button in the settings window. That would be a visible change for the user to approve.
 

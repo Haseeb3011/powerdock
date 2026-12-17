@@ -24,6 +24,9 @@ public:
 
     QString version() const;
 
+    /// Delete the login entry, whatever it contains.
+    static void removeAutostart();
+
     /// Ask KWin to fade every window except these; an empty list ends it.
     Q_INVOKABLE void highlightWindows(const QStringList &windowIds);
 

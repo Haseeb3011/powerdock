@@ -387,3 +387,4 @@ See [ADR-029](DECISIONS.md#adr-029-a-basic-app-launcher-inside-kdock).
 - **Closing:** Escape, a click outside the card, the Super key again, launching an app, or losing focus.
 - **Ways to open:** the dock button, the Super key, or `powerdock --launcher`.
 - **Super key:** [ADR-030](DECISIONS.md#adr-030-kdock-takes-over-the-super-key). `setSuperKeyEnabled` runs at start-up and when the setting changes.
+- **Uninstalling:** `powerdock --cleanup` unregisters the shortcut, gives Meta back to the recorded owner and deletes the login entry, without starting a dock. `uninstall.sh` runs it before deleting files ([ADR-036](DECISIONS.md#adr-036-an-uninstaller)).

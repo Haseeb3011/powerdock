@@ -7,6 +7,7 @@
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCall>
+#include <QDebug>
 #include <QSet>
 
 #include <KApplicationTrader>
@@ -83,6 +84,47 @@ void AppLauncher::launch(const QString &storageId)
     job->start();
 }
 
+static QDBusMessage globalAccelCall(const QString &method)
+{
+    return QDBusMessage::createMethodCall(u"org.kde.kglobalaccel"_s, u"/kglobalaccel"_s, u"org.kde.KGlobalAccel"_s, method);
+}
+
+// Gives Meta back to whoever had it before PowerDock took it, if that was recorded.
+static void restorePreviousOwner()
+{
+    KConfigGroup state = KSharedConfig::openConfig(u"powerdockrc"_s)->group(u"SuperKey"_s);
+    const QStringList previous = state.readEntry("PreviousAction", QStringList());
+    if (previous.size() != 4) {
+        return;
+    }
+    QList<QKeySequence> keys;
+    const QStringList stored = state.readEntry("PreviousKeys", QStringList());
+    for (const QString &key : stored) {
+        keys << QKeySequence(key, QKeySequence::PortableText);
+    }
+    // KGlobalAccel registers the D-Bus types for key lists when first used.
+    KGlobalAccel::self();
+    QDBusMessage restore = globalAccelCall(u"setForeignShortcutKeys"_s);
+    restore << previous << QVariant::fromValue(keys);
+    // Blocking: `--cleanup` exits straight afterwards.
+    const QDBusMessage reply = QDBusConnection::sessionBus().call(restore);
+    if (reply.type() == QDBusMessage::ErrorMessage) {
+        qWarning() << "Could not give the Super key back:" << reply.errorMessage();
+        return;
+    }
+    state.deleteGroup();
+    state.config()->syncNow();
+}
+
+void AppLauncher::releaseSuperKey()
+{
+    // Forget our shortcut first, so that the key is free for its previous owner.
+    QDBusMessage forget = globalAccelCall(u"unregister"_s);
+    forget << u"powerdock"_s << u"toggle-launcher"_s;
+    QDBusConnection::sessionBus().call(forget);
+    restorePreviousOwner();
+}
+
 static void callSessionBus(const QString &service, const QString &path, const QString &interface, const QString &method)
 {
     QDBusConnection::sessionBus().asyncCall(QDBusMessage::createMethodCall(service, path, interface, method));
@@ -149,20 +191,5 @@ void AppLauncher::setSuperKeyEnabled(bool enabled)
     }
     accel->setShortcut(m_toggle, {}, KGlobalAccel::NoAutoloading);
 
-    const QStringList previous = state.readEntry("PreviousAction", QStringList());
-    if (previous.size() == 4) {
-        QList<QKeySequence> keys;
-        const QStringList stored = state.readEntry("PreviousKeys", QStringList());
-        for (const QString &key : stored) {
-            keys << QKeySequence(key, QKeySequence::PortableText);
-        }
-        QDBusMessage restore = QDBusMessage::createMethodCall(u"org.kde.kglobalaccel"_s,
-                                                              u"/kglobalaccel"_s,
-                                                              u"org.kde.KGlobalAccel"_s,
-                                                              u"setForeignShortcutKeys"_s);
-        restore << previous << QVariant::fromValue(keys);
-        QDBusConnection::sessionBus().asyncCall(restore);
-        state.deleteGroup();
-        state.config()->syncNow();
-    }
+    restorePreviousOwner();
 }

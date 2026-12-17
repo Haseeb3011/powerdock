@@ -69,9 +69,14 @@ void DockApp::setStartAtLogin(bool enable)
         group.deleteEntry("Hidden");
         file.syncNow();
     } else {
-        QFile::remove(autostartPath());
+        removeAutostart();
     }
     Q_EMIT startAtLoginChanged();
+}
+
+void DockApp::removeAutostart()
+{
+    QFile::remove(autostartPath());
 }
 
 QString DockApp::version() const
