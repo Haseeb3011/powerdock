@@ -19,14 +19,17 @@ Every bug found while building KDock, including ones caught in review before the
 | [011](#bug-011-trash-jobs-parented-to-a-temporary-object) | Trash jobs parented to a temporary object | Fixed |
 | [012](#bug-012-badges-sent-with-gdbus-vanish-immediately) | Badges sent with `gdbus` vanish immediately | Not a bug |
 | [013](#bug-013-qtuniqueconnection-with-a-lambda) | `Qt::UniqueConnection` with a lambda | Fixed |
-| [014](#bug-014-old-plasma-task-panel-overlaps-kdock) | Old Plasma task panel overlaps KDock | Open |
+| [014](#bug-014-old-plasma-task-panel-overlaps-kdock) | Old Plasma task panel overlaps KDock | Fixed |
 | [015](#bug-015-spread-label-rounds-25-to-3) | "Spread" label rounds 2.5 to 3 | Fixed |
-| [016](#bug-016-settings-window-shows-a-generic-icon-in-the-dock) | Settings window shows a generic icon | Fixed (to verify after install) |
+| [016](#bug-016-settings-window-shows-a-generic-icon-in-the-dock) | Settings window shows a generic icon | Fixed |
 | [017](#bug-017-deprecated-kconfigsync) | Deprecated `KConfig::sync()` | Fixed |
 | [018](#bug-018-badges-sent-before-kdock-started-are-missing) | Badges sent before KDock started are missing | Known limitation |
 | [019](#bug-019-error-no-such-remote-origin-during-builds) | "No such remote 'origin'" during builds | Fixed |
-| [020](#bug-020-portal-warning-app-info-not-found) | Portal warning "App info not found" | Open (until installed) |
+| [020](#bug-020-portal-warning-app-info-not-found) | Portal warning "App info not found" | Fixed |
 | [021](#bug-021-second-kdock-exits-silently-during-restarts) | Second `kdock` exits silently during restarts | Workaround |
+| [022](#bug-022-dock-settings-hard-to-reach) | Dock Settings hard to reach | Fixed |
+| [023](#bug-023-login-entry-broken-by-a-space-in-the-path) | Login entry broken by a space in the path | Fixed |
+| [024](#bug-024-no-sign-of-how-many-windows-an-app-has) | No sign of how many windows an app has | Open |
 
 ---
 
@@ -140,7 +143,8 @@ Every bug found while building KDock, including ones caught in review before the
 - **Symptom:** The user's old bottom panel (Kickoff plus Icons-only Task Manager, containment 23, in a dodge-style visibility mode) appeared on top of KDock, and both docks were visible at once.
 - **Cause:** Both live at the bottom edge. KDock is meant to replace that panel.
 - **Fix:** Pending the user's decision ([ADR-021](DECISIONS.md#adr-021-leave-the-users-existing-panel-alone-until-they-decide)): back up the Plasma config, then remove or hide containment 23. Until then, set that panel to auto-hide while testing.
-- **Status:** Open.
+- **Update, 2026-12-17:** the user removed the old panel.
+- **Status:** Fixed.
 
 ## BUG-015: "Spread" label rounds 2.5 to 3
 
@@ -156,7 +160,8 @@ Every bug found while building KDock, including ones caught in review before the
 - **Symptom:** The settings window appeared in the dock as a running app with a generic "desktop" icon.
 - **Cause:** The window icon was `user-desktop`, and `org.kde.kdock.desktop` isn't installed yet, so Plasma can't match the window to an app entry.
 - **Fix:** The window icon is now `latte-dock` (falling back to `user-desktop`). The `.desktop` file is installed by `cmake --install`; once installed, the window should be matched to KDock.
-- **Status:** Fixed in code. Verify after installing.
+- **Verified:** after installing, the settings window shows the installed entry's `latte-dock` icon.
+- **Status:** Fixed.
 
 ## BUG-017: Deprecated `KConfig::sync()`
 
@@ -184,7 +189,8 @@ Every bug found while building KDock, including ones caught in review before the
 - **Symptom:** `qt.qpa.services: Failed to register with host portal … App info not found for 'org.kde.kdock'`.
 - **Cause:** `QApplication::setDesktopFileName("org.kde.kdock")`, but the `.desktop` file isn't installed when running from the build tree.
 - **Fix:** Install KDock (`cmake --install build`), which puts `org.kde.kdock.desktop` into the applications directory.
-- **Status:** Open until installed (harmless).
+- **Verified:** the installed instance started with an empty journal.
+- **Status:** Fixed.
 
 ## BUG-021: Second `kdock` exits silently during restarts
 
@@ -193,3 +199,28 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** `KDBusService(Unique)`: if the old instance still owns the D-Bus name, the new one hands over to it (which opens the settings window) and exits.
 - **Workaround:** `run.sh` waits briefly after killing the old instance.
 - **Status:** Workaround (expected behaviour of a single-instance app).
+
+## BUG-022: Dock Settings hard to reach
+
+- **Found:** 2026-12-17, while writing instructions for the user.
+- **Symptom:** "Right-click the dock → Dock Settings" was practically impossible.
+- **Cause:** The dock menu only opened on empty background, but the icons' click areas cover the whole row including the gaps. Only the separators and thin edges were left.
+- **Fix:** "Dock Settings…" is now also the last entry of every app menu and the Trash menu.
+- **Status:** Fixed (menu not yet clicked by hand).
+
+## BUG-023: Login entry broken by a space in the path
+
+- **Found:** 2026-12-17, reading `~/.config/autostart/org.kde.kdock.desktop` after the user had ticked "Start KDock when I log in".
+- **Symptom (would have been):** KDock not starting at the next login.
+- **Cause:** `DockApp::setStartAtLogin` wrote `Exec=/…/App Projects/KDock/build/bin/kdock` unquoted, so the path would be split at the space. It also pointed at the build folder.
+- **Fix:** Quote and escape the path per the Desktop Entry Specification; `install.sh` rewrites the entry to the installed binary. Verified with systemd's generator: `ExecStart=:/home/<user>/.local/bin/kdock`.
+- **Not yet verified:** an actual re-login.
+- **Status:** Fixed.
+
+## BUG-024: No sign of how many windows an app has
+
+- **Found:** 2026-12-17, reported by the user.
+- **Symptom:** An app with two windows looks the same as an app with one.
+- **Cause:** Only a single running dot was built. The plan's "optionally one dot per window" was left out, and the v1 summary didn't say so.
+- **Fix:** Pending the user's choice of style ([proposal](proposals/window-previews-and-indicators.md)).
+- **Status:** Open.

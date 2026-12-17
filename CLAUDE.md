@@ -5,6 +5,7 @@ A macOS-style dock for KDE Plasma 6 (Qt 6/QML + C++, Wayland layer-shell). Start
 ## Commands
 
 - `./run.sh` builds and restarts the dock (logs to stderr)
+- `./install.sh` updates the installed copy in ~/.local
 - `ctest --test-dir build --output-on-failure` runs the tests
 
 ## Documentation is part of every change

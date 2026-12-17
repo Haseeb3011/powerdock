@@ -48,12 +48,13 @@ QT_FORCE_STDERR_LOGGING=1 ./build/bin/kdock
 ### Installing
 
 ```sh
-cmake -B build -DCMAKE_INSTALL_PREFIX=$HOME/.local
-cmake --build build
-cmake --install build        # installs kdock and org.kde.kdock.desktop
+./install.sh               # Release build, install to ~/.local, restart
+./install.sh --autostart   # also start at login
 ```
 
-Installing has **not been tried yet** (see [ROADMAP.md](ROADMAP.md)). Make sure `~/.local/bin` is in your `PATH` for the app launcher entry to work.
+It installs `~/.local/bin/kdock` and `~/.local/share/applications/org.kde.kdock.desktop`.
+
+To remove: untick "Start KDock when I log in", run `pkill kdock`, then delete those two files.
 
 ## 4. Testing
 

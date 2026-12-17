@@ -192,6 +192,7 @@ void DockMenus::showTaskMenu(QObject *tasksModelObject, int row, QQuickItem *anc
         });
     }
 
+    addSettingsAction(menu);
     popup(menu, anchor);
 }
 
@@ -210,15 +211,24 @@ void DockMenus::showTrashMenu(QQuickItem *anchor)
         Trash().emptyTrash();
     });
 
+    addSettingsAction(menu);
     popup(menu, anchor);
 }
 
 void DockMenus::showDockMenu(QQuickItem *anchor)
 {
     auto *menu = new QMenu;
+    addSettingsAction(menu);
+    popup(menu, anchor);
+}
+
+void DockMenus::addSettingsAction(QMenu *menu)
+{
+    if (!menu->isEmpty()) {
+        menu->addSeparator();
+    }
     QAction *settings = menu->addAction(QIcon::fromTheme(u"configure"_s), i18nc("@action:inmenu", "Dock Settings…"));
     connect(settings, &QAction::triggered, this, &DockMenus::settingsRequested);
-    popup(menu, anchor);
 }
 
 void DockMenus::popup(QMenu *menu, QQuickItem *anchor)

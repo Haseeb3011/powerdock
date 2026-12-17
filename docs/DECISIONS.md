@@ -31,6 +31,8 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [023](#adr-023-document-every-decision-and-bug) | Document every decision and bug | Accepted |
 | [024](#adr-024-private-github-repository-and-no-reply-commit-email) | Private GitHub repository, no-reply commit email | Accepted |
 | [025](#adr-025-no-notification-count-badges-for-now) | No notification-count badges for now | Deferred |
+| [026](#adr-026-per-user-install-in-local) | Per-user install in `~/.local` | Accepted |
+| [027](#adr-027-window-previews-and-multi-window-indicator) | Window previews and multi-window indicator | Proposed |
 
 ---
 
@@ -243,7 +245,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Status:** Accepted
 - **Context:** The old bottom task panel (containment 23) overlaps KDock; it was seen popping up over it during testing ([BUG-014](BUGS.md#bug-014-old-plasma-task-panel-overlaps-kdock)). Removing it means editing Plasma's configuration.
 - **Decision:** Don't touch the user's Plasma panels without explicit approval. When approved, back up `plasma-org.kde.plasma.desktop-appletsrc` first and remove or hide only containment 23.
-- **Status of the question:** asked; waiting for the user.
+- **Outcome, 2026-12-17:** the user removed the old panel themselves. That panel also held the Application Launcher, so no launcher button remains.
 
 ## ADR-022: GPL-2.0-or-later
 
@@ -275,3 +277,17 @@ Every significant decision in KDock, written as an Architecture Decision Record 
   - (a) watch `Notify` calls with a D-Bus monitor and count per app (gives no "read" state);
   - (b) ask upstream for a D-Bus API exposing unread counts;
   - (c) investigate whether a read-only client mode of `NotificationManager::Notifications` is safe.
+
+## ADR-026: Per-user install in `~/.local`
+
+- **Status:** Accepted, 2026-12-17
+- **Decision:**
+  - `install.sh` makes a Release build in `build-release/` and installs to `~/.local`, needing no root.
+  - The desktop file is generated with the binary's **absolute** path, because `~/.local/bin` can't be assumed to be on every session's `PATH`, and KWin matches interface permissions by executable path.
+  - The script updates the login entry if one exists (or with `--autostart`), and restarts KDock from the installed entry.
+- **Alternatives:** a system-wide install or an Arch package (later, for distribution).
+- **Consequences:** `./run.sh` temporarily replaces the installed dock with a debug build; run `./install.sh` to update the installed one.
+
+## ADR-027: Window previews and multi-window indicator
+
+- **Status:** Proposed. Options and feasibility test: [proposals/window-previews-and-indicators.md](proposals/window-previews-and-indicators.md). The user asked for native previews and for the choices to be made together.

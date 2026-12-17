@@ -29,6 +29,11 @@ There are no automated UI tests. No input-injection tool is available on the dev
 | Settings window opens on a second launch and shows current values | ✅ |
 | Settings change is saved to `kdockrc` (icon size and max zoom changed by the user) | ✅ file contents |
 
+| `./install.sh` installs and starts from `~/.local` with a clean journal | ✅ |
+| Login entry is parsed correctly by systemd's autostart generator | ✅ (actual re-login not yet tried) |
+| Settings open through the installed launcher entry | ✅ |
+| Live window thumbnails work (throwaway test, not part of KDock yet) | ✅ |
+
 ## Manual checklist (not yet verified)
 
 Mark each ✅ or ❌ with the date. File failures in [BUGS.md](BUGS.md).

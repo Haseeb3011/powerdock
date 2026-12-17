@@ -64,4 +64,7 @@ target_link_libraries(kdock PRIVATE
 )
 
 install(TARGETS kdock ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
-install(FILES ../data/org.kde.kdock.desktop DESTINATION ${KDE_INSTALL_APPDIR})
+# The launcher entry needs the installed binary's absolute path: ~/.local/bin
+# is not on every session's PATH, and KWin matches permissions by that path.
+configure_file(../data/org.kde.kdock.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/org.kde.kdock.desktop @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.kde.kdock.desktop DESTINATION ${KDE_INSTALL_APPDIR})

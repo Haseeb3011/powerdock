@@ -39,3 +39,13 @@ A dated journal of the work. Newest sessions go at the bottom.
 - Traced BUG-019 to KDE's CMake settings asking git for `origin`.
 - Wrote `README.md`, `docs/` (architecture, decisions, bugs, development, testing, configuration, roadmap, this log), `CLAUDE.md` and the licence; added `scripts/test-badges.py` and cropped screenshots (no desktop contents beyond the dock and settings window).
 - Committed in two commits (code, then docs), checked that a fresh clone builds and passes its tests, and pushed to the private repository `Haseeb3011/kdock`. Confirmed BUG-019 is gone.
+
+## 2026-12-17: Install, and planning previews
+
+**Request:** Install KDock, explain how to manage its settings, then work out native window previews and a multi-window indicator together. The user had removed the old bottom panel.
+
+- Found the login entry the user had enabled was broken (BUG-023) and that settings were hard to reach from the dock (BUG-022); fixed both.
+- Added `install.sh` and the generated desktop file (ADR-026); installed and started from `~/.local`.
+- Tested live window thumbnails with a throwaway QML program: all streams drew, including minimised windows.
+- Logged the missing multi-window indicator (BUG-024), rendered the four styles, and wrote the proposal (ADR-027). Waiting for the user's choices.
+- Noted that the removed panel also held the Application Launcher.

@@ -43,6 +43,7 @@ Q_SIGNALS:
     void settingsRequested();
 
 private:
+    void addSettingsAction(QMenu *menu);
     void popup(QMenu *menu, QQuickItem *anchor);
 
     QPointer<QMenu> m_menu;

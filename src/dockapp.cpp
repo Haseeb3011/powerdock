@@ -19,6 +19,18 @@ static QString autostartPath()
     return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/autostart/org.kde.kdock.desktop"_L1;
 }
 
+// Quote a program path for a desktop file's Exec= line, as the Desktop Entry
+// Specification requires for paths containing spaces or other reserved characters.
+static QString quoteExec(QString path)
+{
+    path.replace(u'\\', u"\\\\"_s);
+    path.replace(u'"', u"\\\""_s);
+    path.replace(u'`', u"\\`"_s);
+    path.replace(u'$', u"\\$"_s);
+    path.replace(u'%', u"%%"_s);
+    return u'"' + path + u'"';
+}
+
 DockApp::DockApp(QObject *parent)
     : QObject(parent)
 {
@@ -48,7 +60,7 @@ void DockApp::setStartAtLogin(bool enable)
         group.writeEntry("Comment", u"A macOS-style dock for KDE Plasma"_s);
         group.writeEntry("Icon", u"latte-dock"_s);
         // Absolute path, so a build-tree or ~/.local install works too.
-        group.writeEntry("Exec", QCoreApplication::applicationFilePath());
+        group.writeEntry("Exec", quoteExec(QCoreApplication::applicationFilePath()));
         group.writeEntry("X-KDE-AutostartPhase", 2);
         group.writeEntry("OnlyShowIn", u"KDE;"_s);
         group.deleteEntry("Hidden");

@@ -60,6 +60,18 @@ ctest --test-dir build          # unit tests
 
 While you try KDock, set your existing bottom task panel to auto-hide or remove it, or the two will overlap.
 
+## Install
+
+```sh
+./install.sh --autostart    # install to ~/.local, start now and at every login
+```
+
+## Using it
+
+- **Settings:** right-click any icon → **Dock Settings…**, or open **KDock** from KRunner or your app launcher.
+- **Pin an app:** right-click it → **Keep in Dock**, or drop it onto the dock.
+- **Remove a pin:** drag it off the dock, or untick **Keep in Dock**.
+
 ## Documentation
 
 | Document | Contents |
@@ -71,6 +83,7 @@ While you try KDock, set your existing bottom task panel to auto-hide or remove 
 | [docs/TESTING.md](docs/TESTING.md) | Automated tests and the manual test checklist with results |
 | [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Every setting in `~/.config/kdockrc` |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Phases done, open questions, what comes next |
+| [docs/proposals/](docs/proposals/window-previews-and-indicators.md) | Designs waiting for a decision |
 | [docs/DEVLOG.md](docs/DEVLOG.md) | A dated journal of the work, step by step |
 
 ## License

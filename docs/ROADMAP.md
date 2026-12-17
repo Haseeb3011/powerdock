@@ -16,15 +16,16 @@
 
 ## Next
 
-1. **Review and manual testing** by the user; fix what turns up.
-2. **Decide on the old task panel** (containment 23): back up the config, then remove or hide it ([ADR-021](DECISIONS.md#adr-021-leave-the-users-existing-panel-alone-until-they-decide)).
-3. **Install to `~/.local`** and verify the app launcher entry, window matching and autostart.
+1. **Window previews and multi-window indicator:** waiting for choices ([proposal](proposals/window-previews-and-indicators.md)).
+2. **Manual testing** by the user; fix what turns up.
+3. **A way to open applications:** the old panel's launcher button went with it. Either a launcher item in KDock or the Application Launcher widget on another panel (not decided).
+
+Done since v0.1: installed to `~/.local`; old task panel removed by the user.
 
 ## Later (post-v1 ideas from the plan)
 
 - Left and right screen edges
 - Multiple monitors (choose a screen, or a dock per screen)
-- Hover window previews (PipeWire `ScreencastingRequest`)
 - Folder stacks
 - Recent apps section
 - Minimised windows as separate tiles
