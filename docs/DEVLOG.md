@@ -104,3 +104,5 @@ A dated journal of the work. Newest sessions go at the bottom.
 - Added `--cleanup` and `uninstall.sh` (ADR-036, BUG-030). Tested on a private D-Bus session with a stand-in shortcut service and temporary homes.
 - Previews stay off by default until the user picks from the options.
 
+- Updated the installed copy so that it has `--cleanup`.
+- Made an interactive mock-up of every preview option for the user to choose from. It uses generic icons and invented window contents.

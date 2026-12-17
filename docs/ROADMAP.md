@@ -16,7 +16,7 @@
 
 ## Next
 
-1. **Window previews:** first version built, off by default; waiting for the user's review ([proposal](proposals/window-previews-and-indicators.md)). The multi-window dots are done.
+1. **Window previews:** approved in principle; waiting for the user's choice among the options ([proposal](proposals/window-previews-and-indicators.md)). Then build the choices, turn previews on by default and declare the screen-capture permission.
 2. **Manual testing** by the user; fix what turns up.
 3. **Improve the app launcher** (basic version built): favourites, categories, recent apps, file and calculator search (KRunner), right-click to pin, and the design review.
 
