@@ -46,6 +46,22 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [036](#adr-036-an-uninstaller) | An uninstaller | Accepted |
 | [037](#adr-037-release-v010-publicly) | Release v0.1.0 publicly | Accepted |
 | [038](#adr-038-support-older-plasma-and-check-it-in-a-container) | Support older Plasma, and check it in a container | Accepted |
+| [039](#adr-039-the-install-script-may-install-missing-packages-after-asking) | The install script may install missing packages, after asking | Accepted |
+| [040](#adr-040-one-dock-per-screen) | One dock per screen | Accepted |
+| [041](#adr-041-ask-libkscreen-which-screen-is-the-main-one) | Ask libkscreen which screen is the main one | Accepted |
+| [042](#adr-042-turning-powerdock-off) | Turning PowerDock off | Accepted |
+| [043](#adr-043-the-launcher-buttons-icon-can-be-chosen) | The launcher button's icon can be chosen | Accepted |
+| [044](#adr-044-two-launcher-layouts-chosen-in-the-settings) | Two launcher layouts, chosen in the settings | Accepted |
+| [045](#adr-045-the-favorites-are-kdes-own) | The favorites are KDE's own | Accepted |
+| [046](#adr-046-folders-are-powerdocks-own-arrangement) | Folders are PowerDock's own arrangement | Accepted |
+| [047](#adr-047-search-with-krunner) | Search with KRunner | Accepted |
+| [048](#adr-048-the-full-screen-launcher-sits-under-the-dock) | The full-screen launcher sits under the dock | Accepted |
+| [049](#adr-049-the-launcher-grows-from-its-button-and-the-icons-arrive-one-by-one) | The launcher grows from its button, and the icons arrive one by one | Accepted |
+| [050](#adr-050-a-folder-opens-as-a-popup-that-grows-out-of-its-tile) | A folder opens as a popup that grows out of its tile | Accepted |
+| [051](#adr-051-the-launcher-is-built-from-the-plasma-styles-parts) | The launcher is built from the Plasma Style's parts | Accepted |
+| [052](#adr-052-no-effects-outside-plasmas-theming-system) | No effects outside Plasma's theming system | Accepted |
+| [053](#adr-053-the-full-screen-is-laid-out-like-launchpad) | The full screen is laid out like Launchpad | Accepted |
+| [054](#adr-054-section-headings-keep-the-styles-line) | Section headings keep the style's line | Accepted |
 
 ---
 
