@@ -106,3 +106,11 @@ A dated journal of the work. Newest sessions go at the bottom.
 
 - Updated the installed copy so that it has `--cleanup`.
 - Made an interactive mock-up of every preview option for the user to choose from. It uses generic icons and invented window contents.
+
+## 2026-12-17: Previews locked in, v0.1.0 released
+
+**Request:** Keep the current preview design, turn it on by default, and release.
+
+- Turned `ShowPreviews` on by default and added the screen-capture interface to the desktop file. Checked in KWin's source that it reads `Exec` with `QProcess::splitCommand`, so the quoted path matches.
+- Released publicly (ADR-037).
+

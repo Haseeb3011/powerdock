@@ -34,7 +34,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [024](#adr-024-private-github-repository-and-no-reply-commit-email) | Private GitHub repository, no-reply commit email | Accepted |
 | [025](#adr-025-no-notification-count-badges-for-now) | No notification-count badges for now | Deferred |
 | [026](#adr-026-per-user-install-in-local) | Per-user install in `~/.local` | Accepted |
-| [027](#adr-027-window-previews-and-multi-window-indicator) | Window previews and multi-window indicator | Indicator accepted; previews in review |
+| [027](#adr-027-window-previews-and-multi-window-indicator) | Window previews and multi-window indicator | Accepted |
 | [028](#adr-028-visual-changes-are-reviewed-before-they-are-switched-on) | Visual changes are reviewed before they are switched on | Accepted |
 | [029](#adr-029-a-basic-app-launcher-inside-kdock) | A basic app launcher inside KDock | Accepted |
 | [030](#adr-030-kdock-takes-over-the-super-key) | KDock takes over the Super key | Accepted |
@@ -44,6 +44,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [034](#adr-034-installing-and-updating) | Installing and updating | Accepted |
 | [035](#adr-035-the-name-powerdock-and-the-app-id) | The name PowerDock, and the app ID | Accepted |
 | [036](#adr-036-an-uninstaller) | An uninstaller | Accepted |
+| [037](#adr-037-release-v010-publicly) | Release v0.1.0 publicly | Accepted |
 
 ---
 
@@ -301,15 +302,15 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-027: Window previews and multi-window indicator
 
-- **Status:** Indicator **Accepted**; previews **in review** (2026-12-17).
+- **Status:** Indicator and previews **Accepted** (2026-12-17).
 - **Options and feasibility test:** [proposals/window-previews-and-indicators.md](proposals/window-previews-and-indicators.md). The user asked for native previews and for the choices to be made together.
 - **Indicator:** one dot per window, at most 3; all in the accent colour for the active app.
-- **Previews (first version, `ShowPreviews` = false):**
+- **Previews:**
   - a card in the dock's own surface, using `widgets/tooltip`, `widgets/viewitem` and KWin window streams;
   - opens after 400 ms (configurable), switches after 150 ms, closes 300 ms after the pointer leaves;
   - click activates, ✕ or middle-click closes, hovering a thumbnail highlights the window;
   - the timing is in `PreviewController.qml`, separate from the visuals, so it can be tested.
-- **Not added until approved:** turning previews on by default, and declaring `zkde_screencast_unstable_v1` in the desktop file. This machine doesn't enforce that permission; other systems need it.
+- **Locked in:** after seeing every option, the user chose the version as built ("the current one works best"): previews are on by default and the desktop file requests `zkde_screencast_unstable_v1`. The other options, including "Show All Windows", were not taken up.
 
 ## ADR-028: Visual changes are reviewed before they are switched on
 
@@ -365,7 +366,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Context:** The user asked about open-sourcing KDock, then for the tidying up to be done first.
 - **Done:** license headers on the build files and scripts; `CONTRIBUTING.md`; clone, uninstall and Super-key notes in the README; new screenshots. The history was checked: only the GitHub no-reply address, and no email address, username or home path.
 - **Name:** "KDock" is already used by other projects on GitHub, including the Plasma 6 docks `thicking/kdockw` and `cesarconte/kdock`. The AUR had no `kdock` package. A search for "swelldock" on the AUR and GitHub found nothing. Trademarks were not checked.
-- **Not done:** the repository stays private until the user says to publish it.
+- **Not done at the time:** the repository stayed private until the user said to publish it (ADR-037).
 
 ## ADR-034: Installing and updating
 
@@ -393,4 +394,11 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Context:** The user asked about uninstalling. It was a list of manual steps, and skipping the first left the Super key assigned to a program that no longer existed (BUG-030).
 - **Decision:** `powerdock --cleanup` does the per-user undo (shortcut, Super key, login entry), because only the program knows the recorded previous owner. `uninstall.sh`, which can be piped from `curl`, quits the dock, runs it and deletes the `~/.local` files and cache. Settings are kept unless `--purge`. It never runs `sudo`; for a package it prints the `pacman` command.
 - **Not done:** no uninstall button in the settings window. That would be a visible change for the user to approve.
+
+## ADR-037: Release v0.1.0 publicly
+
+- **Status:** Accepted, 2026-12-17, the user's instruction ("lock it and then release").
+- **Decision:** make `Haseeb3011/powerdock` public, tag `v0.1.0` and publish it as a GitHub release, with the install script and package recipe pointing at the tag.
+- **Known at release:** much of the interactive behaviour has not been verified by hand (see TESTING), and only CachyOS has been tried. The README says so.
+- **Not included:** the AUR package, which needs the user's account.
 

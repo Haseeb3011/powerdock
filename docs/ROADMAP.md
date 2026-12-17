@@ -16,11 +16,11 @@
 
 ## Next
 
-1. **Window previews:** approved in principle; waiting for the user's choice among the options ([proposal](proposals/window-previews-and-indicators.md)). Then build the choices, turn previews on by default and declare the screen-capture permission.
+1. **Window previews:** done, on by default ([ADR-027](DECISIONS.md#adr-027-window-previews-and-multi-window-indicator)). The other options in the [proposal](proposals/window-previews-and-indicators.md) stay as ideas.
 2. **Manual testing** by the user; fix what turns up.
 3. **Improve the app launcher** (basic version built): favourites, categories, recent apps, file and calculator search (KRunner), right-click to pin, and the design review.
 
-- **Release:** once the repository is public: tag `v0.1.0`, try the one-line install from GitHub, and publish the package on the AUR (needs the user's account).
+- **AUR:** publish the package (needs the user's account and SSH key).
 
 Done since v0.1: installed to `~/.local`; old task panel removed by the user.
 

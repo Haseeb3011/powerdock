@@ -79,7 +79,7 @@ There are no automated UI tests. No input-injection tool is available on the dev
 - [ ] Lock, Log Out, Restart and Shut Down do what they say (the last three ask first)
 - [ ] Super + another key (for example Super + E) still works and doesn't open it
 
-### Window previews (turn on in Dock Settings; awaiting review)
+### Window previews
 - [ ] Card opens on hover and the pointer can travel up into it
 - [ ] Moving along the dock switches cards without flicker
 - [ ] Click switches window; ✕ and middle-click close it

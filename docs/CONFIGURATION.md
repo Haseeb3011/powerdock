@@ -37,7 +37,7 @@ Editing the file by hand: quit PowerDock first, because it doesn't watch the fil
 
 | Key | Type | Default | Range | UI | Meaning |
 |---|---|---|---|---|---|
-| `ShowPreviews` | bool | **false** (in review) | | ✅ | Live window thumbnails on hover |
+| `ShowPreviews` | bool | true | | ✅ | Live window thumbnails on hover |
 | `PreviewDelay` | int | 400 | 0–2000 ms | ✅ | How long to rest on an app before its windows show |
 
 ## [Indicators]

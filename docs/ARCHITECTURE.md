@@ -353,7 +353,7 @@ A `Plasma::Theme` instance is created in `main()`, in `DockWindow` and in `DockT
 - `DockApp.startAtLogin` writes or removes `~/.config/autostart/io.github.haseeb3011.powerdock.desktop`, with `Exec=` set to the running binary's absolute path and `X-KDE-AutostartPhase=2`. `resetToDefaults()` restores every setting except the pinned apps.
 - `KCrash::initialize()` turns on KDE crash handling (DrKonqi).
 
-## 16. Window previews (off by default, in review)
+## 16. Window previews
 
 See [ADR-027](DECISIONS.md#adr-027-window-previews-and-multi-window-indicator).
 
@@ -365,6 +365,7 @@ See [ADR-027](DECISIONS.md#adr-027-window-previews-and-multi-window-indicator).
 | `DockWindow.popupRect` | Second input rectangle (card plus bridge), merged with `inputRect` into the input mask |
 | `DockApp.highlightWindows` | Calls `org.kde.KWin.HighlightWindow.highlightWindows` over D-Bus |
 
+- **Permission:** the desktop file requests `zkde_screencast_unstable_v1`. KWin matches it to the program through the `Exec` path.
 - **Streams:** `TaskManager.ScreencastingRequest { uuid }` gives a PipeWire node, drawn by `PipeWireSourceItem`. They exist only while the card is open. Until a frame arrives, the app icon is shown.
 - **Stable delegates:** the list model is just the window ids, reassigned only when the set changes, so title changes don't restart streams.
 - **Sizing:** thumbnails shrink to fit the screen down to a minimum width, then the list scrolls (mouse wheel included).

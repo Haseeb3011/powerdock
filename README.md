@@ -15,7 +15,7 @@ PowerDock adds the dock behaviours Plasma's panels lack: parabolic zoom, bounce 
 | **Parabolic zoom** | Icons swell as the pointer passes over them, with a smooth cos² falloff. The icon under the pointer never slides away. Icons stay sharp at every size. |
 | **Bounce** | An app bounces while it launches, and bounces 3 times when it asks for attention, repeating every 5 s. |
 | **Running dots** | One dot per open window (up to 3). The active app's dots use your accent colour. |
-| **Window previews** *(in review, off by default)* | Live thumbnails of an app's windows on hover: click to switch, close from the card. While in review, PowerDock does not request screen-capture permission, so on some systems the card shows app icons instead. |
+| **Window previews** | Rest the pointer on a running app to see live thumbnails of its windows: click to switch, close from the card. Can be turned off in the settings. |
 | **Pinned apps** | Pinned apps come first, then a separator, then other running apps. Your pins are imported from Plasma's task manager on first run. |
 | **Drag and drop** | Drag icons to reorder them. Drag a pinned icon off the dock to remove it, with a puff of smoke. Drag a running app among the pinned ones to pin it. Drop an app on the dock to pin it. Drop files on an app to open them with it, or on the Trash to delete them. Hold a file over an app to bring its window forward. |
 | **Smart clicks** | Click to launch or focus an app. Click the active app to minimise it. Click an app with several windows to bring them all forward, or to cycle through them if it's already in front. Middle-click opens a new window. |
