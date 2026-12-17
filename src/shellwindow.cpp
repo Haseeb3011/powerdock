@@ -30,17 +30,14 @@ ShellWindow::ShellWindow(QWindow *parent, bool layerShell)
 
     connect(this, &QWindow::screenChanged, this, &ShellWindow::screenNameChanged);
     connect(m_theme.get(), &Plasma::Theme::themeChanged, this, &ShellWindow::scheduleEffectsUpdate);
-    connect(
-        this,
-        &QQuickWindow::afterSynchronizing,
-        this,
-        [this] {
-            if (m_effectsUpdatePending) {
-                m_effectsUpdatePending = false;
-                updateEffects();
-            }
-        },
-        Qt::QueuedConnection);
+    // Sent just before a frame is drawn, the blur region arrives with that frame.
+    // Sent after the scene sync, it ran a frame ahead of a zooming dock (BUG-051).
+    connect(this, &QQuickWindow::afterAnimating, this, [this] {
+        if (m_effectsUpdatePending) {
+            m_effectsUpdatePending = false;
+            updateEffects();
+        }
+    });
     connect(this, &QWindow::widthChanged, this, &ShellWindow::scheduleEffectsUpdate);
     connect(this, &QWindow::heightChanged, this, &ShellWindow::scheduleEffectsUpdate);
     // Effects belong to the platform surface, which is recreated on every show.
@@ -139,7 +136,7 @@ void ShellWindow::componentComplete()
 void ShellWindow::scheduleEffectsUpdate()
 {
     // Coalesce the many geometry changes of one animation frame into one
-    // protocol update, sent after the next scene sync.
+    // protocol update, sent with the next frame.
     m_effectsUpdatePending = true;
     update();
 }

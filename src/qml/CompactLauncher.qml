@@ -93,15 +93,26 @@ Item {
             anchors.fill: parent
             imagePath: "dialogs/background"
 
-            // Swallow clicks on the card's empty areas.
+            // Swallow clicks on the card's empty areas. Its outer rim is beyond the
+            // open folder's own catcher, and closes the folder all the same.
             MouseArea {
                 anchors.fill: parent
                 acceptedButtons: Qt.AllButtons
-                onClicked: view.focusSearch()
+                onClicked: {
+                    if (tiles.openFolder >= 0) {
+                        tiles.openFolder = -1;
+                    } else {
+                        view.focusSearch();
+                    }
+                }
             }
 
             Item {
                 id: content
+                // While the panel grows or shrinks, it is drawn once and then
+                // scaled: text drawn at every size breaks up (BUG-052).
+                layer.enabled: view.launcher.shown < 1
+                layer.smooth: true
                 anchors {
                     fill: parent
                     leftMargin: card.margins.left + Kirigami.Units.largeSpacing
@@ -233,11 +244,12 @@ Item {
                                 onEdited: layout => view.launcher.saveLayout(layout)
                                 onActivated: key => view.launcher.openFavorite(key)
                                 onNameFieldLeft: view.focusSearch()
-                            // Typed while the folder had the keyboard.
-                            onTyped: text => {
-                                search.text = text;
-                                view.focusSearch();
-                            }
+                                // Typed while the folder had the keyboard: added to what
+                                // is there, as it has it until it has shrunk away (BUG-055).
+                                onTyped: text => {
+                                    search.text += text;
+                                    view.focusSearch();
+                                }
                                 onMenuRequested: (key, folder, index, item, position) => {
                                     view.launcher.showMenu(tiles.favorites[key]?.appId ?? "",
                                         { key: key, folder: folder, index: index, grid: tiles }, item, position);

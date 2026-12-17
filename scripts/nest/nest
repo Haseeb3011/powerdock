@@ -1,0 +1,277 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+# A test desktop for PowerDock: a nested KWin with its own D-Bus session and home
+# folder, so the dock can be driven and photographed without touching yours.
+#
+#   nest build                      build the sources with a test hook, into the nest
+#   nest start [WxH] [SCREENS]      start the desktop (1280x720, one screen) and the dock
+#   nest dock                       (re)start the dock in it
+#   nest stop
+#   nest quit-apps                  close the apps opened in it (never use pkill: it reaches yours)
+#   nest js 'CODE'                  run QML/JavaScript inside the dock, print the result
+#   nest input ACTION...            pointer and keys, see inject.c: move, glide, down, up,
+#                                   scroll, key, type, sleep
+#   nest shot NAME                  screenshot to shots/NAME.png
+#   nest film NAME MS [X,Y,W,H] [ACTION...]
+#                                   capture frames while doing ACTION; shots/NAME.png is
+#                                   the contact sheet, shots/NAME/ the frames
+#   nest log                        the dock's warnings, counted
+#   nest audit                      frames drawn smaller than their corners
+#   nest sh 'COMMANDS'              run a shell command inside the desktop
+#
+# Everything it writes is under $POWERDOCK_NEST (~/.cache/powerdock-nest). Its home
+# starts with your colour scheme, Plasma Style, fonts and icons. Delete the folder
+# to start afresh. Needs kwin_wayland, wayland-scanner, python-gobject, Pillow
+# and ImageMagick.
+set -euo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+repo=$(cd "$here/../.." && pwd)
+N=${POWERDOCK_NEST:-${XDG_CACHE_HOME:-$HOME/.cache}/powerdock-nest}
+H=$N/home
+
+die() {
+    echo "nest: $*" >&2
+    exit 1
+}
+
+running() {
+    [[ -e $N/ready ]] && pgrep -f "socket wayland-pdtest" > /dev/null
+}
+
+# Run commands inside the desktop and print what they say.
+inside() {
+    running || die "not running (nest start)"
+    printf '%s\n' "$1" > "$N/next.tmp"
+    mv "$N/next.tmp" "$N/next.sh"
+    local i
+    for ((i = 0; i < 1200; i++)); do
+        [[ -e $N/next.sh || -e $N/running.sh ]] || break
+        sleep 0.05
+    done
+    cat "$N/out.log"
+}
+
+# The first time: your look, a few files and a few pinned apps.
+seed_home() {
+    [[ -e $H/.seeded ]] && return
+    mkdir -p "$H/.config" "$H/.local/share/plasma" "$H/Documents" "$H/Downloads"
+    local config=${XDG_CONFIG_HOME:-$HOME/.config} data=${XDG_DATA_HOME:-$HOME/.local/share} name
+    for name in kdeglobals plasmarc kcmfonts; do
+        [[ -f $config/$name ]] && cp "$config/$name" "$H/.config/"
+    done
+    for name in plasma/desktoptheme icons color-schemes; do
+        [[ -d $data/$name ]] && ln -sfn "$data/$name" "$H/.local/share/$name"
+    done
+    echo "A note" > "$H/Documents/Notes.md"
+    cat > "$H/.config/powerdockrc" <<'RC'
+[General]
+HideMode=AlwaysVisible
+Launchers=preferred://filemanager,applications:org.kde.konsole.desktop,applications:systemsettings.desktop
+RC
+    touch "$H/.seeded"
+}
+
+build() {
+    mkdir -p "$N"
+    rm -rf "$N/src"
+    mkdir -p "$N/src"
+    cp -r "$repo/CMakeLists.txt" "$repo/data" "$repo/src" "$repo/tests" "$N/src/"
+    # The hook runs what `nest js` writes to cmd.js. Only this copy has it.
+    python3 -I - "$N" <<'PY'
+import sys
+nest = sys.argv[1]
+path = nest + "/src/src/qml/Main.qml"
+text = open(path).read().rstrip()
+assert text.endswith("}")
+text = text[:-1] + '''
+    // What one nest-js call keeps for the next.
+    property QtObject scratch: QtObject { property var a; property var b; property var c }
+    function testEval(code) { return eval(code); }
+    property Timer testHook: Timer {
+        interval: 50; running: true; repeat: true
+        property string last
+        onTriggered: {
+            const request = new XMLHttpRequest();
+            request.open("GET", "file://%s/cmd.js", false);
+            request.send();
+            if (request.responseText && request.responseText !== last) {
+                last = request.responseText;
+                let result;
+                try { result = application.testEval(last); } catch (e) { result = "THREW " + e; }
+                console.warn("CMD", last.split("\\n")[0], "->", result);
+            }
+        }
+    }
+}
+''' % nest
+open(path, "w").write(text)
+PY
+    wayland-scanner client-header "$here/fake-input.xml" "$N/fake-input.h"
+    wayland-scanner private-code "$here/fake-input.xml" "$N/fake-input.c"
+    cc -O1 -I "$N" "$here/inject.c" "$N/fake-input.c" -o "$N/inject" -lwayland-client -lm
+    local gen=()
+    [[ ! -f $N/build/CMakeCache.txt && -x /usr/bin/ninja ]] && gen=(-G Ninja)
+    cmake -B "$N/build" -S "$N/src" "${gen[@]}" -DBUILD_TESTING=OFF > "$N/build.log" 2>&1 &&
+        cmake --build "$N/build" --parallel >> "$N/build.log" 2>&1 &&
+        cmake --install "$N/build" --prefix "$N/prefix" >> "$N/build.log" 2>&1 ||
+        die "build failed, see $N/build.log"
+    echo "built"
+}
+
+start() {
+    local size=${1:-1280x720} screens=${2:-1}
+    [[ -x $N/prefix/bin/powerdock ]] || build
+    running && die "already running (nest stop)"
+    seed_home
+    mkdir -p -m 700 "$N/run"
+    rm -f "$N/ready" "$N/stop" "$N/next.sh" "$N/running.sh" "$N/cmd.js" "$N/input" "$N/input.sent" "$N/input.done"
+    rm -f "$N/run"/wayland-pdtest*
+    mkfifo "$N/input"
+    local scope=()
+    if command -v systemd-run > /dev/null && systemctl --user show-environment > /dev/null 2>&1; then
+        scope=(systemd-run --user --scope --quiet --collect --unit=powerdock-nest)
+    fi
+    setsid "${scope[@]}" env -i PATH="$PATH" LANG="${LANG:-en_US.UTF-8}" HOME="$H" \
+        XDG_CONFIG_HOME="$H/.config" XDG_DATA_HOME="$H/.local/share" XDG_CACHE_HOME="$H/.cache" \
+        XDG_RUNTIME_DIR="$N/run" XDG_DATA_DIRS="$N/prefix/share:/usr/local/share:/usr/share" \
+        XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true KDE_SESSION_VERSION=6 XDG_SESSION_TYPE=wayland \
+        WAYLAND_DISPLAY=wayland-pdtest QT_QPA_PLATFORM=wayland QT_FORCE_STDERR_LOGGING=1 \
+        QML_XHR_ALLOW_FILE_READ=1 XDG_MENU_PREFIX=plasma- \
+        dbus-run-session -- bash "$here/session.sh" "$N" "${size%x*}" "${size#*x}" "$screens" \
+        > "$N/session.log" 2>&1 < /dev/null &
+    local i
+    for ((i = 0; i < 200; i++)); do
+        [[ -e $N/ready ]] && break
+        sleep 0.1
+    done
+    [[ -e $N/ready ]] || die "the desktop did not start, see $N/kwin.log"
+    local qml
+    qml=$(command -v qml6 || echo /usr/lib/qt6/bin/qml)
+    inside "$(quoted "$qml" "$here/wallpaper.qml")> $(quoted "$N/wallpaper.log") 2>&1 &
+sleep 1"
+    dock
+}
+
+dock() {
+    inside "pkill -f '^$N/prefix/bin/powerdock' && sleep 0.5
+: > $N/dock.log
+$N/prefix/bin/powerdock > $N/dock.log 2>&1 &
+sleep 3"
+}
+
+# Only what belongs to this desktop: its systemd scope, which sandboxed apps
+# cannot leave, or else its runtime folder. Never use pkill for apps here: it
+# would reach yours too.
+processes() {
+    local p
+    for p in /proc/[0-9]*; do
+        if grep -q '/powerdock-nest\.scope$' "$p/cgroup" 2> /dev/null ||
+            { tr '\0' '\n' < "$p/environ" | grep -qxF "XDG_RUNTIME_DIR=$N/run"; } 2> /dev/null; then
+            echo "${p#/proc/}"
+        fi
+    done
+}
+
+quit_apps() {
+    local pid
+    for pid in $(processes); do
+        case $(cat "/proc/$pid/comm" 2> /dev/null) in
+            kwin_wayland* | dbus* | powerdock | bash | inject | qml* | sleep | kactivitymanage* | '') ;;
+            *) kill "$pid" 2> /dev/null || true ;;
+        esac
+    done
+}
+
+stop() {
+    touch "$N/stop"
+    local i
+    for ((i = 0; i < 50; i++)); do
+        pgrep -f "socket wayland-pdtest" > /dev/null || break
+        sleep 0.1
+    done
+    # Apps it started, and the services that came with them.
+    local pid
+    for pid in $(processes); do
+        kill "$pid" 2> /dev/null || true
+    done
+}
+
+js() {
+    running || die "not running (nest start)"
+    local id line i
+    id=$(date +%s%N)
+    printf '/*%s*/\n%s\n' "$id" "$1" > "$N/cmd.tmp"
+    mv "$N/cmd.tmp" "$N/cmd.js"
+    for ((i = 0; i < 100; i++)); do
+        line=$(grep -a -F "CMD /*$id*/" "$N/dock.log") && break
+        sleep 0.05
+    done
+    [[ -n ${line:-} ]] || die "no answer from the dock, see nest log"
+    echo "${line#*-> }"
+}
+
+quoted() {
+    local arg
+    for arg in "$@"; do printf '%q ' "$arg"; done
+}
+
+# Give the pointer and keyboard something to do, and wait until it is done.
+input() {
+    running || die "not running (nest start)"
+    local before i
+    before=$(cat "$N/input.sent" 2> /dev/null || echo 0)
+    echo $((before + 1)) > "$N/input.sent"
+    echo "$*" > "$N/input"
+    for ((i = 0; i < 1200; i++)); do
+        [[ $(cat "$N/input.done" 2> /dev/null || echo 0) -ge $((before + 1)) ]] && return
+        sleep 0.05
+    done
+    die "input did not finish, see $N/inject.log"
+}
+
+film() {
+    local name=$1 ms=$2 area=""
+    shift 2
+    if [[ ${1:-} == *,*,*,* ]]; then
+        area=$1
+        shift
+    fi
+    rm -rf "$N/shots/${name:?}"
+    local act=true
+    if (($#)); then
+        local before
+        before=$(cat "$N/input.sent" 2> /dev/null || echo 0)
+        echo $((before + 1)) > "$N/input.sent"
+        act="echo $(quoted "$*") > $(quoted "$N/input")"
+    fi
+    inside "$(quoted python3 -I "$here/film.py" "$N/shots/$name" "$ms" $area)&
+sleep 0.15
+$act
+wait"
+    magick montage -label '%t' "$N/shots/$name/*.png" -tile 4x -geometry +3+3 -background '#404040' -fill white \
+        "$N/shots/$name.png"
+    echo "$N/shots/$name.png"
+}
+
+command=${1:-}
+shift || true
+case $command in
+    build) build ;;
+    start) start "$@" ;;
+    dock) dock ;;
+    stop) stop ;;
+    quit-apps) quit_apps ;;
+    js) js "$1" ;;
+    input) input "$@" ;;
+    sh) inside "$1" ;;
+    shot)
+        mkdir -p "$N/shots"
+        inside "spectacle -b -n -f -o $N/shots/$1.png > /dev/null 2>&1; sleep 0.3"
+        echo "$N/shots/$1.png"
+        ;;
+    film) film "$@" ;;
+    log) grep -a -v 'CMD ' "$N/dock.log" | sort | uniq -c | sort -rn ;;
+    audit) js "$(cat "$here/audit.js")" ;;
+    *) sed -n '3,30p' "$0" ;;
+esac

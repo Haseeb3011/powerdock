@@ -40,6 +40,11 @@ Every bug found while building KDock, including ones caught in review before the
 | [030](#bug-030-removing-powerdock-could-leave-the-super-key-dead) | Removing PowerDock could leave the Super key dead | Fixed |
 | [031](#bug-031-v010-does-not-build-on-kde-frameworks-older-than-633) | v0.1.0 does not build on KDE Frameworks older than 6.33 | Fixed in v0.1.1 |
 | [032](#bug-032-the-dock-exits-at-once-on-qt-68) | The dock exits at once on Qt 6.8 | Fixed in v0.1.1 |
+| [051](#bug-051-the-blur-ran-a-frame-ahead-of-the-zooming-dock) | Blur ran a frame ahead of the zooming dock | Fixed |
+| [052](#bug-052-text-broke-up-while-the-launcher-grew-or-shrank) | Text broke up while the launcher scaled | Fixed |
+| [053](#bug-053-a-closed-folder-left-a-blurred-patch-over-its-tile) | Blurred patch left after closing a folder | Fixed |
+| [054](#bug-054-a-double-click-on-a-folder-or-a-quick-click-as-it-closed-started-an-app) | Double-click on a folder started an app | Fixed |
+| [055](#bug-055-letters-typed-as-a-folder-closed-replaced-each-other) | Letters lost typing as a folder closed | Fixed |
 
 ---
 
@@ -430,6 +435,46 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** a favorite tile treated any change under the pointer as the mouse moving (the fault of BUG-040 and BUG-047), so tiles sliding past cancelled the keyboard selection.
 - **Fix:** the tiles use the same check as the other lists, shared by the grid and its folder. While the keyboard has a selection, it is the only highlight.
 - **Status:** Fixed before v0.2.0; checked in the test session, and moving the mouse still selects.
+
+## BUG-051: The blur ran a frame ahead of the zooming dock
+
+- **Found:** 2026-12-18, filming the zoom frame by frame.
+- **Symptom:** while the icons grew, a darker edge showed past both ends of the dock; while they shrank, a pale edge with no blur behind it.
+- **Cause:** the blur region was sent after the scene sync, queued, so it reached KWin with the frame before the one it was measured for.
+- **Fix:** it is computed and sent from `afterAnimating`, just before the frame is drawn.
+- **Status:** Fixed; the zoom-in shows no edges. As a zoom-out starts, Qt can draw two frames at once, and that one frame (16 ms) can still be a step off.
+
+## BUG-052: Text broke up while the launcher grew or shrank
+
+- **Found:** 2026-12-18, filming the launcher opening.
+- **Symptom:** letters squeezed and split ("Rig:it-click") for the length of the animation.
+- **Cause:** text is drawn natively, which snaps glyphs to whole pixels; scaled every frame, it snaps differently every frame.
+- **Fix:** what is being scaled (the compact panel's contents, the full-screen grid, the folder popup's name and tiles, arriving favorites) is drawn once into a layer and the layer is scaled. The layer is off once the animation ends, so resting text is as before.
+- **Status:** Fixed; checked frame by frame for the compact panel.
+
+## BUG-053: A closed folder left a blurred patch over its tile
+
+- **Found:** 2026-12-18, filming the folder closing. The user had reported that closing a folder "sometimes doesn't work perfectly".
+- **Symptom:** for about 0.1 s after the popup shrank away, a small blurred box covered the folder's icon. Whether it showed depended on timing.
+- **Cause:** the popup window was hidden before the frame that withdrew its blur, and KWin fades a closed popup out as it last looked. Separately, the close used the opening curve backwards, losing half its size in the first frame.
+- **Fix:** the window stays 50 ms after shrinking, empty and unblurred. The close now speeds up into the tile (`InCubic`), like the launcher's.
+- **Status:** Fixed; checked frame by frame.
+
+## BUG-054: A double-click on a folder, or a quick click as it closed, started an app
+
+- **Found:** 2026-12-18, stress-testing the folder.
+- **Symptom:** double-clicking a folder started whichever app appeared under the pointer. A click while the folder was closing could do the same. A click on the panel's outer rim left the folder open.
+- **Cause:** the popup grows under the pointer and took the second click as a click on its tile; closing, it still took input. The popup's click catcher stopped at the panel's frame margins.
+- **Fix:** a second click within the double-click time at the same spot is ignored; a closing popup's tiles are disabled and it lets input through; the rim closes the folder.
+- **Status:** Fixed; checked with double clicks 40 and 150 ms apart and closes 0 to 400 ms after opening. A click within about 30 ms of the closing click does nothing.
+
+## BUG-055: Letters typed as a folder closed replaced each other
+
+- **Found:** 2026-12-18: typing "ka" with a folder open searched for "a".
+- **Symptom:** the first letters were lost. Backspace could also put an invisible character in the search.
+- **Cause:** the popup has the keyboard until it has shrunk away, and passed each key on as the whole search text. Backspace's text is a control character, which was passed on too.
+- **Fix:** typed text is added to the search; control characters are left alone.
+- **Status:** Fixed; "kate" arrives whole.
 
 ## Known limitation: a dark Plasma Style with light application colours
 

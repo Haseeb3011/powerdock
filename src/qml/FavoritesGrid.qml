@@ -45,6 +45,17 @@ Item {
     property bool applying: false
     onEntriesChanged: if (!applying && openFolder >= 0 && !FavoriteLayout.isFolder(entries[openFolder])) openFolder = -1
 
+    // Where and when a folder was last clicked open.
+    property point openedAt
+    property double openedTime: 0
+
+    // The second half of a double-click on a folder lands in the popup that has
+    // just grown under the pointer: it must not start an app (BUG-054).
+    function secondClick(at) {
+        return Date.now() - openedTime < Application.styleHints.mouseDoubleClickInterval
+               && Math.hypot(at.x - openedAt.x, at.y - openedAt.y) <= Application.styleHints.startDragDistance;
+    }
+
     // Close the folder without the animation.
     function close() {
         openFolder = -1;
@@ -189,6 +200,8 @@ Item {
             y: Math.floor(index / grid.columns) * cellHeight
             highlighted: grid.drag ? false : grid.currentIndex >= 0 ? grid.currentIndex === index : hovered
             marked: grid.drop?.type === "onto" && index === grid.drop.to
+            layer.enabled: arrived < 1
+            layer.smooth: true
             opacity: (grid.drag?.folder < 0 && grid.drag.index === index ? 0.3 : 1) * arrived
             transform: [
                 Scale {

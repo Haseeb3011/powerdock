@@ -61,12 +61,17 @@ AppTile {
             tile.grid.drop = null;
         }
         onClicked: mouse => {
-            if (dragged) {
+            const at = area.mapToGlobal(mouse.x, mouse.y);
+            if (dragged || tile.grid.secondClick(at)) {
                 return;
             }
             if (mouse.button === Qt.RightButton) {
                 tile.grid.menuRequested(tile.key, tile.folderIndex, tile.position, area, Qt.point(mouse.x, mouse.y));
             } else {
+                if (tile.key === "") {
+                    tile.grid.openedAt = at;
+                    tile.grid.openedTime = Date.now();
+                }
                 tile.activated();
             }
         }

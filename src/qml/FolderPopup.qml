@@ -129,8 +129,9 @@ Item {
             activate();
             break;
         default:
-            // Anything else typed goes to the search.
-            if (event.text.trim() === "" || event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) {
+            // Anything else typed goes to the search. Not Backspace and the like,
+            // whose text is a control character.
+            if (event.text.trim() === "" || event.text.charCodeAt(0) < 32 || event.text.charCodeAt(0) === 127 || event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) {
                 return;
             }
             owner.typed(event.text);
@@ -153,10 +154,13 @@ Item {
             owner.nameFieldLeft();
         }
         animation.stop();
-        animation.from = shown;
-        animation.to = wanted ? 1 : 0;
+        move.from = shown;
+        move.to = wanted ? 1 : 0;
         // Plasma's animation speed; "instant" makes both 0.
-        animation.duration = (wanted ? 200 : 150) * Kirigami.Units.longDuration / 200;
+        move.duration = (wanted ? 200 : 150) * Kirigami.Units.longDuration / 200;
+        // It settles out of its tile and speeds back into it, as the launcher does.
+        move.easing.type = wanted ? Easing.BezierSpline : Easing.InCubic;
+        settle.duration = wanted ? 0 : 50;
         animation.start();
     }
 
@@ -167,12 +171,21 @@ Item {
         }
     }
 
-    NumberAnimation {
+    SequentialAnimation {
         id: animation
-        target: popup
-        property: "shown"
-        easing.type: Easing.BezierSpline
-        easing.bezierCurve: [0.2, 0.8, 0.2, 1, 1, 1]
+
+        NumberAnimation {
+            id: move
+            target: popup
+            property: "shown"
+            easing.bezierCurve: [0.2, 0.8, 0.2, 1, 1, 1]
+        }
+        // Closed, the window stays a moment with nothing in it, so that its blur
+        // is gone before it is: KWin fades a closed popup out as it last looked,
+        // which left a blurred patch over the folder's tile (BUG-053).
+        PauseAnimation {
+            id: settle
+        }
     }
 
     MouseArea {
@@ -188,8 +201,12 @@ Item {
         id: window
 
         transientParent: popup.Window.window
+        // Shrinking away, it lets clicks through to the panel: they are meant
+        // for what is there, not for an app in the popup on its way out (BUG-054).
+        flags: popup.wanted || popup.owner.drag ? Qt.Popup | Qt.FramelessWindowHint
+                                                : Qt.Popup | Qt.FramelessWindowHint | Qt.WindowTransparentForInput
         // Stays while something dragged out of it is still held.
-        visible: popup.wanted || popup.shown > 0 || (popup.owner.drag?.folder ?? -1) >= 0
+        visible: popup.wanted || popup.shown > 0 || animation.running || (popup.owner.drag?.folder ?? -1) >= 0
         // The frame and, around it, room for the style's shadow.
         x: popup.base.x + popup.cardX - shadow.margins.left
         y: popup.base.y + popup.cardY - shadow.margins.top
@@ -264,6 +281,9 @@ Item {
 
                 PlasmaComponents.TextField {
                     id: nameField
+                    // Drawn once and then scaled, while the popup grows (BUG-052).
+                    layer.enabled: popup.shown < 1
+                    layer.smooth: true
                     x: frame.margins.left + popup.edge
                     y: frame.margins.top + popup.edge
                     width: parent.width - x * 2
@@ -291,6 +311,11 @@ Item {
 
                 Flickable {
                     id: area
+                    // Nothing in a closing popup starts: a press may reach it in the
+                    // frame before its input is let through (BUG-054).
+                    enabled: popup.wanted || !!popup.owner.drag
+                    layer.enabled: popup.shown < 1
+                    layer.smooth: true
                     x: frame.margins.left + popup.edge
                     y: nameField.y + nameField.height
                     width: popup.columns * popup.owner.cellWidth + popup.barSpace

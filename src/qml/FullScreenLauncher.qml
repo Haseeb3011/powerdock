@@ -110,6 +110,9 @@ Item {
     // Zooms into place as it fades in, and a little way back out as it goes.
     Item {
         anchors.fill: parent
+        // Drawn once and then scaled, while it moves (BUG-052).
+        layer.enabled: view.launcher.shown < 1
+        layer.smooth: true
         opacity: view.launcher.shown
         scale: 1 + (view.launcher.opened ? 0.14 : 0.08) * (1 - view.launcher.shown)
 
