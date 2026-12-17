@@ -317,7 +317,7 @@ Item {
                                 key: modelData
                                 folderIndex: popup.folderIndex
                                 position: index
-                                highlighted: popup.owner.drag ? false : hovered || popup.currentIndex === index
+                                highlighted: popup.owner.drag ? false : popup.currentIndex >= 0 ? popup.currentIndex === index : hovered
                                 opacity: popup.owner.drag?.folder >= 0 && popup.owner.drag.key === key ? 0.3 : 1
                                 onPointerMoved: popup.currentIndex = -1
                             }

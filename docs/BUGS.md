@@ -423,6 +423,14 @@ Every bug found while building KDock, including ones caught in review before the
 - **Fix:** both lists keep their rows and headings short of the scroll bar while it shows.
 - **Status:** Fixed; checked in "All apps" in the test session.
 
+## BUG-050: Arrow keys lost their place in a scrolling folder or favorites
+
+- **Found:** 2026-12-18, checking a folder of 14 before the release.
+- **Symptom:** with the pointer resting over the tiles, Down did not scroll: the list stayed at the top with nothing selected.
+- **Cause:** a favorite tile treated any change under the pointer as the mouse moving (the fault of BUG-040 and BUG-047), so tiles sliding past cancelled the keyboard selection.
+- **Fix:** the tiles use the same check as the other lists, shared by the grid and its folder. While the keyboard has a selection, it is the only highlight.
+- **Status:** Fixed before v0.2.0; checked in the test session, and moving the mouse still selects.
+
 ## Known limitation: a dark Plasma Style with light application colours
 
 - A style that ships no colour file (MacTahoe-Dark is one) takes its text colour from the application colour scheme. With a light scheme the dock's button and the launcher's text are dark on its dark background. This is the style and scheme combination, so PowerDock does not override it. Not compared with Plasma's own panel.

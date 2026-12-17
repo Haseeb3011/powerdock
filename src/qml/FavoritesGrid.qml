@@ -51,8 +51,23 @@ Item {
         popup.snap();
     }
 
+    // Tiles sliding under a resting pointer, as the arrow keys scroll them,
+    // must not take the selection (shared with the open folder's tiles).
+    property point pointerAt: Qt.point(-1, -1)
+
+    function pointerMoved(item, x, y) {
+        const at = item.mapToGlobal(x, y);
+        const first = pointerAt.x < 0;
+        const moved = !first && Math.hypot(at.x - pointerAt.x, at.y - pointerAt.y) > 1;
+        if (first || moved) {
+            pointerAt = at;
+        }
+        return moved;
+    }
+
     function reset() {
         close();
+        pointerAt = Qt.point(-1, -1);
         currentIndex = -1;
         drag = null;
         drop = null;
@@ -172,7 +187,7 @@ Item {
             position: index
             x: (index % grid.columns) * cellWidth
             y: Math.floor(index / grid.columns) * cellHeight
-            highlighted: grid.drag ? false : hovered || grid.currentIndex === index
+            highlighted: grid.drag ? false : grid.currentIndex >= 0 ? grid.currentIndex === index : hovered
             marked: grid.drop?.type === "onto" && index === grid.drop.to
             opacity: (grid.drag?.folder < 0 && grid.drag.index === index ? 0.3 : 1) * arrived
             transform: [
