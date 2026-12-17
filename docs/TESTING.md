@@ -28,7 +28,9 @@ Package and install script (2026-12-17), in a scratch copy with a local `v0.1.0`
 | Missing package (stand-in `pacman`); unknown option | Prints the `sudo pacman` command and stops; clear error |
 | Script cut off halfway | Syntax error, nothing run |
 
-Not tried: installing the package with pacman, the real GitHub URL (the repository is private), and distributions other than Arch-based ones.
+Not tried: installing the package with pacman, and distributions other than Arch-based ones.
+
+After the release (2026-12-17), from GitHub with no sign-in and a temporary `HOME`: the README's `curl` line built and installed `v0.1.0`; `makepkg` with the unmodified recipe built it and passed 4/4 tests.
 
 After the rename to PowerDock (2026-12-17): clean rebuild with no warnings, 4/4 tests; installed copy running with the previous settings, Super shortcut registered to it.
 

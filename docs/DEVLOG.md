@@ -113,4 +113,5 @@ A dated journal of the work. Newest sessions go at the bottom.
 
 - Turned `ShowPreviews` on by default and added the screen-capture interface to the desktop file. Checked in KWin's source that it reads `Exec` with `QProcess::splitCommand`, so the quoted path matches.
 - Released publicly (ADR-037).
-
+- Audited the history before publishing: only the no-reply address; no home path, token or private link. Creating the GitHub release with `gh release create` was refused (it asked for the `workflow` scope); creating it through the API worked.
+- Verified the public install and package recipe from GitHub, then updated the installed copy.
