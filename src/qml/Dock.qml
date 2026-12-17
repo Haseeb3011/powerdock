@@ -30,7 +30,8 @@ DockWindow {
     readonly property int popupSpace: DockSettings.showPreviews
                                       ? Math.max(labelSpace, windowPreview.implicitHeight + Kirigami.Units.smallSpacing)
                                       : labelSpace
-    readonly property bool animationsEnabled: Kirigami.Units.longDuration > 0
+    // Set to "instant", Kirigami still reports 1 ms, never 0 (BUG-065).
+    readonly property bool animationsEnabled: Kirigami.Units.longDuration > 1
     readonly property int revealStrip: 2
 
     // Bottom of a resting icon, in window coordinates. Icons grow upwards from here.
@@ -874,7 +875,8 @@ DockWindow {
 
             // (A new icon is named once it has its place.)
             readonly property Item target: !root.dragActive && root.hoveredItem !== previewControl.current
-                                           && root.hoveredItem?.placed !== false ? root.hoveredItem : null
+                                           && (root.hoveredItem?.placed !== false || root.hoveredItem.tookOver)
+                                           ? root.hoveredItem : null
             property string lastText
 
             text: target ? target.title : lastText

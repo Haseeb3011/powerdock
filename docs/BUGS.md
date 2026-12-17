@@ -54,6 +54,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [062](#bug-062-the-trash-stayed-empty-after-some-apps-deleted-files) | Trash stayed empty after some apps deleted files | Fixed |
 | [063](#bug-063-the-blur-ran-one-frame-ahead-of-anything-moving) | Blur a frame ahead of moving things | Fixed |
 | [064](#bug-064-a-closing-folders-icons-turned-grey) | Closing folder greyed its icons | Fixed |
+| [065](#bug-065-instant-animation-speed-did-not-turn-the-docks-animations-off) | "Instant" animation speed still bounced | Fixed |
 
 ---
 
@@ -556,6 +557,14 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** the contents were disabled to stop clicks, and disabled icons are drawn greyed.
 - **Fix:** an unseen cover takes the clicks while the folder closes.
 - **Status:** Fixed; checked frame by frame, and the click stress test passes.
+
+## BUG-065: "Instant" animation speed did not turn the dock's animations off
+
+- **Found:** 2026-12-18, running the dock with Plasma's animation speed set to instant.
+- **Symptom:** the dock still counted animations as on, so a starting app's icon would jitter in an endless bounce a few milliseconds long, using CPU.
+- **Cause:** the check was "duration above 0", but Kirigami reports 1 ms at instant, never 0.
+- **Fix:** animations are off at 1 ms. The name label also no longer blinks as an app's row is swapped, which only showed without its fade.
+- **Status:** Fixed; checked with `AnimationDurationFactor=0`: launch, launcher and folder.
 
 ## Known limitation: a dark Plasma Style with light application colours
 

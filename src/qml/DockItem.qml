@@ -56,6 +56,7 @@ Item {
 
     property bool replaced: false // a newer row shows this app now
     property bool placed: false // has had its first place in the dock
+    property bool tookOver: false // stands where another row's icon stood
     function settle() {
         placed = true;
     }
@@ -63,6 +64,7 @@ Item {
     // Carry on where another row for the same app left off: full size, and at
     // the same point of its bounce (BUG-060).
     function takeOver(old) {
+        tookOver = true;
         grow.stop();
         appear = 1;
         if (old.launching) {
