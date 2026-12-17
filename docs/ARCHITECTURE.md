@@ -64,6 +64,8 @@ KDock/
 
 ## 3. The window: `DockWindow`
 
+> `DockWindow` and `LauncherWindow` share a base class, `ShellWindow` (`src/shellwindow.cpp`), which creates the layer-shell surface and does the blur and contrast described in §3.3.
+
 `DockWindow` (`src/dockwindow.cpp`) is a `QQuickWindow` subclass registered to QML, and `Dock.qml`'s root is a `DockWindow { … }`. Decision: [ADR-002](DECISIONS.md#adr-002-wayland-layer-shell-surface-via-layershellqt).
 
 ### 3.1 Layer-shell setup
@@ -368,3 +370,20 @@ See [ADR-027](DECISIONS.md#adr-027-window-previews-and-multi-window-indicator).
 - **Sizing:** thumbnails shrink to fit the screen down to a minimum width, then the list scrolls (mouse wheel included).
 - **Window height:** when previews are on, the surface reserves the card's height above the icons (transparent and click-through).
 - **While the card is open:** the dock won't hide, icons stay as zoomed as they were, and the name label is suppressed for that app. It closes on click, drag, menu, or when the app's last window goes.
+
+## 17. App launcher
+
+See [ADR-029](DECISIONS.md#adr-029-a-basic-app-launcher-inside-kdock).
+
+| Part | Role |
+|---|---|
+| `LauncherButton.qml` | The first slot in the dock; click toggles the launcher, right-click opens the dock menu |
+| `Launcher.qml` | The panel: search field, application grid, session buttons. Created on first use and then hidden and shown |
+| `LauncherWindow` | Full-screen overlay layer (also above fullscreen windows), exclusive keyboard, scope `dock` |
+| `AppLauncher` (C++) | Application list (refreshed when KDE's service database changes), launching with `KIO::ApplicationLauncherJob`, session actions over D-Bus, the Super key |
+| `LauncherSearch.js` | Ranking: every typed word must match; name start, then word start, name, generic name, keywords, id |
+
+- **Keys:** type to search; arrows and Tab move; Enter launches; Escape clears the search, then closes.
+- **Closing:** Escape, a click outside the card, the Super key again, launching an app, or losing focus.
+- **Ways to open:** the dock button, the Super key, or `kdock --launcher`.
+- **Super key:** [ADR-030](DECISIONS.md#adr-030-kdock-takes-over-the-super-key). `setSuperKeyEnabled` runs at start-up and when the setting changes.

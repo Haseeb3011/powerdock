@@ -18,7 +18,7 @@
 
 1. **Window previews:** first version built, off by default; waiting for the user's review ([proposal](proposals/window-previews-and-indicators.md)). The multi-window dots are done.
 2. **Manual testing** by the user; fix what turns up.
-3. **A way to open applications:** the old panel's launcher button went with it. Either a launcher item in KDock or the Application Launcher widget on another panel (not decided).
+3. **Improve the app launcher** (basic version built): favourites, categories, recent apps, file and calculator search (KRunner), right-click to pin, and the design review.
 
 Done since v0.1: installed to `~/.local`; old task panel removed by the user.
 

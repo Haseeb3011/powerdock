@@ -16,9 +16,15 @@ qt_add_qml_module(kdock
         qml/SettingsWindow.qml
         qml/PreviewController.qml
         qml/WindowPreview.qml
+        qml/Launcher.qml
+        qml/LauncherButton.qml
+        qml/LauncherSearch.js
         qml/Magnifier.js
     SOURCES
+        shellwindow.cpp shellwindow.h
         dockwindow.cpp dockwindow.h
+        launcherwindow.cpp launcherwindow.h
+        applauncher.cpp applauncher.h
         docktheme.cpp docktheme.h
         dockmenus.cpp dockmenus.h
         launcherbadges.cpp launcherbadges.h
@@ -57,6 +63,7 @@ target_link_libraries(kdock PRIVATE
     KF6::DBusAddons
     KF6::Crash
     KF6::Service
+    KF6::GlobalAccel
     KF6::KIOCore
     KF6::KIOGui
     KF6::KIOWidgets

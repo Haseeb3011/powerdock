@@ -54,7 +54,7 @@ QT_FORCE_STDERR_LOGGING=1 ./build/bin/kdock
 
 It installs `~/.local/bin/kdock` and `~/.local/share/applications/org.kde.kdock.desktop`.
 
-To remove: untick "Start KDock when I log in", run `pkill kdock`, then delete those two files.
+To remove: untick **Open it with the Super key** (this gives the key back), untick "Start KDock when I log in", run `pkill kdock`, then delete those two files.
 
 ## 4. Testing
 
@@ -75,6 +75,7 @@ Details and the manual checklist are in [TESTING.md](TESTING.md).
 | Wayland protocol traffic (blur, masks, layer-shell) | `WAYLAND_DEBUG=1 ./build/bin/kdock 2> wl.log` |
 | Screenshot without interaction | `spectacle -b -n -f -o shot.png` |
 | Fake badges | `scripts/test-badges.py` (see `--help`) |
+| Open or close the launcher | `kdock --launcher` |
 | Open a window preview without the mouse (previews must be on) | `kdock --preview code` (stays 12 s) |
 | Reset KDock's settings | quit KDock, then `rm ~/.config/kdockrc` (pins are re-imported) |
 

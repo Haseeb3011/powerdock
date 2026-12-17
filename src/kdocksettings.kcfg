@@ -61,6 +61,17 @@
     </entry>
   </group>
 
+  <group name="Launcher">
+    <entry name="ShowLauncher" type="Bool">
+      <label>Show the app launcher button in the dock.</label>
+      <default>true</default>
+    </entry>
+    <entry name="LauncherOnSuperKey" type="Bool">
+      <label>Open the app launcher with the Super (Meta) key.</label>
+      <default>true</default>
+    </entry>
+  </group>
+
   <group name="Previews">
     <entry name="ShowPreviews" type="Bool">
       <label>Show live window thumbnails when the pointer rests on an app.</label>

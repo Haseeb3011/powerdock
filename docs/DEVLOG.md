@@ -57,3 +57,12 @@ A dated journal of the work. Newest sessions go at the bottom.
 - Installed the dock with one dot per window (BUG-024 fixed).
 - The preview code stays in the repository, disabled, with timing tests; `kdock --preview <app>` was added to take screenshots without a mouse.
 - User preference recorded: visual changes are reviewed as screenshots or Claude artifacts.
+
+## 2026-12-17: A basic app launcher
+
+**Request:** The dock has no launcher and the Super key does nothing; make a very basic one now and improve it later.
+
+- Split the layer-shell and blur code into `ShellWindow`; added the launcher surface, panel, button, search ranking with tests, and the settings.
+- Moved the Super key from Plasma's launcher action to KDock, after backing up the shortcuts file.
+- Found the whole screen blurred (BUG-026), traced it to the Better Blur DX effect, fixed it with the `dock` window type.
+- Installed; opened and closed it through the shortcut service; sent a screenshot for review. The physical key and typing still need the user.

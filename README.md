@@ -21,6 +21,7 @@ KDock adds the dock behaviours Plasma's panels lack: parabolic zoom, bounce on l
 | **Smart clicks** | Click to launch or focus an app. Click the active app to minimise it. Click an app with several windows to bring them all forward, or to cycle through them if it's already in front. Middle-click opens a new window. |
 | **Badges** | Unread counts, progress bars and urgency from apps that publish them, such as Thunderbird, Telegram, Discord and Firefox downloads. |
 | **Right-click menus** | Native menus listing the app's windows, its own actions (for example "New Private Window"), New Window, Keep in Dock, and Close. |
+| **App launcher** *(basic)* | A button on the dock and the **Super** key open a searchable grid of your apps, with Lock, Log Out, Restart and Shut Down. |
 | **Trash** | An empty or full icon, click to open, right-click to empty, drop files to delete them. |
 | **Visibility** | Always visible (maximised windows stop above the dock), auto-hide, dodge windows, or dodge the active window. Push the pointer against the bottom edge to reveal it. |
 | **Magic Lamp** | Minimised windows fly into their own icon. |
@@ -70,6 +71,7 @@ While you try KDock, set your existing bottom task panel to auto-hide or remove 
 ## Using it
 
 - **Settings:** right-click any icon → **Dock Settings…**, or open **KDock** from KRunner or your app launcher.
+- **Open apps:** press the **Super** key or click the launcher button, then type.
 - **Pin an app:** right-click it → **Keep in Dock**, or drop it onto the dock.
 - **Remove a pin:** drag it off the dock, or untick **Keep in Dock**.
 

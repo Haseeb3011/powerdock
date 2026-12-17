@@ -173,6 +173,32 @@ Kirigami.ApplicationWindow {
                 onToggled: DockApp.startAtLogin = checked
             }
 
+            // ---- App launcher ----------------------------------------------
+
+            Item {
+                Kirigami.FormData.isSection: true
+                Kirigami.FormData.label: i18nc("@title:group", "App Launcher")
+            }
+
+            QQC2.CheckBox {
+                Kirigami.FormData.label: i18nc("@label:checkbox", "Launcher:")
+                text: i18nc("@option:check", "Show its button in the dock")
+                checked: DockSettings.showLauncher
+                onToggled: {
+                    DockSettings.showLauncher = checked;
+                    settingsWindow.save();
+                }
+            }
+
+            QQC2.CheckBox {
+                text: i18nc("@option:check", "Open it with the Super key")
+                checked: DockSettings.launcherOnSuperKey
+                onToggled: {
+                    DockSettings.launcherOnSuperKey = checked;
+                    settingsWindow.save();
+                }
+            }
+
             // ---- Window previews -------------------------------------------
 
             Item {

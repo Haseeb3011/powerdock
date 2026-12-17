@@ -74,6 +74,8 @@ int main(int argc, char **argv)
                                            i18n("Show the window preview of a running app (for testing and screenshots)."),
                                            i18n("app name"));
     parser.addOption(previewOption);
+    const QCommandLineOption launcherOption(QStringLiteral("launcher"), i18n("Open or close the app launcher."));
+    parser.addOption(launcherOption);
     about.setupCommandLine(&parser);
     parser.process(app);
     about.processCommandLine(&parser);
@@ -108,12 +110,15 @@ int main(int argc, char **argv)
 
     // Launching KDock again while it runs (e.g. from the app launcher) opens its
     // settings, or with --preview shows an app's windows.
-    QObject::connect(&service, &KDBusService::activateRequested, &engine, [&engine, &parser, &previewOption](const QStringList &arguments) {
+    QObject::connect(&service, &KDBusService::activateRequested, &engine, [&engine, &parser, &previewOption, &launcherOption](const QStringList &arguments) {
         const auto roots = engine.rootObjects();
         if (roots.isEmpty()) {
             return;
         }
-        if (!arguments.isEmpty() && parser.parse(arguments) && parser.isSet(previewOption)) {
+        const bool parsed = !arguments.isEmpty() && parser.parse(arguments);
+        if (parsed && parser.isSet(launcherOption)) {
+            QMetaObject::invokeMethod(roots.first(), "toggleLauncher");
+        } else if (parsed && parser.isSet(previewOption)) {
             QMetaObject::invokeMethod(roots.first(), "showPreview", Q_ARG(QVariant, parser.value(previewOption)));
         } else {
             QMetaObject::invokeMethod(roots.first(), "openSettings");

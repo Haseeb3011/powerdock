@@ -34,6 +34,9 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [026](#adr-026-per-user-install-in-local) | Per-user install in `~/.local` | Accepted |
 | [027](#adr-027-window-previews-and-multi-window-indicator) | Window previews and multi-window indicator | Indicator accepted; previews in review |
 | [028](#adr-028-visual-changes-are-reviewed-before-they-are-switched-on) | Visual changes are reviewed before they are switched on | Accepted |
+| [029](#adr-029-a-basic-app-launcher-inside-kdock) | A basic app launcher inside KDock | Accepted |
+| [030](#adr-030-kdock-takes-over-the-super-key) | KDock takes over the Super key | Accepted |
+| [031](#adr-031-the-launcher-surface-uses-the-dock-window-type) | The launcher surface uses the `dock` window type | Accepted |
 
 ---
 
@@ -308,3 +311,37 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Decision:**
   - A new visual feature is shown first, and stays off by default until approved.
   - Each choice needs its own approval; when a reply could mean one or several, ask.
+
+## ADR-029: A basic app launcher inside KDock
+
+- **Status:** Accepted, 2026-12-17, requested by the user as a first scaffold to improve later.
+- **Context:** Removing the old panel also removed Plasma's Application Launcher, so nothing opened applications from the dock and the Super key did nothing.
+- **Decision:**
+  - A button at the start of the dock, and a panel with a search field, a five-column grid of applications and Lock, Log Out, Restart and Shut Down.
+  - Its own list (`KApplicationTrader`) and its own simple ranking (`LauncherSearch.js`).
+  - A separate full-screen transparent layer surface with exclusive keyboard focus, so typing searches immediately and a click outside closes it.
+  - Drawn with the Plasma Style's `dialogs/background`, `widgets/lineedit` and `widgets/viewitem`.
+  - Log Out, Restart and Shut Down go through `org.kde.LogoutPrompt`, which asks for confirmation.
+- **Alternatives:** add Plasma's launcher widget to another panel (quick, but not part of the dock); embed Plasma's Kickoff (a plasmoid; it needs plasmashell).
+- **Consequences:** No favourites, categories, or file and calculator search yet. The visual design is a first version for the user's review.
+- **Structure:** `ShellWindow` now holds the shared layer-shell and blur code; `DockWindow` and `LauncherWindow` derive from it.
+
+## ADR-030: KDock takes over the Super key
+
+- **Status:** Accepted, 2026-12-17; the user asked for the Super key to work.
+- **Decision:**
+  - With "Open it with the Super key" on (the default), KDock registers the global shortcut `Meta` and takes it from its current holder, recording that action and its keys in `kdockrc` (`[SuperKey]`).
+  - Turning the option off releases the key and gives it back.
+  - Only `Meta` is taken: Plasma keeps `Alt+F1`.
+  - `~/.config/kglobalshortcutsrc` was backed up to `kglobalshortcutsrc.before-kdock` first.
+- **Consequences:**
+  - The key does nothing while KDock isn't running.
+  - Before uninstalling, turn the option off.
+  - A default that takes a shortcut is right for this user, but should be reconsidered before wider distribution.
+
+## ADR-031: The launcher surface uses the `dock` window type
+
+- **Status:** Accepted, 2026-12-17
+- **Context:** The user's Better Blur DX effect forces blur on every window not in its list, which blurred the whole screen behind the launcher ([BUG-026](BUGS.md#bug-026-whole-screen-blurred-behind-the-launcher)).
+- **Decision:** Give the launcher's layer surface the scope `dock`, like the dock. The effect then leaves it alone, and only the card is blurred.
+- **Consequences:** It relies on how KWin and that effect treat dock windows. Without the effect it changes nothing visible.

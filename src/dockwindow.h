@@ -2,48 +2,22 @@
 
 #pragma once
 
-#include <QHash>
-#include <QPointer>
-#include <QQmlParserStatus>
-#include <QQuickItem>
-#include <QQuickWindow>
+#include "shellwindow.h"
+
 #include <QRect>
-#include <QtQml/qqmlregistration.h>
-
-#include <memory>
-
-namespace Plasma
-{
-class Theme;
-}
-
-namespace KSvg
-{
-class FrameSvg;
-}
-
-namespace LayerShellQt
-{
-class Window;
-}
 
 /*
  * The dock's top-level surface.
  *
- * A Wayland layer-shell surface anchored to the bottom edge and spanning the
- * full screen width. Only the region described by `inputRect` takes pointer
- * input; the rest of the (transparent) surface is click-through, which is what
- * lets icons zoom up over windows without blocking them.
+ * Anchored to the bottom edge and spanning the full screen width. Only the
+ * regions described by `inputRect` and `popupRect` take pointer input; the rest
+ * of the (transparent) surface is click-through, which is what lets icons zoom
+ * up over windows without blocking them.
  */
-class DockWindow : public QQuickWindow, public QQmlParserStatus
+class DockWindow : public ShellWindow
 {
     Q_OBJECT
-    Q_INTERFACES(QQmlParserStatus)
     QML_ELEMENT
-
-    /// Items whose shapes receive Plasma's blur and background contrast.
-    /// Normally KSvg.FrameSvgItems: their mask() is used when available.
-    Q_PROPERTY(QList<QQuickItem *> blurItems READ blurItems WRITE setBlurItems NOTIFY blurItemsChanged)
 
     /// Area of the window, in window coordinates, that accepts pointer input.
     Q_PROPERTY(QRect inputRect READ inputRect WRITE setInputRect NOTIFY inputRectChanged)
@@ -59,10 +33,6 @@ class DockWindow : public QQuickWindow, public QQmlParserStatus
 
 public:
     explicit DockWindow(QWindow *parent = nullptr);
-    ~DockWindow() override;
-
-    QList<QQuickItem *> blurItems() const;
-    void setBlurItems(const QList<QQuickItem *> &items);
 
     QRect inputRect() const;
     void setInputRect(const QRect &rect);
@@ -75,14 +45,9 @@ public:
 
     QRect screenGeometry() const;
 
-    /// Re-send the blur region, e.g. while blurred items move by a transform.
-    Q_INVOKABLE void scheduleEffectsUpdate();
-
-    void classBegin() override;
     void componentComplete() override;
 
 Q_SIGNALS:
-    void blurItemsChanged();
     void inputRectChanged();
     void popupRectChanged();
     void exclusiveZoneChanged();
@@ -91,15 +56,9 @@ Q_SIGNALS:
 private:
     void handleScreenGeometryChanged();
     void fitToScreen();
-    void updateEffects();
     void updateInputMask();
 
-    LayerShellQt::Window *m_layerWindow = nullptr;
-    std::unique_ptr<Plasma::Theme> m_theme;
-    QList<QPointer<QQuickItem>> m_blurItems;
-    QHash<QString, KSvg::FrameSvg *> m_frameSvgs;
     QRect m_inputRect;
     QRect m_popupRect;
     int m_exclusiveZone = 0;
-    bool m_effectsUpdatePending = false;
 };

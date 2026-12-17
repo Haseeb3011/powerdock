@@ -12,6 +12,7 @@ ctest --test-dir build --output-on-failure
 |---|---|---|
 | `magnifier` (`tests/tst_magnifier.qml`) | Zoom maths: peak and edge values, symmetry, rest layout, the point under the pointer staying put, the centre icon being largest, continuity as the pointer moves, easing, non-zoomable slots, empty dock | Pass |
 | `previewcontroller` (`tests/tst_previewcontroller.qml`) | Preview timing: opens only after the delay, passing over doesn't open, switching, crossing a neighbour, holding over the card, closing, dismiss after click, disabled, last window closed, pinning | Pass |
+| `launchersearch` (`tests/tst_launchersearch.qml`) | Search ranking: empty query, case, generic name and keywords, name ranked first, later words, all words required | Pass |
 | `appstreamtest` | Added automatically by KDE's CMake settings; KDock ships no AppStream file yet | Pass (nothing to check) |
 
 There are no automated UI tests. No input-injection tool is available on the development machine.
@@ -38,7 +39,18 @@ There are no automated UI tests. No input-injection tool is available on the dev
 | Two dots under an app with two windows (installed dock) | ✅ |
 | Preview card for two windows and for one window, live thumbnails (opened with `--preview`, dev build) | ✅ |
 
+| Launcher panel renders, lists apps, only the panel is blurred | ✅ |
+| Launcher opens and closes through the global shortcut service (not the physical key) | ✅ |
+
 ## Manual checklist (not yet verified)
+
+### App launcher
+- [ ] The Super key opens and closes it
+- [ ] Typing searches at once; arrows, Tab, Enter and Escape work
+- [ ] Clicking an app launches it and the dock shows it bouncing
+- [ ] A click outside closes it
+- [ ] Lock, Log Out, Restart and Shut Down do what they say (the last three ask first)
+- [ ] Super + another key (for example Super + E) still works and doesn't open it
 
 ### Window previews (turn on in Dock Settings; awaiting review)
 - [ ] Card opens on hover and the pointer can travel up into it

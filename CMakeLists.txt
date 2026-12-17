@@ -21,7 +21,7 @@ find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS
 
 find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS
     CoreAddons Config I18n WindowSystem DBusAddons Crash
-    Service KIO Svg Kirigami IconThemes
+    Service KIO Svg Kirigami IconThemes GlobalAccel
 )
 
 find_package(LayerShellQt REQUIRED)

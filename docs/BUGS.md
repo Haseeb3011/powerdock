@@ -31,6 +31,8 @@ Every bug found while building KDock, including ones caught in review before the
 | [023](#bug-023-login-entry-broken-by-a-space-in-the-path) | Login entry broken by a space in the path | Fixed |
 | [024](#bug-024-no-sign-of-how-many-windows-an-app-has) | No sign of how many windows an app has | Fixed |
 | [025](#bug-025-build-error-incomplete-qdbuspendingcall) | Build error: incomplete `QDBusPendingCall` | Fixed |
+| [026](#bug-026-whole-screen-blurred-behind-the-launcher) | Whole screen blurred behind the launcher | Fixed |
+| [027](#bug-027-deprecated-sync-in-the-super-key-code) | Deprecated `sync()` in the Super key code | Fixed |
 
 ---
 
@@ -232,4 +234,18 @@ Every bug found while building KDock, including ones caught in review before the
 - **Symptom:** `invalid use of incomplete type 'class QDBusPendingCall'` in `dockapp.cpp`.
 - **Cause:** `asyncCall()` returns a `QDBusPendingCall`, whose header wasn't included.
 - **Fix:** `#include <QDBusPendingCall>`.
+- **Status:** Fixed.
+
+## BUG-026: Whole screen blurred behind the launcher
+
+- **Found:** 2026-12-17, first launcher screenshot.
+- **Symptom:** Everything behind the launcher was blurred, not just the panel.
+- **Cause:** A Wayland trace showed KDock sending a correct, card-shaped blur region. The blur came from the user's third-party **Better Blur DX** KWin effect (`BlurNonMatching=true`), which forces blur on whole windows.
+- **Fix:** The launcher surface uses the `dock` window type ([ADR-031](DECISIONS.md#adr-031-the-launcher-surface-uses-the-dock-window-type)). Verified by screenshot. The user's effect settings were not changed.
+- **Status:** Fixed.
+
+## BUG-027: Deprecated `sync()` in the Super key code
+
+- **Found:** 2026-12-17, compiler warnings.
+- **Fix:** `KConfig::syncNow()`.
 - **Status:** Fixed.

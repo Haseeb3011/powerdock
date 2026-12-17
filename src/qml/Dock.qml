@@ -73,6 +73,11 @@ DockWindow {
         const taskSlot = [];
         const separatorSlots = [];
         let trashSlot = -1;
+        let launcherSlot = -1;
+        if (DockSettings.showLauncher) {
+            launcherSlot = list.length;
+            list.push({ type: "launcher", width: slotSize, zoomable: true });
+        }
         for (let i = 0; i < tasksRepeater.count; ++i) {
             const it = tasksRepeater.itemAt(i);
             taskSlot.push(list.length);
@@ -90,7 +95,7 @@ DockWindow {
             trashSlot = list.length;
             list.push({ type: "trash", width: slotSize, zoomable: true });
         }
-        return { list: list, taskSlot: taskSlot, separatorSlots: separatorSlots, trashSlot: trashSlot };
+        return { list: list, taskSlot: taskSlot, separatorSlots: separatorSlots, trashSlot: trashSlot, launcherSlot: launcherSlot };
     }
 
     // ---- Magnification state ----------------------------------------------
@@ -121,7 +126,8 @@ DockWindow {
                                         ? slots.list[hoveredSlot].row : -1
     readonly property bool trashHovered: hoveredSlot >= 0 && hoveredSlot === slots.trashSlot
     readonly property Item hoveredItem: hoveredIndex >= 0 ? tasksRepeater.itemAt(hoveredIndex)
-                                       : trashHovered ? trashLoader.item : null
+                                       : trashHovered ? trashLoader.item
+                                       : hoveredSlot >= 0 && hoveredSlot === slots.launcherSlot ? launcherLoader.item : null
 
     // Slide items into place when the model changes (but not while zooming).
     property bool animateLayout: false
@@ -146,7 +152,7 @@ DockWindow {
     readonly property int hideModeDodgeActive: 3
 
     // Something on screen keeps the dock out (a menu, a drag...).
-    property int visibilityLocks: DockMenus.open ? 1 : 0
+    property int visibilityLocks: DockMenus.open || launcherOpen ? 1 : 0
 
     property bool windowsOverlap: false
     property bool activeWindowOverlap: false
@@ -277,6 +283,7 @@ DockWindow {
     onSlotsChanged: overlapTimer.restart()
 
     Component.onCompleted: {
+        AppLauncher.setSuperKeyEnabled(DockSettings.launcherOnSuperKey);
         overlapTimer.restart();
         syncVisibility();
     }
@@ -417,11 +424,47 @@ DockWindow {
     // Dragged above the zoomed icons: releasing here removes the app from the dock.
     readonly property bool dragOutside: dragActive && dragScenePos.y < baselineY - iconSize * maxZoom
 
+    // ---- App launcher --------------------------------------------------------
+
+    property var launcherWindow: null
+    readonly property bool launcherOpen: launcherWindow !== null && launcherWindow.visible
+
+    function toggleLauncher() {
+        if (launcherOpen) {
+            launcherWindow.close();
+            return;
+        }
+        if (!launcherWindow) {
+            launcherWindow = launcherComponent.createObject(null);
+        }
+        launcherWindow.bottomOffset = floatingGap + background.height + Kirigami.Units.largeSpacing;
+        launcherWindow.open();
+    }
+
+    Component {
+        id: launcherComponent
+        Launcher {}
+    }
+
+    Connections {
+        target: AppLauncher
+        function onToggleRequested() {
+            root.toggleLauncher();
+        }
+    }
+
+    Connections {
+        target: DockSettings
+        function onLauncherOnSuperKeyChanged() {
+            AppLauncher.setSuperKeyEnabled(DockSettings.launcherOnSuperKey);
+        }
+    }
+
     // ---- Window previews -----------------------------------------------------
 
     PreviewController {
         id: previewControl
-        active: DockSettings.showPreviews && !root.dragActive && !DockMenus.open && !dropArea.containsDrag
+        active: DockSettings.showPreviews && !root.dragActive && !DockMenus.open && !dropArea.containsDrag && !root.launcherOpen
         target: root.hoveredItem && root.hoveredItem.canPreview === true ? root.hoveredItem : null
         cardHovered: root.previewHovered
         openDelay: DockSettings.previewDelay
@@ -684,6 +727,17 @@ DockWindow {
                     y: Math.round(root.baselineY - root.iconSize / 2 - height / 2)
                     color: DockTheme.textColor
                     opacity: 0.35
+                }
+            }
+
+            Loader {
+                id: launcherLoader
+                active: DockSettings.showLauncher
+                sourceComponent: LauncherButton {
+                    dock: root
+                    slotX: root.dockLayout.x[root.slots.launcherSlot] ?? 0
+                    slotWidth: root.dockLayout.width[root.slots.launcherSlot] ?? root.slotSize
+                    zoom: root.dockLayout.scale[root.slots.launcherSlot] ?? 1
                 }
             }
 

@@ -24,6 +24,15 @@ Editing the file by hand: quit KDock first, because it doesn't watch the file.
 | `MaxZoom` | double | 1.8 | 1.0–3.0 (UI: 1.2–3.0) | ✅ | Scale of the icon under the pointer |
 | `ZoomRange` | double | 2.5 | 1.0–6.0 | ✅ | How far zoom spreads, in icon slots |
 
+## [Launcher]
+
+| Key | Type | Default | UI | Meaning |
+|---|---|---|---|---|
+| `ShowLauncher` | bool | true | ✅ | App launcher button in the dock |
+| `LauncherOnSuperKey` | bool | true | ✅ | The Super key opens the launcher |
+
+`[SuperKey]` holds `PreviousAction` and `PreviousKeys`, the earlier owner of the key, so it can be given back. Don't edit it.
+
 ## [Previews]
 
 | Key | Type | Default | Range | UI | Meaning |
