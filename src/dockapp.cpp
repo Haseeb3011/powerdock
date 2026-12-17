@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include "dockapp.h"
+
+#include "kdocksettings.h"
+
+#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QStandardPaths>
+
+#include <KDesktopFile>
+#include <KConfigGroup>
+
+using namespace Qt::StringLiterals;
+
+static QString autostartPath()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/autostart/org.kde.kdock.desktop"_L1;
+}
+
+DockApp::DockApp(QObject *parent)
+    : QObject(parent)
+{
+}
+
+bool DockApp::startAtLogin() const
+{
+    if (!QFile::exists(autostartPath())) {
+        return false;
+    }
+    const KDesktopFile file(autostartPath());
+    return !file.desktopGroup().readEntry("Hidden", false);
+}
+
+void DockApp::setStartAtLogin(bool enable)
+{
+    if (enable == startAtLogin()) {
+        return;
+    }
+
+    if (enable) {
+        QDir().mkpath(QFileInfo(autostartPath()).absolutePath());
+        KDesktopFile file(autostartPath());
+        KConfigGroup group = file.desktopGroup();
+        group.writeEntry("Type", u"Application"_s);
+        group.writeEntry("Name", u"KDock"_s);
+        group.writeEntry("Comment", u"A macOS-style dock for KDE Plasma"_s);
+        group.writeEntry("Icon", u"latte-dock"_s);
+        // Absolute path, so a build-tree or ~/.local install works too.
+        group.writeEntry("Exec", QCoreApplication::applicationFilePath());
+        group.writeEntry("X-KDE-AutostartPhase", 2);
+        group.writeEntry("OnlyShowIn", u"KDE;"_s);
+        group.deleteEntry("Hidden");
+        file.syncNow();
+    } else {
+        QFile::remove(autostartPath());
+    }
+    Q_EMIT startAtLoginChanged();
+}
+
+QString DockApp::version() const
+{
+    return QCoreApplication::applicationVersion();
+}
+
+void DockApp::resetToDefaults()
+{
+    DockSettings *settings = DockSettings::self();
+    const QStringList launchers = settings->launchers();
+    settings->setDefaults();
+    settings->setLaunchers(launchers);
+    settings->save();
+}

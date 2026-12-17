@@ -1,0 +1,12 @@
+find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS QuickTest)
+
+# Qt 6's runner; /usr/bin/qmltestrunner may be the Qt 5 one.
+find_program(QMLTESTRUNNER qmltestrunner PATHS ${QT6_INSTALL_PREFIX}/${QT6_INSTALL_BINS} NO_DEFAULT_PATH)
+if(NOT QMLTESTRUNNER)
+    find_program(QMLTESTRUNNER qmltestrunner6 qmltestrunner REQUIRED)
+endif()
+
+add_test(NAME magnifier
+    COMMAND ${QMLTESTRUNNER} -input ${CMAKE_CURRENT_SOURCE_DIR}/tst_magnifier.qml
+            -import ${CMAKE_SOURCE_DIR}/src/qml)
+set_tests_properties(magnifier PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

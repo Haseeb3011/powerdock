@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name="kdockrc"/>
+
+  <group name="General">
+    <entry name="Launchers" type="StringList">
+      <label>Apps pinned to the dock, as launcher URLs.</label>
+      <default>preferred://filemanager,preferred://browser,applications:org.kde.konsole.desktop,applications:systemsettings.desktop</default>
+    </entry>
+    <entry name="IconSize" type="Int">
+      <default>48</default>
+      <min>24</min>
+      <max>128</max>
+    </entry>
+    <entry name="FloatingGap" type="Int">
+      <label>Distance between the dock and the screen edge.</label>
+      <default>6</default>
+      <min>0</min>
+      <max>64</max>
+    </entry>
+    <entry name="HideMode" type="Enum">
+      <label>When the dock gets out of the way.</label>
+      <choices>
+        <choice name="AlwaysVisible"/>
+        <choice name="AutoHide"/>
+        <choice name="DodgeWindows"/>
+        <choice name="DodgeActiveWindow"/>
+      </choices>
+      <default>DodgeWindows</default>
+    </entry>
+    <entry name="CurrentDesktopOnly" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="ShowTrash" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="MinimizeOnClick" type="Bool">
+      <label>Clicking the icon of the active window minimizes it.</label>
+      <default>true</default>
+    </entry>
+  </group>
+
+  <group name="Magnification">
+    <entry name="Magnification" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="MaxZoom" type="Double">
+      <label>Scale of the icon directly under the pointer.</label>
+      <default>1.8</default>
+      <min>1.0</min>
+      <max>3.0</max>
+    </entry>
+    <entry name="ZoomRange" type="Double">
+      <label>How many icons on each side of the pointer grow, in icon widths.</label>
+      <default>2.5</default>
+      <min>1.0</min>
+      <max>6.0</max>
+    </entry>
+  </group>
+
+  <group name="Indicators">
+    <entry name="ShowIndicators" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="BounceOnLaunch" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="BounceOnAttention" type="Bool">
+      <default>true</default>
+    </entry>
+  </group>
+</kcfg>

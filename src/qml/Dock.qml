@@ -1,0 +1,753 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+import QtQuick
+import org.kde.kirigami as Kirigami
+import org.kde.ksvg as KSvg
+import org.kde.taskmanager as TaskManager
+import org.kde.kdock
+
+import "Magnifier.js" as Magnifier
+
+DockWindow {
+    id: root
+
+    // ---- Metrics -----------------------------------------------------------
+
+    readonly property int iconSize: DockSettings.iconSize
+    readonly property real maxZoom: DockSettings.magnification ? Math.max(1, DockSettings.maxZoom) : 1
+    readonly property int spacing: Math.max(2, Math.round(iconSize * 0.12))
+    readonly property int slotSize: iconSize + spacing
+    readonly property int separatorSlotSize: spacing * 2 + 1
+    readonly property int indicatorSpace: Math.max(5, Math.round(iconSize / 8))
+    readonly property int floatingGap: DockSettings.floatingGap
+    readonly property int bounceHeight: Math.round(iconSize * 0.5)
+    readonly property int labelSpace: hoverLabel.implicitHeight + Kirigami.Units.smallSpacing
+    readonly property bool animationsEnabled: Kirigami.Units.longDuration > 0
+    readonly property int revealStrip: 2
+
+    // Bottom of a resting icon, in window coordinates. Icons grow upwards from here.
+    readonly property real baselineY: background.y + background.margins.top + iconSize
+
+    height: Math.ceil(floatingGap + background.margins.bottom + indicatorSpace
+                      + iconSize * maxZoom + bounceHeight + labelSpace + Kirigami.Units.smallSpacing)
+
+    title: "KDock"
+    blurItems: [background, hoverLabel, removeLabel]
+    inputRect: Qt.rect(hoverZone.x, hoverZone.y, hoverZone.width, hoverZone.height)
+
+    // ---- Slots: the things laid out along the dock ---------------------------
+
+    // Bumped whenever delegates come and go, so bindings that look at them re-run.
+    property int itemsRevision: 0
+
+    // Row after which the pinned/running separator sits, or -1 for none.
+    readonly property int separatorAfter: {
+        itemsRevision;
+        let lastPinned = -1;
+        let hasUnpinned = false;
+        for (let i = 0; i < tasksRepeater.count; ++i) {
+            const it = tasksRepeater.itemAt(i);
+            if (!it) {
+                continue;
+            }
+            if (it.isPinned) {
+                lastPinned = i;
+            } else {
+                hasUnpinned = true;
+            }
+        }
+        return lastPinned >= 0 && hasUnpinned ? lastPinned : -1;
+    }
+
+    readonly property var slots: {
+        itemsRevision;
+        const list = [];
+        const taskSlot = [];
+        const separatorSlots = [];
+        let trashSlot = -1;
+        for (let i = 0; i < tasksRepeater.count; ++i) {
+            const it = tasksRepeater.itemAt(i);
+            taskSlot.push(list.length);
+            list.push({ type: "task", row: i, width: slotSize * (it ? it.appear : 1), zoomable: true });
+            if (i === separatorAfter) {
+                separatorSlots.push(list.length);
+                list.push({ type: "separator", width: separatorSlotSize, zoomable: false });
+            }
+        }
+        if (DockSettings.showTrash) {
+            if (list.length > 0) {
+                separatorSlots.push(list.length);
+                list.push({ type: "separator", width: separatorSlotSize, zoomable: false });
+            }
+            trashSlot = list.length;
+            list.push({ type: "trash", width: slotSize, zoomable: true });
+        }
+        return { list: list, taskSlot: taskSlot, separatorSlots: separatorSlots, trashSlot: trashSlot };
+    }
+
+    // ---- Magnification state ----------------------------------------------
+
+    // Pointer position along the dock in rest coordinates (0 = left edge of the first slot).
+    property real pointerX: 0
+    readonly property bool pointerInside: hoverHandler.hovered || dropArea.containsDrag || (dragActive && !dragOutside)
+    property real zoomAmount: pointerInside ? 1 : 0
+    Behavior on zoomAmount {
+        NumberAnimation {
+            duration: Kirigami.Units.longDuration
+            easing.type: Easing.OutCubic
+        }
+    }
+
+    // Render icons at their largest size while zooming so they stay sharp, and
+    // at their exact rest size otherwise.
+    readonly property bool hiResIcons: pointerInside || zoomAmount > 0 || dragActive
+
+    readonly property var dockLayout: Magnifier.layout(slots.list.map(s => s.width), pointerX,
+                                                       DockSettings.zoomRange * slotSize, maxZoom, zoomAmount,
+                                                       slots.list.map(s => s.zoomable))
+
+    readonly property int hoveredSlot: pointerInside ? Magnifier.slotAt(dockLayout, pointerX) : -1
+    readonly property int hoveredIndex: hoveredSlot >= 0 && slots.list[hoveredSlot].type === "task"
+                                        ? slots.list[hoveredSlot].row : -1
+    readonly property bool trashHovered: hoveredSlot >= 0 && hoveredSlot === slots.trashSlot
+    readonly property Item hoveredItem: hoveredIndex >= 0 ? tasksRepeater.itemAt(hoveredIndex)
+                                       : trashHovered ? trashLoader.item : null
+
+    // Slide items into place when the model changes (but not while zooming).
+    property bool animateLayout: false
+    function pulseLayoutAnimation() {
+        if (animationsEnabled) {
+            animateLayout = true;
+            animateLayoutTimer.restart();
+        }
+    }
+    Timer {
+        id: animateLayoutTimer
+        interval: Kirigami.Units.longDuration + 50
+        onTriggered: root.animateLayout = false
+    }
+
+    // ---- Visibility: always visible, auto-hide, dodge windows ---------------
+
+    // Values of DockSettings.hideMode (see kdocksettings.kcfg).
+    readonly property int hideModeAlwaysVisible: 0
+    readonly property int hideModeAutoHide: 1
+    readonly property int hideModeDodgeWindows: 2
+    readonly property int hideModeDodgeActive: 3
+
+    // Something on screen keeps the dock out (a menu, a drag...).
+    property int visibilityLocks: DockMenus.open ? 1 : 0
+
+    property bool windowsOverlap: false
+    property bool activeWindowOverlap: false
+
+    readonly property bool wantsHidden: {
+        if (hoverHandler.hovered || dropArea.containsDrag || dragActive || visibilityLocks > 0 || attentionReveal) {
+            return false;
+        }
+        switch (DockSettings.hideMode) {
+        case hideModeAutoHide:
+            return true;
+        case hideModeDodgeWindows:
+            return windowsOverlap;
+        case hideModeDodgeActive:
+            return activeWindowOverlap;
+        default:
+            return false;
+        }
+    }
+
+    property bool dockHidden: false
+    onWantsHiddenChanged: syncVisibility()
+    function syncVisibility() {
+        if (wantsHidden !== dockHidden) {
+            visibilityTimer.restart();
+        } else {
+            visibilityTimer.stop();
+        }
+    }
+    Timer {
+        id: visibilityTimer
+        // Show quickly; hide a moment after the pointer leaves.
+        interval: root.dockHidden ? 120 : 600
+        onTriggered: root.dockHidden = root.wantsHidden
+    }
+
+    // How far the dock has slid off the screen edge.
+    readonly property real hiddenOffset: height - background.y + shadow.margins.top
+    property real hideOffset: dockHidden ? hiddenOffset : 0
+    Behavior on hideOffset {
+        NumberAnimation {
+            duration: Kirigami.Units.longDuration
+            easing.type: Easing.InOutQuad
+        }
+    }
+
+    // In "Always visible" mode, maximised windows stop above the dock.
+    exclusiveZone: DockSettings.hideMode === hideModeAlwaysVisible ? floatingGap + background.height : 0
+
+    // Briefly show a hidden dock when an app asks for attention.
+    property bool attentionReveal: false
+    Connections {
+        target: tasksModel
+        function onAnyTaskDemandsAttentionChanged() {
+            if (tasksModel.anyTaskDemandsAttention && DockSettings.bounceOnAttention) {
+                root.attentionReveal = true;
+                attentionRevealTimer.restart();
+            }
+        }
+    }
+    Timer {
+        id: attentionRevealTimer
+        interval: 3000
+        onTriggered: root.attentionReveal = false
+    }
+
+    // Windows on this screen, desktop and activity: used to decide whether to dodge.
+    TaskManager.TasksModel {
+        id: windowsModel
+        groupMode: TaskManager.TasksModel.GroupDisabled
+        virtualDesktop: virtualDesktopInfo.currentDesktop
+        activity: activityInfo.currentActivity
+        screenGeometry: root.screenGeometry
+        filterByVirtualDesktop: true
+        filterByActivity: true
+        filterByScreen: true
+        filterMinimized: true
+
+        onDataChanged: overlapTimer.restart()
+        onRowsInserted: overlapTimer.restart()
+        onRowsRemoved: overlapTimer.restart()
+        onModelReset: overlapTimer.restart()
+        onLayoutChanged: overlapTimer.restart()
+    }
+
+    Timer {
+        id: overlapTimer
+        interval: 50
+        onTriggered: root.updateOverlap()
+    }
+
+    // The resting dock, plus the gap below it, in global coordinates.
+    function dockRect() {
+        const sg = screenGeometry;
+        const left = content.x - background.margins.left;
+        const top = height - floatingGap - background.height;
+        return Qt.rect(sg.x + left, sg.y + sg.height - height + top,
+                       dockLayout.restWidth + background.margins.left + background.margins.right,
+                       floatingGap + background.height);
+    }
+
+    function updateOverlap() {
+        const roles = TaskManager.AbstractTasksModel;
+        const d = dockRect();
+        let any = false;
+        let active = false;
+        for (let r = 0; r < windowsModel.count; ++r) {
+            const idx = windowsModel.makeModelIndex(r);
+            if (windowsModel.data(idx, roles.IsMinimized) || windowsModel.data(idx, roles.IsHidden)) {
+                continue;
+            }
+            const g = windowsModel.data(idx, roles.Geometry);
+            if (!g || g.width <= 0) {
+                continue;
+            }
+            if (g.x < d.x + d.width && g.x + g.width > d.x && g.y < d.y + d.height && g.y + g.height > d.y) {
+                any = true;
+                if (windowsModel.data(idx, roles.IsActive)) {
+                    active = true;
+                }
+            }
+        }
+        windowsOverlap = any;
+        activeWindowOverlap = active;
+    }
+
+    onScreenGeometryChanged: overlapTimer.restart()
+    onSlotsChanged: overlapTimer.restart()
+
+    Component.onCompleted: {
+        overlapTimer.restart();
+        syncVisibility();
+    }
+
+    // ---- Settings ----------------------------------------------------------
+
+    property var settingsWindow: null
+
+    function openSettings() {
+        if (!settingsWindow) {
+            settingsWindow = settingsComponent.createObject(root);
+        }
+        settingsWindow.show();
+        settingsWindow.raise();
+        settingsWindow.requestActivate();
+    }
+
+    Component {
+        id: settingsComponent
+        SettingsWindow {}
+    }
+
+    Connections {
+        target: DockMenus
+        function onSettingsRequested() {
+            root.openSettings();
+        }
+    }
+
+    // ---- Tasks -------------------------------------------------------------
+
+    TaskManager.VirtualDesktopInfo {
+        id: virtualDesktopInfo
+    }
+
+    TaskManager.ActivityInfo {
+        id: activityInfo
+    }
+
+    TaskManager.TasksModel {
+        id: tasksModel
+
+        // Same configuration as Plasma's Icons-only Task Manager in manual-sort mode.
+        groupMode: TaskManager.TasksModel.GroupApplications
+        groupInline: false
+        sortMode: TaskManager.TasksModel.SortManual
+        separateLaunchers: false
+        launchInPlace: true
+        hideActivatedLaunchers: true
+        taskReorderingEnabled: true
+
+        virtualDesktop: virtualDesktopInfo.currentDesktop
+        activity: activityInfo.currentActivity
+        filterByVirtualDesktop: DockSettings.currentDesktopOnly
+        filterByActivity: true
+        filterByScreen: false
+
+        onLauncherListChanged: {
+            if (JSON.stringify(launcherList) !== JSON.stringify(DockSettings.launchers)) {
+                DockSettings.launchers = launcherList;
+                DockSettings.save();
+            }
+        }
+
+        onRowsInserted: root.pulseLayoutAnimation()
+        onRowsRemoved: root.pulseLayoutAnimation()
+        onRowsMoved: root.pulseLayoutAnimation()
+
+        Component.onCompleted: launcherList = DockSettings.launchers
+    }
+
+    function modelIndex(row) {
+        return tasksModel.makeModelIndex(row);
+    }
+
+    // Click on an icon: launch, focus, cycle or minimise, macOS/Plasma style.
+    // Returns true if an app is being launched.
+    function activate(row) {
+        const idx = modelIndex(row);
+        const roles = TaskManager.AbstractTasksModel;
+
+        if (tasksModel.data(idx, roles.IsLauncher)) {
+            tasksModel.requestActivate(idx);
+            return true;
+        }
+        if (tasksModel.data(idx, roles.IsStartup)) {
+            return false;
+        }
+
+        if (!tasksModel.data(idx, roles.IsGroupParent)) {
+            if (tasksModel.data(idx, roles.IsActive) && DockSettings.minimizeOnClick) {
+                tasksModel.requestToggleMinimized(idx);
+            } else {
+                tasksModel.requestActivate(idx);
+            }
+            return false;
+        }
+
+        // A group of windows of the same app.
+        const children = [];
+        const childCount = tasksModel.rowCount(idx);
+        for (let c = 0; c < childCount; ++c) {
+            const child = tasksModel.makeModelIndex(row, c);
+            const last = tasksModel.data(child, roles.LastActivated);
+            children.push({
+                index: child,
+                active: tasksModel.data(child, roles.IsActive),
+                minimized: tasksModel.data(child, roles.IsMinimized),
+                last: last ? new Date(last).getTime() : 0
+            });
+        }
+        children.sort((a, b) => a.last - b.last); // oldest first
+
+        if (children.some(c => c.active)) {
+            // App already in front: cycle to its least recently used window.
+            tasksModel.requestActivate(children[0].index);
+            return false;
+        }
+
+        // Bring all of the app's visible windows forward, most recent on top.
+        const visible = children.filter(c => !c.minimized);
+        if (visible.length === 0) {
+            tasksModel.requestActivate(children[children.length - 1].index);
+        } else {
+            visible.forEach(c => tasksModel.requestActivate(c.index));
+        }
+        return false;
+    }
+
+    // ---- Dragging icons around and off the dock ------------------------------
+
+    property int dragRow: -1
+    property point dragScenePos
+    property var dragIcon
+    property bool dragWasPinned: false
+    property url dragUrl
+    readonly property bool dragActive: dragRow >= 0
+    // Dragged above the zoomed icons: releasing here removes the app from the dock.
+    readonly property bool dragOutside: dragActive && dragScenePos.y < baselineY - iconSize * maxZoom
+
+    function beginDrag(row, scenePos) {
+        const it = tasksRepeater.itemAt(row);
+        if (!it) {
+            return;
+        }
+        dragIcon = it.icon;
+        dragWasPinned = it.isPinned;
+        dragUrl = it.launcherUrl;
+        dragRow = row;
+        moveDrag(scenePos);
+    }
+
+    function moveDrag(scenePos) {
+        if (!dragActive) {
+            return;
+        }
+        dragScenePos = scenePos;
+        pointerX = scenePos.x - content.x;
+        if (dragOutside) {
+            return;
+        }
+        const slot = Magnifier.slotAt(dockLayout, pointerX);
+        if (slot < 0 || slots.list[slot].type !== "task") {
+            return;
+        }
+        let target = slots.list[slot].row;
+        // Pinned apps stay left of the separator.
+        if (dragWasPinned && separatorAfter >= 0) {
+            target = Math.min(target, separatorAfter);
+        }
+        if (target !== dragRow) {
+            tasksModel.move(dragRow, target);
+            dragRow = target;
+        }
+    }
+
+    function endDrag(scenePos) {
+        if (!dragActive) {
+            return;
+        }
+        dragScenePos = scenePos;
+        const row = dragRow;
+
+        if (dragOutside || trashHovered) {
+            // Dragged off the dock, or onto the Trash: unpin.
+            if (dragWasPinned) {
+                tasksModel.requestRemoveLauncher(dragUrl);
+                spawnPoof(scenePos, dragIcon);
+            }
+        } else {
+            // A running app dropped among the pinned ones becomes pinned.
+            const it = tasksRepeater.itemAt(row);
+            if (it && !it.isPinned && separatorAfter >= 0 && row < separatorAfter) {
+                tasksModel.requestAddLauncher(it.launcherUrl);
+            }
+            tasksModel.syncLaunchers();
+        }
+        dragRow = -1;
+    }
+
+    function cancelDrag() {
+        dragRow = -1;
+        tasksModel.syncLaunchers();
+    }
+
+    function spawnPoof(scenePos, icon) {
+        if (!animationsEnabled) {
+            return;
+        }
+        const size = iconSize * 1.2;
+        poofComponent.createObject(root.contentItem, {
+            x: scenePos.x - size / 2,
+            y: Math.max(0, scenePos.y - size / 2),
+            size: size,
+            iconSource: icon
+        });
+    }
+
+    Component {
+        id: poofComponent
+        Poof {}
+    }
+
+    // ---- Dropping apps and files onto the dock -------------------------------
+
+    function isApplicationUrl(url) {
+        const s = url.toString();
+        return s.endsWith(".desktop") || s.startsWith("applications:");
+    }
+
+    function launcherBaseName(url) {
+        return url.toString().replace(/^applications:/, "").split("/").pop();
+    }
+
+    function handleDrop(drop) {
+        if (!drop.hasUrls) {
+            return;
+        }
+        const urls = drop.urls;
+        const apps = urls.filter(isApplicationUrl);
+        const slot = Magnifier.slotAt(dockLayout, pointerX);
+        const s = slot >= 0 ? slots.list[slot] : null;
+
+        if (s && s.type === "trash") {
+            Trash.moveToTrash(urls);
+            drop.accept(Qt.MoveAction);
+            return;
+        }
+
+        if (apps.length > 0) {
+            // Pin dropped apps where they were dropped.
+            let target = s && s.type === "task" ? s.row
+                       : (separatorAfter >= 0 ? separatorAfter + 1 : tasksRepeater.count);
+            apps.forEach(u => tasksModel.requestAddLauncher(u));
+            Qt.callLater(() => {
+                for (const u of apps) {
+                    const name = launcherBaseName(u);
+                    for (let r = 0; r < tasksRepeater.count; ++r) {
+                        const it = tasksRepeater.itemAt(r);
+                        if (it && launcherBaseName(it.launcherUrl) === name) {
+                            if (r !== target) {
+                                tasksModel.move(r, Math.min(target, tasksRepeater.count - 1));
+                            }
+                            ++target;
+                            break;
+                        }
+                    }
+                }
+                tasksModel.syncLaunchers();
+            });
+            drop.accept(Qt.CopyAction);
+            return;
+        }
+
+        if (s && s.type === "task") {
+            // Files dropped on an app open with that app.
+            tasksModel.requestOpenUrls(modelIndex(s.row), urls);
+            drop.accept(Qt.CopyAction);
+        }
+    }
+
+    // ---- Visuals -----------------------------------------------------------
+
+    // Everything that slides away when the dock hides.
+    Item {
+        id: slider
+        width: root.width
+        height: root.height
+        y: root.hideOffset
+        onYChanged: root.scheduleEffectsUpdate()
+
+        // Plasma's own panel shadow, drawn from the active Plasma Style.
+        KSvg.FrameSvgItem {
+            id: shadow
+            imagePath: "widgets/panel-background"
+            prefix: "shadow"
+            anchors {
+                fill: background
+                topMargin: -shadow.margins.top
+                leftMargin: -shadow.margins.left
+                rightMargin: -shadow.margins.right
+                bottomMargin: -shadow.margins.bottom
+            }
+        }
+
+        KSvg.FrameSvgItem {
+            id: background
+            imagePath: "widgets/panel-background"
+
+            x: content.x + root.dockLayout.start - margins.left
+            width: (root.dockLayout.end - root.dockLayout.start) + margins.left + margins.right
+            height: margins.top + root.iconSize + root.indicatorSpace + margins.bottom
+            y: root.height - root.floatingGap - height
+        }
+
+        // Right-click on the dock's empty space.
+        MouseArea {
+            anchors.fill: background
+            acceptedButtons: Qt.RightButton
+            onClicked: DockMenus.showDockMenu(background)
+        }
+
+        // Origin of the rest layout, centred on the screen.
+        Item {
+            id: content
+            x: Math.round((root.width - root.dockLayout.restWidth) / 2)
+            y: 0
+            width: root.dockLayout.restWidth
+            height: root.height
+
+            Repeater {
+                id: tasksRepeater
+                model: tasksModel
+
+                onItemAdded: root.itemsRevision++
+                onItemRemoved: root.itemsRevision++
+
+                delegate: DockItem {
+                    dock: root
+                    tasks: tasksModel
+                    readonly property int slot: root.slots.taskSlot[index] ?? -1
+                    slotX: root.dockLayout.x[slot] ?? 0
+                    slotWidth: root.dockLayout.width[slot] ?? root.slotSize
+                    zoom: root.dockLayout.scale[slot] ?? 1
+                }
+            }
+
+            // Thin lines between pinned apps, other running apps and the Trash.
+            Repeater {
+                model: root.slots.separatorSlots
+                delegate: Rectangle {
+                    required property int modelData
+                    width: 1
+                    height: Math.round(root.iconSize * 0.75)
+                    x: Math.round((root.dockLayout.x[modelData] ?? 0) + (root.dockLayout.width[modelData] ?? 0) / 2)
+                    y: Math.round(root.baselineY - root.iconSize / 2 - height / 2)
+                    color: DockTheme.textColor
+                    opacity: 0.35
+                }
+            }
+
+            Loader {
+                id: trashLoader
+                active: DockSettings.showTrash
+                sourceComponent: TrashItem {
+                    dock: root
+                    slotX: root.dockLayout.x[root.slots.trashSlot] ?? 0
+                    slotWidth: root.dockLayout.width[root.slots.trashSlot] ?? root.slotSize
+                    zoom: root.dockLayout.scale[root.slots.trashSlot] ?? 1
+                }
+            }
+        }
+
+        HoverLabel {
+            id: hoverLabel
+
+            readonly property Item target: !root.dragActive ? root.hoveredItem : null
+            property string lastText
+
+            text: target ? target.title : lastText
+            onTextChanged: if (target) lastText = text
+
+            x: target ? Math.round(content.x + target.x + (target.width - width) / 2) : x
+            y: target ? Math.round(root.baselineY - root.iconSize * target.zoom - height - Kirigami.Units.smallSpacing) : y
+            opacity: target && root.zoomAmount > 0.6 && !target.pressed ? 1 : 0
+            visible: opacity > 0
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Kirigami.Units.shortDuration
+                }
+            }
+        }
+
+        // "Remove" hint above an icon dragged off the dock.
+        HoverLabel {
+            id: removeLabel
+            text: i18nc("@info:tooltip shown when dragging an app off the dock", "Remove")
+            x: Math.round(dragGhost.x + (dragGhost.width - width) / 2)
+            y: Math.max(0, Math.round(dragGhost.y - height - Kirigami.Units.smallSpacing))
+            opacity: root.dragOutside && root.dragWasPinned ? 1 : 0
+            visible: opacity > 0
+        }
+    }
+
+
+    // Pointer-sensitive area: the dock plus, while zoomed, the space the grown
+    // icons occupy, plus the gap down to the screen edge (so slamming the
+    // pointer into the edge still hits the dock).
+    Item {
+        id: hoverZone
+        x: background.x
+        width: background.width
+        // When hidden, only a thin strip at the screen edge reveals the dock.
+        y: root.dockHidden ? root.height - root.revealStrip
+           : root.hiResIcons ? root.baselineY - root.iconSize * root.maxZoom : background.y
+        height: root.height - y
+
+        HoverHandler {
+            id: hoverHandler
+            onPointChanged: {
+                if (hovered && !root.dragActive) {
+                    root.pointerX = point.scenePosition.x - content.x;
+                }
+            }
+        }
+
+        DropArea {
+            id: dropArea
+            anchors.fill: parent
+
+            onEntered: drag => {
+                drag.accept(Qt.CopyAction);
+                root.pointerX = drag.x + hoverZone.x - content.x;
+            }
+            onPositionChanged: drag => {
+                root.pointerX = drag.x + hoverZone.x - content.x;
+            }
+            onDropped: drop => root.handleDrop(drop)
+        }
+
+        // Holding a dragged file over a running app brings that app forward,
+        // so the file can be dropped into one of its windows.
+        Timer {
+            id: springLoadTimer
+            interval: 800
+            running: dropArea.containsDrag && root.hoveredIndex >= 0
+            onTriggered: {
+                const it = tasksRepeater.itemAt(root.hoveredIndex);
+                if (it && it.isRunning && !it.isActive) {
+                    tasksModel.requestActivate(root.modelIndex(root.hoveredIndex));
+                }
+            }
+        }
+        Connections {
+            target: root
+            function onHoveredIndexChanged() {
+                if (springLoadTimer.running) {
+                    springLoadTimer.restart();
+                }
+            }
+        }
+    }
+
+    // The icon following the pointer while it is dragged.
+    Kirigami.Icon {
+        id: dragGhost
+        property real size: root.dragOutside ? root.iconSize : root.iconSize * root.maxZoom
+        visible: root.dragActive
+        width: size
+        height: size
+        x: root.dragScenePos.x - width / 2
+        y: Math.max(0, root.dragScenePos.y - height / 2)
+        source: root.dragIcon ?? ""
+        roundToIconSize: false
+        opacity: root.dragOutside && !root.dragWasPinned ? 0.4 : 0.9
+
+        Behavior on size {
+            NumberAnimation {
+                duration: Kirigami.Units.shortDuration
+            }
+        }
+    }
+}

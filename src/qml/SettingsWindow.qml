@@ -1,0 +1,233 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+import QtQuick
+import QtQuick.Controls as QQC2
+import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
+import org.kde.kdock
+
+// Dock settings. Every change applies (and is saved) immediately.
+Kirigami.ApplicationWindow {
+    id: settingsWindow
+
+    title: i18nc("@title:window", "Dock Settings")
+    width: Kirigami.Units.gridUnit * 32
+    height: Kirigami.Units.gridUnit * 38
+    minimumWidth: Kirigami.Units.gridUnit * 26
+    minimumHeight: Kirigami.Units.gridUnit * 24
+
+    // A normal top-level window, not a child of the dock's layer surface.
+    transientParent: null
+
+    pageStack.globalToolBar.style: Kirigami.ApplicationHeaderStyle.None
+
+    function save() {
+        DockSettings.save();
+    }
+
+    pageStack.initialPage: Kirigami.ScrollablePage {
+        title: settingsWindow.title
+
+        Kirigami.FormLayout {
+            // ---- Size & magnification ----------------------------------------
+
+            Item {
+                Kirigami.FormData.isSection: true
+                Kirigami.FormData.label: i18nc("@title:group", "Size and Magnification")
+            }
+
+            RowLayout {
+                Kirigami.FormData.label: i18nc("@label:slider", "Icon size:")
+                QQC2.Slider {
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 12
+                    from: 24
+                    to: 128
+                    stepSize: 4
+                    value: DockSettings.iconSize
+                    onMoved: {
+                        DockSettings.iconSize = value;
+                        settingsWindow.save();
+                    }
+                }
+                QQC2.Label {
+                    text: i18nc("@label size in pixels", "%1 px", DockSettings.iconSize)
+                }
+            }
+
+            QQC2.CheckBox {
+                Kirigami.FormData.label: i18nc("@label:checkbox", "Magnification:")
+                text: i18nc("@option:check", "Enlarge icons under the pointer")
+                checked: DockSettings.magnification
+                onToggled: {
+                    DockSettings.magnification = checked;
+                    settingsWindow.save();
+                }
+            }
+
+            RowLayout {
+                Kirigami.FormData.label: i18nc("@label:slider", "Largest size:")
+                enabled: DockSettings.magnification
+                QQC2.Slider {
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 12
+                    from: 1.2
+                    to: 3.0
+                    stepSize: 0.1
+                    value: DockSettings.maxZoom
+                    onMoved: {
+                        DockSettings.maxZoom = value;
+                        settingsWindow.save();
+                    }
+                }
+                QQC2.Label {
+                    text: i18nc("@label zoom factor", "%1×", DockSettings.maxZoom.toFixed(1))
+                }
+            }
+
+            RowLayout {
+                Kirigami.FormData.label: i18nc("@label:slider", "Spread:")
+                enabled: DockSettings.magnification
+                QQC2.Slider {
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 12
+                    from: 1
+                    to: 6
+                    stepSize: 0.5
+                    value: DockSettings.zoomRange
+                    onMoved: {
+                        DockSettings.zoomRange = value;
+                        settingsWindow.save();
+                    }
+                }
+                QQC2.Label {
+                    text: i18nc("@label how many neighbouring icons grow", "%1 icons",
+                                Number(DockSettings.zoomRange).toLocaleString(Qt.locale(), "f", 1))
+                }
+            }
+
+            QQC2.SpinBox {
+                Kirigami.FormData.label: i18nc("@label:spinbox", "Distance from edge:")
+                from: 0
+                to: 64
+                value: DockSettings.floatingGap
+                textFromValue: (value, locale) => i18nc("@label size in pixels", "%1 px", value)
+                onValueModified: {
+                    DockSettings.floatingGap = value;
+                    settingsWindow.save();
+                }
+            }
+
+            // ---- Behaviour -------------------------------------------------
+
+            Item {
+                Kirigami.FormData.isSection: true
+                Kirigami.FormData.label: i18nc("@title:group", "Behavior")
+            }
+
+            QQC2.ComboBox {
+                Kirigami.FormData.label: i18nc("@label:listbox", "Visibility:")
+                // Same order as HideMode in kdocksettings.kcfg.
+                model: [
+                    i18nc("@item:inlistbox", "Always visible"),
+                    i18nc("@item:inlistbox", "Auto-hide"),
+                    i18nc("@item:inlistbox", "Dodge windows"),
+                    i18nc("@item:inlistbox", "Dodge the active window"),
+                ]
+                currentIndex: DockSettings.hideMode
+                onActivated: index => {
+                    DockSettings.hideMode = index;
+                    settingsWindow.save();
+                }
+            }
+
+            QQC2.CheckBox {
+                Kirigami.FormData.label: i18nc("@label:checkbox", "Clicking an app:")
+                text: i18nc("@option:check", "Minimizes it when it is already active")
+                checked: DockSettings.minimizeOnClick
+                onToggled: {
+                    DockSettings.minimizeOnClick = checked;
+                    settingsWindow.save();
+                }
+            }
+
+            QQC2.CheckBox {
+                Kirigami.FormData.label: i18nc("@label:checkbox", "Running apps:")
+                text: i18nc("@option:check", "Only show apps on the current desktop")
+                checked: DockSettings.currentDesktopOnly
+                onToggled: {
+                    DockSettings.currentDesktopOnly = checked;
+                    settingsWindow.save();
+                }
+            }
+
+            QQC2.CheckBox {
+                text: i18nc("@option:check", "Show Trash")
+                checked: DockSettings.showTrash
+                onToggled: {
+                    DockSettings.showTrash = checked;
+                    settingsWindow.save();
+                }
+            }
+
+            QQC2.CheckBox {
+                text: i18nc("@option:check", "Start KDock when I log in")
+                checked: DockApp.startAtLogin
+                onToggled: DockApp.startAtLogin = checked
+            }
+
+            // ---- Indicators ------------------------------------------------
+
+            Item {
+                Kirigami.FormData.isSection: true
+                Kirigami.FormData.label: i18nc("@title:group", "Indicators and Animation")
+            }
+
+            QQC2.CheckBox {
+                Kirigami.FormData.label: i18nc("@label:checkbox", "Show:")
+                text: i18nc("@option:check", "Dots under running apps")
+                checked: DockSettings.showIndicators
+                onToggled: {
+                    DockSettings.showIndicators = checked;
+                    settingsWindow.save();
+                }
+            }
+
+            QQC2.CheckBox {
+                Kirigami.FormData.label: i18nc("@label:checkbox", "Bounce:")
+                text: i18nc("@option:check", "While an app is opening")
+                checked: DockSettings.bounceOnLaunch
+                onToggled: {
+                    DockSettings.bounceOnLaunch = checked;
+                    settingsWindow.save();
+                }
+            }
+
+            QQC2.CheckBox {
+                text: i18nc("@option:check", "When an app needs attention")
+                checked: DockSettings.bounceOnAttention
+                onToggled: {
+                    DockSettings.bounceOnAttention = checked;
+                    settingsWindow.save();
+                }
+            }
+
+            QQC2.Label {
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 18
+                wrapMode: Text.Wrap
+                font: Kirigami.Theme.smallFont
+                opacity: 0.7
+                text: i18nc("@info", "Animation speed follows the setting in System Settings → General Behavior.")
+            }
+
+            Item {
+                Kirigami.FormData.isSection: true
+            }
+
+            QQC2.Button {
+                icon.name: "edit-reset"
+                text: i18nc("@action:button", "Reset to Defaults")
+                onClicked: DockApp.resetToDefaults()
+            }
+        }
+    }
+
+    onClosing: Qt.callLater(destroy)
+}

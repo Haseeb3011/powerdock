@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#pragma once
+
+#include <QObject>
+#include <QtQml/qqmlregistration.h>
+
+/// App-level things the dock and its settings window need: login start, defaults.
+class DockApp : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
+
+    /// Whether KDock starts when the user logs in (~/.config/autostart).
+    Q_PROPERTY(bool startAtLogin READ startAtLogin WRITE setStartAtLogin NOTIFY startAtLoginChanged)
+    Q_PROPERTY(QString version READ version CONSTANT)
+
+public:
+    explicit DockApp(QObject *parent = nullptr);
+
+    bool startAtLogin() const;
+    void setStartAtLogin(bool enable);
+
+    QString version() const;
+
+    /// Restore every dock setting except the pinned apps to its default.
+    Q_INVOKABLE void resetToDefaults();
+
+Q_SIGNALS:
+    void startAtLoginChanged();
+};

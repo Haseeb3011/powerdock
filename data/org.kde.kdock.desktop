@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=KDock
+GenericName=Dock
+Comment=A macOS-style dock for KDE Plasma
+Exec=kdock
+Icon=latte-dock
+Categories=Qt;KDE;Utility;
+Keywords=dock;panel;taskbar;launcher;
+StartupNotify=false
+X-KDE-StartupNotify=false

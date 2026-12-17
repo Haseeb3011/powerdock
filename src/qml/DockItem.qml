@@ -1,0 +1,339 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+import QtQuick
+import org.kde.kirigami as Kirigami
+import org.kde.taskmanager as TaskManager
+import org.kde.kdock
+
+// One app in the dock: icon, running indicator, bounce, click handling.
+Item {
+    id: item
+
+    required property int index
+    required property var model
+
+    required property var dock      // the Dock window
+    required property var tasks     // the TasksModel
+
+    property real slotX: 0
+    property real slotWidth: dock.slotSize
+    property real zoom: 1
+
+    readonly property string title: model.AppName || model.display || ""
+    readonly property bool isLauncher: model.IsLauncher === true
+    readonly property bool isRunning: model.IsWindow === true
+    readonly property bool isActive: model.IsActive === true
+    readonly property bool isStartup: model.IsStartup === true
+    // Badges published over the Unity LauncherEntry D-Bus API.
+    readonly property var badge: {
+        LauncherBadges.revision;
+        return LauncherBadges.entry(launcherUrl, model.AppId ?? "");
+    }
+    readonly property int badgeCount: badge.countVisible ? badge.count : 0
+    readonly property bool progressVisible: badge.progressVisible === true
+    readonly property real progress: badge.progress ?? 0
+
+    readonly property bool demandsAttention: model.IsDemandingAttention === true || badge.urgent === true
+    readonly property bool isPinned: model.IsLauncher === true || model.HasLauncher === true
+    readonly property url launcherUrl: model.LauncherUrlWithoutIcon ?? ""
+    readonly property var icon: model.decoration
+    readonly property alias pressed: mouseArea.pressed
+    readonly property bool dragged: dock.dragRow === index
+
+    // 0 -> 1 when the item first appears; the dock opens up a gap for it.
+    property real appear: dock.animationsEnabled ? 0 : 1
+    NumberAnimation on appear {
+        to: 1
+        duration: Kirigami.Units.longDuration
+        easing.type: Easing.OutCubic
+        running: item.dock.animationsEnabled
+    }
+
+    // Spans from the top of the (zoomed) icon down to the screen edge.
+    x: slotX
+    Behavior on x {
+        // Slide when items are added, removed or reordered (not while zooming).
+        enabled: item.dock.animateLayout
+        NumberAnimation {
+            duration: Kirigami.Units.longDuration
+            easing.type: Easing.OutCubic
+        }
+    }
+    width: slotWidth
+    y: dock.baselineY - dock.iconSize * zoom
+    height: dock.height - y
+
+    // ---- Bounce --------------------------------------------------------------
+
+    readonly property bool animationsEnabled: dock.animationsEnabled
+    property bool launching: false
+    property real bounce: 0 // 0..1, fraction of dock.bounceHeight
+
+    readonly property bool launchBounce: animationsEnabled && DockSettings.bounceOnLaunch && (launching || isStartup)
+
+
+    Timer {
+        // Give up bouncing if the app never shows a window.
+        id: launchTimeout
+        interval: 10000
+        onTriggered: item.launching = false
+    }
+
+    SequentialAnimation {
+        id: launchAnimation
+        running: item.launchBounce
+        loops: Animation.Infinite
+        alwaysRunToEnd: true
+
+        NumberAnimation {
+            target: item; property: "bounce"; to: 1
+            duration: Kirigami.Units.longDuration * 1.4; easing.type: Easing.OutQuad
+        }
+        NumberAnimation {
+            target: item; property: "bounce"; to: 0
+            duration: Kirigami.Units.longDuration * 1.4; easing.type: Easing.InQuad
+        }
+    }
+
+    SequentialAnimation {
+        id: attentionAnimation
+        loops: 3
+        alwaysRunToEnd: true
+
+        NumberAnimation {
+            target: item; property: "bounce"; to: 1
+            duration: Kirigami.Units.longDuration * 1.2; easing.type: Easing.OutQuad
+        }
+        NumberAnimation {
+            target: item; property: "bounce"; to: 0
+            duration: Kirigami.Units.longDuration * 1.2; easing.type: Easing.InQuad
+        }
+    }
+
+    function bounceForAttention() {
+        if (animationsEnabled && DockSettings.bounceOnAttention && !launchAnimation.running && !attentionAnimation.running) {
+            attentionAnimation.start();
+        }
+    }
+
+    onDemandsAttentionChanged: if (demandsAttention) bounceForAttention()
+
+    Timer {
+        // Keep nudging every few seconds until the app gets attention.
+        interval: 5000
+        repeat: true
+        running: item.demandsAttention
+        onTriggered: item.bounceForAttention()
+    }
+
+    // ---- Visuals -------------------------------------------------------------
+
+    Kirigami.Icon {
+        id: icon
+
+        // Rendered at the largest zoomed size while zooming, at rest size otherwise.
+        readonly property int renderSize: dock.hiResIcons ? Math.ceil(dock.iconSize * dock.maxZoom) : dock.iconSize
+
+        width: renderSize
+        height: renderSize
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: dock.iconSize * item.zoom - renderSize
+
+        source: item.model.decoration
+        roundToIconSize: false
+        animated: false
+        smooth: true
+
+        transformOrigin: Item.Bottom
+        scale: dock.iconSize * item.zoom * item.appear / renderSize
+        visible: !item.dragged
+        transform: Translate {
+            y: -item.bounce * dock.bounceHeight
+        }
+
+        opacity: mouseArea.pressed ? 0.7 : 1
+
+        // Unread count, top-right of the icon. Children of the icon, so they zoom with it.
+        Rectangle {
+            readonly property real size: Math.round(icon.renderSize * 0.36)
+
+            visible: item.badgeCount > 0
+            height: size
+            width: Math.max(size, badgeText.implicitWidth + size * 0.5)
+            radius: size / 2
+            anchors {
+                top: parent.top
+                right: parent.right
+                topMargin: -size * 0.15
+                rightMargin: -size * 0.15
+            }
+            color: DockTheme.negativeTextColor
+
+            Text {
+                id: badgeText
+                anchors.centerIn: parent
+                text: item.badgeCount > 99 ? "99+" : item.badgeCount
+                color: "white"
+                font.pixelSize: Math.round(parent.size * 0.62)
+                font.bold: true
+            }
+        }
+
+        // Progress, e.g. a download.
+        Rectangle {
+            visible: item.progressVisible
+            width: Math.round(icon.renderSize * 0.8)
+            height: Math.max(4, Math.round(icon.renderSize * 0.1))
+            radius: height / 2
+            anchors {
+                horizontalCenter: parent.horizontalCenter
+                bottom: parent.bottom
+                bottomMargin: Math.round(icon.renderSize * 0.04)
+            }
+            color: Qt.rgba(0, 0, 0, 0.55)
+            border.color: Qt.rgba(1, 1, 1, 0.5)
+            border.width: 1
+
+            Rectangle {
+                width: Math.max(height, parent.width * item.progress)
+                height: parent.height
+                radius: parent.radius
+                color: DockTheme.highlightColor
+            }
+        }
+    }
+
+    // Rest-size, rest-position stand-in for the icon. Plasma reads this item's
+    // geometry as the target of the Magic Lamp minimise animation.
+    Item {
+        id: minimizeTarget
+        width: dock.iconSize
+        height: dock.iconSize
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: dock.iconSize * item.zoom - dock.iconSize
+    }
+
+    Rectangle {
+        id: indicator
+        readonly property int size: Math.max(4, Math.round(dock.iconSize / 12))
+
+        visible: DockSettings.showIndicators && item.isRunning
+        width: size
+        height: size
+        radius: size / 2
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: dock.iconSize * item.zoom + (dock.indicatorSpace - size) / 2
+        color: item.isActive ? DockTheme.highlightColor : DockTheme.textColor
+        opacity: item.isActive ? 1 : 0.75
+    }
+
+    // ---- Input ---------------------------------------------------------------
+
+    MouseArea {
+        id: mouseArea
+        anchors.fill: parent
+        acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+        preventStealing: true
+
+        property point pressPos
+        property bool dragStarted: false
+
+        onPressed: mouse => {
+            pressPos = Qt.point(mouse.x, mouse.y);
+            dragStarted = false;
+        }
+
+        onPositionChanged: mouse => {
+            if (!(pressedButtons & Qt.LeftButton)) {
+                return;
+            }
+            const scenePos = mapToItem(null, mouse.x, mouse.y);
+            if (!dragStarted) {
+                const dx = mouse.x - pressPos.x;
+                const dy = mouse.y - pressPos.y;
+                if (Math.sqrt(dx * dx + dy * dy) < Qt.styleHints.startDragDistance) {
+                    return;
+                }
+                dragStarted = true;
+                item.dock.beginDrag(item.index, scenePos);
+            }
+            item.dock.moveDrag(scenePos);
+        }
+
+        onReleased: mouse => {
+            if (dragStarted) {
+                item.dock.endDrag(mapToItem(null, mouse.x, mouse.y));
+            }
+        }
+
+        onCanceled: {
+            if (dragStarted) {
+                item.dock.cancelDrag();
+            }
+            dragStarted = false;
+        }
+
+        onClicked: mouse => {
+            if (dragStarted) {
+                dragStarted = false;
+                return;
+            }
+            const idx = item.tasks.makeModelIndex(item.index);
+            if (mouse.button === Qt.RightButton) {
+                DockMenus.showTaskMenu(item.tasks, item.index, item);
+                return;
+            }
+            if (mouse.button === Qt.MiddleButton) {
+                item.tasks.requestNewInstance(idx);
+                item.startLaunching();
+                return;
+            }
+            if (item.dock.activate(item.index)) {
+                item.startLaunching();
+            }
+        }
+    }
+
+    // Bounce until the app's first window appears. (A new window of an app that
+    // is already running shows up as its own startup entry, which bounces itself.)
+    function startLaunching() {
+        if (!isRunning) {
+            launching = true;
+            launchTimeout.restart();
+        }
+    }
+
+    // ---- Magic Lamp target ---------------------------------------------------
+
+    function publishGeometry() {
+        if (!isRunning) {
+            return;
+        }
+        const pos = minimizeTarget.mapToGlobal(0, 0);
+        tasks.requestPublishDelegateGeometry(tasks.makeModelIndex(index),
+                                             Qt.rect(pos.x, pos.y, minimizeTarget.width, minimizeTarget.height),
+                                             minimizeTarget);
+    }
+
+    Timer {
+        id: publishTimer
+        interval: 250
+        onTriggered: {
+            // Only publish the resting, shown position: never mid-zoom or hidden.
+            if (item.dock.zoomAmount === 0 && item.dock.hideOffset === 0) {
+                item.publishGeometry();
+            } else {
+                restart();
+            }
+        }
+    }
+
+    onSlotXChanged: publishTimer.restart()
+    onIsRunningChanged: {
+        if (isRunning) {
+            launching = false;
+        }
+        publishTimer.restart();
+    }
+    Component.onCompleted: publishTimer.restart()
+}
