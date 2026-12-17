@@ -486,6 +486,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 - **Status:** Accepted, 2026-12-17. The user picked it from three popups and asked for the blur of the second one. Replaces the panel under the folder's row in ADR-046.
 - **Decision:** the popup grows from the folder's tile, with everything else on the card blurred and faded behind it. Up to 4 apps are 2 across, 5 to 9 are 3 across, more are 4 across and scroll after 3 rows. A click beside it, or Escape, closes it. An app dragged out of the popup closes it and can be dropped anywhere in the grid. The size rule was Claude's suggestion, to be confirmed by use.
+- **The name** is plain text; the field's frame shows only while it is being renamed (the user's feedback on the first build).
 
 ## ADR-051: The launcher is built from the Plasma Style's parts
 

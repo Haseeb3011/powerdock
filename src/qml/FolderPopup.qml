@@ -191,6 +191,13 @@ Item {
             onTextEdited: popup.owner.edited(FavoriteLayout.rename(popup.owner.entries, popup.folderIndex, text))
             onAccepted: popup.owner.nameFieldLeft()
             Keys.onEscapePressed: popup.owner.nameFieldLeft()
+
+            // Plain text until it is being renamed: only then the field's frame.
+            Binding {
+                target: nameField.background
+                property: "opacity"
+                value: nameField.activeFocus ? 1 : 0
+            }
         }
 
         Flickable {

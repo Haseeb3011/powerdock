@@ -188,3 +188,8 @@ A dated journal of the work. Newest sessions go at the bottom.
 - A mistake while working: a stray command started `run.sh` in the background, which would have replaced the installed dock with a development build. It was stopped before it got that far; the running dock was not touched.
 - Added `qml6-module-qtquick-effects` to the Debian check's package list (it was already installed there as a dependency).
 - **For review:** the feel of the animations on real hardware, and the folder size rule.
+
+## 2026-12-17: Folder name without a standing highlight
+
+- **Feedback:** the folder name should not be highlighted unless it is being renamed.
+- The name field's frame is now hidden until the field has the keyboard. Checked in the test session: plain before, framed after a click, plain again after Enter with the new name saved.
