@@ -20,7 +20,7 @@
 2. **Manual testing** by the user; fix what turns up.
 3. **Improve the app launcher** (basic version built): favourites, categories, recent apps, file and calculator search (KRunner), right-click to pin, and the design review.
 
-- **AUR:** publish the package (needs the user's account and SSH key).
+- **AUR:** blocked. New account registration was closed on 2026-12-17 (the user saw the notice). The recipe is ready; once an account can be made: add an SSH key, push `PKGBUILD` and `.SRCINFO`, then change the README to `paru -S powerdock`. Reopening is announced on the aur-general list and the Arch news feed.
 
 Done since v0.1: installed to `~/.local`; old task panel removed by the user.
 

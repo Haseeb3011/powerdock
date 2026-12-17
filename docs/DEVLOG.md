@@ -121,4 +121,4 @@ A dated journal of the work. Newest sessions go at the bottom.
 **Request:** Walk me through putting it on the AUR.
 
 - Added the maintainer line (no-reply address) and pinned the checksum of `v0.1.0`. The account, SSH key and push are the user's steps.
-
+- AUR registration turned out to be closed, so publishing there waits.
