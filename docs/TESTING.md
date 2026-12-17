@@ -17,6 +17,19 @@ ctest --test-dir build --output-on-failure
 
 Fresh clone, Release build (2026-12-17, after the publishing tidy-up): configured and built with no warnings, 4/4 tests passed.
 
+Package and install script (2026-12-17), in a scratch copy with a local `v0.1.0` tag; nothing was installed on the machine:
+
+| Check | Result |
+|---|---|
+| `makepkg` from the recipe (local source instead of GitHub) | Builds, 4/4 tests passed; contains `/usr/bin/kdock` and the desktop file |
+| `get.sh` piped into `bash`, fresh install with `--autostart`, temporary `HOME` | Installed `v0.1.0`, login entry written |
+| Run again after newer tags `v0.9.0` and `v0.10.0` | Installed `v0.10.0` |
+| `KDOCK_REF=main`; a version that doesn't exist | Installed `main`; clear error |
+| Missing package (stand-in `pacman`); unknown option | Prints the `sudo pacman` command and stops; clear error |
+| Script cut off halfway | Syntax error, nothing run |
+
+Not tried: installing the package with pacman, the real GitHub URL (the repository is private), and distributions other than Arch-based ones.
+
 There are no automated UI tests. No input-injection tool is available on the development machine.
 
 ## Verified on screen (screenshots, 2026-12-17)

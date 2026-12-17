@@ -117,6 +117,14 @@ Every change keeps the docs true ([ADR-023](DECISIONS.md#adr-023-document-every-
 - a change in how things work → [ARCHITECTURE.md](ARCHITECTURE.md);
 - a test result → [TESTING.md](TESTING.md).
 
-## 9. Git
+## 9. Releasing
+
+1. Set the version in `CMakeLists.txt` (`project(... VERSION x.y.z)`) and `pkgver` in `packaging/aur/PKGBUILD` (reset `pkgrel` to 1).
+2. Commit, then `git tag vx.y.z` and `git push origin main vx.y.z`. Both `get.sh` and the package recipe install the tag.
+3. For the AUR, copy `PKGBUILD` into the AUR repository, run `makepkg --printsrcinfo > .SRCINFO` there, commit both and push. This needs the owner's AUR account and SSH key.
+
+To test `get.sh` without touching the running dock, give it a temporary `HOME`, point `KDOCK_REPO` at a local clone, and put stand-ins for `pkill`, `kstart` and `kbuildsycoca6` first in `PATH`.
+
+## 10. Git
 
 The remote is `origin` → `github.com/Haseeb3011/kdock`. The main branch is `main`. Commits use the GitHub no-reply address, configured in this repository's local git config.

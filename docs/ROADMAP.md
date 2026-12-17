@@ -24,6 +24,8 @@
 
 - **Name:** decide whether to keep "KDock". Other projects use it, including two similar Plasma 6 docks ([thicking/kdockw](https://github.com/thicking/kdockw), [cesarconte/kdock](https://github.com/cesarconte/kdock)) ([ADR-033](DECISIONS.md#adr-033-preparing-to-publish)).
 
+- **Release:** once the name is settled and the repository is public: tag `v0.1.0`, try the one-line install from GitHub, and publish the package on the AUR (needs the user's account).
+
 Done since v0.1: installed to `~/.local`; old task panel removed by the user.
 
 ## Later (post-v1 ideas from the plan)
@@ -35,7 +37,7 @@ Done since v0.1: installed to `~/.local`; old task panel removed by the user.
 - Minimised windows as separate tiles
 - A System Settings module (KCM)
 - Notification-count badges ([ADR-025](DECISIONS.md#adr-025-no-notification-count-badges-for-now))
-- Packaging (AUR `PKGBUILD`), AppStream metadata, translations
+- AppStream metadata, translations, packages for other distributions
 - A GitHub Actions build
 
 ## Risks to watch

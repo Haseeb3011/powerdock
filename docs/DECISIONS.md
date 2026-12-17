@@ -39,6 +39,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [031](#adr-031-the-launcher-surface-uses-the-dock-window-type) | The launcher surface uses the `dock` window type | Accepted |
 | [032](#adr-032-a-generic-launcher-icon) | A generic launcher icon | Accepted |
 | [033](#adr-033-preparing-to-publish) | Preparing to publish | Accepted; name open |
+| [034](#adr-034-installing-and-updating) | Installing and updating | Accepted |
 
 ---
 
@@ -361,3 +362,15 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Done:** license headers on the build files and scripts; `CONTRIBUTING.md`; clone, uninstall and Super-key notes in the README; new screenshots. The history was checked: only the GitHub no-reply address, and no email address, username or home path.
 - **Name:** "KDock" is already used by other projects on GitHub, including the Plasma 6 docks `thicking/kdockw` and `cesarconte/kdock`. The AUR had no `kdock` package. A search for "swelldock" on the AUR and GitHub found nothing. Trademarks were not checked.
 - **Not done:** the repository stays private until the user says to publish it.
+
+## ADR-034: Installing and updating
+
+- **Status:** Accepted, 2026-12-17, the user's choice ("go ahead with both").
+- **Context:** The user asked for an update system and a one-line `curl` install, and whether that would be as native.
+- **Decision:**
+  - an Arch package recipe (`packaging/aur/PKGBUILD`), so the package manager handles updates and removal once it is on the AUR;
+  - `get.sh`, which downloads the newest `v*` tag (or `main` if there is none) into `~/.cache/kdock` and runs `install.sh`; running it again updates or rebuilds;
+  - no updater inside the dock.
+- **Why source builds:** KDock links Plasma's own libraries, so one prebuilt binary could break on another Plasma version. Flatpak and AppImage don't suit a dock that needs this much access to the desktop and its theme.
+- **Safety:** `get.sh` never runs `sudo` (it prints the command), refuses to run as root or alongside a packaged copy, and does all its work in a function called on the last line, so a cut-off download does nothing.
+- **Consequences:** Users need the build tools. The recipe uses a normal package rather than `-git`, because AUR helpers don't update `-git` packages by default; this means tagging releases.

@@ -77,3 +77,11 @@ A dated journal of the work. Newest sessions go at the bottom.
 - Retook both screenshots. Capturing the dock meant minimising the open windows with a temporary KWin script. **Its timed restore never ran** (cause not determined), so seven windows stayed minimised until a second script restored them. Windows that had been minimised beforehand were restored too.
 - The first settings capture found the user using that window, and the script closed it. It was retaken when the window was closed.
 - Checked that a fresh clone builds without warnings and passes its tests, and that the documentation links resolve.
+
+## 2026-12-17: Install script and package recipe
+
+**Request:** Add an update system and a one-line install (both approaches), and suggest more names.
+
+- Wrote `get.sh` and `packaging/aur/PKGBUILD` (ADR-034), and tested both from a scratch copy without installing anything on the machine (see TESTING).
+- No release is tagged yet: the name comes first.
+- Checked names by exact repository name on GitHub, and on the AUR and pacman repositories. Nothing found for SwellDock, CrestDock, RippleDock, TideDock, BerthDock, SurgeDock, PierDock and QuayDock. Slipway, LensDock, WaveDock and ArcDock are taken. Trademarks and websites were not checked.

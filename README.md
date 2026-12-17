@@ -68,20 +68,40 @@ While you try KDock, set your existing bottom task panel to auto-hide or remove 
 
 ## Install
 
+Every option builds KDock from source against your own Qt and Plasma, so it looks and behaves the same however you install it.
+
+**As a package (Arch, CachyOS).** Pacman then knows about it and can remove it cleanly.
+
 ```sh
-./install.sh --autostart    # install to ~/.local, start now and at every login
+git clone https://github.com/Haseeb3011/kdock.git
+cd kdock/packaging/aur
+makepkg -si
 ```
+
+Then open **KDock**, and tick **Start KDock when I log in** in its settings. To update, run `git pull` and `makepkg -si` again.
+
+**With one command.** This installs the newest release into `~/.local`. Run it again to update, or to rebuild after a Plasma upgrade. [Read the script](get.sh) first if you like; it never uses `sudo`.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Haseeb3011/kdock/main/get.sh | bash
+```
+
+To also start KDock at login, end the line with `| bash -s -- --autostart`.
+
+**From a clone.** `./install.sh --autostart` installs what you have checked out into `~/.local`.
+
+Use either the package or `~/.local`, not both: the copy in `~/.local` takes priority over the packaged one.
 
 **KDock takes the Super key** from Plasma's application launcher while it is set to. Untick **Open it with the Super key** in the settings to give it back.
 
 ## Uninstall
 
 1. In the settings, untick **Open it with the Super key** and **Start KDock when I log in**.
-2. Quit and delete it:
+2. Quit it with `pkill kdock`, then remove it the way you installed it:
 
 ```sh
-pkill kdock
-rm ~/.local/bin/kdock ~/.local/share/applications/org.kde.kdock.desktop
+sudo pacman -R kdock                  # package
+rm -rf ~/.local/bin/kdock ~/.local/share/applications/org.kde.kdock.desktop ~/.cache/kdock   # ~/.local
 ```
 
 Your settings stay in `~/.config/kdockrc` until you delete that file.

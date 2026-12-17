@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+pkgname=kdock
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A macOS-style dock for KDE Plasma 6 that follows your Plasma theme"
+arch=(x86_64)
+url="https://github.com/Haseeb3011/kdock"
+license=(GPL-2.0-or-later)
+depends=(
+  gcc-libs glibc libglvnd libx11
+  qt6-base qt6-declarative
+  kcompletion kconfig kcoreaddons kcrash kdbusaddons kglobalaccel ki18n kio
+  kirigami kitemmodels kjobwidgets kservice ksvg kwidgetsaddons kwindowsystem
+  kpipewire qqc2-desktop-style
+  layer-shell-qt libplasma plasma-workspace
+)
+makedepends=(cmake extra-cmake-modules git ninja)
+source=("$pkgname::git+$url.git#tag=v$pkgver")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S "$pkgname" -G Ninja \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DBUILD_TESTING=ON
+  cmake --build build
+}
+
+check() {
+  ctest --test-dir build --output-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}
