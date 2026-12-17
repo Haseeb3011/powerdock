@@ -155,3 +155,9 @@ A dated journal of the work. Newest sessions go at the bottom.
 **Request:** fix unpinned apps reordering on one dock only, without affecting the per-screen option.
 
 - Docks now share the whole order, only while every dock shows every app (BUG-037). Checked with the option off and on.
+
+## 2026-12-17: Folder renamed
+
+**Request:** rename the local folder to match.
+
+- `KDock` is now `PowerDock`, with a `KDock` link left so the open session keeps working. Build folders were recreated, as they recorded the old path.
