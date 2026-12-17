@@ -16,7 +16,7 @@
 
 ## Next
 
-1. **Window previews and multi-window indicator:** waiting for choices ([proposal](proposals/window-previews-and-indicators.md)).
+1. **Window previews:** first version built, off by default; waiting for the user's review ([proposal](proposals/window-previews-and-indicators.md)). The multi-window dots are done.
 2. **Manual testing** by the user; fix what turns up.
 3. **A way to open applications:** the old panel's launcher button went with it. Either a launcher item in KDock or the Application Launcher widget on another panel (not decided).
 

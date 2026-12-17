@@ -29,7 +29,8 @@ Every bug found while building KDock, including ones caught in review before the
 | [021](#bug-021-second-kdock-exits-silently-during-restarts) | Second `kdock` exits silently during restarts | Workaround |
 | [022](#bug-022-dock-settings-hard-to-reach) | Dock Settings hard to reach | Fixed |
 | [023](#bug-023-login-entry-broken-by-a-space-in-the-path) | Login entry broken by a space in the path | Fixed |
-| [024](#bug-024-no-sign-of-how-many-windows-an-app-has) | No sign of how many windows an app has | Open |
+| [024](#bug-024-no-sign-of-how-many-windows-an-app-has) | No sign of how many windows an app has | Fixed |
+| [025](#bug-025-build-error-incomplete-qdbuspendingcall) | Build error: incomplete `QDBusPendingCall` | Fixed |
 
 ---
 
@@ -222,5 +223,13 @@ Every bug found while building KDock, including ones caught in review before the
 - **Found:** 2026-12-17, reported by the user.
 - **Symptom:** An app with two windows looks the same as an app with one.
 - **Cause:** Only a single running dot was built. The plan's "optionally one dot per window" was left out, and the v1 summary didn't say so.
-- **Fix:** Pending the user's choice of style ([proposal](proposals/window-previews-and-indicators.md)).
-- **Status:** Open.
+- **Fix:** One dot per window, up to 3, from the model's `ChildCount` (the user's choice, [ADR-027](DECISIONS.md#adr-027-window-previews-and-multi-window-indicator)). Verified in a screenshot: two dots under VS Code with two windows.
+- **Status:** Fixed.
+
+## BUG-025: Build error: incomplete `QDBusPendingCall`
+
+- **Found:** 2026-12-17, first build of the preview code.
+- **Symptom:** `invalid use of incomplete type 'class QDBusPendingCall'` in `dockapp.cpp`.
+- **Cause:** `asyncCall()` returns a `QDBusPendingCall`, whose header wasn't included.
+- **Fix:** `#include <QDBusPendingCall>`.
+- **Status:** Fixed.

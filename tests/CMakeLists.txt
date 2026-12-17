@@ -10,3 +10,7 @@ add_test(NAME magnifier
     COMMAND ${QMLTESTRUNNER} -input ${CMAKE_CURRENT_SOURCE_DIR}/tst_magnifier.qml
             -import ${CMAKE_SOURCE_DIR}/src/qml)
 set_tests_properties(magnifier PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+add_test(NAME previewcontroller
+    COMMAND ${QMLTESTRUNNER} -input ${CMAKE_CURRENT_SOURCE_DIR}/tst_previewcontroller.qml)
+set_tests_properties(previewcontroller PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

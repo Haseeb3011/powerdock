@@ -48,6 +48,9 @@ class DockWindow : public QQuickWindow, public QQmlParserStatus
     /// Area of the window, in window coordinates, that accepts pointer input.
     Q_PROPERTY(QRect inputRect READ inputRect WRITE setInputRect NOTIFY inputRectChanged)
 
+    /// A second input area, for a popup above the dock (the window preview).
+    Q_PROPERTY(QRect popupRect READ popupRect WRITE setPopupRect NOTIFY popupRectChanged)
+
     /// Space reserved at the screen edge so maximised windows stop above the dock.
     Q_PROPERTY(int exclusiveZone READ exclusiveZone WRITE setExclusiveZone NOTIFY exclusiveZoneChanged)
 
@@ -64,6 +67,9 @@ public:
     QRect inputRect() const;
     void setInputRect(const QRect &rect);
 
+    QRect popupRect() const;
+    void setPopupRect(const QRect &rect);
+
     int exclusiveZone() const;
     void setExclusiveZone(int zone);
 
@@ -78,6 +84,7 @@ public:
 Q_SIGNALS:
     void blurItemsChanged();
     void inputRectChanged();
+    void popupRectChanged();
     void exclusiveZoneChanged();
     void screenGeometryChanged();
 
@@ -92,6 +99,7 @@ private:
     QList<QPointer<QQuickItem>> m_blurItems;
     QHash<QString, KSvg::FrameSvg *> m_frameSvgs;
     QRect m_inputRect;
+    QRect m_popupRect;
     int m_exclusiveZone = 0;
     bool m_effectsUpdatePending = false;
 };

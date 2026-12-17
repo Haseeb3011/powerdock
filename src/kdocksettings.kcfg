@@ -61,6 +61,20 @@
     </entry>
   </group>
 
+  <group name="Previews">
+    <entry name="ShowPreviews" type="Bool">
+      <label>Show live window thumbnails when the pointer rests on an app.</label>
+      <!-- Off until the owner has reviewed and approved the design (ADR-027). -->
+      <default>false</default>
+    </entry>
+    <entry name="PreviewDelay" type="Int">
+      <label>How long the pointer rests on an app before its windows are shown (ms).</label>
+      <default>400</default>
+      <min>0</min>
+      <max>2000</max>
+    </entry>
+  </group>
+
   <group name="Indicators">
     <entry name="ShowIndicators" type="Bool">
       <default>true</default>

@@ -14,6 +14,8 @@ qt_add_qml_module(kdock
         qml/Poof.qml
         qml/TrashItem.qml
         qml/SettingsWindow.qml
+        qml/PreviewController.qml
+        qml/WindowPreview.qml
         qml/Magnifier.js
     SOURCES
         dockwindow.cpp dockwindow.h

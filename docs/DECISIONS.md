@@ -32,7 +32,8 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [024](#adr-024-private-github-repository-and-no-reply-commit-email) | Private GitHub repository, no-reply commit email | Accepted |
 | [025](#adr-025-no-notification-count-badges-for-now) | No notification-count badges for now | Deferred |
 | [026](#adr-026-per-user-install-in-local) | Per-user install in `~/.local` | Accepted |
-| [027](#adr-027-window-previews-and-multi-window-indicator) | Window previews and multi-window indicator | Proposed |
+| [027](#adr-027-window-previews-and-multi-window-indicator) | Window previews and multi-window indicator | Indicator accepted; previews in review |
+| [028](#adr-028-visual-changes-are-reviewed-before-they-are-switched-on) | Visual changes are reviewed before they are switched on | Accepted |
 
 ---
 
@@ -290,4 +291,20 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-027: Window previews and multi-window indicator
 
-- **Status:** Proposed. Options and feasibility test: [proposals/window-previews-and-indicators.md](proposals/window-previews-and-indicators.md). The user asked for native previews and for the choices to be made together.
+- **Status:** Indicator **Accepted**; previews **in review** (2026-12-17).
+- **Options and feasibility test:** [proposals/window-previews-and-indicators.md](proposals/window-previews-and-indicators.md). The user asked for native previews and for the choices to be made together.
+- **Indicator:** one dot per window, at most 3; all in the accent colour for the active app.
+- **Previews (first version, `ShowPreviews` = false):**
+  - a card in the dock's own surface, using `widgets/tooltip`, `widgets/viewitem` and KWin window streams;
+  - opens after 400 ms (configurable), switches after 150 ms, closes 300 ms after the pointer leaves;
+  - click activates, ✕ or middle-click closes, hovering a thumbnail highlights the window;
+  - the timing is in `PreviewController.qml`, separate from the visuals, so it can be tested.
+- **Not added until approved:** turning previews on by default, and declaring `zkde_screencast_unstable_v1` in the desktop file. This machine doesn't enforce that permission; other systems need it.
+
+## ADR-028: Visual changes are reviewed before they are switched on
+
+- **Status:** Accepted, 2026-12-17
+- **Context:** The user wants to review visual changes as screenshots or Claude artifacts. Their reply "A works the best" was read as approving both the indicator and the previews; only the dots were approved, and they had not seen any preview yet.
+- **Decision:**
+  - A new visual feature is shown first, and stays off by default until approved.
+  - Each choice needs its own approval; when a reply could mean one or several, ask.

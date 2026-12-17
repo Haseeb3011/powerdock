@@ -75,6 +75,7 @@ Details and the manual checklist are in [TESTING.md](TESTING.md).
 | Wayland protocol traffic (blur, masks, layer-shell) | `WAYLAND_DEBUG=1 ./build/bin/kdock 2> wl.log` |
 | Screenshot without interaction | `spectacle -b -n -f -o shot.png` |
 | Fake badges | `scripts/test-badges.py` (see `--help`) |
+| Open a window preview without the mouse (previews must be on) | `kdock --preview code` (stays 12 s) |
 | Reset KDock's settings | quit KDock, then `rm ~/.config/kdockrc` (pins are re-imported) |
 
 **Important:** on a systemd session Qt logs to the journal, not the terminal. A dock that "silently" fails to start has almost always logged a QML error there ([BUG-006](BUGS.md#bug-006-dock-silently-fails-to-start-readonly-property-with-a-behavior)).

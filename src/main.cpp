@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QApplication>
+#include <QCommandLineParser>
 #include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
@@ -68,6 +69,15 @@ int main(int argc, char **argv)
     QApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral("latte-dock"), QIcon::fromTheme(QStringLiteral("user-desktop"))));
     QApplication::setDesktopFileName(QStringLiteral("org.kde.kdock"));
 
+    QCommandLineParser parser;
+    const QCommandLineOption previewOption(QStringLiteral("preview"),
+                                           i18n("Show the window preview of a running app (for testing and screenshots)."),
+                                           i18n("app name"));
+    parser.addOption(previewOption);
+    about.setupCommandLine(&parser);
+    parser.process(app);
+    about.processCommandLine(&parser);
+
     KCrash::initialize();
     KDBusService service(KDBusService::Unique);
 
@@ -96,10 +106,16 @@ int main(int argc, char **argv)
 
     engine.loadFromModule("org.kde.kdock", "Dock");
 
-    // Launching KDock again while it runs (e.g. from the app launcher) opens its settings.
-    QObject::connect(&service, &KDBusService::activateRequested, &engine, [&engine] {
+    // Launching KDock again while it runs (e.g. from the app launcher) opens its
+    // settings, or with --preview shows an app's windows.
+    QObject::connect(&service, &KDBusService::activateRequested, &engine, [&engine, &parser, &previewOption](const QStringList &arguments) {
         const auto roots = engine.rootObjects();
-        if (!roots.isEmpty()) {
+        if (roots.isEmpty()) {
+            return;
+        }
+        if (!arguments.isEmpty() && parser.parse(arguments) && parser.isSet(previewOption)) {
+            QMetaObject::invokeMethod(roots.first(), "showPreview", Q_ARG(QVariant, parser.value(previewOption)));
+        } else {
             QMetaObject::invokeMethod(roots.first(), "openSettings");
         }
     });

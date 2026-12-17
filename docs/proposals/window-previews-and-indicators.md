@@ -1,6 +1,8 @@
 # Proposal: window previews and multi-window indicator
 
-- **Status:** waiting for the owner's choices (2026-12-17). Nothing here is implemented yet.
+- **Status (2026-12-17):**
+  - **Indicator: A approved** (one dot per window, at most 3). Built and installed.
+  - **Previews: awaiting review.** A first version of option A is built but **off by default**; the owner has been sent screenshots. Option C is not built.
 - **Requested:** a native-looking preview of an app's open windows, and a mark that shows when an app has more than one window.
 
 ## 1. Where KDock is today

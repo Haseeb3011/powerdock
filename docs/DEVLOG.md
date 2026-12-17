@@ -49,3 +49,11 @@ A dated journal of the work. Newest sessions go at the bottom.
 - Tested live window thumbnails with a throwaway QML program: all streams drew, including minimised windows.
 - Logged the missing multi-window indicator (BUG-024), rendered the four styles, and wrote the proposal (ADR-027). Waiting for the user's choices.
 - Noted that the removed panel also held the Application Launcher.
+
+## 2026-12-17: Window dots, and a preview for review
+
+- The user chose "A". **I read this as approving both** the dot indicator and hover thumbnails, and built the two together.
+- While I was building, the user clarified: only the dots were approved, and they had not seen any thumbnails. Previews were switched off by default, the screen-capture permission was taken out of the desktop file, and screenshots were sent for review (ADR-028).
+- Installed the dock with one dot per window (BUG-024 fixed).
+- The preview code stays in the repository, disabled, with timing tests; `kdock --preview <app>` was added to take screenshots without a mouse.
+- User preference recorded: visual changes are reviewed as screenshots or Claude artifacts.

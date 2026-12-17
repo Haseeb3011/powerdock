@@ -119,6 +119,21 @@ void DockWindow::setInputRect(const QRect &rect)
     Q_EMIT inputRectChanged();
 }
 
+QRect DockWindow::popupRect() const
+{
+    return m_popupRect;
+}
+
+void DockWindow::setPopupRect(const QRect &rect)
+{
+    if (m_popupRect == rect) {
+        return;
+    }
+    m_popupRect = rect;
+    updateInputMask();
+    Q_EMIT popupRectChanged();
+}
+
 int DockWindow::exclusiveZone() const
 {
     return m_exclusiveZone;
@@ -234,10 +249,13 @@ void DockWindow::updateEffects()
 
 void DockWindow::updateInputMask()
 {
-    if (m_inputRect.isValid() && !m_inputRect.isEmpty()) {
-        setMask(QRegion(m_inputRect));
-    } else {
-        // Never leave the surface without a mask: an empty QRegion means "accept input everywhere".
-        setMask(QRegion(QRect(0, height() - 1, width(), 1)));
+    QRegion region;
+    if (!m_inputRect.isEmpty()) {
+        region += m_inputRect;
     }
+    if (!m_popupRect.isEmpty()) {
+        region += m_popupRect;
+    }
+    // Never leave the surface without a mask: an empty QRegion means "accept input everywhere".
+    setMask(region.isEmpty() ? QRegion(QRect(0, height() - 1, width(), 1)) : region);
 }

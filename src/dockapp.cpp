@@ -5,6 +5,9 @@
 #include "kdocksettings.h"
 
 #include <QCoreApplication>
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusPendingCall>
 #include <QDir>
 #include <QFile>
 #include <QStandardPaths>
@@ -74,6 +77,16 @@ void DockApp::setStartAtLogin(bool enable)
 QString DockApp::version() const
 {
     return QCoreApplication::applicationVersion();
+}
+
+void DockApp::highlightWindows(const QStringList &windowIds)
+{
+    QDBusMessage message = QDBusMessage::createMethodCall(u"org.kde.KWin"_s,
+                                                          u"/org/kde/KWin/HighlightWindow"_s,
+                                                          u"org.kde.KWin.HighlightWindow"_s,
+                                                          u"highlightWindows"_s);
+    message << windowIds;
+    QDBusConnection::sessionBus().asyncCall(message);
 }
 
 void DockApp::resetToDefaults()

@@ -173,6 +173,38 @@ Kirigami.ApplicationWindow {
                 onToggled: DockApp.startAtLogin = checked
             }
 
+            // ---- Window previews -------------------------------------------
+
+            Item {
+                Kirigami.FormData.isSection: true
+                Kirigami.FormData.label: i18nc("@title:group", "Window Previews")
+            }
+
+            QQC2.CheckBox {
+                Kirigami.FormData.label: i18nc("@label:checkbox", "Previews:")
+                text: i18nc("@option:check", "Show window thumbnails on hover")
+                checked: DockSettings.showPreviews
+                onToggled: {
+                    DockSettings.showPreviews = checked;
+                    settingsWindow.save();
+                }
+            }
+
+            QQC2.SpinBox {
+                Kirigami.FormData.label: i18nc("@label:spinbox", "Delay:")
+                enabled: DockSettings.showPreviews
+                from: 0
+                to: 2000
+                stepSize: 50
+                value: DockSettings.previewDelay
+                textFromValue: (value, locale) => i18nc("@label time in milliseconds", "%1 ms", value)
+                valueFromText: (text, locale) => parseInt(text) || 0
+                onValueModified: {
+                    DockSettings.previewDelay = value;
+                    settingsWindow.save();
+                }
+            }
+
             // ---- Indicators ------------------------------------------------
 
             Item {
@@ -182,7 +214,7 @@ Kirigami.ApplicationWindow {
 
             QQC2.CheckBox {
                 Kirigami.FormData.label: i18nc("@label:checkbox", "Show:")
-                text: i18nc("@option:check", "Dots under running apps")
+                text: i18nc("@option:check", "A dot under running apps for each window")
                 checked: DockSettings.showIndicators
                 onToggled: {
                     DockSettings.showIndicators = checked;

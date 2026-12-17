@@ -24,11 +24,18 @@ Editing the file by hand: quit KDock first, because it doesn't watch the file.
 | `MaxZoom` | double | 1.8 | 1.0–3.0 (UI: 1.2–3.0) | ✅ | Scale of the icon under the pointer |
 | `ZoomRange` | double | 2.5 | 1.0–6.0 | ✅ | How far zoom spreads, in icon slots |
 
+## [Previews]
+
+| Key | Type | Default | Range | UI | Meaning |
+|---|---|---|---|---|---|
+| `ShowPreviews` | bool | **false** (in review) | | ✅ | Live window thumbnails on hover |
+| `PreviewDelay` | int | 400 | 0–2000 ms | ✅ | How long to rest on an app before its windows show |
+
 ## [Indicators]
 
 | Key | Type | Default | UI | Meaning |
 |---|---|---|---|---|
-| `ShowIndicators` | bool | true | ✅ | Dots under running apps |
+| `ShowIndicators` | bool | true | ✅ | One dot per window under running apps (at most 3) |
 | `BounceOnLaunch` | bool | true | ✅ | Bounce while an app is opening |
 | `BounceOnAttention` | bool | true | ✅ | Bounce (and briefly reveal the dock) when an app wants attention |
 

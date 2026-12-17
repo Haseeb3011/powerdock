@@ -22,6 +22,9 @@ Item {
     readonly property string title: model.AppName || model.display || ""
     readonly property bool isLauncher: model.IsLauncher === true
     readonly property bool isRunning: model.IsWindow === true
+    readonly property string appId: model.AppId ?? ""
+    readonly property int windowCount: model.IsGroupParent === true ? (model.ChildCount ?? 0) : (isRunning ? 1 : 0)
+    readonly property bool canPreview: isRunning && windowCount > 0
     readonly property bool isActive: model.IsActive === true
     readonly property bool isStartup: model.IsStartup === true
     // Badges published over the Unity LauncherEntry D-Bus API.
@@ -213,18 +216,26 @@ Item {
         y: dock.iconSize * item.zoom - dock.iconSize
     }
 
-    Rectangle {
+    // One dot per window, at most three.
+    Row {
         id: indicator
         readonly property int size: Math.max(4, Math.round(dock.iconSize / 12))
 
         visible: DockSettings.showIndicators && item.isRunning
-        width: size
-        height: size
-        radius: size / 2
+        spacing: Math.max(2, Math.round(size * 0.6))
         anchors.horizontalCenter: parent.horizontalCenter
         y: dock.iconSize * item.zoom + (dock.indicatorSpace - size) / 2
-        color: item.isActive ? DockTheme.highlightColor : DockTheme.textColor
-        opacity: item.isActive ? 1 : 0.75
+
+        Repeater {
+            model: Math.min(Math.max(item.windowCount, 1), 3)
+            delegate: Rectangle {
+                width: indicator.size
+                height: indicator.size
+                radius: indicator.size / 2
+                color: item.isActive ? DockTheme.highlightColor : DockTheme.textColor
+                opacity: item.isActive ? 1 : 0.75
+            }
+        }
     }
 
     // ---- Input ---------------------------------------------------------------
@@ -239,6 +250,7 @@ Item {
         property bool dragStarted: false
 
         onPressed: mouse => {
+            item.dock.dismissPreview();
             pressPos = Qt.point(mouse.x, mouse.y);
             dragStarted = false;
         }

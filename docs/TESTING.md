@@ -11,6 +11,7 @@ ctest --test-dir build --output-on-failure
 | Test | Covers | Result (2026-12-17) |
 |---|---|---|
 | `magnifier` (`tests/tst_magnifier.qml`) | Zoom maths: peak and edge values, symmetry, rest layout, the point under the pointer staying put, the centre icon being largest, continuity as the pointer moves, easing, non-zoomable slots, empty dock | Pass |
+| `previewcontroller` (`tests/tst_previewcontroller.qml`) | Preview timing: opens only after the delay, passing over doesn't open, switching, crossing a neighbour, holding over the card, closing, dismiss after click, disabled, last window closed, pinning | Pass |
 | `appstreamtest` | Added automatically by KDE's CMake settings; KDock ships no AppStream file yet | Pass (nothing to check) |
 
 There are no automated UI tests. No input-injection tool is available on the development machine.
@@ -34,7 +35,17 @@ There are no automated UI tests. No input-injection tool is available on the dev
 | Settings open through the installed launcher entry | ✅ |
 | Live window thumbnails work (throwaway test, not part of KDock yet) | ✅ |
 
+| Two dots under an app with two windows (installed dock) | ✅ |
+| Preview card for two windows and for one window, live thumbnails (opened with `--preview`, dev build) | ✅ |
+
 ## Manual checklist (not yet verified)
+
+### Window previews (turn on in Dock Settings; awaiting review)
+- [ ] Card opens on hover and the pointer can travel up into it
+- [ ] Moving along the dock switches cards without flicker
+- [ ] Click switches window; ✕ and middle-click close it
+- [ ] Hovering a thumbnail highlights that window, and the highlight always clears
+- [ ] Many windows: thumbnails shrink, then scroll
 
 Mark each ✅ or ❌ with the date. File failures in [BUGS.md](BUGS.md).
 

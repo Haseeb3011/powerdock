@@ -24,6 +24,9 @@ public:
 
     QString version() const;
 
+    /// Ask KWin to fade every window except these; an empty list ends it.
+    Q_INVOKABLE void highlightWindows(const QStringList &windowIds);
+
     /// Restore every dock setting except the pinned apps to its default.
     Q_INVOKABLE void resetToDefaults();
 

@@ -22,6 +22,10 @@ DockWindow {
     readonly property int floatingGap: DockSettings.floatingGap
     readonly property int bounceHeight: Math.round(iconSize * 0.5)
     readonly property int labelSpace: hoverLabel.implicitHeight + Kirigami.Units.smallSpacing
+    // Room above zoomed icons for the label or the window preview card.
+    readonly property int popupSpace: DockSettings.showPreviews
+                                      ? Math.max(labelSpace, windowPreview.implicitHeight + Kirigami.Units.smallSpacing)
+                                      : labelSpace
     readonly property bool animationsEnabled: Kirigami.Units.longDuration > 0
     readonly property int revealStrip: 2
 
@@ -29,11 +33,15 @@ DockWindow {
     readonly property real baselineY: background.y + background.margins.top + iconSize
 
     height: Math.ceil(floatingGap + background.margins.bottom + indicatorSpace
-                      + iconSize * maxZoom + bounceHeight + labelSpace + Kirigami.Units.smallSpacing)
+                      + iconSize * maxZoom + bounceHeight + popupSpace + Kirigami.Units.smallSpacing)
 
     title: "KDock"
-    blurItems: [background, hoverLabel, removeLabel]
+    blurItems: [background, hoverLabel, removeLabel, windowPreview]
     inputRect: Qt.rect(hoverZone.x, hoverZone.y, hoverZone.width, hoverZone.height)
+    // The open preview card, plus the strip between it and the icons.
+    popupRect: previewControl.open ? Qt.rect(windowPreview.x, windowPreview.y, windowPreview.width,
+                                             previewBridge.y + previewBridge.height - windowPreview.y)
+                                   : Qt.rect(0, 0, 0, 0)
 
     // ---- Slots: the things laid out along the dock ---------------------------
 
@@ -89,7 +97,9 @@ DockWindow {
 
     // Pointer position along the dock in rest coordinates (0 = left edge of the first slot).
     property real pointerX: 0
-    readonly property bool pointerInside: hoverHandler.hovered || dropArea.containsDrag || (dragActive && !dragOutside)
+    readonly property bool previewHovered: windowPreview.hovered || bridgeHover.hovered
+    // While the pointer is on the preview card the icons stay as they were, zoomed.
+    readonly property bool pointerInside: hoverHandler.hovered || previewHovered || dropArea.containsDrag || (dragActive && !dragOutside)
     property real zoomAmount: pointerInside ? 1 : 0
     Behavior on zoomAmount {
         NumberAnimation {
@@ -142,7 +152,7 @@ DockWindow {
     property bool activeWindowOverlap: false
 
     readonly property bool wantsHidden: {
-        if (hoverHandler.hovered || dropArea.containsDrag || dragActive || visibilityLocks > 0 || attentionReveal) {
+        if (hoverHandler.hovered || previewControl.open || dropArea.containsDrag || dragActive || visibilityLocks > 0 || attentionReveal) {
             return false;
         }
         switch (DockSettings.hideMode) {
@@ -407,6 +417,50 @@ DockWindow {
     // Dragged above the zoomed icons: releasing here removes the app from the dock.
     readonly property bool dragOutside: dragActive && dragScenePos.y < baselineY - iconSize * maxZoom
 
+    // ---- Window previews -----------------------------------------------------
+
+    PreviewController {
+        id: previewControl
+        active: DockSettings.showPreviews && !root.dragActive && !DockMenus.open && !dropArea.containsDrag
+        target: root.hoveredItem && root.hoveredItem.canPreview === true ? root.hoveredItem : null
+        cardHovered: root.previewHovered
+        openDelay: DockSettings.previewDelay
+    }
+
+    function dismissPreview() {
+        previewControl.dismiss();
+    }
+
+    // `kdock --preview <name>`: open an app's card without the pointer.
+    function showPreview(name) {
+        if (!DockSettings.showPreviews) {
+            console.warn("Window previews are turned off in Dock Settings.");
+            return;
+        }
+        const wanted = name.toLowerCase();
+        for (let i = 0; i < tasksRepeater.count; ++i) {
+            const it = tasksRepeater.itemAt(i);
+            if (it && it.canPreview && (it.title + " " + it.appId).toLowerCase().includes(wanted)) {
+                previewControl.pin(it, 12000);
+                return;
+            }
+        }
+        console.warn("No running app matches", name);
+    }
+
+    // Centre of a task's icon in the resting (unzoomed) row, in content coordinates.
+    function restCentre(row) {
+        const slot = slots.taskSlot[row];
+        if (slot === undefined) {
+            return 0;
+        }
+        let x = 0;
+        for (let i = 0; i < slot; ++i) {
+            x += slots.list[i].width;
+        }
+        return x + slots.list[slot].width / 2;
+    }
+
     function beginDrag(row, scenePos) {
         const it = tasksRepeater.itemAt(row);
         if (!it) {
@@ -602,7 +656,12 @@ DockWindow {
                 model: tasksModel
 
                 onItemAdded: root.itemsRevision++
-                onItemRemoved: root.itemsRevision++
+                onItemRemoved: (index, item) => {
+                    if (item === previewControl.current) {
+                        previewControl.close();
+                    }
+                    root.itemsRevision++;
+                }
 
                 delegate: DockItem {
                     dock: root
@@ -643,7 +702,7 @@ DockWindow {
         HoverLabel {
             id: hoverLabel
 
-            readonly property Item target: !root.dragActive ? root.hoveredItem : null
+            readonly property Item target: !root.dragActive && root.hoveredItem !== previewControl.current ? root.hoveredItem : null
             property string lastText
 
             text: target ? target.title : lastText
@@ -659,6 +718,38 @@ DockWindow {
                     duration: Kirigami.Units.shortDuration
                 }
             }
+        }
+
+        // Lets the pointer travel from an icon up to the card.
+        Item {
+            id: previewBridge
+            visible: previewControl.open
+            x: windowPreview.x
+            y: windowPreview.y + windowPreview.height
+            width: windowPreview.width
+            height: Math.max(0, root.baselineY - root.iconSize * root.maxZoom - y)
+
+            HoverHandler {
+                id: bridgeHover
+            }
+        }
+
+        WindowPreview {
+            id: windowPreview
+            tasks: tasksModel
+            appItem: previewControl.current
+            maximumWidth: root.width - Kirigami.Units.largeSpacing * 2
+            // Centred on the icon's resting position, so it doesn't move with the zoom.
+            x: {
+                if (!appItem) {
+                    return 0;
+                }
+                const centre = content.x + root.restCentre(appItem.index);
+                return Math.round(Math.max(Kirigami.Units.largeSpacing,
+                                           Math.min(root.width - width - Kirigami.Units.largeSpacing, centre - width / 2)));
+            }
+            y: Math.round(root.baselineY - root.iconSize * root.maxZoom - Kirigami.Units.smallSpacing - height)
+            onWindowActivated: previewControl.dismiss()
         }
 
         // "Remove" hint above an icon dragged off the dock.

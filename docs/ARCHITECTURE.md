@@ -216,7 +216,7 @@ The result: one re-rasterisation per icon when the pointer enters, smooth GPU sc
 | Launch bounce | Loops while `launching` or `model.IsStartup`. Each half takes `longDuration × 1.4` (OutQuad up, InQuad down, like gravity). `alwaysRunToEnd` lets the last bounce land. `launching` is set when a click launches a not-running app, and cleared when the app gets a window or after 10 s. |
 | Attention bounce | 3 bounces (each half `longDuration × 1.2`) when `IsDemandingAttention` or badge `urgent` becomes true, repeated every 5 s while it lasts. Skipped while a launch bounce is running. |
 | Animations off | If Plasma's animation speed is "instant" (`longDuration == 0`), no bounces run. A zero-duration infinite loop would otherwise spin the CPU. |
-| Running dot | A circle `max(4, iconSize/12)` px wide, centred in `indicatorSpace`. Accent colour for the active app, text colour at 75% otherwise. |
+| Running dots | One circle per window, at most 3, each `max(4, iconSize/12)` px wide, centred in `indicatorSpace`. The count is `ChildCount` for a group, otherwise 1. Accent colour for the active app, text colour at 75% otherwise. |
 | Badge | A pill at the top right of the icon, in the Plasma Style's negative (red) text colour with white bold text; "99+" above 99. It is a child of the icon, so it zooms with it. |
 | Progress | A bar at the bottom of the icon: dark track with a light border, filled in the accent colour. |
 | Appear | `appear` animates 0→1 on creation; the slot width and icon scale multiply by it. |
@@ -350,3 +350,21 @@ A `Plasma::Theme` instance is created in `main()`, in `DockWindow` and in `DockT
 - **Opening it:** from the dock's right-click menu (`DockMenus.settingsRequested` → `Dock.openSettings()`), or by **starting `kdock` again**. `KDBusService(Unique)` forwards the second launch to the running instance as `activateRequested`, and `main.cpp` invokes `openSettings` on the QML root.
 - `DockApp.startAtLogin` writes or removes `~/.config/autostart/org.kde.kdock.desktop`, with `Exec=` set to the running binary's absolute path and `X-KDE-AutostartPhase=2`. `resetToDefaults()` restores every setting except the pinned apps.
 - `KCrash::initialize()` turns on KDE crash handling (DrKonqi).
+
+## 16. Window previews (off by default, in review)
+
+See [ADR-027](DECISIONS.md#adr-027-window-previews-and-multi-window-indicator).
+
+| Part | Role |
+|---|---|
+| `PreviewController.qml` | Which app's card is open, and when: open, switch and close delays; hold while the card is hovered; `dismiss()` after a click until the pointer leaves; `pin()` for `--preview` |
+| `WindowPreview.qml` | The card: app name, then a horizontal list with each window's title, close button and live thumbnail |
+| `Dock.qml` | Places the card above fully zoomed icons, centred on the icon's **resting** position so it doesn't drift with the zoom; adds a "bridge" hover area between icons and card |
+| `DockWindow.popupRect` | Second input rectangle (card plus bridge), merged with `inputRect` into the input mask |
+| `DockApp.highlightWindows` | Calls `org.kde.KWin.HighlightWindow.highlightWindows` over D-Bus |
+
+- **Streams:** `TaskManager.ScreencastingRequest { uuid }` gives a PipeWire node, drawn by `PipeWireSourceItem`. They exist only while the card is open. Until a frame arrives, the app icon is shown.
+- **Stable delegates:** the list model is just the window ids, reassigned only when the set changes, so title changes don't restart streams.
+- **Sizing:** thumbnails shrink to fit the screen down to a minimum width, then the list scrolls (mouse wheel included).
+- **Window height:** when previews are on, the surface reserves the card's height above the icons (transparent and click-through).
+- **While the card is open:** the dock won't hide, icons stay as zoomed as they were, and the name label is suppressed for that app. It closes on click, drag, menu, or when the app's last window goes.
