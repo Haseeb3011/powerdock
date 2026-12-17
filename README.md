@@ -6,7 +6,7 @@ PowerDock adds the dock behaviours Plasma's panels lack: parabolic zoom, bounce 
 
 ![PowerDock on the MacTahoe-Dark Plasma Style](docs/images/dock.png)
 
-> **Status:** v0.1, working prototype. Every v1 feature is implemented and the dock runs on Plasma 6.8 / Wayland. Much of the interactive behaviour (drag, drop, menus, hiding, bounce) has **not been verified yet**; see [docs/TESTING.md](docs/TESTING.md) for exactly what has and hasn't been checked.
+> **Status:** v0.2, working prototype. Every v1 feature is implemented and the dock runs on Plasma 6.8 / Wayland. Much of the interactive behaviour (drag, drop, menus, hiding, bounce) has **not been verified yet**; see [docs/TESTING.md](docs/TESTING.md) for exactly what has and hasn't been checked.
 
 ## Features
 
@@ -21,13 +21,13 @@ PowerDock adds the dock behaviours Plasma's panels lack: parabolic zoom, bounce 
 | **Smart clicks** | Click to launch or focus an app. Click the active app to minimise it. Click an app with several windows to bring them all forward, or to cycle through them if it's already in front. Middle-click opens a new window. |
 | **Badges** | Unread counts, progress bars and urgency from apps that publish them, such as Thunderbird, Telegram, Discord and Firefox downloads. |
 | **Right-click menus** | Native menus listing the app's windows, its own actions (for example "New Private Window"), New Window, Keep in Dock, and Close. |
-| **App launcher** *(next release for the new one)* | A button on the dock and the **Super** key open a compact panel (your KDE favorites, with pop-up folders, recent files, all apps) or a full-screen grid. Search apps, files and settings. Lock, Log Out, Restart and Shut Down. |
+| **App launcher** | A button on the dock and the **Super** key open a compact panel (your KDE favorites, with pop-up folders, recent files, all apps) or a full-screen grid laid out like Launchpad. Search apps, files and settings. Lock, Log Out, Restart and Shut Down. |
 | **Trash** | An empty or full icon, click to open, right-click to empty, drop files to delete them. |
 | **Visibility** | Always visible (maximised windows stop above the dock), auto-hide, dodge windows, or dodge the active window. Push the pointer against the bottom edge to reveal it. |
 | **Magic Lamp** | Minimised windows fly into their own icon. |
 | **Settings** | A settings window that applies changes live. Open it by right-clicking the dock or launching PowerDock again. |
-| **Several screens** *(next release)* | A dock on every screen, or only the ones you tick; the main screen always has one. Each dock shows all running apps, or only those on its screen. |
-| **On/off and button icon** *(next release)* | Turn PowerDock off from its settings and back on from the application menu. Choose the launcher button's icon. |
+| **Several screens** | A dock on every screen, or only the ones you tick; the main screen always has one. Each dock shows all running apps, or only those on its screen. |
+| **On/off and button icon** | Turn PowerDock off from its settings and back on from the application menu. Choose the launcher button's icon. |
 
 ![Settings window](docs/images/settings.png)
 

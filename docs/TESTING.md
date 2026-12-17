@@ -297,3 +297,11 @@ Same kind of session, at five screen sizes, `MacTahoe-Dark`.
 | Frames smaller than their corners, compact launcher open and dock | Only the name label before; none after |
 
 **Not tried:** the search list's width in a screenshot, the fixes on the development PC by eye.
+
+## Before v0.2.0 (2026-12-18)
+
+| Check | Result |
+|---|---|
+| Folder of 14: scrolls; arrows move and scroll it, pointer resting | Yes, after BUG-050 |
+| Favorites long enough to scroll: arrows | Yes |
+| Moving the mouse after using the arrows | Hover takes over |

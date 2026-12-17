@@ -224,3 +224,11 @@ A dated journal of the work. Newest sessions go at the bottom.
 
 - **Feedback:** a black line across the name label; heading lines overlapping the scroll bar. Also: perhaps no lines on the titles and letters at all, to be discussed first.
 - Fixed the two faults (BUG-048, BUG-049). Showed the headings with and without lines, from a change made only in the test copy. The user chose to keep the lines, as fixed (ADR-054).
+
+## 2026-12-18: v0.2.0
+
+**Request:** release it.
+
+- Checked the one thing not retried since the popup became a window, a scrolling folder, and found BUG-050; fixed.
+- Release as in DEVELOPMENT.md: tests here and on the older KDE, the package built from the release commit, `get.sh` tried in a temporary home, tag, checksum, GitHub release.
+- Two or more real monitors are still untested as far as recorded; the release notes say so.
