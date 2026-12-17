@@ -499,4 +499,6 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Status:** Accepted, 2026-12-17, the user's requirement: "don't do anything that doesn't match with the inbuilt theming system (not talking about the current theme)".
 - **Decision:** surfaces, blur, contrast and controls come from what Plasma's theming provides to any theme; nothing that imitates or overrides it. The first folder popup blurred and faded the panel with an effect of PowerDock's own, which a theme could not influence: removed. Qt Quick Effects is no longer used.
 - **Cost:** how much shows through a popup is now up to the style and KWin's blur setting; with `MacTahoe-Dark` it is faint.
-- **Still PowerDock's own drawing, not yet changed:** the full-screen launcher's tinted background, its page dots, and the headings in "All apps" and search results.
+- **Then replaced too** (the user's choice, same day): the full-screen launcher's tinted background is the style's `dialogs/background` without borders, its page dots are `PlasmaComponents.PageIndicator`, and the letter and category headings in "All apps" and search results are `PlasmaExtras.ListSectionHeader`. How opaque the full screen is now comes from the style; with `MacTahoe-Dark` it is nearly opaque.
+- **Left as is:** the faint blur, which the user will tune through themes.
+- **Still PowerDock's own drawing:** the "Favorites", "All apps" and "Recent" titles (a bold label) and the line that marks where a dragged favorite will drop.

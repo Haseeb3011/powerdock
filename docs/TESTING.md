@@ -255,3 +255,18 @@ Same kind of session. KWin there renders with OpenGL and has the blur effect loa
 A test-script trap: the command hook ignores a command identical to the last one, so repeated queries returned old answers until each was made unique.
 
 **Not tried:** this on real hardware (KWin may add its own popup fade), a scrolling folder since the change, the Debian 13 check (run it before the next release).
+
+## Full screen, page dots and headings from Plasma (2026-12-17)
+
+Same kind of session, after replacing the three parts of ADR-052.
+
+| Check | Result |
+|---|---|
+| Full screen over an open window, `MacTahoe-Dark` | Style's surface, window behind blurred, nearly opaque |
+| Full screen, Breeze light | Surface, dots and field follow |
+| Click the third page dot, then type | Page changes; typing still goes to search |
+| Headings in full-screen search, compact All apps and its search | Style's section header |
+| Click a heading, then type | Typing still searches |
+| After the BUG-046 fix: click the third dot, then move on with the arrow keys | Page 3, then page 4; the dots follow both |
+
+**Not tried:** this on real hardware beyond opening and closing, the Debian 13 check (run it before the next release).

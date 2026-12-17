@@ -2,6 +2,8 @@
 
 import QtQuick
 import org.kde.kirigami as Kirigami
+import org.kde.ksvg as KSvg
+import org.kde.plasma.components as PlasmaComponents
 import io.github.haseeb3011.powerdock
 
 // Every app in a grid over the whole screen, a page at a time, with the dock
@@ -11,7 +13,8 @@ Item {
 
     required property var launcher
 
-    readonly property var blurItems: [backdrop]
+    // The whole screen.
+    readonly property var blurItems: [view]
     readonly property bool searching: search.text !== ""
 
     readonly property var apps: AppLauncher.apps
@@ -21,10 +24,11 @@ Item {
     readonly property real gridSpace: height - gridTop - launcher.bottomOffset - Kirigami.Units.gridUnit * 3
     readonly property int columns: Math.max(1, Math.min(7, Math.floor(width * 0.85 / cellWidth)))
     readonly property int rows: Math.max(1, Math.min(4, Math.floor(gridSpace / cellHeight)))
-    readonly property int perPage: columns * rows
+    // Zero until the view has a size: one app to a page is not a layout.
+    readonly property int perPage: width > 0 && gridSpace > 0 ? columns * rows : 0
     readonly property var pageList: {
         const list = [];
-        for (let i = 0; i < apps.length; i += perPage) {
+        for (let i = 0; perPage > 0 && i < apps.length; i += perPage) {
             list.push(apps.slice(i, i + perPage));
         }
         return list;
@@ -58,10 +62,12 @@ Item {
         pages.currentIndex = Math.max(0, Math.min(pages.count - 1, pages.currentIndex + by));
     }
 
-    Rectangle {
-        id: backdrop
+    // The Plasma Style's popup surface, over the whole screen: the style says
+    // how much shows through.
+    KSvg.FrameSvgItem {
         anchors.fill: parent
-        color: Qt.alpha(DockTheme.backgroundColor, 0.82)
+        imagePath: "dialogs/background"
+        enabledBorders: KSvg.FrameSvg.NoBorder
         opacity: view.launcher.shown
     }
 
@@ -224,33 +230,15 @@ Item {
             }
         }
 
-        Row {
+        PlasmaComponents.PageIndicator {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: pages.bottom
             anchors.topMargin: Kirigami.Units.largeSpacing
             visible: !view.searching && pages.count > 1
-            spacing: Kirigami.Units.smallSpacing
-
-            Repeater {
-                model: pages.count
-                delegate: Item {
-                    required property int index
-                    width: Kirigami.Units.gridUnit
-                    height: width
-
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: Math.round(Kirigami.Units.gridUnit / 2.4)
-                        height: width
-                        radius: width / 2
-                        color: parent.index === pages.currentIndex ? DockTheme.highlightColor : Qt.alpha(DockTheme.textColor, 0.35)
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: pages.currentIndex = parent.index
-                    }
-                }
-            }
+            interactive: true
+            count: pages.count
+            currentIndex: pages.currentIndex
+            onCurrentIndexChanged: pages.currentIndex = currentIndex
         }
     }
 }

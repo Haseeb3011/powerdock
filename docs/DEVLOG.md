@@ -199,3 +199,12 @@ A dated journal of the work. Newest sessions go at the bottom.
 - **Feedback:** the popup should have its own blur, not blur the whole panel; show both side by side; nothing that doesn't fit Plasma's theming system.
 - Made the popup a window of its own, blurred by KWin (ADR-050, ADR-052). Removed the panel blur and the Qt Quick Effects line from the Debian check. Showed the two versions side by side.
 - **For review:** the new blur; whether to replace the three remaining home-made bits listed in ADR-052.
+
+## 2026-12-17: The last three home-made parts
+
+- **Choice:** replace the three listed in ADR-052 with Plasma's; leave the faint blur, to be tuned through themes.
+- Full-screen background, page dots and section headings now come from the Plasma Style and its components. Build and tests passed; checked in the test session (TESTING.md).
+- The journal showed Plasma's page dots logging a warning per dot, and the full screen briefly making a page per app: fixed the second (BUG-046).
+- While retesting, a test click landed on the compact panel and opened a sample file inside the test session; that app was closed and the check repeated.
+- Noticed that the list in ADR-052 had missed the "Favorites", "All apps" and "Recent" titles and the drag drop line. Recorded there, not changed.
+

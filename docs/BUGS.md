@@ -391,6 +391,14 @@ Every bug found while building KDock, including ones caught in review before the
 - **Fix:** the popup is wider by the scroll bar's width when it scrolls.
 - **Status:** Fixed before release; verified.
 
+## BUG-046: Over a hundred log warnings on opening the full screen
+
+- **Found:** 2026-12-17, reading the journal after installing the Plasma page dots.
+- **Symptom:** `QQmlContext: Cannot set property on internal context.`, 113 times in the test session and 130 on the development PC. Nothing visibly wrong.
+- **Cause:** two things. Plasma's `PageIndicator` logs that line once for each dot it creates (it is compiled with bound components, and Qt's template writes into the delegate's context). And before the view had its size, the full screen made one page, so one dot, for every app; the old hand-drawn dots did this silently.
+- **Fix:** no pages until the view has a size.
+- **Status:** Fixed in the test session: 5 lines, one per dot. Those 5 come from Plasma's component and stay.
+
 ## Known limitation: a dark Plasma Style with light application colours
 
 - A style that ships no colour file (MacTahoe-Dark is one) takes its text colour from the application colour scheme. With a light scheme the dock's button and the launcher's text are dark on its dark background. This is the style and scheme combination, so PowerDock does not override it. Not compared with Plasma's own panel.
