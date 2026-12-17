@@ -19,7 +19,9 @@ DockWindow::DockWindow(QWindow *parent)
     layer->setExclusiveEdge(LayerShellQt::Window::AnchorBottom);
     layer->setExclusiveZone(m_exclusiveZone);
     layer->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
+#ifdef HAVE_LAYERSHELL_ACTIVATE_ON_SHOW
     layer->setActivateOnShow(false);
+#endif
 
     connect(this, &QWindow::screenChanged, this, [this](QScreen *newScreen) {
         if (newScreen) {

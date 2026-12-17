@@ -3,6 +3,7 @@
 #include "dockapp.h"
 
 #include "powerdocksettings.h"
+#include "savenow.h"
 
 #include <QCoreApplication>
 #include <QDBusConnection>
@@ -67,7 +68,7 @@ void DockApp::setStartAtLogin(bool enable)
         group.writeEntry("X-KDE-AutostartPhase", 2);
         group.writeEntry("OnlyShowIn", u"KDE;"_s);
         group.deleteEntry("Hidden");
-        file.syncNow();
+        saveNow(file);
     } else {
         removeAutostart();
     }

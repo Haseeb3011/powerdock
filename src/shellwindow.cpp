@@ -19,7 +19,9 @@ ShellWindow::ShellWindow(QWindow *parent)
 
     // Must be configured before the platform window is created (i.e. before show()).
     m_layerWindow = LayerShellQt::Window::get(this);
-    m_layerWindow->setWantsToBeOnActiveScreen(false);
+#ifdef HAVE_LAYERSHELL_WANTS_ACTIVE_SCREEN
+    m_layerWindow->setWantsToBeOnActiveScreen(false); // older LayerShellQt's default
+#endif
 
     connect(m_theme.get(), &Plasma::Theme::themeChanged, this, &ShellWindow::scheduleEffectsUpdate);
     connect(

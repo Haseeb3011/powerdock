@@ -33,6 +33,35 @@ find_package(LibTaskManager REQUIRED)
 qt_policy(SET QTP0001 NEW)
 qt_policy(SET QTP0004 NEW)
 
+# Older Plasma releases lack a few calls. Probe for each instead of guessing the
+# version that added it; the code falls back where one is missing (BUG-031).
+include(CheckCXXSourceCompiles)
+set(CMAKE_REQUIRED_LIBRARIES LayerShellQt::Interface)
+check_cxx_source_compiles("
+#include <LayerShellQt/Window>
+void probe(LayerShellQt::Window *w) { w->setActivateOnShow(false); }
+int main() { return 0; }" HAVE_LAYERSHELL_ACTIVATE_ON_SHOW)
+check_cxx_source_compiles("
+#include <LayerShellQt/Window>
+void probe(LayerShellQt::Window *w) { w->setWantsToBeOnActiveScreen(false); }
+int main() { return 0; }" HAVE_LAYERSHELL_WANTS_ACTIVE_SCREEN)
+set(CMAKE_REQUIRED_LIBRARIES Plasma::Plasma)
+check_cxx_source_compiles("
+#include <Plasma/Theme>
+int main() { return static_cast<int>(Plasma::Theme::NegativeBackgroundColor) ? 0 : 1; }" HAVE_PLASMA_NEGATIVE_BACKGROUND)
+check_cxx_source_compiles("
+#include <Plasma/Theme>
+void probe(Plasma::Theme &t) { t.color(Plasma::Theme::TextColor, Kirigami::Platform::PlatformTheme::ColorSet::Tooltip); }
+int main() { return 0; }" HAVE_PLASMA_COLOR_SET)
+unset(CMAKE_REQUIRED_LIBRARIES)
+foreach(feature
+        HAVE_LAYERSHELL_ACTIVATE_ON_SHOW HAVE_LAYERSHELL_WANTS_ACTIVE_SCREEN
+        HAVE_PLASMA_NEGATIVE_BACKGROUND HAVE_PLASMA_COLOR_SET)
+    if(${feature})
+        add_compile_definitions(${feature})
+    endif()
+endforeach()
+
 add_subdirectory(src)
 
 if(BUILD_TESTING)

@@ -45,6 +45,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [035](#adr-035-the-name-powerdock-and-the-app-id) | The name PowerDock, and the app ID | Accepted |
 | [036](#adr-036-an-uninstaller) | An uninstaller | Accepted |
 | [037](#adr-037-release-v010-publicly) | Release v0.1.0 publicly | Accepted |
+| [038](#adr-038-support-older-plasma-and-check-it-in-a-container) | Support older Plasma, and check it in a container | Accepted |
 
 ---
 
@@ -402,3 +403,9 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Known at release:** much of the interactive behaviour has not been verified by hand (see TESTING), and only CachyOS has been tried. The README says so.
 - **Not included:** the AUR package, which needs the user's account.
 
+## ADR-038: Support older Plasma, and check it in a container
+
+- **Status:** Accepted, 2026-12-17.
+- **Context:** the first release was only built on the development machine and broke elsewhere (BUG-031, BUG-032).
+- **Decision:** keep older Plasma working, with Debian 13 (KDE Frameworks 6.13, Plasma 6.3, Qt 6.8) as the oldest system checked. Missing calls are detected when configuring rather than by version number. `scripts/test-old-kde.sh` builds, tests and starts the dock there, and is run before every release.
+- **Limits:** the container has no screen, so it catches build and QML loading errors, not behaviour. CI would be better; pushing workflow files needs a GitHub permission the current sign-in lacks.

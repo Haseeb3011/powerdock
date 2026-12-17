@@ -6,6 +6,14 @@ target_sources(powerdock PRIVATE
     main.cpp
 )
 
+# Put the QML files at the module's root in the resources. Left in qml/, they are
+# seen as a second copy of the module and Qt 6.8 refuses to load them (BUG-032).
+file(GLOB qml_sources RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} qml/*.qml qml/*.js)
+foreach(source IN LISTS qml_sources)
+    get_filename_component(name ${source} NAME)
+    set_source_files_properties(${source} PROPERTIES QT_RESOURCE_ALIAS ${name})
+endforeach()
+
 qt_add_qml_module(powerdock
     URI io.github.haseeb3011.powerdock
     VERSION 1.0

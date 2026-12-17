@@ -16,5 +16,7 @@ LauncherWindow::LauncherWindow(QWindow *parent)
     // -1: cover the whole screen, ignoring space reserved by panels.
     layer->setExclusiveZone(-1);
     layer->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityExclusive);
+#ifdef HAVE_LAYERSHELL_ACTIVATE_ON_SHOW
     layer->setActivateOnShow(true);
+#endif
 }

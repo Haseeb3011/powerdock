@@ -45,7 +45,7 @@ On Arch or CachyOS, a Plasma desktop only needs the build tools:
 sudo pacman -S --needed base-devel cmake extra-cmake-modules ninja
 ```
 
-PowerDock has only been built and run on CachyOS. Package names on other distributions will differ.
+PowerDock is developed on CachyOS with Plasma 6.8. It also builds, and starts without errors, on Debian 13 (Plasma 6.3, KDE Frameworks 6.13), though it hasn't been used on a desktop there. Package names on other distributions will differ.
 
 ## Build and run
 

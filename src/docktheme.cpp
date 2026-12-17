@@ -4,7 +4,12 @@
 
 #include <Plasma/Theme>
 
-using ColorSet = Kirigami::Platform::PlatformTheme::ColorSet;
+// Newer Plasma picks a colour family with Kirigami's ColorSet; older with its own ColorGroup.
+#ifdef HAVE_PLASMA_COLOR_SET
+static constexpr auto tooltipColors = Kirigami::Platform::PlatformTheme::ColorSet::Tooltip;
+#else
+static constexpr auto tooltipColors = Plasma::Theme::ToolTipColorGroup;
+#endif
 
 DockTheme::DockTheme(QObject *parent)
     : QObject(parent)
@@ -37,7 +42,12 @@ QColor DockTheme::highlightedTextColor() const
 
 QColor DockTheme::negativeBackgroundColor() const
 {
+#ifdef HAVE_PLASMA_NEGATIVE_BACKGROUND
     return m_theme->color(Plasma::Theme::NegativeBackgroundColor);
+#else
+    // Older Plasma has no such role. Its negative text colour is the same red.
+    return m_theme->color(Plasma::Theme::NegativeTextColor);
+#endif
 }
 
 QColor DockTheme::negativeTextColor() const
@@ -47,10 +57,10 @@ QColor DockTheme::negativeTextColor() const
 
 QColor DockTheme::tooltipTextColor() const
 {
-    return m_theme->color(Plasma::Theme::TextColor, ColorSet::Tooltip);
+    return m_theme->color(Plasma::Theme::TextColor, tooltipColors);
 }
 
 QColor DockTheme::tooltipBackgroundColor() const
 {
-    return m_theme->color(Plasma::Theme::BackgroundColor, ColorSet::Tooltip);
+    return m_theme->color(Plasma::Theme::BackgroundColor, tooltipColors);
 }

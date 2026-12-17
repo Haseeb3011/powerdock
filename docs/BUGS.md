@@ -38,6 +38,8 @@ Every bug found while building KDock, including ones caught in review before the
 | [028](#bug-028-launcher-button-showed-an-apple-logo) | Launcher button showed an Apple logo | Fixed |
 | [029](#bug-029-the-app-identified-itself-as-a-kde-project) | The app identified itself as a KDE project | Fixed |
 | [030](#bug-030-removing-powerdock-could-leave-the-super-key-dead) | Removing PowerDock could leave the Super key dead | Fixed |
+| [031](#bug-031-v010-does-not-build-on-kde-frameworks-older-than-633) | v0.1.0 does not build on KDE Frameworks older than 6.33 | Fixed, unreleased |
+| [032](#bug-032-the-dock-exits-at-once-on-qt-68) | The dock exits at once on Qt 6.8 | Fixed, unreleased |
 
 ---
 
@@ -277,3 +279,18 @@ Every bug found while building KDock, including ones caught in review before the
 - **Fix:** `powerdock --cleanup` and `uninstall.sh` (ADR-036).
 - **Status:** Fixed; checked against a stand-in shortcut service, not the real one.
 
+## BUG-031: v0.1.0 does not build on KDE Frameworks older than 6.33
+
+- **Found:** 2026-12-17, by a user building the package on another PC.
+- **Symptom:** `class KConfig has no member named 'syncNow'`, and the build stops.
+- **Cause:** fixing BUG-017 and BUG-027 moved to `syncNow()`, added in 6.33, while CMake allows 6.10. Every build and test had been on 6.33. Building on Plasma 6.3 showed three more calls that are too new: `setActivateOnShow`, `setWantsToBeOnActiveScreen`, and Plasma Style colour lookups (`NegativeBackgroundColor`, `ColorSet`).
+- **Fix:** `savenow.h` picks `sync()` or `syncNow()`; CMake probes for the others and the code falls back. `scripts/test-old-kde.sh` builds on Debian 13 (ADR-038).
+- **Status:** Fixed on `main`; not yet in a release.
+
+## BUG-032: The dock exits at once on Qt 6.8
+
+- **Found:** 2026-12-17, by starting the Debian 13 build.
+- **Symptom:** `Dock.qml: "io.github.haseeb3011.powerdock" is ambiguous`, and the program quits.
+- **Cause:** with the QML files in `qml/`, Qt's build adds a second module description for that folder, which Qt 6.8 counts as a duplicate. Qt 6.12 does not.
+- **Fix:** `QT_RESOURCE_ALIAS` places the files at the module's root.
+- **Status:** Fixed on `main`; not yet in a release.

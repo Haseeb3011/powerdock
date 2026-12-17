@@ -138,3 +138,7 @@ Mark each ✅ or ❌ with the date. File failures in [BUGS.md](BUGS.md).
 - [ ] Switching Plasma Style updates background, blur and colours live
 - [ ] Switching colour scheme or accent colour updates dots and labels
 - [ ] Switching icon theme updates icons
+
+## Older KDE (2026-12-17)
+
+`scripts/test-old-kde.sh`, Debian 13 container (Frameworks 6.13, Plasma 6.3.6, Qt 6.8.2), no screen: builds, 3/3 tests pass, the dock stays running while the launcher and settings window are opened, no QML errors. Behaviour on a real Plasma 6.3 desktop is untested.

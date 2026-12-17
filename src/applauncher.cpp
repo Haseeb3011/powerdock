@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "applauncher.h"
+#include "savenow.h"
 
 #include <QAction>
 #include <QCollator>
@@ -113,7 +114,7 @@ static void restorePreviousOwner()
         return;
     }
     state.deleteGroup();
-    state.config()->syncNow();
+    saveNow(*state.config());
 }
 
 void AppLauncher::releaseSuperKey()
@@ -179,7 +180,7 @@ void AppLauncher::setSuperKeyEnabled(bool enabled)
             state.writeEntry("PreviousAction",
                              QStringList{owner.componentUniqueName(), owner.uniqueName(), owner.componentFriendlyName(), owner.friendlyName()});
             state.writeEntry("PreviousKeys", keys);
-            state.config()->syncNow();
+            saveNow(*state.config());
         }
         KGlobalAccel::stealShortcutSystemwide(meta);
         accel->setShortcut(m_toggle, {meta}, KGlobalAccel::NoAutoloading);
