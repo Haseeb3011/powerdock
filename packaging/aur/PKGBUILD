@@ -1,7 +1,7 @@
 # Maintainer: Haseeb3011 <78087268+Haseeb3011@users.noreply.github.com>
 # SPDX-License-Identifier: GPL-2.0-or-later
 pkgname=powerdock
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="A macOS-style dock for KDE Plasma 6 that follows your Plasma theme"
 arch=(x86_64)
@@ -17,7 +17,7 @@ depends=(
 )
 makedepends=(cmake extra-cmake-modules git ninja)
 source=("$pkgname::git+$url.git#tag=v$pkgver")
-sha256sums=('3481242c0baa033833e34cfb667afcfbdbdd18029f187e97ad4596701949348d')
+sha256sums=('SKIP')
 
 build() {
   cmake -B build -S "$pkgname" -G Ninja \
