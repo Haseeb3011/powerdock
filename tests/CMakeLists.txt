@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS QuickTest)
 
 # Qt 6's runner; /usr/bin/qmltestrunner may be the Qt 5 one.

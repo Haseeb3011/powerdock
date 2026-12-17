@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Build an optimised KDock, install it for the current user (~/.local) and start it.
 #
 #   ./install.sh               install and (re)start

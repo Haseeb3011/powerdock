@@ -1,0 +1,29 @@
+# Contributing to KDock
+
+KDock is an early prototype, so bug reports are as useful as code.
+
+## Reporting a bug
+
+Please include:
+
+- your distribution, and your Plasma, KDE Frameworks and Qt versions (`kinfo` prints all of them);
+- your Plasma Style, and any third-party KWin effects (blur effects in particular);
+- what you did, what you expected and what happened, with a screenshot if it is visual;
+- the log: `journalctl --user -t kdock -b`.
+
+Check the log and screenshots for window titles, file names or anything else you don't want to publish.
+
+Much of the interactive behaviour has not been tested yet. [docs/TESTING.md](docs/TESTING.md) lists what has and hasn't been checked, and working through that list is a good first contribution.
+
+## Changing code
+
+1. Set up as described in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). `./run.sh` builds and restarts the dock.
+2. For a large change or a new feature, open an issue first so we can agree on the approach.
+3. Keep KDock natively themed: Plasma Style assets and colours, no custom skin.
+4. Run `ctest --test-dir build --output-on-failure`.
+5. Follow the [code conventions](docs/DEVELOPMENT.md#6-code-conventions) and update the documents the change affects ([documentation rules](docs/DEVELOPMENT.md#8-documentation-rules)).
+6. For a visual change, attach a before and after screenshot to the pull request.
+
+## Licence
+
+KDock is GPL-2.0-or-later. By contributing you agree that your contribution is released under the same licence. New source files start with an `SPDX-License-Identifier: GPL-2.0-or-later` line.

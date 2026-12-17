@@ -67,3 +67,13 @@ A dated journal of the work. Newest sessions go at the bottom.
 - Found the whole screen blurred (BUG-026), traced it to the Better Blur DX effect, fixed it with the `dock` window type.
 - Installed; opened and closed it through the shortcut service; sent a screenshot for review. The physical key and typing still need the user.
 - The user rejected the launcher button's Apple logo (from the icon theme's "start" icon); replaced it with a generic 3×3 grid (ADR-032, BUG-028).
+
+## 2026-12-17: Tidying up for open source
+
+**Request:** Do the tidying up, then say when KDock is ready to be open-sourced.
+
+- Added the missing SPDX headers, `CONTRIBUTING.md`, and README notes on cloning, uninstalling and the Super key.
+- Checked the name: other projects already use "KDock" (ADR-033).
+- Retook both screenshots. Capturing the dock meant minimising the open windows with a temporary KWin script. **Its timed restore never ran** (cause not determined), so seven windows stayed minimised until a second script restored them. Windows that had been minimised beforehand were restored too.
+- The first settings capture found the user using that window, and the script closed it. It was retaken when the window was closed.
+- Checked that a fresh clone builds without warnings and passes its tests, and that the documentation links resolve.

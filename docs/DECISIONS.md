@@ -38,6 +38,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [030](#adr-030-kdock-takes-over-the-super-key) | KDock takes over the Super key | Accepted |
 | [031](#adr-031-the-launcher-surface-uses-the-dock-window-type) | The launcher surface uses the `dock` window type | Accepted |
 | [032](#adr-032-a-generic-launcher-icon) | A generic launcher icon | Accepted |
+| [033](#adr-033-preparing-to-publish) | Preparing to publish | Accepted; name open |
 
 ---
 
@@ -352,3 +353,11 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Status:** Accepted, 2026-12-17, the user's choice.
 - **Context:** The button used `start-here-kde`, which the user's icon theme draws as an Apple logo. The user didn't want it.
 - **Decision:** Use `view-app-grid-symbolic` (a 3×3 grid; `view-grid` as fallback), tinted with the Plasma Style's text colour. No vendor or distribution logos.
+
+## ADR-033: Preparing to publish
+
+- **Status:** Accepted, 2026-12-17; the name is **open**.
+- **Context:** The user asked about open-sourcing KDock, then for the tidying up to be done first.
+- **Done:** license headers on the build files and scripts; `CONTRIBUTING.md`; clone, uninstall and Super-key notes in the README; new screenshots. The history was checked: only the GitHub no-reply address, and no email address, username or home path.
+- **Name:** "KDock" is already used by other projects on GitHub, including the Plasma 6 docks `thicking/kdockw` and `cesarconte/kdock`. The AUR had no `kdock` package. A search for "swelldock" on the AUR and GitHub found nothing. Trademarks were not checked.
+- **Not done:** the repository stays private until the user says to publish it.

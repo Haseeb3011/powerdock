@@ -15,7 +15,7 @@ KDock adds the dock behaviours Plasma's panels lack: parabolic zoom, bounce on l
 | **Parabolic zoom** | Icons swell as the pointer passes over them, with a smooth cos² falloff. The icon under the pointer never slides away. Icons stay sharp at every size. |
 | **Bounce** | An app bounces while it launches, and bounces 3 times when it asks for attention, repeating every 5 s. |
 | **Running dots** | One dot per open window (up to 3). The active app's dots use your accent colour. |
-| **Window previews** *(in review, off by default)* | Live thumbnails of an app's windows on hover: click to switch, close from the card. |
+| **Window previews** *(in review, off by default)* | Live thumbnails of an app's windows on hover: click to switch, close from the card. While in review, KDock does not request screen-capture permission, so on some systems the card shows app icons instead. |
 | **Pinned apps** | Pinned apps come first, then a separator, then other running apps. Your pins are imported from Plasma's task manager on first run. |
 | **Drag and drop** | Drag icons to reorder them. Drag a pinned icon off the dock to remove it, with a puff of smoke. Drag a running app among the pinned ones to pin it. Drop an app on the dock to pin it. Drop files on an app to open them with it, or on the Trash to delete them. Hold a file over an app to bring its window forward. |
 | **Smart clicks** | Click to launch or focus an app. Click the active app to minimise it. Click an app with several windows to bring them all forward, or to cycle through them if it's already in front. Middle-click opens a new window. |
@@ -39,15 +39,19 @@ A Plasma panel can't let icons grow past its own height, and it can't let clicks
 - Build tools: CMake ≥ 3.22, a C++17 compiler, `extra-cmake-modules`, and Ninja (optional).
 - Libraries, all shipped with a normal Plasma install: Qt 6 (Quick, Widgets, DBus), KF6 (CoreAddons, Config, I18n, WindowSystem, DBusAddons, Crash, Service, KIO, Svg, Kirigami), libplasma, plasma-workspace's `LibTaskManager`, and `layer-shell-qt`.
 
-On Arch or CachyOS, a Plasma desktop only needs:
+On Arch or CachyOS, a Plasma desktop only needs the build tools:
 
 ```sh
-sudo pacman -S extra-cmake-modules ninja
+sudo pacman -S --needed base-devel cmake extra-cmake-modules ninja
 ```
+
+KDock has only been built and run on CachyOS. Package names on other distributions will differ.
 
 ## Build and run
 
 ```sh
+git clone https://github.com/Haseeb3011/kdock.git
+cd kdock
 ./run.sh            # configures on first run, builds, replaces a running KDock, starts it
 ```
 
@@ -67,6 +71,20 @@ While you try KDock, set your existing bottom task panel to auto-hide or remove 
 ```sh
 ./install.sh --autostart    # install to ~/.local, start now and at every login
 ```
+
+**KDock takes the Super key** from Plasma's application launcher while it is set to. Untick **Open it with the Super key** in the settings to give it back.
+
+## Uninstall
+
+1. In the settings, untick **Open it with the Super key** and **Start KDock when I log in**.
+2. Quit and delete it:
+
+```sh
+pkill kdock
+rm ~/.local/bin/kdock ~/.local/share/applications/org.kde.kdock.desktop
+```
+
+Your settings stay in `~/.config/kdockrc` until you delete that file.
 
 ## Using it
 
@@ -88,6 +106,10 @@ While you try KDock, set your existing bottom task panel to auto-hide or remove 
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Phases done, open questions, what comes next |
 | [docs/proposals/](docs/proposals/window-previews-and-indicators.md) | Designs waiting for a decision |
 | [docs/DEVLOG.md](docs/DEVLOG.md) | A dated journal of the work, step by step |
+
+## Contributing
+
+Bug reports and patches are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

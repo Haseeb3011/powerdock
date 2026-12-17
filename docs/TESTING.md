@@ -15,6 +15,8 @@ ctest --test-dir build --output-on-failure
 | `launchersearch` (`tests/tst_launchersearch.qml`) | Search ranking: empty query, case, generic name and keywords, name ranked first, later words, all words required | Pass |
 | `appstreamtest` | Added automatically by KDE's CMake settings; KDock ships no AppStream file yet | Pass (nothing to check) |
 
+Fresh clone, Release build (2026-12-17, after the publishing tidy-up): configured and built with no warnings, 4/4 tests passed.
+
 There are no automated UI tests. No input-injection tool is available on the development machine.
 
 ## Verified on screen (screenshots, 2026-12-17)

@@ -119,4 +119,4 @@ Every change keeps the docs true ([ADR-023](DECISIONS.md#adr-023-document-every-
 
 ## 9. Git
 
-The remote is `origin` → `github.com/Haseeb3011/kdock` (private). The main branch is `main`. Commits use the GitHub no-reply address, configured in this repository's local git config.
+The remote is `origin` → `github.com/Haseeb3011/kdock`. The main branch is `main`. Commits use the GitHub no-reply address, configured in this repository's local git config.

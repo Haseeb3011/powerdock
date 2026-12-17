@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 add_executable(kdock)
 
 target_sources(kdock PRIVATE
