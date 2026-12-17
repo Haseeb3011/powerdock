@@ -192,7 +192,9 @@ DockWindow {
     property real pointerX: 0
     readonly property bool previewHovered: windowPreview.hovered || bridgeHover.hovered
     // While the pointer is on the preview card the icons stay as they were, zoomed.
-    readonly property bool pointerInside: hoverHandler.hovered || previewHovered || dropArea.containsDrag || (dragActive && !dragOutside)
+    // An icon dragged off the dock lets it rest, though the window still has the pointer.
+    readonly property bool pointerInside: !dragOutside && (hoverHandler.hovered || previewHovered
+                                                           || dropArea.containsDrag || dragActive)
     property real zoomAmount: pointerInside ? 1 : 0
     Behavior on zoomAmount {
         NumberAnimation {

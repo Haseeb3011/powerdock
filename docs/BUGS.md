@@ -50,6 +50,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [058](#bug-058-an-app-that-was-not-pinned-flew-in-from-the-end-of-the-dock) | An unpinned app flew in from the end of the dock | Fixed |
 | [059](#bug-059-icons-and-the-dock-background-moved-at-different-speeds-as-apps-opened-and-closed) | Icons and background moved apart as apps opened and closed | Fixed |
 | [060](#bug-060-a-pinned-apps-icon-vanished-and-grew-back-on-every-launch-and-quit) | Pinned icons vanished and regrew on launch and quit | Fixed |
+| [061](#bug-061-the-dock-stayed-zoomed-while-an-icon-was-held-off-it) | Dock stayed zoomed while dragging an icon off | Fixed |
 
 ---
 
@@ -520,6 +521,14 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** the task model gives an app a new row when it starts, when its window opens and when it quits (traced: add then remove, or remove then add, within a millisecond). Each new row was a new icon that grew from nothing, and the hovered item still pointed at the discarded one.
 - **Fix:** a new icon for an app that is just leaving takes over from it: full size, same place, same point of the bounce. The hovered item is worked out again whenever rows change.
 - **Status:** Fixed; launch, quit, start from outside the dock and an unpinned launch checked frame by frame.
+
+## BUG-061: The dock stayed zoomed while an icon was held off it
+
+- **Found:** 2026-12-18, filming drag-to-remove.
+- **Symptom:** with the icon dragged away and "Remove" showing, the other icons stayed magnified around where the pointer had been.
+- **Cause:** the rule meant to let the dock rest was overridden by the hover check, which stays true while the button is held and the pointer is over the (tall, clear) window.
+- **Fix:** an icon dragged off the dock ends the zoom; bringing it back zooms again.
+- **Status:** Fixed; checked.
 
 ## Known limitation: a dark Plasma Style with light application colours
 
