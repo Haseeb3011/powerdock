@@ -24,7 +24,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [016](#bug-016-settings-window-shows-a-generic-icon-in-the-dock) | Settings window shows a generic icon | Fixed (to verify after install) |
 | [017](#bug-017-deprecated-kconfigsync) | Deprecated `KConfig::sync()` | Fixed |
 | [018](#bug-018-badges-sent-before-kdock-started-are-missing) | Badges sent before KDock started are missing | Known limitation |
-| [019](#bug-019-error-no-such-remote-origin-during-builds) | "No such remote 'origin'" during builds | Open (harmless) |
+| [019](#bug-019-error-no-such-remote-origin-during-builds) | "No such remote 'origin'" during builds | Fixed |
 | [020](#bug-020-portal-warning-app-info-not-found) | Portal warning "App info not found" | Open (until installed) |
 | [021](#bug-021-second-kdock-exits-silently-during-restarts) | Second `kdock` exits silently during restarts | Workaround |
 
@@ -176,7 +176,7 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** KDE's `KDECMakeSettings.cmake` (from extra-cmake-modules, line 334) runs `git remote get-url --all origin`. The repository had no remote yet. The related `fatal: no such branch: 'main'` appeared because there were no commits.
 - **Impact:** None; the build succeeds.
 - **Fix:** Adding the GitHub remote `origin`.
-- **Status:** Open until confirmed on a build after the remote was added.
+- **Status:** Fixed. A configure and build after adding the remote printed neither message.
 
 ## BUG-020: Portal warning "App info not found"
 

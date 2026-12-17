@@ -38,3 +38,4 @@ A dated journal of the work. Newest sessions go at the bottom.
 - The settings file showed the user had already changed icon size (40) and max zoom (1.5) through the settings window.
 - Traced BUG-019 to KDE's CMake settings asking git for `origin`.
 - Wrote `README.md`, `docs/` (architecture, decisions, bugs, development, testing, configuration, roadmap, this log), `CLAUDE.md` and the licence; added `scripts/test-badges.py` and cropped screenshots (no desktop contents beyond the dock and settings window).
+- Committed in two commits (code, then docs), checked that a fresh clone builds and passes its tests, and pushed to the private repository `Haseeb3011/kdock`. Confirmed BUG-019 is gone.
