@@ -478,7 +478,7 @@ Every bug found while building KDock, including ones caught in review before the
 - **Found:** 2026-12-18, stress-testing the folder.
 - **Symptom:** double-clicking a folder started whichever app appeared under the pointer. A click while the folder was closing could do the same. A click on the panel's outer rim left the folder open.
 - **Cause:** the popup grows under the pointer and took the second click as a click on its tile; closing, it still took input. The popup's click catcher stopped at the panel's frame margins.
-- **Fix:** a second click within the double-click time at the same spot is ignored; a closing popup's tiles are disabled and it lets input through; the rim closes the folder.
+- **Fix:** a second click within the double-click time at the same spot is ignored; a closing popup's tiles are disabled (replaced by a cover in BUG-064) and it lets input through; the rim closes the folder.
 - **Status:** Fixed; checked with double clicks 40 and 150 ms apart and closes 0 to 400 ms after opening. A click within about 30 ms of the closing click does nothing.
 
 ## BUG-055: Letters typed as a folder closed replaced each other

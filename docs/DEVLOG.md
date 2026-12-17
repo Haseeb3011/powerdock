@@ -232,3 +232,16 @@ A dated journal of the work. Newest sessions go at the bottom.
 - Checked the one thing not retried since the popup became a window, a scrolling folder, and found BUG-050; fixed.
 - Release as in DEVELOPMENT.md: tests here and on the older KDE, the package built from the release commit, `get.sh` tried in a temporary home, tag, checksum, GitHub release.
 - Two or more real monitors are still untested as far as recorded; the release notes say so.
+
+## 2026-12-18: Final polish sweep
+
+**Request:** check the whole build, every animation and pop-up, closing as much as opening, fix what is wrong, document it, and leave instructions that make later updates cheap without losing care. The user had noticed that closing a folder by clicking beside it did not always work well.
+
+- Built a test desktop, `scripts/nest` (ADR-055), and filmed everything in it frame by frame.
+- Found and fixed 18 faults, BUG-051 to BUG-068. The folder complaint was three of them: a blurred patch left over the tile (053), a click while it closed starting an app (054), and typed letters lost (055). One, grey icons while closing (064), came from the sweep's own fix for 054 and was caught by filming again.
+- One commit per fix, so each can be read or undone on its own.
+- New decisions ADR-055 to ADR-062. New [MAINTAINING.md](MAINTAINING.md); `CLAUDE.md` rewritten as the short entry point; architecture brought up to date with a table of all animations.
+- Debian 13 check passed. It downloaded a Debian image, removed again afterwards with the test image.
+
+**Left:** nothing pushed, released or installed. Optional polish, each a new effect needing a yes, is in [ROADMAP.md](ROADMAP.md). What only real hardware can show is listed in [TESTING.md](TESTING.md).
+

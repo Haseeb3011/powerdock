@@ -6,7 +6,7 @@ PowerDock adds the dock behaviours Plasma's panels lack: parabolic zoom, bounce 
 
 ![PowerDock on the MacTahoe-Dark Plasma Style](docs/images/dock.png)
 
-> **Status:** v0.2, working prototype. Every v1 feature is implemented and the dock runs on Plasma 6.8 / Wayland. Much of the interactive behaviour (drag, drop, menus, hiding, bounce) has **not been verified yet**; see [docs/TESTING.md](docs/TESTING.md) for exactly what has and hasn't been checked.
+> **Status:** v0.2, working prototype. Every v1 feature is implemented and the dock runs on Plasma 6.8 / Wayland. Most interactive behaviour has been checked in a test desktop with virtual screens; **much has not been tried on real hardware**, including two real monitors and touch. See [docs/TESTING.md](docs/TESTING.md) for exactly what has and hasn't been checked.
 
 ## Features
 
@@ -120,6 +120,7 @@ If you installed the package, it finishes by showing the command that removes it
 
 | Document | Contents |
 |---|---|
+| [docs/MAINTAINING.md](docs/MAINTAINING.md) | Start here to change something: which files, how much to check, known traps |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How PowerDock works: components, data flow, coordinates, rendering, every file |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Every design decision, with context, alternatives and consequences |
 | [docs/BUGS.md](docs/BUGS.md) | Every bug found so far: symptom, cause, fix, status |

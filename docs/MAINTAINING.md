@@ -1,0 +1,121 @@
+# Maintaining PowerDock
+
+How to change PowerDock later without re-reading the whole project, and without cutting corners. Written for whoever does the next update, a person or an AI assistant.
+
+## 1. Asking for a change (for the owner)
+
+These save time and tokens and cost nothing in quality:
+
+- **One subject per session.** Start a new session (or `/clear`) for an unrelated change. A long session re-reads its whole history on every step.
+- **Say where, what and when.** "Full-screen launcher: after closing a folder, the next click does nothing" beats "the folder is buggy". Say how often it happens.
+- **Attach a screenshot** for anything visual, and say which screen it was on.
+- **Batch small related things** into one request.
+- **Say how far to go:** fix only; or also install on this PC; push; release. Nothing is pushed, installed or released unless asked.
+- **After a Plasma, Qt or KDE Frameworks upgrade**, run `get.sh` or `./install.sh` again. If something broke, say which versions changed.
+
+## 2. Starting a change (for whoever does it)
+
+1. `CLAUDE.md`, then this page.
+2. Find the feature in the map below. Read **those files and that section**, nothing else yet.
+3. `grep -n "^## BUG-" docs/BUGS.md` and read the entries that name the feature. Most traps were already met once.
+4. If the change goes against a decision, `grep -n "^## ADR-" docs/DECISIONS.md` and read that one. Decisions are superseded by a new record, not edited away.
+
+Don't read `DECISIONS.md`, `BUGS.md`, `TESTING.md` or `DEVLOG.md` from top to bottom, and don't open the images.
+
+## 3. Where things are
+
+QML is in `src/qml/`, C++ in `src/`. § is the section of [ARCHITECTURE.md](ARCHITECTURE.md).
+
+| Feature | Files | § | Check with |
+|---|---|---|---|
+| Layout and zoom | `Dock.qml` (`slots`, `dockLayout`), `Magnifier.js` | 5, 7 | `tst_magnifier`; film |
+| One icon: dots, badge, progress, bounce, clicks | `DockItem.qml`, `Dock.qml` (`activate`), `launcherbadges.cpp` | 6, 9, 11 | `scripts/test-badges.py`; film |
+| Apps arriving and leaving | `Dock.qml` (`replaceRow`, `leaveGap`), `DockItem.qml` (`takeOver`) | 4, 5.2 | film a launch and a quit, pinned and not |
+| Hiding | `Dock.qml` (`wantsHidden`, `hideOffset`), `dockwindow.cpp` | 8 | each hide mode; a window over the dock |
+| Drag and drop | `Dock.qml` (`beginDrag`…, `dropArea`), `Poof.qml` | 10 | drag by hand or with `nest input` |
+| Blur, surfaces, screens | `shellwindow.cpp`, `dockwindow.cpp`, `launcherwindow.cpp`, `popupwindow.cpp`, `screens.cpp`, `Main.qml` | 3, 18 | film over the wallpaper; `nest start 1280x720 2` |
+| Window previews | `PreviewController.qml`, `WindowPreview.qml`, `Dock.qml` | 16 | `tst_previewcontroller`; thumbnails only on a real desktop |
+| Launcher | `Launcher.qml`, `CompactLauncher.qml`, `FullScreenLauncher.qml`, `AppList.qml`, `SearchResults.qml`, `applauncher.cpp`, `searchmodel.h` | 17 | both styles |
+| Favorites and folders | `FavoritesGrid.qml`, `FavoriteTile.qml`, `FolderPopup.qml`, `FavoriteLayout.js`, `favorites.cpp` | 17 | `tst_favoritelayout`; open, close, click while closing |
+| Menus | `dockmenus.cpp` | 12 | right-click each kind |
+| Trash | `trash.cpp`, `TrashItem.qml` | 13 | `kioclient move` and `gio trash`, then empty |
+| Settings | `powerdocksettings.kcfg`, `SettingsWindow.qml`, `dockapp.cpp` | 15, [CONFIGURATION.md](CONFIGURATION.md) | change it with the dock running |
+| Colours and theme | `docktheme.cpp`, the `KSvg.FrameSvgItem`s | 14 | a light and a dark style; `nest audit` |
+| Timings | see the table | 19 | film opening **and** closing |
+| Install and uninstall | `get.sh`, `install.sh`, `uninstall.sh`, `packaging/`, `main.cpp` (`--cleanup`) | 15, 17 | temporary `HOME` ([DEVELOPMENT.md §10](DEVELOPMENT.md#10-releasing)) |
+
+## 4. How much checking
+
+Do the row that matches, and every row above it.
+
+| The change | Check |
+|---|---|
+| Words, docs | Read the diff |
+| Arithmetic or arrangement logic | Add to the unit test; `ctest` |
+| Behaviour | `ctest`; then `nest build`, `nest start`, do the thing; `nest log` shows no new warnings |
+| Anything that moves or appears | Film it opening **and** closing and look at the frames; `nest audit`; show the owner before switching a new look on |
+| Surfaces, blur, screens, hiding | Also two screens, and auto-hide |
+| Before a release | [DEVELOPMENT.md §10](DEVELOPMENT.md#10-releasing), including the Debian 13 check |
+
+Test recipes: [DEVELOPMENT.md §6](DEVELOPMENT.md#6-the-test-desktop-scriptsnest).
+
+## 5. Traps already paid for
+
+| Trap | Ref |
+|---|---|
+| The task model gives an app a **new row** when it starts, opens a window and quits. Delegates are recreated; don't hold on to them | BUG-060 |
+| A blur region takes effect with the next frame handed to KWin; Qt's GUI thread runs ahead of rendering. Keep the `afterAnimating` / `afterSynchronizing` split | BUG-051, 063 |
+| Blur cannot fade: skip it under a quarter opacity | BUG-056 |
+| Disabled items draw Kirigami icons grey. Block input with a cover, not `enabled: false` | BUG-064 |
+| At "instant" animation speed `longDuration` is **1**, never 0 | BUG-065 |
+| Qt picks a new window's screen from the middle of its rectangle; never place an empty one at a screen's corner | BUG-066 |
+| A window can be taken down from outside (screen unplugged). Reset its "open" state | BUG-067 |
+| Native text breaks up when scaled: draw into a layer while animating | BUG-052 |
+| A popup's input: `Qt.WindowTransparentForInput` while it closes | BUG-054 |
+| GTK and Electron apps trash files without telling KDE | BUG-062 |
+| A list moving under a resting pointer reports hover. Use `PointerWatch` | BUG-040, 047, 050 |
+| A themed frame smaller than its corners draws dark lines | BUG-048 |
+| Qt logs to the journal, and `/usr/bin/qmltestrunner` may be Qt 5's | BUG-003, 006 |
+| A new QML file must be listed in `src/CMakeLists.txt` | |
+| Older KDE lacks some newer API; guard it and run the Debian check | BUG-031 |
+| Keep `TasksModel` use in `Dock.qml`, `DockItem.qml` and `dockmenus.cpp` | |
+
+## 6. Records to write
+
+Append; no need to read the old entries to get the form. The last number: `grep "^## BUG-" docs/BUGS.md | tail -1` (same for `ADR-`).
+
+**Bug** (`BUGS.md`, plus a row in its index table):
+
+```markdown
+## BUG-NNN: One line saying what went wrong
+
+- **Found:** date, how.
+- **Symptom:**
+- **Cause:**
+- **Fix:**
+- **Status:** Fixed; what was actually checked.
+```
+
+**Decision** (`DECISIONS.md`, plus a row in its index table):
+
+```markdown
+## ADR-NNN: The decision
+
+- **Status:** Accepted, date.
+- **Context:** why it came up.
+- **Decision:**
+- **Not chosen:** and why.
+- **Consequences:**
+```
+
+**Journal** (`DEVLOG.md`): `## date: subject`, the request, what was done, what is left.
+
+Also: behaviour → `ARCHITECTURE.md`; a new setting → `CONFIGURATION.md`; a result → `TESTING.md`. Write as verified only what was seen.
+
+## 7. Saving tokens without saving on care
+
+- Search first (`grep -n`), then read the range you need.
+- Film cropped areas, look at the contact sheet, open single frames only where something looks wrong.
+- Don't start subagents for a small change: each begins knowing nothing.
+- One commit per fix, with a message saying what the user would notice. Later, `git log --oneline` and `git show` answer "why" without reading code.
+- Reproduce a bug before fixing it, and repeat the same steps after. This is not the place to save.

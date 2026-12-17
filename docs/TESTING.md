@@ -8,7 +8,7 @@ What has been verified, how, and what still needs a human.
 ctest --test-dir build --output-on-failure
 ```
 
-| Test | Covers | Result (2026-12-17) |
+| Test | Covers | Result (2026-12-18) |
 |---|---|---|
 | `magnifier` (`tests/tst_magnifier.qml`) | Zoom maths: peak and edge values, symmetry, rest layout, the point under the pointer staying put, the centre icon being largest, continuity as the pointer moves, easing, non-zoomable slots, empty dock | Pass |
 | `previewcontroller` (`tests/tst_previewcontroller.qml`) | Preview timing: opens only after the delay, passing over doesn't open, switching, crossing a neighbour, holding over the card, closing, dismiss after click, disabled, last window closed, pinning | Pass |
@@ -55,7 +55,7 @@ Uninstaller (2026-12-17), private D-Bus session, stand-in shortcut service and `
 
 Not tried against Plasma's real shortcut service, or with a package installed.
 
-There are no automated UI tests. No input-injection tool is available on the development machine.
+There are no automated UI tests. The interface is driven and filmed by hand-started runs of the test desktop, `scripts/nest` ([DEVELOPMENT.md §6](DEVELOPMENT.md#6-the-test-desktop-scriptsnest)).
 
 ## Verified on screen (screenshots, 2026-12-17)
 
@@ -82,34 +82,36 @@ There are no automated UI tests. No input-injection tool is available on the dev
 | Launcher panel renders, lists apps, only the panel is blurred | ✅ |
 | Launcher opens and closes through the global shortcut service (not the physical key) | ✅ |
 
-## Manual checklist (not yet verified)
+## Manual checklist
+
+`[x]` means it was seen. Unless a line says otherwise, that was in the test desktop (virtual screens, no PipeWire), **not on real hardware**. An unticked line with a note was only partly seen.
 
 ### App launcher
 - [ ] It opens smoothly on real hardware, and the blur behind an open folder does not stutter
 - [ ] The Super key opens and closes it
-- [ ] Typing searches at once; arrows, Tab, Enter and Escape work
-- [ ] Clicking an app launches it and the dock shows it bouncing
-- [ ] A click outside closes it
+- [ ] Typing searches at once; arrows, Tab, Enter and Escape work — typing, arrows, Enter, Escape seen (test desktop, 12-18); Tab not tried
+- [x] Clicking an app launches it and the dock shows it bouncing — test desktop, 12-18
+- [x] A click outside closes it — test session, 12-17
 - [ ] Lock, Log Out, Restart and Shut Down do what they say (the last three ask first)
 - [ ] Super + another key (for example Super + E) still works and doesn't open it
 
 ### Window previews
-- [ ] Card opens on hover and the pointer can travel up into it
-- [ ] Moving along the dock switches cards without flicker
-- [ ] Click switches window; ✕ and middle-click close it
-- [ ] Hovering a thumbnail highlights that window, and the highlight always clears
+- [x] Card opens on hover and the pointer can travel up into it — test desktop, 12-18
+- [x] Moving along the dock switches cards without flicker — test desktop, 12-18 (BUG-056)
+- [ ] Click switches window; ✕ and middle-click close it — ✕ seen (test desktop, 12-18); the other two not
+- [x] Hovering a thumbnail highlights that window, and the highlight always clears — test desktop, 12-18
 - [ ] Many windows: thumbnails shrink, then scroll
 
 Mark each ✅ or ❌ with the date. File failures in [BUGS.md](BUGS.md).
 
 ### Zoom and animation
 - [ ] Zoom is smooth, with no jitter, while moving across the dock
-- [ ] The icon under the pointer stays under it
-- [ ] Icons are sharp both zoomed and at rest
-- [ ] Zoom eases in and out when entering and leaving
-- [ ] Launching a not-running app: the icon bounces until its window appears
-- [ ] An app asking for attention bounces 3 times, then again every 5 s
-- [ ] Animation speed "instant" in System Settings: no bouncing, no easing, no CPU spike
+- [x] The icon under the pointer stays under it — unit test
+- [x] Icons are sharp both zoomed and at rest — test desktop, 12-18, also at 150% scaling
+- [x] Zoom eases in and out when entering and leaving — test desktop, 12-18
+- [x] Launching a not-running app: the icon bounces until its window appears — test desktop, 12-18 (BUG-060)
+- [ ] An app asking for attention bounces 3 times, then again every 5 s — bounce seen (test desktop, 12-18); the repeat not timed
+- [x] Animation speed "instant" in System Settings: no bouncing, no easing, no CPU spike — test desktop, 12-18 (BUG-065); CPU not measured
 
 ### Clicking
 - [ ] Click launches, focuses, minimises (single window)
@@ -120,35 +122,35 @@ Mark each ✅ or ❌ with the date. File failures in [BUGS.md](BUGS.md).
 - [ ] Minimise: Magic Lamp flies into the right icon
 
 ### Drag and drop
-- [ ] Reorder pinned and running apps; the order survives a restart
-- [ ] Drag a pinned icon off: "Remove" label, puff, gone after restart
+- [ ] Reorder pinned and running apps; the order survives a restart — reorder seen (test desktop, 12-18); restart not tried
+- [ ] Drag a pinned icon off: "Remove" label, puff, gone after restart — label and puff seen (test desktop, 12-18); restart not tried
 - [ ] Drag a running app left of the separator: becomes pinned
 - [ ] Drop an app from the launcher: pinned where dropped
-- [ ] Drop a file on an app: opens with it
-- [ ] Hold a file over a running app: its window comes forward
-- [ ] Drop a file on the Trash: moved to trash
+- [x] Drop a file on an app: opens with it — test desktop, 12-18
+- [x] Hold a file over a running app: its window comes forward — test desktop, 12-18
+- [x] Drop a file on the Trash: moved to trash — test desktop, 12-18
 - [ ] Drag a pinned app onto the Trash: unpinned
 
 ### Visibility
 - [ ] Always visible: maximised windows stop above the dock
-- [ ] Auto-hide: hides after leaving, returns when pushing against the edge
-- [ ] Dodge windows: hides while a window overlaps, returns when it moves away
-- [ ] Dodge active window: only the active window matters
+- [x] Auto-hide: hides after leaving, returns when pushing against the edge — test desktop, 12-18 (BUG-063)
+- [x] Dodge windows: hides while a window overlaps, returns when it moves away — test desktop, 12-18; the window was closed, not moved
+- [x] Dodge active window: only the active window matters — test desktop, 12-18
 - [ ] Fullscreen app covers the dock
-- [ ] Attention from an app briefly reveals a hidden dock
+- [x] Attention from an app briefly reveals a hidden dock — test desktop, 12-18 (BUG-068)
 
 ### Menus, Trash, settings
-- [ ] App menu: window list, app actions, New Window, Keep in Dock, Close
+- [ ] App menu: window list, app actions, New Window, Keep in Dock, Close — opens (test desktop, 12-18); not every entry tried
 - [ ] Menu appears above the icon; the dock stays visible while it's open
-- [ ] Trash: click opens it; "Empty Trash…" asks for confirmation; icon updates
+- [ ] Trash: click opens it; "Empty Trash…" asks for confirmation; icon updates — icon updates (test desktop, 12-18, BUG-062); the rest not
 - [ ] Right-click empty dock space → Dock Settings
-- [ ] Every setting applies live
+- [ ] Every setting applies live — icon size, magnification, Trash, minimise seen (test desktop, 12-18); not all
 - [ ] "Start PowerDock when I log in" works after a re-login
-- [ ] "Reset to Defaults" keeps the pinned apps
+- [x] "Reset to Defaults" keeps the pinned apps — test desktop, 12-18
 
 ### Theming
-- [ ] Switching Plasma Style updates background, blur and colours live
-- [ ] Switching colour scheme or accent colour updates dots and labels
+- [x] Switching Plasma Style updates background, blur and colours live — test desktop, 12-18 (to Breeze)
+- [ ] Switching colour scheme or accent colour updates dots and labels — scheme seen (test desktop, 12-18); accent not
 - [ ] Switching icon theme updates icons
 
 ## Older KDE (2026-12-17)
@@ -305,3 +307,36 @@ Same kind of session, at five screen sizes, `MacTahoe-Dark`.
 | Folder of 14: scrolls; arrows move and scroll it, pointer resting | Yes, after BUG-050 |
 | Favorites long enough to scroll: arrows | Yes |
 | Moving the mouse after using the arrows | Hover takes over |
+
+## Polish sweep (2026-12-18)
+
+Every surface and animation, opening and closing, driven with real pointer and key events in the test desktop (`scripts/nest`, 1280x720, `MacTahoe-Dark`, Plasma's animation speed as the user has it) and filmed frame by frame. 18 faults found and fixed: [BUG-051](BUGS.md#bug-051-the-blur-ran-a-frame-ahead-of-the-zooming-dock) to BUG-068. After the fixes:
+
+| Area | Checked | Result |
+|---|---|---|
+| Dock | Zoom in and out; blur outline; rest while an icon is dragged off | Clean |
+| Apps | Arrive and leave; pinned launch, quit, start from outside; unpinned launch from the launcher | Icons keep their place; the bounce is continuous |
+| Attention, badges | Window and D-Bus urgency; count, "99+", progress | As intended |
+| Hiding | Auto-hide, dodge windows, dodge active window; urgent reveal and re-hide | Clean |
+| Drag and drop | Reorder; off the dock; file on an app, on the Trash, held over a running app | Work. A reordered icon snaps into its slot on release |
+| Trash | Filled and emptied with KIO and with `gio`; emptied from outside | Icon follows |
+| Preview card | Fade in and out, switching apps, closing a window from it | Clean |
+| Launcher | Both styles, open, close, page turn; All apps and its row menu; search; the "Lock" label | Clean. Full screen: the blur arrives about 25 ms into the fade |
+| Folder | Open and close; closes 0 to 400 ms after opening; reopen while closing; right-click, rim, press and drift | All close. Reopening within about 30 ms of the closing click does nothing |
+| Settings window | Controls apply live; icon picker; Reset to Defaults | Work |
+| Theme | Light colours and Breeze while running | Follows |
+| Instant animation speed | Launch, launcher, folder | No animation left |
+| Two virtual screens | A dock each; launcher from each button, both styles; unplug and replug | Work |
+| Command line | `--launcher`, `--preview`, `--cleanup`, `--version`, `--help` | Work |
+| 150% scaling | Icons and text; blur outline | Sharp; the blur's edge steps by a pixel or two, as whole-pixel regions must |
+| Warnings and frames | `nest log`, `nest audit` | No QML errors; no frame too small |
+| Tests | `ctest` | 4/4 |
+| Older KDE | `scripts/test-old-kde.sh` (Debian 13) after the last fix | Builds, 3/3 tests, dock starts, both launcher styles load |
+
+Seen and left as they are:
+
+- The dock's background is a little darker while zoomed under a dark window: KWin's blur takes in nearby colour.
+- On a small screen the settings window's lists can be covered by the dock, which is a panel above windows.
+
+**Not tried:** two real monitors, scaling on real hardware, touch, the Super key in this sweep, what the power buttons do, live window thumbnails in this sweep (no PipeWire in the test desktop), how smooth it looks on real hardware. The installed copy on the development PC was not updated.
+

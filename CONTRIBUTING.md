@@ -13,15 +13,15 @@ Please include:
 
 Check the log and screenshots for window titles, file names or anything else you don't want to publish.
 
-Much of the interactive behaviour has not been tested yet. [docs/TESTING.md](docs/TESTING.md) lists what has and hasn't been checked, and working through that list is a good first contribution.
+Much has only been tried in a test desktop, not on real hardware. [docs/TESTING.md](docs/TESTING.md) lists what has and hasn't been checked, and working through that list is a good first contribution.
 
 ## Changing code
 
 1. Set up as described in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). `./run.sh` builds and restarts the dock.
 2. For a large change or a new feature, open an issue first so we can agree on the approach.
 3. Keep PowerDock natively themed: Plasma Style assets and colours, no custom skin.
-4. Run `ctest --test-dir build --output-on-failure`.
-5. Follow the [code conventions](docs/DEVELOPMENT.md#6-code-conventions) and update the documents the change affects ([documentation rules](docs/DEVELOPMENT.md#8-documentation-rules)).
+4. Run `ctest --test-dir build --output-on-failure`. To drive or film the dock without touching your own desktop, use `scripts/nest` ([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#6-the-test-desktop-scriptsnest)).
+5. Follow the [code conventions](docs/DEVELOPMENT.md#7-code-conventions) and update the documents the change affects ([documentation rules](docs/DEVELOPMENT.md#9-documentation-rules)).
 6. For a visual change, attach a before and after screenshot to the pull request.
 
 ## Licence

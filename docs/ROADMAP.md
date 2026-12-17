@@ -17,7 +17,7 @@
 ## Next
 
 1. **Window previews:** done, on by default ([ADR-027](DECISIONS.md#adr-027-window-previews-and-multi-window-indicator)). The other options in the [proposal](proposals/window-previews-and-indicators.md) stay as ideas.
-2. **Manual testing** by the user; fix what turns up.
+2. **Manual testing** by the user; fix what turns up. A full sweep in the test desktop was done on 2026-12-18 (BUG-051 to 068, not yet released); [TESTING.md](TESTING.md) says what only real hardware can show.
 3. **App launcher:** overhaul released in v0.2.0. The user has more feedback on the compact panel and additions for "All apps" to come. Possible later: categories, recent apps.
 
 - **AUR:** blocked. New account registration was closed on 2026-12-17 (the user saw the notice). The recipe is ready; once an account can be made: add an SSH key, push `PKGBUILD` and `.SRCINFO`, then change the README to `paru -S powerdock`. Reopening is announced on the aur-general list and the Arch news feed.
@@ -25,6 +25,14 @@
 Done since v0.1: installed to `~/.local`; old task panel removed by the user.
 
 Released in v0.2.0 (2026-12-18): a dock per screen, an on/off switch, a choosable launcher icon and the rebuilt app launcher. More than one real monitor is still untested.
+
+## Possible polish, noticed in the sweep (not asked for)
+
+Each is a new effect, so it needs a yes and a look first:
+
+- A reordered icon settling into its slot when dropped (it snaps).
+- A leaving app's icon shrinking away (today its room closes; the icon goes at once).
+- The gap closing while a pinned icon is dragged off (it closes on release).
 
 ## Later (post-v1 ideas from the plan)
 
@@ -41,4 +49,4 @@ Released in v0.2.0 (2026-12-18): a dock per screen, an on/off switch, a choosabl
 
 - **libtaskmanager's API isn't stable.** Plasma upgrades may need small fixes.
 - **Very different Plasma Styles** (large panel margins, no blur) haven't been tried.
-- **Fractional scaling** and HiDPI are untested.
+- **Fractional scaling:** looked right at 150% in the test desktop (blur edges step by a pixel or two, as whole-pixel blur regions must); untried on a real screen.

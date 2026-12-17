@@ -1,6 +1,6 @@
 # Development guide
 
-How to set up, build, run, debug and extend PowerDock.
+How to set up, build, run, debug and extend PowerDock. For a change to the program, start with [MAINTAINING.md](MAINTAINING.md).
 
 ## 1. Development environment
 
@@ -83,11 +83,59 @@ Details and the manual checklist are in [TESTING.md](TESTING.md).
 
 `/usr/bin/qmltestrunner` may be the **Qt 5** one; use `/usr/lib/qt6/bin/qmltestrunner` by hand ([BUG-003](BUGS.md#bug-003-unit-test-fails-with-no-output)).
 
-### Simulating input
+## 6. The test desktop (`scripts/nest`)
 
-No input-injection tool (`ydotool`, `dotool`, `kdotool`, `wtype`) is installed, so clicks, hovering and drags are tested by hand.
+A nested KWin with its own D-Bus session and home folder, in which the dock can be driven with a real pointer and keyboard and photographed frame by frame. Nothing on your desktop is touched ([ADR-055](DECISIONS.md#adr-055-a-test-desktop-in-the-repository)). Needs `kwin_wayland`, `wayland-scanner`, `python-gobject`, Pillow and ImageMagick.
 
-## 6. Code conventions
+```sh
+scripts/nest/nest build                  # after any source change (the copy it builds has a test hook)
+scripts/nest/nest start                  # 1280x720, one screen; or: start 1920x1080 2
+scripts/nest/nest dock                   # restart the dock after another build
+scripts/nest/nest shot now               # screenshot; prints the PNG's path
+scripts/nest/nest log                    # the dock's warnings, counted
+scripts/nest/nest audit                  # themed frames drawn too small for their corners
+scripts/nest/nest stop
+```
+
+**Pointer and keys** (actions are listed at the top of `inject.c`). The dock's icons are near the bottom middle of the screen:
+
+```sh
+scripts/nest/nest input glide 640 690 sleep 500                     # hover
+scripts/nest/nest input down left up left                           # click
+scripts/nest/nest input move 640 690 down left glide 640 300 sleep 300 up left    # drag off
+scripts/nest/nest input type kate key enter                         # search and start, launcher open
+```
+
+**Ask or change the running dock.** `js` evaluates one expression or statement list inside it and prints **one line** of result:
+
+```sh
+scripts/nest/nest js 'DockSettings.hideMode = 1'                    # auto-hide
+scripts/nest/nest js 'dockList()[0].dockHidden + " " + launcherOpen'
+```
+
+**Film an animation.** `film NAME MS [X,Y,W,H] [actions…]` captures every changed frame for `MS` milliseconds while doing the actions. Crop to the part that moves: it captures faster and costs far less to look at. `shots/NAME.png` is a contact sheet; `shots/NAME/<ms>.png` are the frames.
+
+```sh
+scripts/nest/nest film zoom-in 700 200,520,880,200 glide 640 690
+scripts/nest/nest film zoom-out 700 200,520,880,200 glide 640 200
+scripts/nest/nest film open 900 sh '$HOME/../prefix/bin/powerdock --launcher'    # sh: a command instead of input
+```
+
+**Other things to set up** (`sh` runs a shell command inside; anything that keeps running needs `> /dev/null 2>&1 &`):
+
+| Need | How |
+|---|---|
+| A window | `nest sh 'konsole > /dev/null 2>&1 &'`; close with `nest quit-apps konsole`. **Never `pkill`**: it reaches your own apps |
+| Badges, urgency | copy `scripts/test-badges.py` into the nest folder and run it with `nest sh` |
+| Instant animations | `nest sh 'kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 0'`, then `nest dock` |
+| Unplug a screen (two screens) | `nest sh 'kscreen-doctor output.Virtual-1.disable'` (`.enable`, `.primary`) |
+| Start over | `nest stop`, then delete `~/.cache/powerdock-nest/home`. Settings, favorites and screen scaling persist until you do |
+
+The repository's path has a space in it: quote it when a command inside `sh` names a file there.
+
+**What it cannot show:** live window thumbnails (no PipeWire), how smooth something feels, real monitors, scaling on real hardware, touch.
+
+## 7. Code conventions
 
 - **C++:** C++20 (libkscreen needs it) with KDE compiler settings. Strings must be explicit: `u"…"_s`, `"…"_L1` or `QStringLiteral`. Signals and slots use `Q_SIGNALS`, `Q_SLOTS` and `Q_EMIT` (no Qt keywords).
 - **QML:** types from the module are used directly (`import io.github.haseeb3011.powerdock`). Colours come from `DockTheme` (Plasma Style), never hard-coded, except the white badge text and the progress track. Sizes derive from `iconSize` or `Kirigami.Units`. Durations come from `Kirigami.Units`, and any infinite animation must be guarded against a zero duration.
@@ -95,7 +143,7 @@ No input-injection tool (`ydotool`, `dotool`, `kdotool`, `wtype`) is installed, 
 - **Files** carry an SPDX licence header.
 - **TasksModel use** stays in `Dock.qml`, `DockItem.qml` and `dockmenus.cpp`, to limit the damage if Plasma changes the API.
 
-## 7. How to add things
+## 8. How to add things
 
 **A new setting**
 1. Add an `<entry>` to `src/powerdocksettings.kcfg`.
@@ -107,7 +155,7 @@ No input-injection tool (`ydotool`, `dotool`, `kdotool`, `wtype`) is installed, 
 
 **A new C++ type for QML:** add the `.cpp` and `.h` to `SOURCES` in `src/CMakeLists.txt`, and use `QML_ELEMENT` (plus `QML_SINGLETON` if needed). A header with `Q_INVOKABLE` methods taking `T*` must include `T` ([BUG-009](BUGS.md#bug-009-moc-static-assertion-on-qquickitem)).
 
-## 8. Documentation rules
+## 9. Documentation rules
 
 Every change keeps the docs true ([ADR-023](DECISIONS.md#adr-023-document-every-decision-and-bug)):
 
@@ -115,11 +163,14 @@ Every change keeps the docs true ([ADR-023](DECISIONS.md#adr-023-document-every-
 - a bug (even one caught before running) → an entry in [BUGS.md](BUGS.md);
 - a work session → an entry in [DEVLOG.md](DEVLOG.md);
 - a change in how things work → [ARCHITECTURE.md](ARCHITECTURE.md);
-- a test result → [TESTING.md](TESTING.md).
+- a test result → [TESTING.md](TESTING.md);
+- a new setting → [CONFIGURATION.md](CONFIGURATION.md).
 
-## 9. Releasing
+Short forms for each are in [MAINTAINING.md](MAINTAINING.md#6-records-to-write).
 
-First run `./scripts/test-old-kde.sh`: it builds, tests and starts the dock on an older KDE (needs Docker).
+## 10. Releasing
+
+**Before:** `ctest` passes; the manual checks that matter for what changed are done; `./scripts/test-old-kde.sh` passes (it builds, tests and starts the dock on an older KDE; needs Docker); `TESTING.md` and `DEVLOG.md` are written; `git status` is clean.
 
 1. Set the version in `CMakeLists.txt` (`project(... VERSION x.y.z)`) and `pkgver` in `packaging/aur/PKGBUILD` (reset `pkgrel` to 1).
 2. Set the recipe's `sha256sums` to `('SKIP')` (a tag can't contain its own checksum), commit, `git tag vx.y.z` and `git push origin main vx.y.z`. Both `get.sh` and the recipe install the tag. Then put the real checksum in the recipe (`makepkg -g` on a copy), commit and push. Create the GitHub release with `gh api repos/Haseeb3011/powerdock/releases`: `gh release create` asks for a permission the sign-in lacks.
@@ -127,16 +178,6 @@ First run `./scripts/test-old-kde.sh`: it builds, tests and starts the dock on a
 
 To test `get.sh` without touching the running dock, give it a temporary `HOME`, point `POWERDOCK_REPO` at a local clone, and put stand-ins for `pkill`, `kstart` and `kbuildsycoca6` first in `PATH`.
 
-## 10. Git
+## 11. Git
 
 The remote is `origin` → `github.com/Haseeb3011/powerdock`. The main branch is `main`. Commits use the GitHub no-reply address, configured in this repository's local git config.
-
-## Testing two screens on a one-screen PC
-
-Run a headless KWin with two virtual screens inside its own D-Bus session, with a temporary `HOME`, `XDG_CONFIG_HOME` and `XDG_RUNTIME_DIR` so nothing real is touched:
-
-```sh
-dbus-run-session -- sh -c 'kwin_wayland --virtual --width 1280 --height 720 --output-count 2 --no-lockscreen --socket wayland-pdtest & ...'
-```
-
-Then start PowerDock with `WAYLAND_DISPLAY=wayland-pdtest`. Install it to a temporary prefix and put that in `XDG_DATA_DIRS`, or KWin won't grant it the window list. `kscreen-doctor output.Virtual-0.disable` / `.enable` stands in for unplugging, `.primary` changes the main screen, and `KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1` on KWin lets `spectacle -b -n -f -o file.png` take screenshots.

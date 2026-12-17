@@ -22,7 +22,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [012](#adr-012-import-pinned-apps-from-plasmas-task-manager-on-first-run) | Import pinned apps on first run | Accepted |
 | [013](#adr-013-badges-from-unity-launcherentry-only) | Badges from Unity LauncherEntry only | Accepted |
 | [014](#adr-014-native-qmenu-context-menus-built-in-c) | Native QMenu context menus built in C++ | Accepted |
-| [015](#adr-015-trash-state-from-trashrc) | Trash state from `trashrc` | Accepted |
+| [015](#adr-015-trash-state-from-trashrc) | Trash state from `trashrc` | Accepted; extended in ADR-061 |
 | [016](#adr-016-pinnedrunning-separator-and-pinning-by-dragging) | Pinned/running separator and pinning by dragging | Accepted |
 | [017](#adr-017-live-drag-reordering-and-drag-off-to-remove) | Live drag reordering and drag-off to remove | Accepted |
 | [018](#adr-018-bottom-edge-only-in-v1) | Bottom edge only in v1 | Accepted |
@@ -62,6 +62,14 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [052](#adr-052-no-effects-outside-plasmas-theming-system) | No effects outside Plasma's theming system | Accepted |
 | [053](#adr-053-the-full-screen-is-laid-out-like-launchpad) | The full screen is laid out like Launchpad | Accepted |
 | [054](#adr-054-section-headings-keep-the-styles-line) | Section headings keep the style's line | Accepted |
+| [055](#adr-055-a-test-desktop-in-the-repository) | A test desktop in the repository | Accepted |
+| [056](#adr-056-one-highlight-in-the-launchers-lists) | One highlight in the launcher's lists | Accepted |
+| [057](#adr-057-blur-is-measured-after-the-animations-and-sent-after-the-scene-sync) | Blur is measured after the animations, sent after the scene sync | Accepted |
+| [058](#adr-058-icons-hand-over-between-rows-and-a-departed-one-leaves-a-closing-gap) | Icons hand over between rows; a departed one leaves a closing gap | Accepted |
+| [059](#adr-059-how-a-folder-closes) | How a folder closes | Accepted |
+| [060](#adr-060-fading-things-keep-their-contents-and-lose-their-blur-early) | Fading things keep their contents and lose their blur early | Accepted |
+| [061](#adr-061-the-trash-also-looks-in-the-home-folders-trash) | The Trash also looks in the home folder's trash | Accepted |
+| [062](#adr-062-a-short-guide-for-maintenance-read-first) | A short guide for maintenance, read first | Accepted |
 
 ---
 
@@ -223,7 +231,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-015: Trash state from `trashrc`
 
-- **Status:** Accepted
+- **Status:** Accepted. Extended by [ADR-061](#adr-061-the-trash-also-looks-in-the-home-folders-trash).
 - **Decision:** KIO's trash worker maintains `[Status] Empty` in `~/.config/trashrc`. KDock watches that file with `KDirWatch` instead of listing `trash:/`. Opening, emptying and trashing use the same KIO jobs as Dolphin, with the user's confirmation settings.
 - **Consequences:** Cheap and immediate. If a future KIO stops writing that key, the icon would always look empty; that is easy to detect and switch to `KDirLister`.
 
@@ -534,4 +542,58 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Context:** the user suggested dropping the horizontal lines on the titles and letters, and asked to discuss it first.
 - **Decision:** keep them, stopping short of the scroll bar (BUG-049). The line is part of Plasma's section header and comes from the theme.
 - **Not chosen:** `PlasmaExtras.Heading` with no line.
+
+## ADR-055: A test desktop in the repository
+
+- **Status:** Accepted, 2026-12-18, for the final polish sweep.
+- **Context:** animations and clicks had been checked by hand, or in one-off nested sessions set up again each time. A sweep needs to drive the pointer and keyboard and to look at animations frame by frame, without touching the user's own desktop.
+- **Decision:** `scripts/nest`: a nested KWin with its own D-Bus session, home folder and runtime folder; a fake-input program; a screen capture that keeps every changed frame; and, **only in the copy it builds**, a hook that evaluates QML/JavaScript inside the dock.
+- **Not chosen:** installing an input tool on the host (would drive the real desktop); a test hook in the shipped program.
+- **Consequences:** a UI change can be checked in minutes. It is not a real desktop: no PipeWire (no live thumbnails), virtual screens, and smoothness cannot be judged. It is not part of `ctest`.
+
+## ADR-056: One highlight in the launcher's lists
+
+- **Status:** Accepted, 2026-12-18 (from BUG-057).
+- **Decision:** in each list and grid the keyboard's row and the pointer's row are one highlight: the keyboard's while it has one, until the mouse really moves. Enter starts what is highlighted, and nothing that is out of view.
+
+## ADR-057: Blur is measured after the animations and sent after the scene sync
+
+- **Status:** Accepted, 2026-12-18. Replaces the first fix of BUG-051.
+- **Context:** KWin applies a blur region with the next frame it is handed. Qt's threaded renderer lets the GUI thread run ahead of the render thread.
+- **Decision:** compute in `afterAnimating`, send after `afterSynchronizing` (queued to the GUI thread when the signal comes from the render thread).
+- **Not chosen:** sending from `afterAnimating` (a frame ahead, BUG-063); Qt's single-threaded render loop for the whole program (worse smoothness to fix a detail).
+- **Consequence:** at the start of a zoom-out Qt can still draw two frames at once; that one frame can be a step off.
+
+## ADR-058: Icons hand over between rows, and a departed one leaves a closing gap
+
+- **Status:** Accepted, 2026-12-18 (BUG-058, 059, 060).
+- **Context:** `TasksModel` gives an app a new row when it starts, when its window opens and when it quits. Each row is a delegate, and the model cannot be told otherwise.
+- **Decision:** a new item takes over from the one it replaces (same launcher URL: a placeholder row, or one gone under 100 ms ago). A really departed icon leaves a gap of its width that closes. One animated value moves the icons, the separators and the background.
+- **Not chosen:** a proxy model that keeps one row per app (more code between PowerDock and an API that is not stable); `ListView` transitions (the dock places its own items for zooming).
+- **Consequence:** a shrinking ghost of the departed icon is not drawn; only its room closes. Could be added if wanted.
+
+## ADR-059: How a folder closes
+
+- **Status:** Accepted, 2026-12-18, from the user's report that closing a folder did not always work well (BUG-053, 054, 055, 064).
+- **Decision:** 150 ms back into its tile, speeding up (the launcher's curve); while closing it takes no input and clicks reach the panel; its contents keep their colour; then 50 ms of empty, unblurred window before it is hidden.
+- **Consequence:** a click within about 30 ms of the closing click does nothing.
+
+## ADR-060: Fading things keep their contents and lose their blur early
+
+- **Status:** Accepted, 2026-12-18 (BUG-056).
+- **Decision:** anything that fades out keeps what it shows until it is gone and takes no pointer meanwhile. Blur cannot fade, so none is asked for under a quarter opacity.
+
+## ADR-061: The Trash also looks in the home folder's trash
+
+- **Status:** Accepted, 2026-12-18 (BUG-062). Extends [ADR-015](#adr-015-trash-state-from-trashrc).
+- **Decision:** watch `~/.local/share/Trash/info` as well as `trashrc`. Empty only if both say so; a change in the folder has the last word.
+- **Not chosen:** listing `trash:/` (starts a KIO worker for a yes/no answer).
+- **Consequence:** trash folders on other disks are still only known through `trashrc`.
+
+## ADR-062: A short guide for maintenance, read first
+
+- **Status:** Accepted, 2026-12-18. The user asked for instructions that make later updates cheap in tokens and time, without losing functionality or care.
+- **Decision:** `CLAUDE.md` stays short (it is read every session): rules, commands, the gotchas that cost the most, and a pointer. [MAINTAINING.md](MAINTAINING.md) is read when a change starts: which files and which documentation section belong to each feature, how much checking each kind of change needs, and the release steps. The long documents are read by section, not whole.
+- **Not chosen:** putting everything in `CLAUDE.md` (paid for in every session); cutting the documentation down (the user asked for detail).
+- **Consequence:** the map in `MAINTAINING.md` must be updated when files move.
 
