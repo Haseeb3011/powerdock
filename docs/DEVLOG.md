@@ -129,3 +129,9 @@ A dated journal of the work. Newest sessions go at the bottom.
 
 - The released code used calls newer than it claimed to need (BUG-031). Reproduced in a Debian 13 container, which also showed that the dock quit at start on Qt 6.8 (BUG-032).
 - Fixed both on `main`, added `scripts/test-old-kde.sh` (ADR-038), and rechecked on the development machine. A release with the fix waits for the user.
+
+## 2026-12-17: v0.1.1 released
+
+**Request:** release the fix.
+
+- Ran the tests here and on the older KDE, built the package from the release commit, then tagged and published `v0.1.1`.
