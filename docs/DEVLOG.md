@@ -66,3 +66,4 @@ A dated journal of the work. Newest sessions go at the bottom.
 - Moved the Super key from Plasma's launcher action to KDock, after backing up the shortcuts file.
 - Found the whole screen blurred (BUG-026), traced it to the Better Blur DX effect, fixed it with the `dock` window type.
 - Installed; opened and closed it through the shortcut service; sent a screenshot for review. The physical key and typing still need the user.
+- The user rejected the launcher button's Apple logo (from the icon theme's "start" icon); replaced it with a generic 3×3 grid (ADR-032, BUG-028).

@@ -33,6 +33,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [025](#bug-025-build-error-incomplete-qdbuspendingcall) | Build error: incomplete `QDBusPendingCall` | Fixed |
 | [026](#bug-026-whole-screen-blurred-behind-the-launcher) | Whole screen blurred behind the launcher | Fixed |
 | [027](#bug-027-deprecated-sync-in-the-super-key-code) | Deprecated `sync()` in the Super key code | Fixed |
+| [028](#bug-028-launcher-button-showed-an-apple-logo) | Launcher button showed an Apple logo | Fixed |
 
 ---
 
@@ -248,4 +249,11 @@ Every bug found while building KDock, including ones caught in review before the
 
 - **Found:** 2026-12-17, compiler warnings.
 - **Fix:** `KConfig::syncNow()`.
+- **Status:** Fixed.
+
+## BUG-028: Launcher button showed an Apple logo
+
+- **Found:** 2026-12-17, reported by the user.
+- **Cause:** `start-here-kde` is replaced by the icon theme's "start" logo, which here is an Apple. The logo was noted in the hand-over but not changed before showing it.
+- **Fix:** A generic app grid ([ADR-032](DECISIONS.md#adr-032-a-generic-launcher-icon)). Verified by screenshot.
 - **Status:** Fixed.

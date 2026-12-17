@@ -38,7 +38,12 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         y: dock.iconSize * button.zoom - renderSize
 
-        source: "start-here-kde"
+        // A plain app grid, not a distribution or vendor logo (icon themes turn
+        // "start-here" into one). Tinted like the Plasma Style's text.
+        source: "view-app-grid-symbolic"
+        fallback: "view-grid"
+        isMask: true
+        color: DockTheme.textColor
         roundToIconSize: false
         smooth: true
         transformOrigin: Item.Bottom

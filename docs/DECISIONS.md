@@ -37,6 +37,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [029](#adr-029-a-basic-app-launcher-inside-kdock) | A basic app launcher inside KDock | Accepted |
 | [030](#adr-030-kdock-takes-over-the-super-key) | KDock takes over the Super key | Accepted |
 | [031](#adr-031-the-launcher-surface-uses-the-dock-window-type) | The launcher surface uses the `dock` window type | Accepted |
+| [032](#adr-032-a-generic-launcher-icon) | A generic launcher icon | Accepted |
 
 ---
 
@@ -345,3 +346,9 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Context:** The user's Better Blur DX effect forces blur on every window not in its list, which blurred the whole screen behind the launcher ([BUG-026](BUGS.md#bug-026-whole-screen-blurred-behind-the-launcher)).
 - **Decision:** Give the launcher's layer surface the scope `dock`, like the dock. The effect then leaves it alone, and only the card is blurred.
 - **Consequences:** It relies on how KWin and that effect treat dock windows. Without the effect it changes nothing visible.
+
+## ADR-032: A generic launcher icon
+
+- **Status:** Accepted, 2026-12-17, the user's choice.
+- **Context:** The button used `start-here-kde`, which the user's icon theme draws as an Apple logo. The user didn't want it.
+- **Decision:** Use `view-app-grid-symbolic` (a 3×3 grid; `view-grid` as fallback), tinted with the Plasma Style's text colour. No vendor or distribution logos.
