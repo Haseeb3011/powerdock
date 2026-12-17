@@ -2,9 +2,11 @@
 
 import QtQuick
 import QtQuick.Controls as QQC2
+import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.ksvg as KSvg
 import org.kde.plasma.components as PlasmaComponents
+import org.kde.plasma.extras as PlasmaExtras
 import io.github.haseeb3011.powerdock
 
 // The compact panel above the dock: search, favorites with folders, recent
@@ -141,25 +143,19 @@ Item {
                     onEscaped: view.back()
                 }
 
-                Item {
+                PlasmaExtras.ListSectionHeader {
                     id: header
                     anchors.top: search.bottom
-                    anchors.topMargin: Kirigami.Units.largeSpacing
                     width: parent.width
-                    height: view.searching ? 0 : Kirigami.Units.gridUnit * 2
+                    height: visible ? implicitHeight : 0
                     visible: !view.searching
-
-                    LauncherLabel {
-                        x: Kirigami.Units.smallSpacing
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: view.allApps ? i18nc("@title", "All apps") : i18nc("@title", "Favorites")
-                        font.bold: true
-                    }
+                    text: view.allApps ? i18nc("@title", "All apps") : i18nc("@title", "Favorites")
+                    // The search field keeps the keyboard.
+                    focusPolicy: Qt.NoFocus
 
                     FlatButton {
-                        anchors.right: parent.right
-                        width: toggleLabel.implicitWidth + Kirigami.Units.largeSpacing * 2
-                        height: parent.height
+                        Layout.preferredWidth: toggleLabel.implicitWidth + Kirigami.Units.largeSpacing * 2
+                        Layout.preferredHeight: Kirigami.Units.gridUnit * 1.8
                         onClicked: view.showAllApps(!view.allApps)
 
                         LauncherLabel {
@@ -266,12 +262,10 @@ Item {
                             visible: RecentFiles.items.length > 0
                             height: visible ? implicitHeight : 0
 
-                            LauncherLabel {
-                                leftPadding: Kirigami.Units.smallSpacing
-                                topPadding: Kirigami.Units.largeSpacing
-                                bottomPadding: Kirigami.Units.smallSpacing
+                            PlasmaExtras.ListSectionHeader {
+                                width: parent.width
                                 text: i18nc("@title", "Recent")
-                                font.bold: true
+                                focusPolicy: Qt.NoFocus
                             }
                             Grid {
                                 columns: 2

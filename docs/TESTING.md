@@ -270,3 +270,5 @@ Same kind of session, after replacing the three parts of ADR-052.
 | After the BUG-046 fix: click the third dot, then move on with the arrow keys | Page 3, then page 4; the dots follow both |
 
 **Not tried:** this on real hardware beyond opening and closing, the Debian 13 check (run it before the next release).
+| "Favorites" and "Recent" titles, before and after, on the development PC (compact style, switched for the screenshots and restored) | Style's section header |
+| "All apps ›", type, "‹ Back" | Title and button work; typing searches |

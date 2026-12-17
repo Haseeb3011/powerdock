@@ -501,4 +501,5 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Cost:** how much shows through a popup is now up to the style and KWin's blur setting; with `MacTahoe-Dark` it is faint.
 - **Then replaced too** (the user's choice, same day): the full-screen launcher's tinted background is the style's `dialogs/background` without borders, its page dots are `PlasmaComponents.PageIndicator`, and the letter and category headings in "All apps" and search results are `PlasmaExtras.ListSectionHeader`. How opaque the full screen is now comes from the style; with `MacTahoe-Dark` it is nearly opaque.
 - **Left as is:** the faint blur, which the user will tune through themes.
-- **Still PowerDock's own drawing:** the "Favorites", "All apps" and "Recent" titles (a bold label) and the line that marks where a dragged favorite will drop.
+- **The "Favorites", "All apps" and "Recent" titles** followed (the user's choice): `PlasmaExtras.ListSectionHeader`, with the "All apps" / "Back" button after its line.
+- **Still PowerDock's own drawing:** the line that marks where a dragged favorite will drop.
