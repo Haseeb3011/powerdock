@@ -31,8 +31,13 @@ ListView {
 
     function pointerMoved(item, x, y) {
         const at = item.mapToGlobal(x, y);
-        const moved = pointerAt.x >= 0 && (at.x !== pointerAt.x || at.y !== pointerAt.y);
-        pointerAt = at;
+        const first = pointerAt.x < 0;
+        // Under a still pointer, what slides past reports places that differ
+        // by rounding.
+        const moved = !first && Math.hypot(at.x - pointerAt.x, at.y - pointerAt.y) > 1;
+        if (first || moved) {
+            pointerAt = at;
+        }
         return moved;
     }
 

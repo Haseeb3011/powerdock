@@ -214,3 +214,8 @@ A dated journal of the work. Newest sessions go at the bottom.
 - **Feedback:** on a bigger screen the full screen stays a small block in the middle; it should spread out and adapt, as on macOS. Today's grid is at most 7 by 4 with 64 px icons, whatever the screen.
 - Made two alternatives in the test copy only and rendered them with today's at 1366x768, 1920x1080 and 2560x1440: **A**, like the classic Launchpad (7 across, up to 5 down, spread over the screen, icons about 96 to 128 px); **B**, icons as now and more of them (up to 9 by 5 at 1920x1080, 12 by 7 at 2560x1440). Nothing changed in the program. Waiting for the user's choice.
 
+## 2026-12-17: Full screen like Launchpad
+
+- **Choice:** option A from the comparison, then push.
+- Built it (ADR-053) and checked five screen sizes. The keyboard test showed an older fault in the resting-pointer check, fixed (BUG-047).
+- Ran the Debian 13 check, as `main` is what a second PC installs from, then pushed everything since the three-screen test.

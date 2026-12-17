@@ -503,3 +503,11 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Left as is:** the faint blur, which the user will tune through themes.
 - **The "Favorites", "All apps" and "Recent" titles** followed (the user's choice): `PlasmaExtras.ListSectionHeader`, with the "All apps" / "Back" button after its line.
 - **Still PowerDock's own drawing:** the line that marks where a dragged favorite will drop.
+
+## ADR-053: The full screen is laid out like Launchpad
+
+- **Status:** Accepted, 2026-12-17. The user's feedback: the grid stayed a small block in the middle of a bigger screen; it should spread out and adapt, as on macOS.
+- **Before:** at most 7 by 4, fixed cells and 64 px icons on every screen.
+- **Decision:** a page of 7 by 5 (5 by 7 on an upright screen) spread over 86% of the width and all the height above the dock. Icons take the room a row leaves, 48 to 128 px. A screen too small for that many gets fewer rows or columns (no cell under 7 grid units).
+- **Not chosen:** keeping 64 px icons and adding more of them (9 by 5 at 1920x1080, 12 by 7 at 2560x1440). It was crowded on big screens. Both were shown as screenshots at three sizes.
+- **No setting:** not asked for.

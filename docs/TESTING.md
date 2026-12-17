@@ -272,3 +272,18 @@ Same kind of session, after replacing the three parts of ADR-052.
 **Not tried:** this on real hardware beyond opening and closing, the Debian 13 check (run it before the next release).
 | "Favorites" and "Recent" titles, before and after, on the development PC (compact style, switched for the screenshots and restored) | Style's section header |
 | "All apps ›", type, "‹ Back" | Title and button work; typing searches |
+
+## Full screen laid out like Launchpad (2026-12-17)
+
+Same kind of session, at five screen sizes, `MacTahoe-Dark`.
+
+| Check | Result |
+|---|---|
+| 1280x720, 1366x768 | 7 by 3 |
+| 1920x1080, 2560x1440 | 7 by 5, icons larger on the bigger screen |
+| 1080x1920 | 5 by 7 |
+| Arrow Down across page ends | One row at a time, page follows (after BUG-047) |
+| Pointer resting while searching; then moved | Best result stays selected; then the one under the pointer |
+| Debian 13 (Plasma 6.3): build, tests, both styles load | Passed |
+
+**Not tried:** screen scaling other than 100%, a real screen of any size but 1920x1080.

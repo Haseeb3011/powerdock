@@ -399,6 +399,14 @@ Every bug found while building KDock, including ones caught in review before the
 - **Fix:** no pages until the view has a size.
 - **Status:** Fixed in the test session: 5 lines, one per dot. Those 5 come from Plasma's component and stay.
 
+## BUG-047: Turning a page with the arrow keys let a resting pointer take the selection
+
+- **Found:** 2026-12-17, testing the new grid: after arrowing on to page 2 the highlight was on an app the keys could not have reached. The layout before did the same.
+- **Symptom:** with the pointer resting on the full screen, moving past the end of a page jumped the selection to whatever slid under the pointer.
+- **Cause:** the check from BUG-040 compared the pointer's screen position exactly, and under a still pointer the positions reported by sliding items differ by rounding.
+- **Fix:** a difference of a pixel or less is not a move. The same check in search results changed too.
+- **Status:** Fixed; verified in the test session, and moving the mouse still selects.
+
 ## Known limitation: a dark Plasma Style with light application colours
 
 - A style that ships no colour file (MacTahoe-Dark is one) takes its text colour from the application colour scheme. With a light scheme the dock's button and the launcher's text are dark on its dark background. This is the style and scheme combination, so PowerDock does not override it. Not compared with Plasma's own panel.

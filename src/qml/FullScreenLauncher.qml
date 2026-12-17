@@ -18,12 +18,24 @@ Item {
     readonly property bool searching: search.text !== ""
 
     readonly property var apps: AppLauncher.apps
-    readonly property real cellWidth: Kirigami.Units.gridUnit * 8
-    readonly property real cellHeight: Kirigami.Units.iconSizes.huge + Kirigami.Units.gridUnit * 3.6
     readonly property real gridTop: search.y + search.height + Kirigami.Units.gridUnit * 2
     readonly property real gridSpace: height - gridTop - launcher.bottomOffset - Kirigami.Units.gridUnit * 3
-    readonly property int columns: Math.max(1, Math.min(7, Math.floor(width * 0.85 / cellWidth)))
-    readonly property int rows: Math.max(1, Math.min(4, Math.floor(gridSpace / cellHeight)))
+    // Like macOS's Launchpad: a page of 7 by 5 (5 by 7 on an upright screen)
+    // spread over the screen, with icons that grow with it. Small screens get
+    // fewer.
+    readonly property bool upright: height > width
+    readonly property real spreadWidth: width * 0.86
+    readonly property real leastCell: Kirigami.Units.gridUnit * 7
+    readonly property int columns: Math.max(1, Math.min(upright ? 5 : 7, Math.floor(spreadWidth / leastCell)))
+    readonly property int rows: Math.max(1, Math.min(upright ? 7 : 5, Math.floor(gridSpace / leastCell)))
+    // Room under the icon for two lines of its name.
+    readonly property real labelSpace: Kirigami.Units.gridUnit * 3.6
+    readonly property int iconSize: Math.max(48, Math.min(128, Math.floor((gridSpace / rows - labelSpace) / 8) * 8))
+    // Whole pixels, so that text stays sharp.
+    readonly property int tileWidth: Math.floor(Math.min(spreadWidth / columns, Math.max(Kirigami.Units.gridUnit * 8, iconSize * 1.6)))
+    readonly property int tileHeight: Math.ceil(iconSize + labelSpace)
+    readonly property int columnGap: columns < 2 ? 0 : Math.max(0, Math.floor((spreadWidth - columns * tileWidth) / (columns - 1)))
+    readonly property int rowGap: rows < 2 ? 0 : Math.max(0, Math.floor((gridSpace - rows * tileHeight) / (rows - 1)))
     // Zero until the view has a size: one app to a page is not a layout.
     readonly property int perPage: width > 0 && gridSpace > 0 ? columns * rows : 0
     readonly property var pageList: {
@@ -42,8 +54,13 @@ Item {
 
     function pointerMoved(item, x, y) {
         const at = item.mapToGlobal(x, y);
-        const moved = pointerAt.x >= 0 && (at.x !== pointerAt.x || at.y !== pointerAt.y);
-        pointerAt = at;
+        const first = pointerAt.x < 0;
+        // Under a still pointer, what slides past reports places that differ
+        // by rounding.
+        const moved = !first && Math.hypot(at.x - pointerAt.x, at.y - pointerAt.y) > 1;
+        if (first || moved) {
+            pointerAt = at;
+        }
         return moved;
     }
 
@@ -153,7 +170,7 @@ Item {
             visible: !view.searching
             y: view.gridTop
             width: view.width
-            height: view.rows * view.cellHeight
+            height: view.gridSpace
             orientation: ListView.Horizontal
             // Turned by the wheel, the arrow keys and the dots.
             interactive: false
@@ -181,6 +198,8 @@ Item {
                 Grid {
                     anchors.horizontalCenter: parent.horizontalCenter
                     columns: view.columns
+                    columnSpacing: view.columnGap
+                    rowSpacing: view.rowGap
 
                     Repeater {
                         model: page.modelData
@@ -193,9 +212,9 @@ Item {
                         readonly property real arrived: view.launcher.arrival(Math.floor(index / view.columns) * 2 + index % view.columns,
                                                                              (view.rows - 1) * 2 + view.columns)
 
-                            width: view.cellWidth
-                            height: view.cellHeight
-                            iconSize: Kirigami.Units.iconSizes.huge
+                            width: view.tileWidth
+                            height: view.tileHeight
+                            iconSize: view.iconSize
                             icon: modelData.icon
                             text: modelData.name
                             labelFont: Kirigami.Theme.defaultFont
