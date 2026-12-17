@@ -55,6 +55,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [063](#bug-063-the-blur-ran-one-frame-ahead-of-anything-moving) | Blur a frame ahead of moving things | Fixed |
 | [064](#bug-064-a-closing-folders-icons-turned-grey) | Closing folder greyed its icons | Fixed |
 | [065](#bug-065-instant-animation-speed-did-not-turn-the-docks-animations-off) | "Instant" animation speed still bounced | Fixed |
+| [066](#bug-066-the-first-launcher-from-a-second-screens-button-opened-on-the-first-screen) | First launcher from the second screen opened on the first | Fixed |
 
 ---
 
@@ -565,6 +566,14 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** the check was "duration above 0", but Kirigami reports 1 ms at instant, never 0.
 - **Fix:** animations are off at 1 ms. The name label also no longer blinks as an app's row is swapped, which only showed without its fade.
 - **Status:** Fixed; checked with `AnimationDurationFactor=0`: launch, launcher and folder.
+
+## BUG-066: The first launcher from a second screen's button opened on the first screen
+
+- **Found:** 2026-12-18, clicking the button on the second of two screens.
+- **Symptom:** just after the dock started, the Applications button on the second screen opened the launcher on the first. Later clicks were right.
+- **Cause:** a new window is empty, and Qt picks its screen from the middle of its rectangle. The window was placed at the screen's top-left corner, where the middle of an empty rectangle falls just outside, on the neighbouring screen. The earlier two-screen check called the functions directly and had already opened the launcher once.
+- **Fix:** place the new window at the middle of its screen.
+- **Status:** Fixed; both launcher styles, on a virtual second screen. Not tried on two real monitors.
 
 ## Known limitation: a dark Plasma Style with light application colours
 

@@ -82,8 +82,10 @@ void ShellWindow::setScreenName(const QString &name)
     for (QScreen *s : screens) {
         if (s->name() == name) {
             setScreen(s);
-            // Creating the window, Qt picks its screen from its position.
-            setPosition(s->geometry().topLeft());
+            // Creating the window, Qt picks its screen from the middle of its
+            // rectangle. A new window is empty, and at a screen's corner its
+            // middle falls on the screen before it (BUG-066).
+            setPosition(s->geometry().center());
             break;
         }
     }
