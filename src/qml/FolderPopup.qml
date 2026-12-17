@@ -311,9 +311,6 @@ Item {
 
                 Flickable {
                     id: area
-                    // Nothing in a closing popup starts: a press may reach it in the
-                    // frame before its input is let through (BUG-054).
-                    enabled: popup.wanted || !!popup.owner.drag
                     layer.enabled: popup.shown < 1
                     layer.smooth: true
                     x: frame.margins.left + popup.edge
@@ -362,6 +359,17 @@ Item {
                         height: popup.owner.cellHeight - Kirigami.Units.largeSpacing * 2
                         color: DockTheme.highlightColor
                     }
+                }
+
+                // Nothing in a closing popup starts: a press may reach it in the
+                // frame before its input is let through (BUG-054). Disabling
+                // the tiles instead would grey them as they leave (BUG-064).
+                MouseArea {
+                    anchors.fill: area
+                    visible: !popup.wanted && !popup.owner.drag
+                    hoverEnabled: true
+                    acceptedButtons: Qt.AllButtons
+                    onWheel: {}
                 }
             }
 

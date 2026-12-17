@@ -52,6 +52,8 @@ Every bug found while building KDock, including ones caught in review before the
 | [060](#bug-060-a-pinned-apps-icon-vanished-and-grew-back-on-every-launch-and-quit) | Pinned icons vanished and regrew on launch and quit | Fixed |
 | [061](#bug-061-the-dock-stayed-zoomed-while-an-icon-was-held-off-it) | Dock stayed zoomed while dragging an icon off | Fixed |
 | [062](#bug-062-the-trash-stayed-empty-after-some-apps-deleted-files) | Trash stayed empty after some apps deleted files | Fixed |
+| [063](#bug-063-the-blur-ran-one-frame-ahead-of-anything-moving) | Blur a frame ahead of moving things | Fixed |
+| [064](#bug-064-a-closing-folders-icons-turned-grey) | Closing folder greyed its icons | Fixed |
 
 ---
 
@@ -513,7 +515,7 @@ Every bug found while building KDock, including ones caught in review before the
 - **Symptom:** on quitting, the background shrank at once while the Trash was still sliding, so it sat outside the dock for about a tenth of a second; on starting, the growing icon overlapped the Trash.
 - **Cause:** the background follows the layout directly, while each icon had a second animation of its own on top, which lagged behind.
 - **Fix:** one value drives both: a departed icon leaves a gap that closes, and the separator opens with its first app. Sliding animations are left for reordering.
-- **Status:** Fixed; checked frame by frame and by tracing the background's width. In the first frame of a change the blurred area can be a few pixels ahead of the painted one (the render thread's commit order, as in BUG-051); it lasts one frame.
+- **Status:** Fixed; checked frame by frame and by tracing the background's width. The blur left a little ahead of it is BUG-063.
 
 ## BUG-060: A pinned app's icon vanished and grew back on every launch and quit
 
@@ -538,6 +540,22 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** the dock read only the setting that KDE's own trash code writes (`trashrc`).
 - **Fix:** the home folder's trash is watched too, and has the last word when it changes.
 - **Status:** Fixed; filled and emptied both ways. Trash folders on other disks are still only known through `trashrc`.
+
+## BUG-063: The blur ran one frame ahead of anything moving
+
+- **Found:** 2026-12-18, filming auto-hide.
+- **Symptom:** while the dock slid in, a faint blurred copy of it and of the name label showed a little way ahead. A smaller version of it showed at the sides as apps opened and closed.
+- **Cause:** the fix for BUG-051 sent the region before the frame was drawn. During a continuous animation Qt starts the next frame while the render thread has not yet handed over the last one, so the region arrived with that last one.
+- **Fix:** the region is still measured when the frame's animations have run, but sent after the scene sync, when the previous frame is certainly gone. With Qt's single-threaded renderer it is sent directly.
+- **Status:** Fixed; reveal, hide, zoom and launcher filmed frame by frame. This replaces the known one-frame limit noted under BUG-059.
+
+## BUG-064: A closing folder's icons turned grey
+
+- **Found:** 2026-12-18, filming the folder closing. Introduced by the fix for BUG-054, not released.
+- **Symptom:** as the folder shrank away its icons lost their colour, and dark ones almost vanished.
+- **Cause:** the contents were disabled to stop clicks, and disabled icons are drawn greyed.
+- **Fix:** an unseen cover takes the clicks while the folder closes.
+- **Status:** Fixed; checked frame by frame, and the click stress test passes.
 
 ## Known limitation: a dark Plasma Style with light application colours
 

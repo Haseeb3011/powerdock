@@ -6,6 +6,7 @@
 #include <QMetaMethod>
 #include <QRegion>
 #include <QScreen>
+#include <QThread>
 #include <QTransform>
 
 #include <KSvg/FrameSvg>
@@ -30,14 +31,27 @@ ShellWindow::ShellWindow(QWindow *parent, bool layerShell)
 
     connect(this, &QWindow::screenChanged, this, &ShellWindow::screenNameChanged);
     connect(m_theme.get(), &Plasma::Theme::themeChanged, this, &ShellWindow::scheduleEffectsUpdate);
-    // Sent just before a frame is drawn, the blur region arrives with that frame.
-    // Sent after the scene sync, it ran a frame ahead of a zooming dock (BUG-051).
+    // The compositor applies a blur region with the next frame it is handed, so it
+    // has to leave with the frame it was measured for (BUG-051, BUG-063). It is
+    // measured when that frame's animations have run, and sent once the scene is
+    // synchronised: by then the frame before it is certainly gone.
     connect(this, &QQuickWindow::afterAnimating, this, [this] {
         if (m_effectsUpdatePending) {
             m_effectsUpdatePending = false;
-            updateEffects();
+            m_region = blurRegion();
+            m_regionReady = true;
         }
     });
+    connect(
+        this, &QQuickWindow::afterSynchronizing, this,
+        [this] {
+            if (QThread::currentThread() == thread()) {
+                sendEffects(); // drawn on this thread: not yet handed over
+            } else {
+                QMetaObject::invokeMethod(this, &ShellWindow::sendEffects, Qt::QueuedConnection);
+            }
+        },
+        Qt::DirectConnection);
     connect(this, &QWindow::widthChanged, this, &ShellWindow::scheduleEffectsUpdate);
     connect(this, &QWindow::heightChanged, this, &ShellWindow::scheduleEffectsUpdate);
     // Effects belong to the platform surface, which is recreated on every show.
@@ -141,12 +155,8 @@ void ShellWindow::scheduleEffectsUpdate()
     update();
 }
 
-void ShellWindow::updateEffects()
+QRegion ShellWindow::blurRegion()
 {
-    if (!isVisible()) {
-        return;
-    }
-
     QRegion region;
     for (const auto &item : std::as_const(m_blurItems)) {
         // Blur cannot fade: on something nearly faded away it would be left as
@@ -182,6 +192,24 @@ void ShellWindow::updateEffects()
         place.translate(drawn.x(), drawn.y());
         place.scale(drawn.width() / size.width(), drawn.height() / size.height());
         region += place.map(itemMask);
+    }
+    return region;
+}
+
+void ShellWindow::sendEffects()
+{
+    if (!m_regionReady) {
+        return;
+    }
+    m_regionReady = false;
+    if (!isVisible()) {
+        return;
+    }
+    const QRegion region = m_region;
+    // Should this frame have been handed over first, the next one carries it.
+    if (region != m_sentRegion) {
+        m_sentRegion = region;
+        update();
     }
 
     if (region.isEmpty()) {

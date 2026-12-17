@@ -4,6 +4,7 @@
 
 #include <QHash>
 #include <QPointer>
+#include <QRegion>
 #include <QQmlParserStatus>
 #include <QQuickItem>
 #include <QQuickWindow>
@@ -72,11 +73,16 @@ protected:
     LayerShellQt::Window *layerWindow() const;
 
 private:
-    void updateEffects();
+    QRegion blurRegion();
+    void sendEffects();
 
     LayerShellQt::Window *m_layerWindow = nullptr;
     std::unique_ptr<Plasma::Theme> m_theme;
     QList<QPointer<QQuickItem>> m_blurItems;
     QHash<QString, KSvg::FrameSvg *> m_frameSvgs;
     bool m_effectsUpdatePending = false;
+    // The blur region of the frame being drawn, until it is sent.
+    QRegion m_region;
+    QRegion m_sentRegion;
+    bool m_regionReady = false;
 };
