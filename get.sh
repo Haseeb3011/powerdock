@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Download PowerDock, build it and install it for the current user (~/.local).
 # Run it again to update, or to rebuild after a Plasma upgrade.
+# If packages are missing it shows the pacman command and asks before running it.
 #
 #   curl -fsSL https://raw.githubusercontent.com/Haseeb3011/powerdock/main/get.sh | bash
 #   curl -fsSL https://raw.githubusercontent.com/Haseeb3011/powerdock/main/get.sh | bash -s -- --autostart
@@ -13,6 +14,25 @@ set -euo pipefail
 die() {
     printf 'PowerDock: %s\n' "$*" >&2
     exit 1
+}
+
+# Ask before using sudo. With curl | bash the script itself arrives on stdin,
+# so the answers have to be read from the terminal.
+install_missing() {
+    local reply=""
+    printf 'PowerDock needs some packages that are not installed yet. This installs them:\n  sudo pacman -S --needed %s\n' "$*"
+    { exec 3</dev/tty; } 2>/dev/null ||
+        die "there is no terminal to ask on. Run the command above, then run this again."
+
+    printf 'Run it now? [y/N] ' >&2
+    read -r reply <&3 || true
+    [[ $reply == [yY] || $reply == [yY][eE][sS] ]] ||
+        die "nothing was installed. Run the command above yourself, then run this again."
+
+    # No -y: refreshing the package list without upgrading can break an Arch system.
+    sudo pacman -S --needed "$@" <&3 ||
+        die "the packages were not installed. If the download failed, update your system first (sudo pacman -Syu), then run this again."
+    exec 3<&-
 }
 
 # Everything runs from main, so a download that is cut off does nothing.
@@ -30,14 +50,13 @@ main() {
     [[ ! -e /usr/bin/powerdock ]] || die "PowerDock is already installed as a package. Update it with your package manager."
     [[ ${XDG_SESSION_TYPE:-} == wayland ]] || echo "Warning: PowerDock needs a Plasma 6 Wayland session."
 
-    # Never run sudo from a piped script: say what is missing and stop.
     if command -v pacman >/dev/null; then
         missing=$(pacman -T gcc git cmake extra-cmake-modules ninja qt6-base qt6-declarative \
             kcoreaddons kconfig ki18n kwindowsystem kdbusaddons kcrash kservice kio ksvg kirigami \
             kiconthemes kglobalaccel kpipewire qqc2-desktop-style layer-shell-qt libplasma plasma-workspace) || true
         if [[ -n $missing ]]; then
-            die "some packages are missing. Install them, then run this again:
-  sudo pacman -S --needed $(echo $missing)"
+            # Unquoted on purpose: one argument per package.
+            install_missing $missing
         fi
     else
         echo "Warning: PowerDock has only been tested on Arch-based systems. Trying the build anyway."

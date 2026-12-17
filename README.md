@@ -80,7 +80,7 @@ makepkg -si
 
 Then open **PowerDock**, and tick **Start PowerDock when I log in** in its settings. To update, run `git pull` and `makepkg -si` again.
 
-**With one command.** This installs the newest release into `~/.local`. Run it again to update, or to rebuild after a Plasma upgrade. [Read the script](get.sh) first if you like; it never uses `sudo`.
+**With one command.** This installs the newest release into `~/.local`. Run it again to update, or to rebuild after a Plasma upgrade. If packages are missing, it shows the `pacman` command and asks before running it with `sudo`; answer no and nothing is installed. [Read the script](get.sh) first if you like.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Haseeb3011/powerdock/main/get.sh | bash

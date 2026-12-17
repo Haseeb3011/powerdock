@@ -32,6 +32,17 @@ Not tried: installing the package with pacman, and distributions other than Arch
 
 After the release (2026-12-17), from GitHub with no sign-in and a temporary `HOME`: the README's `curl` line built and installed `v0.1.0`; `makepkg` with the unmodified recipe built it and passed 4/4 tests.
 
+The ask-first package install (2026-12-17), with `get.sh` piped into `bash` in a pseudo-terminal and stand-ins for `pacman` and `sudo`, so nothing was installed:
+
+| Check | Result |
+|---|---|
+| Answer `y` | Runs `sudo pacman -S --needed` with the missing packages, the next prompt reads from the terminal, and the script carries on |
+| Just Enter; `n` | Nothing run; says to install them yourself |
+| `pacman` fails | Stops and suggests `sudo pacman -Syu` |
+| No terminal (`setsid`) | Prints the command and stops |
+
+Not tried: the real `sudo` password prompt and a real `pacman` install.
+
 After the rename to PowerDock (2026-12-17): clean rebuild with no warnings, 4/4 tests; installed copy running with the previous settings, Super shortcut registered to it.
 
 Uninstaller (2026-12-17), private D-Bus session, stand-in shortcut service and `pkill`, temporary `HOME`:

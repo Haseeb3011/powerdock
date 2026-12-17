@@ -135,3 +135,10 @@ A dated journal of the work. Newest sessions go at the bottom.
 **Request:** release the fix.
 
 - Ran the tests here and on the older KDE, built the package from the release commit, then tagged and published `v0.1.1`.
+
+## 2026-12-17: The install script offers to install packages
+
+**Request:** have `get.sh` ask, then install what is missing.
+
+- Added the prompt (ADR-039) and checked it with stand-ins (TESTING). No new release: the `curl` line takes the script from `main`.
+

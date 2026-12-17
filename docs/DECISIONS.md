@@ -409,3 +409,11 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Context:** the first release was only built on the development machine and broke elsewhere (BUG-031, BUG-032).
 - **Decision:** keep older Plasma working, with Debian 13 (KDE Frameworks 6.13, Plasma 6.3, Qt 6.8) as the oldest system checked. Missing calls are detected when configuring rather than by version number. `scripts/test-old-kde.sh` builds, tests and starts the dock there, and is run before every release.
 - **Limits:** the container has no screen, so it catches build and QML loading errors, not behaviour. CI would be better; pushing workflow files needs a GitHub permission the current sign-in lacks.
+
+## ADR-039: The install script may install missing packages, after asking
+
+- **Status:** Accepted, 2026-12-17, the user's choice.
+- **Context:** `get.sh` printed the `pacman` command and stopped, so a new machine needed two steps. Until now the rule was that a piped script never runs `sudo`.
+- **Decision:** show the command, ask (default no), and only then run `sudo pacman -S --needed`. Keep `pacman`'s own confirmation. Read the answers from `/dev/tty`, because with `curl | bash` standard input is the script. Without a terminal, print the command and stop.
+- **Not done:** no `--noconfirm`, and no `-y`: refreshing the package list without a full upgrade can break an Arch system. An out-of-date list can make the download fail; the script then suggests `sudo pacman -Syu`.
+
