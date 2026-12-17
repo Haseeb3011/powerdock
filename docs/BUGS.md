@@ -49,6 +49,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [057](#bug-057-enter-could-start-an-app-other-than-the-one-in-view) | Enter could start an app out of view | Fixed |
 | [058](#bug-058-an-app-that-was-not-pinned-flew-in-from-the-end-of-the-dock) | An unpinned app flew in from the end of the dock | Fixed |
 | [059](#bug-059-icons-and-the-dock-background-moved-at-different-speeds-as-apps-opened-and-closed) | Icons and background moved apart as apps opened and closed | Fixed |
+| [060](#bug-060-a-pinned-apps-icon-vanished-and-grew-back-on-every-launch-and-quit) | Pinned icons vanished and regrew on launch and quit | Fixed |
 
 ---
 
@@ -511,6 +512,14 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** the background follows the layout directly, while each icon had a second animation of its own on top, which lagged behind.
 - **Fix:** one value drives both: a departed icon leaves a gap that closes, and the separator opens with its first app. Sliding animations are left for reordering.
 - **Status:** Fixed; checked frame by frame and by tracing the background's width. In the first frame of a change the blurred area can be a few pixels ahead of the painted one (the render thread's commit order, as in BUG-051); it lasts one frame.
+
+## BUG-060: A pinned app's icon vanished and grew back on every launch and quit
+
+- **Found:** 2026-12-18, filming the launch bounce.
+- **Symptom:** clicking a pinned app made its icon shrink to nothing and grow back twice, cutting off the bounce; quitting it did the same once. Unpinned apps did it when their window opened. The name label jumped to the left, and the label and window preview for the icon under the pointer could stay dead until the pointer moved to another icon.
+- **Cause:** the task model gives an app a new row when it starts, when its window opens and when it quits (traced: add then remove, or remove then add, within a millisecond). Each new row was a new icon that grew from nothing, and the hovered item still pointed at the discarded one.
+- **Fix:** a new icon for an app that is just leaving takes over from it: full size, same place, same point of the bounce. The hovered item is worked out again whenever rows change.
+- **Status:** Fixed; launch, quit, start from outside the dock and an unpinned launch checked frame by frame.
 
 ## Known limitation: a dark Plasma Style with light application colours
 

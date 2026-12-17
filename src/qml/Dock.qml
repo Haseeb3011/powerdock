@@ -91,13 +91,53 @@ DockWindow {
             closeGap.start();
         }
     }
+    function fillGap(width) {
+        if (gapWidth > 0) {
+            closeGap.stop();
+            gapWidth = Math.max(0, gapWidth - width);
+            if (gapWidth > 0) {
+                closeGap.start();
+            }
+        }
+    }
     // The line between pinned and running apps goes with the last running one.
     property int lastSeparatorAfter: -1
+    property double separatorGone: 0
     onSeparatorAfterChanged: {
         if (separatorAfter < 0 && lastSeparatorAfter >= 0) {
             leaveGap(lastSeparatorAfter + 1, separatorSlotSize);
+            separatorGone = Date.now();
+        } else if (separatorAfter >= 0 && lastSeparatorAfter < 0 && Date.now() - separatorGone < 100) {
+            fillGap(separatorSlotSize); // it was only a row being swapped
         }
         lastSeparatorAfter = separatorAfter;
+    }
+
+    // The task model gives an app a new row when it starts, when its window opens
+    // and when it quits. The new icon takes over from the old one (BUG-060).
+    property var departed: ({})
+    function replaceRow(item, index) {
+        const url = String(item.launcherUrl);
+        if (!url) {
+            return;
+        }
+        // The new row can come first: the old one is a launcher or a startup.
+        for (let i = 0; i < tasksRepeater.count; ++i) {
+            const old = tasksRepeater.itemAt(i);
+            if (i !== index && old && !old.replaced && String(old.launcherUrl) === url
+                    && !old.isRunning && (!old.isStartup || item.isRunning)) {
+                old.replaced = true;
+                item.takeOver(old);
+                return;
+            }
+        }
+        // Or the old one has just gone.
+        const gone = departed[url];
+        if (gone && Date.now() - gone.at < 100) {
+            delete departed[url];
+            item.takeOver(gone);
+            fillGap(gone.width);
+        }
     }
 
     readonly property var slots: {
@@ -173,9 +213,12 @@ DockWindow {
     readonly property int hoveredIndex: hoveredSlot >= 0 && slots.list[hoveredSlot].type === "task"
                                         ? slots.list[hoveredSlot].row : -1
     readonly property bool trashHovered: hoveredSlot >= 0 && hoveredSlot === slots.trashSlot
-    readonly property Item hoveredItem: hoveredIndex >= 0 ? tasksRepeater.itemAt(hoveredIndex)
-                                       : trashHovered ? trashLoader.item
-                                       : hoveredSlot >= 0 && hoveredSlot === slots.launcherSlot ? launcherLoader.item : null
+    readonly property Item hoveredItem: {
+        itemsRevision; // another item can take the same place
+        return hoveredIndex >= 0 ? tasksRepeater.itemAt(hoveredIndex)
+             : trashHovered ? trashLoader.item
+             : hoveredSlot >= 0 && hoveredSlot === slots.launcherSlot ? launcherLoader.item : null;
+    }
 
     // Slide items into place when they are reordered (but not while zooming).
     property bool animateLayout: false
@@ -760,12 +803,20 @@ DockWindow {
                 id: tasksRepeater
                 model: tasksModel
 
-                onItemAdded: root.itemsRevision++
+                onItemAdded: (index, item) => {
+                    root.replaceRow(item, index);
+                    root.itemsRevision++;
+                }
                 onItemRemoved: (index, item) => {
                     if (item === previewControl.current) {
                         previewControl.close();
                     }
-                    root.leaveGap(index, root.slotSize * item.appear);
+                    if (!item.replaced) {
+                        const width = root.slotSize * item.appear;
+                        root.departed[String(item.launcherUrl)] = { at: Date.now(), width: width,
+                                                                    bounce: item.bounce, launching: item.launching };
+                        root.leaveGap(index, width);
+                    }
                     root.itemsRevision++;
                 }
 
@@ -819,7 +870,9 @@ DockWindow {
         HoverLabel {
             id: hoverLabel
 
-            readonly property Item target: !root.dragActive && root.hoveredItem !== previewControl.current ? root.hoveredItem : null
+            // (A new icon is named once it has its place.)
+            readonly property Item target: !root.dragActive && root.hoveredItem !== previewControl.current
+                                           && root.hoveredItem?.placed !== false ? root.hoveredItem : null
             property string lastText
 
             text: target ? target.title : lastText

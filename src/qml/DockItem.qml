@@ -45,11 +45,37 @@ Item {
 
     // 0 -> 1 when the item first appears; the dock opens up a gap for it.
     property real appear: dock.animationsEnabled ? 0 : 1
-    NumberAnimation on appear {
+    NumberAnimation {
+        id: grow
+        target: item
+        property: "appear"
         to: 1
         duration: Kirigami.Units.longDuration
         easing.type: Easing.OutCubic
-        running: item.dock.animationsEnabled
+    }
+
+    property bool replaced: false // a newer row shows this app now
+    property bool placed: false // has had its first place in the dock
+    function settle() {
+        placed = true;
+    }
+
+    // Carry on where another row for the same app left off: full size, and at
+    // the same point of its bounce (BUG-060).
+    function takeOver(old) {
+        grow.stop();
+        appear = 1;
+        if (old.launching) {
+            startLaunching();
+        }
+        if (old.bounce > 0) {
+            bounce = old.bounce;
+            if (launchBounce) {
+                launchAnimation.restart();
+            } else {
+                land.restart();
+            }
+        }
     }
 
     // Spans from the top of the (zoomed) icon down to the screen edge.
@@ -58,7 +84,7 @@ Item {
         // Slide when items are added, removed or reordered (not while zooming).
         // A new icon has no place until the dock has laid it out: it grows where
         // it belongs, and only then slides with the others (BUG-058).
-        enabled: item.dock.animateLayout && item.appear >= 1
+        enabled: item.dock.animateLayout && item.placed && item.appear >= 1
         NumberAnimation {
             duration: Kirigami.Units.longDuration
             easing.type: Easing.OutCubic
@@ -82,6 +108,16 @@ Item {
         id: launchTimeout
         interval: 10000
         onTriggered: item.launching = false
+    }
+
+    // Finishes a bounce taken over from a row that has gone.
+    NumberAnimation {
+        id: land
+        target: item
+        property: "bounce"
+        to: 0
+        duration: Kirigami.Units.longDuration * 1.4
+        easing.type: Easing.InQuad
     }
 
     SequentialAnimation {
@@ -349,5 +385,11 @@ Item {
         }
         publishTimer.restart();
     }
-    Component.onCompleted: publishTimer.restart()
+    Component.onCompleted: {
+        publishTimer.restart();
+        if (appear < 1) {
+            grow.start();
+        }
+        Qt.callLater(item.settle);
+    }
 }
