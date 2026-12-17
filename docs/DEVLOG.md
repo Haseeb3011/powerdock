@@ -193,3 +193,9 @@ A dated journal of the work. Newest sessions go at the bottom.
 
 - **Feedback:** the folder name should not be highlighted unless it is being renamed.
 - The name field's frame is now hidden until the field has the keyboard. Checked in the test session: plain before, framed after a click, plain again after Enter with the new name saved.
+
+## 2026-12-17: The folder popup gets its own blur
+
+- **Feedback:** the popup should have its own blur, not blur the whole panel; show both side by side; nothing that doesn't fit Plasma's theming system.
+- Made the popup a window of its own, blurred by KWin (ADR-050, ADR-052). Removed the panel blur and the Qt Quick Effects line from the Debian check. Showed the two versions side by side.
+- **For review:** the new blur; whether to replace the three remaining home-made bits listed in ADR-052.

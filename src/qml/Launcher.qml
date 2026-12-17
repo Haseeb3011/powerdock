@@ -133,6 +133,7 @@ LauncherWindow {
         opened = false;
         grow.stop();
         arrive.stop();
+        view.item.closeFolder?.();
         if (speed <= 0) {
             hideNow();
         } else {
@@ -164,7 +165,7 @@ LauncherWindow {
     onActiveChanged: {
         if (active) {
             wasActive = true;
-        } else if (wasActive && opened && !DockMenus.open) {
+        } else if (wasActive && opened && !DockMenus.open && !view.item.folderOpen) {
             close();
         }
     }
@@ -257,7 +258,8 @@ LauncherWindow {
         }
         // Closing the menu gives the keyboard back.
         function onOpenChanged() {
-            if (!DockMenus.open && launcherWindow.opened) {
+            // An open folder gets the keyboard back by itself.
+            if (!DockMenus.open && launcherWindow.opened && !view.item.folderOpen) {
                 launcherWindow.requestActivate();
                 view.item.focusSearch();
             }

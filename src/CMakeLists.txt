@@ -47,6 +47,7 @@ qt_add_qml_module(powerdock
         shellwindow.cpp shellwindow.h
         dockwindow.cpp dockwindow.h
         launcherwindow.cpp launcherwindow.h
+        popupwindow.cpp popupwindow.h
         applauncher.cpp applauncher.h
         docktheme.cpp docktheme.h
         dockmenus.cpp dockmenus.h

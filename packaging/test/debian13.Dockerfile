@@ -9,6 +9,6 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
     libkf6runner-dev libplasmaactivities-dev libplasmaactivitiesstats-dev \
     libkirigami-dev liblayershellqtinterface-dev libplasma-dev plasma-workspace-dev \
     qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-controls qml6-module-qtquick-templates \
-    qml6-module-qtquick-layouts qml6-module-qtquick-effects qml6-module-qtqml-workerscript qml6-module-qttest \
+    qml6-module-qtquick-layouts qml6-module-qtqml-workerscript qml6-module-qttest \
     qml6-module-org-kde-kirigami qml6-module-org-kde-ksvg qml6-module-org-kde-pipewire \
     qml6-module-org-kde-desktop qml6-module-org-kde-iconthemes plasma-workspace

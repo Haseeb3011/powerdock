@@ -2,7 +2,6 @@
 
 import QtQuick
 import QtQuick.Controls as QQC2
-import QtQuick.Effects
 import org.kde.kirigami as Kirigami
 import org.kde.ksvg as KSvg
 import org.kde.plasma.components as PlasmaComponents
@@ -18,6 +17,13 @@ Item {
     readonly property var blurItems: [card]
     readonly property bool searching: search.text !== ""
     property bool allApps: false
+    // A folder popup is up: it has the keyboard then.
+    readonly property bool folderOpen: tiles.popupVisible
+
+    // At once, as the launcher goes.
+    function closeFolder() {
+        tiles.close();
+    }
 
     function reset() {
         search.text = "";
@@ -92,247 +98,233 @@ Item {
                 onClicked: view.focusSearch()
             }
 
-            // Everything on the card. Behind an open folder it blurs and steps
-            // back. It covers the card's whole inside, so that nothing that
-            // reaches past the content's edges is cut off.
             Item {
-                id: page
+                id: content
                 anchors {
                     fill: parent
-                    leftMargin: card.margins.left
-                    rightMargin: card.margins.right
-                    topMargin: card.margins.top
-                    bottomMargin: card.margins.bottom
+                    leftMargin: card.margins.left + Kirigami.Units.largeSpacing
+                    rightMargin: card.margins.right + Kirigami.Units.largeSpacing
+                    topMargin: card.margins.top + Kirigami.Units.largeSpacing
+                    bottomMargin: card.margins.bottom + Kirigami.Units.largeSpacing
                 }
-                opacity: 1 - 0.45 * tiles.popupShown
-                layer.enabled: tiles.popupShown > 0
-                layer.effect: MultiEffect {
-                    autoPaddingEnabled: false
-                    blurEnabled: true
-                    blurMax: 32
-                    blur: 0.7 * tiles.popupShown
+
+                SearchField {
+                    id: search
+                    width: parent.width
+                    height: implicitHeight
+                    onTextChanged: {
+                        view.launcher.search.queryString = text;
+                        if (text !== "") {
+                            tiles.openFolder = -1;
+                        }
+                    }
+                    onNavigate: (columns, rows) => {
+                        if (view.searching) {
+                            results.step(rows || columns);
+                        } else if (view.allApps) {
+                            appList.step(rows || columns);
+                            appList.positionViewAtIndex(appList.currentIndex, ListView.Contain);
+                        } else {
+                            tiles.navigate(columns, rows);
+                            favoritesArea.showCurrent();
+                        }
+                    }
+                    onAccepted: {
+                        if (view.searching) {
+                            results.activate();
+                        } else if (view.allApps) {
+                            appList.activate();
+                        } else {
+                            tiles.activate();
+                        }
+                    }
+                    onEscaped: view.back()
                 }
 
                 Item {
-                    id: content
-                    anchors {
-                        fill: parent
-                        margins: Kirigami.Units.largeSpacing
+                    id: header
+                    anchors.top: search.bottom
+                    anchors.topMargin: Kirigami.Units.largeSpacing
+                    width: parent.width
+                    height: view.searching ? 0 : Kirigami.Units.gridUnit * 2
+                    visible: !view.searching
+
+                    LauncherLabel {
+                        x: Kirigami.Units.smallSpacing
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: view.allApps ? i18nc("@title", "All apps") : i18nc("@title", "Favorites")
+                        font.bold: true
                     }
 
-                    SearchField {
-                        id: search
-                        width: parent.width
-                        height: implicitHeight
-                        onTextChanged: {
-                            view.launcher.search.queryString = text;
-                            if (text !== "") {
-                                tiles.openFolder = -1;
-                            }
-                        }
-                        onNavigate: (columns, rows) => {
-                            if (view.searching) {
-                                results.step(rows || columns);
-                            } else if (view.allApps) {
-                                appList.step(rows || columns);
-                                appList.positionViewAtIndex(appList.currentIndex, ListView.Contain);
-                            } else {
-                                tiles.navigate(columns, rows);
-                                favoritesArea.showCurrent();
-                            }
-                        }
-                        onAccepted: {
-                            if (view.searching) {
-                                results.activate();
-                            } else if (view.allApps) {
-                                appList.activate();
-                            } else {
-                                tiles.activate();
-                            }
-                        }
-                        onEscaped: view.back()
-                    }
-
-                    Item {
-                        id: header
-                        anchors.top: search.bottom
-                        anchors.topMargin: Kirigami.Units.largeSpacing
-                        width: parent.width
-                        height: view.searching ? 0 : Kirigami.Units.gridUnit * 2
-                        visible: !view.searching
+                    FlatButton {
+                        anchors.right: parent.right
+                        width: toggleLabel.implicitWidth + Kirigami.Units.largeSpacing * 2
+                        height: parent.height
+                        onClicked: view.showAllApps(!view.allApps)
 
                         LauncherLabel {
-                            x: Kirigami.Units.smallSpacing
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: view.allApps ? i18nc("@title", "All apps") : i18nc("@title", "Favorites")
-                            font.bold: true
+                            id: toggleLabel
+                            anchors.centerIn: parent
+                            text: view.allApps ? i18nc("@action:button", "‹ Back") : i18nc("@action:button", "All apps ›")
                         }
+                    }
+                }
 
-                        FlatButton {
-                            anchors.right: parent.right
-                            width: toggleLabel.implicitWidth + Kirigami.Units.largeSpacing * 2
-                            height: parent.height
-                            onClicked: view.showAllApps(!view.allApps)
+                Item {
+                    id: body
+                    anchors {
+                        top: header.bottom
+                        bottom: footer.top
+                        left: parent.left
+                        right: parent.right
+                        topMargin: Kirigami.Units.smallSpacing
+                        bottomMargin: Kirigami.Units.largeSpacing
+                    }
 
-                            LauncherLabel {
-                                id: toggleLabel
-                                anchors.centerIn: parent
-                                text: view.allApps ? i18nc("@action:button", "‹ Back") : i18nc("@action:button", "All apps ›")
-                            }
-                        }
+                    SearchResults {
+                        id: results
+                        anchors.fill: parent
+                        visible: view.searching
+                        search: view.launcher.search
+                        onDone: view.launcher.close()
+                    }
+
+                    AppList {
+                        id: appList
+                        anchors.fill: parent
+                        visible: !view.searching && view.allApps
+                        onLaunched: appId => view.launcher.launch(appId)
+                        onMenuRequested: (appId, item, position) => view.launcher.showMenu(appId, null, item, position)
                     }
 
                     Item {
-                        id: body
-                        anchors {
-                            top: header.bottom
-                            bottom: footer.top
-                            left: parent.left
-                            right: parent.right
-                            topMargin: Kirigami.Units.smallSpacing
-                            bottomMargin: Kirigami.Units.largeSpacing
-                        }
+                        anchors.fill: parent
+                        visible: !view.searching && !view.allApps
 
-                        SearchResults {
-                            id: results
-                            anchors.fill: parent
-                            visible: view.searching
-                            search: view.launcher.search
-                            onDone: view.launcher.close()
-                        }
+                        Flickable {
+                            id: favoritesArea
 
-                        AppList {
-                            id: appList
-                            anchors.fill: parent
-                            visible: !view.searching && view.allApps
-                            onLaunched: appId => view.launcher.launch(appId)
-                            onMenuRequested: (appId, item, position) => view.launcher.showMenu(appId, null, item, position)
-                        }
-
-                        Item {
-                            anchors.fill: parent
-                            visible: !view.searching && !view.allApps
-
-                            Flickable {
-                                id: favoritesArea
-
-                                function showCurrent() {
-                                    if (tiles.currentIndex < 0) {
-                                        return;
-                                    }
-                                    const top = Math.floor(tiles.currentIndex / tiles.columns) * tiles.cellHeight;
-                                    contentY = Math.max(top + tiles.cellHeight - height, Math.min(contentY, top));
-                                    returnToBounds();
+                            function showCurrent() {
+                                if (tiles.currentIndex < 0) {
+                                    return;
                                 }
+                                const top = Math.floor(tiles.currentIndex / tiles.columns) * tiles.cellHeight;
+                                contentY = Math.max(top + tiles.cellHeight - height, Math.min(contentY, top));
+                                returnToBounds();
+                            }
 
-                                anchors {
-                                    top: parent.top
-                                    left: parent.left
-                                    right: parent.right
-                                    bottom: recent.top
-                                }
-                                clip: true
-                                contentHeight: tiles.implicitHeight
-                                boundsBehavior: Flickable.StopAtBounds
-                                QQC2.ScrollBar.vertical: PlasmaComponents.ScrollBar {}
-                                // Dragging a tile must not scroll the view.
-                                interactive: contentHeight > height && !tiles.drag
+                            anchors {
+                                top: parent.top
+                                left: parent.left
+                                right: parent.right
+                                bottom: recent.top
+                            }
+                            clip: true
+                            contentHeight: tiles.implicitHeight
+                            boundsBehavior: Flickable.StopAtBounds
+                            QQC2.ScrollBar.vertical: PlasmaComponents.ScrollBar {}
+                            // Dragging a tile must not scroll the view.
+                            interactive: contentHeight > height && !tiles.drag
 
-                                FavoritesGrid {
-                                    id: tiles
-                                    width: favoritesArea.width
-                                    height: Math.max(implicitHeight, favoritesArea.height)
-                                    entries: view.launcher.entries
-                                    overlay: folderLayer
-                                    arrival: (order, count) => view.launcher.arrival(order, count)
-                                    favorites: view.launcher.favoritesByKey
-                                    onEdited: layout => view.launcher.saveLayout(layout)
-                                    onActivated: key => view.launcher.openFavorite(key)
-                                    onNameFieldLeft: view.focusSearch()
-                                    onMenuRequested: (key, folder, index, item, position) => {
-                                        view.launcher.showMenu(tiles.favorites[key]?.appId ?? "",
-                                            { key: key, folder: folder, index: index, grid: tiles }, item, position);
-                                    }
+                            FavoritesGrid {
+                                id: tiles
+                                width: favoritesArea.width
+                                height: Math.max(implicitHeight, favoritesArea.height)
+                                entries: view.launcher.entries
+                                overlay: folderLayer
+                                arrival: (order, count) => view.launcher.arrival(order, count)
+                                favorites: view.launcher.favoritesByKey
+                                onEdited: layout => view.launcher.saveLayout(layout)
+                                onActivated: key => view.launcher.openFavorite(key)
+                                onNameFieldLeft: view.focusSearch()
+                            // Typed while the folder had the keyboard.
+                            onTyped: text => {
+                                search.text = text;
+                                view.focusSearch();
+                            }
+                                onMenuRequested: (key, folder, index, item, position) => {
+                                    view.launcher.showMenu(tiles.favorites[key]?.appId ?? "",
+                                        { key: key, folder: folder, index: index, grid: tiles }, item, position);
                                 }
                             }
+                        }
+
+                        LauncherLabel {
+                            anchors.centerIn: favoritesArea
+                            width: favoritesArea.width - Kirigami.Units.gridUnit * 4
+                            horizontalAlignment: Text.AlignHCenter
+                            wrapMode: Text.Wrap
+                            visible: view.launcher.entries.length === 0
+                            text: i18nc("@info", "No favorites yet. Right-click an app under All apps to add it.")
+                            opacity: 0.6
+                        }
+
+                        Column {
+                            id: recent
+                            anchors.bottom: parent.bottom
+                            width: parent.width
+                            visible: RecentFiles.items.length > 0
+                            height: visible ? implicitHeight : 0
 
                             LauncherLabel {
-                                anchors.centerIn: favoritesArea
-                                width: favoritesArea.width - Kirigami.Units.gridUnit * 4
-                                horizontalAlignment: Text.AlignHCenter
-                                wrapMode: Text.Wrap
-                                visible: view.launcher.entries.length === 0
-                                text: i18nc("@info", "No favorites yet. Right-click an app under All apps to add it.")
-                                opacity: 0.6
+                                leftPadding: Kirigami.Units.smallSpacing
+                                topPadding: Kirigami.Units.largeSpacing
+                                bottomPadding: Kirigami.Units.smallSpacing
+                                text: i18nc("@title", "Recent")
+                                font.bold: true
                             }
-
-                            Column {
-                                id: recent
-                                anchors.bottom: parent.bottom
+                            Grid {
+                                columns: 2
                                 width: parent.width
-                                visible: RecentFiles.items.length > 0
-                                height: visible ? implicitHeight : 0
 
-                                LauncherLabel {
-                                    leftPadding: Kirigami.Units.smallSpacing
-                                    topPadding: Kirigami.Units.largeSpacing
-                                    bottomPadding: Kirigami.Units.smallSpacing
-                                    text: i18nc("@title", "Recent")
-                                    font.bold: true
-                                }
-                                Grid {
-                                    columns: 2
-                                    width: parent.width
+                                Repeater {
+                                    model: RecentFiles.items
+                                    delegate: Item {
+                                        id: file
+                                        required property var modelData
+                                        width: Math.floor(recent.width / 2)
+                                        height: Kirigami.Units.gridUnit * 2.6
 
-                                    Repeater {
-                                        model: RecentFiles.items
-                                        delegate: Item {
-                                            id: file
-                                            required property var modelData
-                                            width: Math.floor(recent.width / 2)
-                                            height: Kirigami.Units.gridUnit * 2.6
-
-                                            KSvg.FrameSvgItem {
-                                                anchors.fill: parent
-                                                imagePath: "widgets/viewitem"
-                                                prefix: "hover"
-                                                visible: fileArea.containsMouse
+                                        KSvg.FrameSvgItem {
+                                            anchors.fill: parent
+                                            imagePath: "widgets/viewitem"
+                                            prefix: "hover"
+                                            visible: fileArea.containsMouse
+                                        }
+                                        Kirigami.Icon {
+                                            id: fileIcon
+                                            x: Kirigami.Units.largeSpacing
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: Kirigami.Units.iconSizes.medium
+                                            height: width
+                                            source: file.modelData.icon
+                                        }
+                                        Column {
+                                            anchors {
+                                                left: fileIcon.right
+                                                right: parent.right
+                                                margins: Kirigami.Units.largeSpacing
+                                                verticalCenter: parent.verticalCenter
                                             }
-                                            Kirigami.Icon {
-                                                id: fileIcon
-                                                x: Kirigami.Units.largeSpacing
-                                                anchors.verticalCenter: parent.verticalCenter
-                                                width: Kirigami.Units.iconSizes.medium
-                                                height: width
-                                                source: file.modelData.icon
+                                            LauncherLabel {
+                                                width: parent.width
+                                                text: file.modelData.name
+                                                elide: Text.ElideMiddle
                                             }
-                                            Column {
-                                                anchors {
-                                                    left: fileIcon.right
-                                                    right: parent.right
-                                                    margins: Kirigami.Units.largeSpacing
-                                                    verticalCenter: parent.verticalCenter
-                                                }
-                                                LauncherLabel {
-                                                    width: parent.width
-                                                    text: file.modelData.name
-                                                    elide: Text.ElideMiddle
-                                                }
-                                                LauncherLabel {
-                                                    width: parent.width
-                                                    text: file.modelData.when
-                                                    opacity: 0.6
-                                                    font: Kirigami.Theme.smallFont
-                                                }
+                                            LauncherLabel {
+                                                width: parent.width
+                                                text: file.modelData.when
+                                                opacity: 0.6
+                                                font: Kirigami.Theme.smallFont
                                             }
-                                            MouseArea {
-                                                id: fileArea
-                                                anchors.fill: parent
-                                                hoverEnabled: true
-                                                onClicked: {
-                                                    view.launcher.close();
-                                                    RecentFiles.open(file.modelData.url);
-                                                }
+                                        }
+                                        MouseArea {
+                                            id: fileArea
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            onClicked: {
+                                                view.launcher.close();
+                                                RecentFiles.open(file.modelData.url);
                                             }
                                         }
                                     }
@@ -340,54 +332,58 @@ Item {
                             }
                         }
                     }
+                }
+
+                Item {
+                    id: footer
+                    anchors.bottom: parent.bottom
+                    width: parent.width
+                    height: power.height
 
                     Item {
-                        id: footer
-                        anchors.bottom: parent.bottom
-                        width: parent.width
-                        height: power.height
+                        id: avatar
+                        x: Kirigami.Units.smallSpacing
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Kirigami.Units.iconSizes.medium
+                        height: width
 
-                        Item {
-                            id: avatar
-                            x: Kirigami.Units.smallSpacing
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: Kirigami.Units.iconSizes.medium
-                            height: width
-
-                            Kirigami.ShadowedImage {
-                                anchors.fill: parent
-                                visible: AppLauncher.userPicture !== ""
-                                source: AppLauncher.userPicture
-                                radius: width / 2
-                            }
-                            Kirigami.Icon {
-                                anchors.fill: parent
-                                visible: AppLauncher.userPicture === ""
-                                source: "user-identity"
-                            }
+                        Kirigami.ShadowedImage {
+                            anchors.fill: parent
+                            visible: AppLauncher.userPicture !== ""
+                            source: AppLauncher.userPicture
+                            radius: width / 2
                         }
-                        LauncherLabel {
-                            anchors {
-                                left: avatar.right
-                                right: power.left
-                                margins: Kirigami.Units.largeSpacing
-                                verticalCenter: parent.verticalCenter
-                            }
-                            text: AppLauncher.userName
+                        Kirigami.Icon {
+                            anchors.fill: parent
+                            visible: AppLauncher.userPicture === ""
+                            source: "user-identity"
                         }
-                        PowerButtons {
-                            id: power
-                            anchors.right: parent.right
-                            onChosen: view.launcher.close()
+                    }
+                    LauncherLabel {
+                        anchors {
+                            left: avatar.right
+                            right: power.left
+                            margins: Kirigami.Units.largeSpacing
+                            verticalCenter: parent.verticalCenter
                         }
+                        text: AppLauncher.userName
+                    }
+                    PowerButtons {
+                        id: power
+                        anchors.right: parent.right
+                        onChosen: view.launcher.close()
                     }
                 }
             }
 
-            // An open folder, over everything on the card.
+            // For an open folder: what closes it and a dragged icon, over the card.
             Item {
                 id: folderLayer
-                anchors.fill: page
+                anchors.fill: parent
+                anchors.leftMargin: card.margins.left
+                anchors.rightMargin: card.margins.right
+                anchors.topMargin: card.margins.top
+                anchors.bottomMargin: card.margins.bottom
             }
         }
     }

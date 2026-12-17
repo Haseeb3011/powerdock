@@ -394,7 +394,8 @@ See [ADR-044](DECISIONS.md#adr-044-two-launcher-layouts-chosen-in-the-settings) 
 | `CompactLauncher.qml` | The panel: search, favorites, recent files, user and session buttons, "All apps" |
 | `FullScreenLauncher.qml` | The paged grid of every app, search and session buttons |
 | `FavoritesGrid.qml` | Favorite tiles, folders and dragging |
-| `FolderPopup.qml` | An open folder: grows from its tile; name field, scrolling, drop target |
+| `FolderPopup.qml` | An open folder: a popup window that grows from its tile; name field, scrolling, drop target |
+| `PopupWindow` (C++) | A popup with the Plasma Style's blur |
 | `FavoriteTile.qml` | A tile that can be clicked, right-clicked and dragged, in the grid or the popup |
 | `FavoriteLayout.js` | Order and folders: merging the stored layout with KDE's list, and every drag result (unit-tested) |
 | `AppList.qml`, `SearchResults.qml`, `SearchField.qml`, `AppTile.qml`, `PowerButtons.qml`, `FlatButton.qml`, `LauncherLabel.qml` | The pieces |
@@ -405,7 +406,7 @@ See [ADR-044](DECISIONS.md#adr-044-two-launcher-layouts-chosen-in-the-settings) 
 | `AppLauncher` (C++) | Application list (refreshed when KDE's service database changes), launching, the user's name and picture, session actions over D-Bus, the Super key |
 
 - **Animation:** `Launcher.shown` (0 to 1) grows the panel from `originX`, the dock button's position (`Dock.launcherButtonX`), or zooms the full-screen grid; `Launcher.clock` counts milliseconds for `arrival(order, count)`, which each tile uses. `opened` turns false when closing starts, the window hides when it ends. Durations scale with `Kirigami.Units.longDuration`. `ShellWindow` maps the blur shape through the transform, and QML asks for an update as `shown` changes.
-- **Folder popup:** drawn in a layer over the card; the rest of the card is one item that gets a `MultiEffect` blur (Qt Quick Effects) while the popup is out.
+- **Folder popup:** `FolderPopup.qml` places a `PopupWindow` (an `xdg_popup` of the launcher's layer surface) and, in the launcher, closes it on a click beside it. `PopupWindow` is a `ShellWindow` without layer shell, so blur and contrast work as for the other surfaces. The popup takes the keyboard: arrows, Enter and Escape are handled there, and other typing is handed to the search field. Dragging crosses two windows, so positions go through global coordinates. A popup the compositor dismisses closes the folder.
 - **Theme:** the loader overrides `Kirigami.Theme` with `DockTheme`'s colours, so Plasma controls and symbolic icons inside match the Plasma Style.
 - **Keys:** type to search; arrows and Tab move; Enter launches or opens a folder; Escape steps back (search, open folder, All apps) and then closes.
 - **Closing:** Escape, a click outside, the Super key again, launching something, or losing focus (not to its own menu).

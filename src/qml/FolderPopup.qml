@@ -2,6 +2,7 @@
 
 import QtQuick
 import QtQuick.Controls as QQC2
+import QtQuick.Window
 import org.kde.kirigami as Kirigami
 import org.kde.ksvg as KSvg
 import org.kde.plasma.components as PlasmaComponents
@@ -10,13 +11,16 @@ import io.github.haseeb3011.powerdock
 import "FavoriteLayout.js" as FavoriteLayout
 
 // A folder of favorites, opened: a Plasma popup that grows out of its tile. It
-// covers its parent, and a click beside it closes the folder.
+// is a window of its own, so that the compositor blurs what is behind it just
+// as for Plasma's popups. This item, in the launcher, places it and closes it
+// on a click beside it.
 Item {
     id: popup
 
     required property var owner // FavoritesGrid
 
     readonly property bool wanted: owner.openFolder >= 0 && !!owner.panel && !owner.drag?.left
+    readonly property alias popupVisible: window.visible
     // How far it is open, 0 to 1.
     property real shown: 0
     // What it shows, kept while it shrinks away.
@@ -33,10 +37,20 @@ Item {
     readonly property real barSpace: count > columns * 3 ? bar.width : 0
     // The middle of the folder's icon, where the popup grows from.
     property point anchorPoint
+    // This item's own place on the screen, for the window.
+    property point base
+
+    // The popup's frame, in this item: around the folder, never out of the panel.
+    readonly property real edge: Kirigami.Units.largeSpacing
+    readonly property real cardWidth: columns * owner.cellWidth + barSpace + edge * 2
+                                      + frame.margins.left + frame.margins.right
+    // The tiles leave room under their names, so no padding below them.
+    readonly property real cardHeight: nameField.height + shownRows * owner.cellHeight + edge
+                                       + frame.margins.top + frame.margins.bottom
+    readonly property real cardX: Math.round(Math.max(edge, Math.min(width - cardWidth - edge, anchorPoint.x - cardWidth / 2)))
+    readonly property real cardY: Math.round(Math.max(edge, Math.min(height - cardHeight - edge, anchorPoint.y - cardHeight / 2)))
 
     anchors.fill: parent
-    // Stays while something dragged out of it is still held.
-    visible: shown > 0 || (owner.drag?.folder ?? -1) >= 0
 
     function take() {
         if (owner.panel) {
@@ -49,6 +63,7 @@ Item {
         anchorPoint = mapFromItem(owner, (folderIndex % owner.columns + 0.5) * owner.cellWidth,
                                   Math.floor(folderIndex / owner.columns) * owner.cellHeight
                                   + Kirigami.Units.largeSpacing + Kirigami.Units.iconSizes.large / 2);
+        base = mapToGlobal(0, 0);
     }
 
     function snap() {
@@ -76,17 +91,54 @@ Item {
     // Where in the folder something dragged to `point` (of `item`) would go, or
     // -1 if that is outside the popup.
     function dropIndexAt(item, point) {
-        const onCard = card.mapFromItem(item, point.x, point.y);
+        const at = item.mapToGlobal(point.x, point.y);
+        const onCard = card.mapFromGlobal(at);
         const slack = Kirigami.Units.gridUnit;
         if (onCard.x < -slack || onCard.y < -slack || onCard.x > card.width + slack || onCard.y > card.height + slack) {
             return -1;
         }
-        const at = area.mapFromItem(item, point.x, point.y);
-        const column = Math.max(0, Math.min(columns - 1, Math.floor(at.x / owner.cellWidth)));
-        const row = Math.max(0, Math.floor((at.y + area.contentY) / owner.cellHeight));
-        const after = at.x / owner.cellWidth - column >= 0.5 ? 1 : 0;
+        const inArea = area.mapFromGlobal(at);
+        const column = Math.max(0, Math.min(columns - 1, Math.floor(inArea.x / owner.cellWidth)));
+        const row = Math.max(0, Math.floor((inArea.y + area.contentY) / owner.cellHeight));
+        const after = inArea.x / owner.cellWidth - column >= 0.5 ? 1 : 0;
         return Math.min(count, row * columns + column + after);
     }
+
+    // The keys, when the popup has the keyboard.
+    function handleKey(event) {
+        switch (event.key) {
+        case Qt.Key_Escape:
+            owner.openFolder = -1;
+            break;
+        case Qt.Key_Left:
+        case Qt.Key_Backtab:
+            navigate(-1, 0);
+            break;
+        case Qt.Key_Right:
+        case Qt.Key_Tab:
+            navigate(1, 0);
+            break;
+        case Qt.Key_Up:
+            navigate(0, -1);
+            break;
+        case Qt.Key_Down:
+            navigate(0, 1);
+            break;
+        case Qt.Key_Return:
+        case Qt.Key_Enter:
+            activate();
+            break;
+        default:
+            // Anything else typed goes to the search.
+            if (event.text.trim() === "" || event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) {
+                return;
+            }
+            owner.typed(event.text);
+        }
+        event.accepted = true;
+    }
+
+    onShownChanged: window.scheduleEffectsUpdate()
 
     onWantedChanged: {
         if (wanted) {
@@ -94,9 +146,10 @@ Item {
             if (shown === 0) {
                 currentIndex = -1;
                 area.contentY = 0;
+                keys.forceActiveFocus();
             }
             place();
-        } else if (nameField.activeFocus) {
+        } else if (!owner.drag) {
             owner.nameFieldLeft();
         }
         animation.stop();
@@ -131,122 +184,175 @@ Item {
         onWheel: {}
     }
 
-    Item {
-        id: card
+    PopupWindow {
+        id: window
 
-        readonly property real edge: Kirigami.Units.largeSpacing
+        transientParent: popup.Window.window
+        // Stays while something dragged out of it is still held.
+        visible: popup.wanted || popup.shown > 0 || (popup.owner.drag?.folder ?? -1) >= 0
+        // The frame and, around it, room for the style's shadow.
+        x: popup.base.x + popup.cardX - shadow.margins.left
+        y: popup.base.y + popup.cardY - shadow.margins.top
+        width: popup.cardWidth + shadow.margins.left + shadow.margins.right
+        height: popup.cardHeight + shadow.margins.top + shadow.margins.bottom
+        blurItems: popup.shown > 0 ? [frame] : []
 
-        width: popup.columns * popup.owner.cellWidth + popup.barSpace + edge * 2 + frame.margins.left + frame.margins.right
-        // The tiles leave room under their names, so no padding below them.
-        height: nameField.height + popup.shownRows * popup.owner.cellHeight + edge
-                + frame.margins.top + frame.margins.bottom
-        // Around the folder, but never out of the panel.
-        x: Math.round(Math.max(edge, Math.min(popup.width - width - edge, popup.anchorPoint.x - width / 2)))
-        y: Math.round(Math.max(edge, Math.min(popup.height - height - edge, popup.anchorPoint.y - height / 2)))
-        opacity: Math.min(1, popup.shown * 2)
-        transform: Scale {
-            origin.x: popup.anchorPoint.x - card.x
-            origin.y: popup.anchorPoint.y - card.y
-            xScale: 0.25 + 0.75 * popup.shown
-            yScale: xScale
-        }
-
-        KSvg.FrameSvgItem {
-            anchors {
-                fill: parent
-                topMargin: -margins.top
-                leftMargin: -margins.left
-                rightMargin: -margins.right
-                bottomMargin: -margins.bottom
+        // The compositor closed it (a click elsewhere): no animation left to run.
+        onVisibleChanged: {
+            if (!visible && popup.wanted) {
+                popup.snap();
+                popup.owner.openFolder = -1;
             }
-            imagePath: "dialogs/background"
-            prefix: "shadow"
         }
-        KSvg.FrameSvgItem {
-            id: frame
+
+        Item {
+            id: keys
             anchors.fill: parent
-            imagePath: "dialogs/background"
-        }
-        MouseArea {
-            anchors.fill: parent
-            acceptedButtons: Qt.AllButtons
-            onClicked: popup.owner.nameFieldLeft()
-        }
+            focus: true
+            Keys.onPressed: event => popup.handleKey(event)
 
-        PlasmaComponents.TextField {
-            id: nameField
-            x: frame.margins.left + card.edge
-            y: frame.margins.top + card.edge
-            width: parent.width - x * 2
-            horizontalAlignment: TextInput.AlignHCenter
-            maximumLength: 60
-            font.bold: true
-            color: DockTheme.textColor
-            placeholderTextColor: Qt.alpha(DockTheme.textColor, 0.55)
-            selectionColor: DockTheme.highlightColor
-            selectedTextColor: DockTheme.highlightedTextColor
-            placeholderText: i18nc("@info:placeholder", "Name this folder")
-            text: popup.folder?.name ?? ""
-            // Saved as it is typed: the launcher may close at any moment.
-            onTextEdited: popup.owner.edited(FavoriteLayout.rename(popup.owner.entries, popup.folderIndex, text))
-            onAccepted: popup.owner.nameFieldLeft()
-            Keys.onEscapePressed: popup.owner.nameFieldLeft()
+            Kirigami.Theme.inherit: false
+            Kirigami.Theme.textColor: DockTheme.textColor
+            Kirigami.Theme.backgroundColor: DockTheme.backgroundColor
+            Kirigami.Theme.highlightColor: DockTheme.highlightColor
+            Kirigami.Theme.highlightedTextColor: DockTheme.highlightedTextColor
 
-            // Plain text until it is being renamed: only then the field's frame.
-            Binding {
-                target: nameField.background
-                property: "opacity"
-                value: nameField.activeFocus ? 1 : 0
-            }
-        }
-
-        Flickable {
-            id: area
-            x: frame.margins.left + card.edge
-            y: nameField.y + nameField.height
-            width: popup.columns * popup.owner.cellWidth + popup.barSpace
-            height: popup.shownRows * popup.owner.cellHeight
-            clip: true
-            contentHeight: tiles.implicitHeight
-            boundsBehavior: Flickable.StopAtBounds
-            interactive: contentHeight > height && !popup.owner.drag
-            QQC2.ScrollBar.vertical: PlasmaComponents.ScrollBar {
-                id: bar
+            // The shadow's margins take clicks beside the popup too.
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.AllButtons
+                onClicked: popup.owner.openFolder = -1
             }
 
-            Grid {
-                id: tiles
-                columns: popup.columns
+            Item {
+                id: card
 
-                Repeater {
-                    model: popup.folder?.keys ?? []
-                    delegate: FavoriteTile {
-                        required property string modelData
-                        required property int index
+                x: shadow.margins.left
+                y: shadow.margins.top
+                width: popup.cardWidth
+                height: popup.cardHeight
+                opacity: Math.min(1, popup.shown * 2)
+                transform: Scale {
+                    origin.x: popup.anchorPoint.x - popup.cardX
+                    origin.y: popup.anchorPoint.y - popup.cardY
+                    xScale: 0.25 + 0.75 * popup.shown
+                    yScale: xScale
+                }
 
-                        grid: popup.owner
-                        key: modelData
-                        folderIndex: popup.folderIndex
-                        position: index
-                        highlighted: popup.owner.drag ? false : hovered || popup.currentIndex === index
-                        opacity: popup.owner.drag?.folder >= 0 && popup.owner.drag.key === key ? 0.3 : 1
-                        onPointerMoved: popup.currentIndex = -1
+                KSvg.FrameSvgItem {
+                    id: shadow
+                    anchors {
+                        fill: parent
+                        topMargin: -margins.top
+                        leftMargin: -margins.left
+                        rightMargin: -margins.right
+                        bottomMargin: -margins.bottom
+                    }
+                    imagePath: "dialogs/background"
+                    prefix: "shadow"
+                }
+                KSvg.FrameSvgItem {
+                    id: frame
+                    anchors.fill: parent
+                    imagePath: "dialogs/background"
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.AllButtons
+                    onClicked: keys.forceActiveFocus()
+                }
+
+                PlasmaComponents.TextField {
+                    id: nameField
+                    x: frame.margins.left + popup.edge
+                    y: frame.margins.top + popup.edge
+                    width: parent.width - x * 2
+                    horizontalAlignment: TextInput.AlignHCenter
+                    maximumLength: 60
+                    font.bold: true
+                    color: DockTheme.textColor
+                    placeholderTextColor: Qt.alpha(DockTheme.textColor, 0.55)
+                    selectionColor: DockTheme.highlightColor
+                    selectedTextColor: DockTheme.highlightedTextColor
+                    placeholderText: i18nc("@info:placeholder", "Name this folder")
+                    text: popup.folder?.name ?? ""
+                    // Saved as it is typed: the launcher may close at any moment.
+                    onTextEdited: popup.owner.edited(FavoriteLayout.rename(popup.owner.entries, popup.folderIndex, text))
+                    onAccepted: keys.forceActiveFocus()
+                    Keys.onEscapePressed: keys.forceActiveFocus()
+
+                    // Plain text until it is being renamed: only then the field's frame.
+                    Binding {
+                        target: nameField.background
+                        property: "opacity"
+                        value: nameField.activeFocus ? 1 : 0
+                    }
+                }
+
+                Flickable {
+                    id: area
+                    x: frame.margins.left + popup.edge
+                    y: nameField.y + nameField.height
+                    width: popup.columns * popup.owner.cellWidth + popup.barSpace
+                    height: popup.shownRows * popup.owner.cellHeight
+                    clip: true
+                    contentHeight: tiles.implicitHeight
+                    boundsBehavior: Flickable.StopAtBounds
+                    interactive: contentHeight > height && !popup.owner.drag
+                    QQC2.ScrollBar.vertical: PlasmaComponents.ScrollBar {
+                        id: bar
+                    }
+
+                    Grid {
+                        id: tiles
+                        columns: popup.columns
+
+                        Repeater {
+                            model: popup.folder?.keys ?? []
+                            delegate: FavoriteTile {
+                                required property string modelData
+                                required property int index
+
+                                grid: popup.owner
+                                key: modelData
+                                folderIndex: popup.folderIndex
+                                position: index
+                                highlighted: popup.owner.drag ? false : hovered || popup.currentIndex === index
+                                opacity: popup.owner.drag?.folder >= 0 && popup.owner.drag.key === key ? 0.3 : 1
+                                onPointerMoved: popup.currentIndex = -1
+                            }
+                        }
+                    }
+
+                    // Where something dragged would go.
+                    Rectangle {
+                        readonly property int to: popup.owner.drop?.type === "inside" ? popup.owner.drop.to : -1
+                        readonly property bool atRowEnd: to > 0 && to === popup.count && to % popup.columns === 0
+                        readonly property int at: atRowEnd ? to - 1 : to
+
+                        visible: to >= 0
+                        x: Math.max(0, (atRowEnd ? popup.columns : to % popup.columns) * popup.owner.cellWidth - 1)
+                        y: Math.floor(at / popup.columns) * popup.owner.cellHeight + Kirigami.Units.largeSpacing
+                        width: 2
+                        height: popup.owner.cellHeight - Kirigami.Units.largeSpacing * 2
+                        color: DockTheme.highlightColor
                     }
                 }
             }
 
-            // Where something dragged would go.
-            Rectangle {
-                readonly property int to: popup.owner.drop?.type === "inside" ? popup.owner.drop.to : -1
-                readonly property bool atRowEnd: to > 0 && to === popup.count && to % popup.columns === 0
-                readonly property int at: atRowEnd ? to - 1 : to
+            // Something being dragged within the folder.
+            Kirigami.Icon {
+                readonly property var drag: popup.owner.drag
+                readonly property point at: drag ? keys.mapFromGlobal(popup.owner.mapToGlobal(drag.x, drag.y))
+                                                 : Qt.point(0, 0)
 
-                visible: to >= 0
-                x: Math.max(0, (atRowEnd ? popup.columns : to % popup.columns) * popup.owner.cellWidth - 1)
-                y: Math.floor(at / popup.columns) * popup.owner.cellHeight + Kirigami.Units.largeSpacing
-                width: 2
-                height: popup.owner.cellHeight - Kirigami.Units.largeSpacing * 2
-                color: DockTheme.highlightColor
+                visible: !!drag && drag.folder >= 0 && !drag.left
+                x: at.x - width / 2
+                y: at.y - height / 2
+                width: Kirigami.Units.iconSizes.large
+                height: width
+                source: drag ? popup.owner.favorites[drag.key]?.icon ?? "folder" : ""
+                opacity: 0.85
             }
         }
     }

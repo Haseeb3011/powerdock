@@ -484,8 +484,8 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-050: A folder opens as a popup that grows out of its tile
 
-- **Status:** Accepted, 2026-12-17. The user picked it from three popups and asked for the blur of the second one. Replaces the panel under the folder's row in ADR-046.
-- **Decision:** the popup grows from the folder's tile, with everything else on the card blurred and faded behind it. Up to 4 apps are 2 across, 5 to 9 are 3 across, more are 4 across and scroll after 3 rows. A click beside it, or Escape, closes it. An app dragged out of the popup closes it and can be dropped anywhere in the grid. The size rule was Claude's suggestion, to be confirmed by use.
+- **Status:** Accepted, 2026-12-17. The user picked it from three popups. Replaces the panel under the folder's row in ADR-046. The blur was changed the same day (below).
+- **Decision:** the popup grows from the folder's tile. It is a window of its own (`PopupWindow`), so KWin blurs only what is behind it, with the Plasma Style's blur and contrast settings, as for Plasma's own popups; the panel around it stays as it is. Up to 4 apps are 2 across, 5 to 9 are 3 across, more are 4 across and scroll after 3 rows. A click beside it, or Escape, closes it. An app dragged out of the popup closes it and can be dropped anywhere in the grid. The size rule was Claude's suggestion, to be confirmed by use.
 - **The name** is plain text; the field's frame shows only while it is being renamed (the user's feedback on the first build).
 
 ## ADR-051: The launcher is built from the Plasma Style's parts
@@ -493,3 +493,10 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Status:** Accepted, 2026-12-17, the user's requirement: changing the theme must change the launcher "as if it was native".
 - **Decision:** frames, buttons, the search and name fields, tooltips and scroll bars come from the active Plasma Style (`KSvg` frames, `PlasmaExtras.SearchField`, `PlasmaComponents.TextField` and `ScrollBar`); colours come from `DockTheme`; the launcher overrides `Kirigami.Theme` with them, so that symbolic icons and controls match even when the application colour scheme differs. No colours, corner shapes or button looks of our own where the style has one.
 - **Not chosen:** `PlasmaComponents.ToolButton`, whose text takes the application colours; `FlatButton` draws the style's tool-button frame instead.
+
+## ADR-052: No effects outside Plasma's theming system
+
+- **Status:** Accepted, 2026-12-17, the user's requirement: "don't do anything that doesn't match with the inbuilt theming system (not talking about the current theme)".
+- **Decision:** surfaces, blur, contrast and controls come from what Plasma's theming provides to any theme; nothing that imitates or overrides it. The first folder popup blurred and faded the panel with an effect of PowerDock's own, which a theme could not influence: removed. Qt Quick Effects is no longer used.
+- **Cost:** how much shows through a popup is now up to the style and KWin's blur setting; with `MacTahoe-Dark` it is faint.
+- **Still PowerDock's own drawing, not yet changed:** the full-screen launcher's tinted background, its page dots, and the headings in "All apps" and search results.

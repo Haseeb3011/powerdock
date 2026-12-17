@@ -43,7 +43,8 @@ AppTile {
             dragged = false;
         }
         onPositionChanged: mouse => {
-            const point = mapToItem(tile.grid, mouse.x, mouse.y);
+            // Through global coordinates: the tile may be in the folder's popup window.
+            const point = tile.grid.mapFromGlobal(area.mapToGlobal(mouse.x, mouse.y));
             if (tile.grid.drag) {
                 tile.grid.dragMove(point);
             } else if (pressedButtons & Qt.LeftButton

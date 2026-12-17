@@ -226,7 +226,7 @@ In the same kind of private session (1280×720, real pointer and key events, `Ma
 | Close, then open again 60 ms later | Turns round and stays open |
 | Animation speed "instant" | Opens and closes at once |
 | Blur around the half-grown panel | Window behind stays sharp outside the panel |
-| Folder popup with 6 and 13 apps | 3 across; 4 across and scrolling |
+| Folder popup with 6 and 13 apps | 3 across; 4 across and scrolling (checked before it became its own window) |
 | In the popup: reorder, rename, drag an app out, drag one back onto the folder | All saved as expected |
 | Keys: open with Enter, move, Enter launches; Escape; typing goes to search | Yes |
 | Click beside the popup; right-click menu, Remove from Folder | Closes only the folder; works, popup stays open |
@@ -235,3 +235,23 @@ In the same kind of private session (1280×720, real pointer and key events, `Ma
 | Debian 13 (Plasma 6.3, Qt 6.8): build, tests, both styles load | Passed (after BUG-044) |
 
 **Not tried:** how smooth it looks on real hardware (screenshots cannot show that), opening from the Super key with the new animation, two screens, a touch screen.
+
+## Folder popup as its own window (2026-12-17)
+
+Same kind of session. KWin there renders with OpenGL and has the blur effect loaded.
+
+| Check | Result |
+|---|---|
+| Only the popup is blurred; the panel around it stays sharp | Yes; through `MacTahoe-Dark` the blur is faint |
+| Breeze light | Popup follows |
+| Rename; arrows; Escape closes the folder only; typing goes to search | Yes |
+| Click beside the popup on the panel | Closes the folder only |
+| Right-click menu over the popup; Remove from Folder twice | Popup shrinks from 3 across to 2 |
+| Drag: reorder inside, out onto the panel, back onto the folder | All saved; the icon follows the pointer in both windows |
+| With a folder open: dock button, click outside the panel, toggle by command | Launcher closes, nothing left on screen, reopens |
+| Enter on an app in the folder | App starts, launcher closes |
+| Animation speed "instant" | Opens and closes at once |
+
+A test-script trap: the command hook ignores a command identical to the last one, so repeated queries returned old answers until each was made unique.
+
+**Not tried:** this on real hardware (KWin may add its own popup fade), a scrolling folder since the change, the Debian 13 check (run it before the next release).

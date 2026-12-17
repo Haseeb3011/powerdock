@@ -27,15 +27,16 @@ class Window;
 }
 
 /*
- * Common base of PowerDock's surfaces: a transparent Wayland layer-shell window
- * that applies the Plasma Style's blur and contrast behind chosen items.
+ * Common base of PowerDock's surfaces: a transparent window that applies the
+ * Plasma Style's blur and contrast behind chosen items. A Wayland layer-shell
+ * surface, except for popups.
  */
 class ShellWindow : public QQuickWindow, public QQmlParserStatus
 {
     Q_OBJECT
     Q_INTERFACES(QQmlParserStatus)
     QML_ELEMENT
-    QML_UNCREATABLE("Use DockWindow or LauncherWindow")
+    QML_UNCREATABLE("Use DockWindow, LauncherWindow or PopupWindow")
 
     /// Items whose shapes receive Plasma's blur and background contrast.
     /// Normally KSvg.FrameSvgItems: their frame shape is used.
@@ -46,7 +47,8 @@ class ShellWindow : public QQuickWindow, public QQmlParserStatus
     Q_PROPERTY(QList<QQuickItem *> blurItems READ blurItems WRITE setBlurItems NOTIFY blurItemsChanged)
 
 public:
-    explicit ShellWindow(QWindow *parent = nullptr);
+    /// `layerShell` is false for a popup of one of the other surfaces.
+    explicit ShellWindow(QWindow *parent = nullptr, bool layerShell = true);
     ~ShellWindow() override;
 
     QString screenName() const;
@@ -66,7 +68,7 @@ Q_SIGNALS:
     void blurItemsChanged();
 
 protected:
-    /// Configured by subclasses in their constructors.
+    /// Configured by subclasses in their constructors. Null for a popup.
     LayerShellQt::Window *layerWindow() const;
 
 private:

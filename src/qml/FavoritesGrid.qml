@@ -24,13 +24,14 @@ Item {
     property var arrival: null
 
     // How far an open folder is out, 0 to 1.
-    readonly property alias popupShown: popup.shown
+    readonly property alias popupVisible: popup.popupVisible
 
     signal edited(var layout)
     signal activated(string key)
     // `folder` is the folder the tile is in (-1: none); `key` is empty for a folder.
     signal menuRequested(string key, int folder, int index, Item item, point position)
     signal nameFieldLeft
+    signal typed(string text)
 
     readonly property real cellWidth: Math.floor(width / columns)
     readonly property real cellHeight: Kirigami.Units.iconSizes.large + Kirigami.Units.gridUnit * 2.6
@@ -44,9 +45,14 @@ Item {
     property bool applying: false
     onEntriesChanged: if (!applying && openFolder >= 0 && !FavoriteLayout.isFolder(entries[openFolder])) openFolder = -1
 
-    function reset() {
+    // Close the folder without the animation.
+    function close() {
         openFolder = -1;
         popup.snap();
+    }
+
+    function reset() {
+        close();
         currentIndex = -1;
         drag = null;
         drop = null;
@@ -214,7 +220,8 @@ Item {
 
         parent: grid.overlay
         z: 1
-        visible: !!grid.drag
+        // Inside its folder, the popup draws it.
+        visible: !!grid.drag && (grid.drag.folder < 0 || grid.drag.left)
         x: at.x - width / 2
         y: at.y - height / 2
         width: Kirigami.Units.iconSizes.large

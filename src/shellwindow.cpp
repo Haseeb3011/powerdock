@@ -13,7 +13,7 @@
 #include <LayerShellQt/Window>
 #include <Plasma/Theme>
 
-ShellWindow::ShellWindow(QWindow *parent)
+ShellWindow::ShellWindow(QWindow *parent, bool layerShell)
     : QQuickWindow(parent)
     , m_theme(std::make_unique<Plasma::Theme>())
 {
@@ -21,10 +21,12 @@ ShellWindow::ShellWindow(QWindow *parent)
     setFlag(Qt::FramelessWindowHint);
 
     // Must be configured before the platform window is created (i.e. before show()).
-    m_layerWindow = LayerShellQt::Window::get(this);
+    if (layerShell) {
+        m_layerWindow = LayerShellQt::Window::get(this);
 #ifdef HAVE_LAYERSHELL_WANTS_ACTIVE_SCREEN
-    m_layerWindow->setWantsToBeOnActiveScreen(false); // older LayerShellQt's default
+        m_layerWindow->setWantsToBeOnActiveScreen(false); // older LayerShellQt's default
 #endif
+    }
 
     connect(this, &QWindow::screenChanged, this, &ShellWindow::screenNameChanged);
     connect(m_theme.get(), &Plasma::Theme::themeChanged, this, &ShellWindow::scheduleEffectsUpdate);
