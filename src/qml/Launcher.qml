@@ -162,6 +162,9 @@ LauncherWindow {
         Favorites.open(key);
     }
 
+    // Taken down from outside (its screen was unplugged): it is not open.
+    onVisibleChanged: if (!visible && opened) hideNow()
+
     onActiveChanged: {
         if (active) {
             wasActive = true;

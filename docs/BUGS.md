@@ -56,6 +56,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [064](#bug-064-a-closing-folders-icons-turned-grey) | Closing folder greyed its icons | Fixed |
 | [065](#bug-065-instant-animation-speed-did-not-turn-the-docks-animations-off) | "Instant" animation speed still bounced | Fixed |
 | [066](#bug-066-the-first-launcher-from-a-second-screens-button-opened-on-the-first-screen) | First launcher from the second screen opened on the first | Fixed |
+| [067](#bug-067-unplugging-a-screen-left-its-launcher-open-but-invisible) | Unplugging left an invisible "open" launcher | Fixed |
 
 ---
 
@@ -574,6 +575,14 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** a new window is empty, and Qt picks its screen from the middle of its rectangle. The window was placed at the screen's top-left corner, where the middle of an empty rectangle falls just outside, on the neighbouring screen. The earlier two-screen check called the functions directly and had already opened the launcher once.
 - **Fix:** place the new window at the middle of its screen.
 - **Status:** Fixed; both launcher styles, on a virtual second screen. Not tried on two real monitors.
+
+## BUG-067: Unplugging a screen left its launcher "open" but invisible
+
+- **Found:** 2026-12-18, disabling a virtual screen with the launcher up on it.
+- **Symptom:** the launcher vanished with the screen, but PowerDock still counted it as open: the next Super key press or button click only "closed" it.
+- **Cause:** the compositor takes the window down; nothing told the launcher.
+- **Fix:** a launcher that is hidden from outside is marked closed.
+- **Status:** Fixed; unplug and replug checked on virtual screens.
 
 ## Known limitation: a dark Plasma Style with light application colours
 
