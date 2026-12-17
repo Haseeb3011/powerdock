@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
 """
-Publish Unity LauncherEntry badges for testing KDock, the way a real app does.
+Publish Unity LauncherEntry badges for testing PowerDock, the way a real app does.
 
-KDock forgets an app's badges as soon as the D-Bus connection that sent them
+PowerDock forgets an app's badges as soon as the D-Bus connection that sent them
 goes away (the app quit). One-shot tools like `gdbus emit` disconnect at once,
 so their badges vanish immediately. This script stays connected for a while.
 
@@ -21,7 +21,7 @@ from gi.repository import Gio, GLib
 
 def emit(bus, app_id, props):
     uri = app_id if app_id.startswith("application://") else f"application://{app_id.removesuffix('.desktop')}.desktop"
-    bus.emit_signal(None, "/org/kde/kdock/test", "com.canonical.Unity.LauncherEntry", "Update",
+    bus.emit_signal(None, "/io/github/haseeb3011/powerdock/test", "com.canonical.Unity.LauncherEntry", "Update",
                     GLib.Variant("(sa{sv})", (uri, props)))
 
 

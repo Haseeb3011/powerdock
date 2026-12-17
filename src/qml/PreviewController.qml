@@ -29,7 +29,7 @@ Item {
     property Item pending: null
     // An app the user just clicked: no card until the pointer has left it.
     property Item suppressed: null
-    // Held open regardless of the pointer (used by `kdock --preview`).
+    // Held open regardless of the pointer (used by `powerdock --preview`).
     property bool pinned: false
 
     function update() {

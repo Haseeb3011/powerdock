@@ -117,7 +117,7 @@ void AppLauncher::setSuperKeyEnabled(bool enabled)
 {
     const QKeySequence meta(Qt::Key_Meta);
     KGlobalAccel *accel = KGlobalAccel::self();
-    KConfigGroup state = KSharedConfig::openConfig(u"kdockrc"_s)->group(u"SuperKey"_s);
+    KConfigGroup state = KSharedConfig::openConfig(u"powerdockrc"_s)->group(u"SuperKey"_s);
 
     if (enabled) {
         if (accel->setShortcut(m_toggle, {}, KGlobalAccel::Autoloading) && accel->shortcut(m_toggle).contains(meta)) {
@@ -126,7 +126,7 @@ void AppLauncher::setSuperKeyEnabled(bool enabled)
         // Remember who has the key, so turning the option off can give it back.
         const auto owners = KGlobalAccel::globalShortcutsByKey(meta);
         for (const KGlobalShortcutInfo &owner : owners) {
-            if (owner.componentUniqueName() == u"kdock"_s) {
+            if (owner.componentUniqueName() == u"powerdock"_s) {
                 continue;
             }
             QStringList keys;

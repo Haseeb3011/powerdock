@@ -1,5 +1,7 @@
 # Design decisions
 
+> The project was called **KDock** until it was renamed to **PowerDock** on 2026-12-17 ([ADR-035](DECISIONS.md#adr-035-the-name-powerdock-and-the-app-id)). Earlier entries below keep the old name, commands and paths.
+
 Every significant decision in KDock, written as an Architecture Decision Record (ADR). Each record gives its context, the decision, the alternatives considered and the consequences. Records are never deleted: if a decision changes, the old record gets the status **Superseded by ADR-NNN** and a new record explains why.
 
 **Statuses:** Accepted · Superseded · Proposed (not yet decided) · Deferred
@@ -40,6 +42,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [032](#adr-032-a-generic-launcher-icon) | A generic launcher icon | Accepted |
 | [033](#adr-033-preparing-to-publish) | Preparing to publish | Accepted; name open |
 | [034](#adr-034-installing-and-updating) | Installing and updating | Accepted |
+| [035](#adr-035-the-name-powerdock-and-the-app-id) | The name PowerDock, and the app ID | Accepted |
 
 ---
 
@@ -374,3 +377,12 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Why source builds:** KDock links Plasma's own libraries, so one prebuilt binary could break on another Plasma version. Flatpak and AppImage don't suit a dock that needs this much access to the desktop and its theme.
 - **Safety:** `get.sh` never runs `sudo` (it prints the command), refuses to run as root or alongside a packaged copy, and does all its work in a function called on the last line, so a cut-off download does nothing.
 - **Consequences:** Users need the build tools. The recipe uses a normal package rather than `-git`, because AUR helpers don't update `-git` packages by default; this means tagging releases.
+
+## ADR-035: The name PowerDock, and the app ID
+
+- **Status:** Accepted, 2026-12-17, the user's choice. Settles the question left open in ADR-033.
+- **Context:** Other projects use "KDock". The user first chose MagniDock, then, while the rename was being done, PowerDock, "since we are going to add many things into it".
+- **Checks:** no `powerdock` package on the AUR or in the pacman repositories, nothing in the KDE Store or Flathub, and no Linux dock of that name found by web search. There are several small, unrelated GitHub repositories and an empty GitHub organisation `Powerdock`; an App Store app "Power Dock" charges electric vehicles; `powerdock.com` is registered. Trademarks were not checked. In KDE, "power" also refers to power management, which was pointed out to the user.
+- **Decision:** the app, command, package, settings file (`powerdockrc`), install script variables (`POWERDOCK_*`) and GitHub repository become `powerdock` / PowerDock. The app ID becomes `io.github.haseeb3011.powerdock` (BUG-029).
+- **Migration:** done once, by hand, on the only installed machine. The app has no migration code, since nothing had been released.
+

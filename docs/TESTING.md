@@ -13,7 +13,7 @@ ctest --test-dir build --output-on-failure
 | `magnifier` (`tests/tst_magnifier.qml`) | Zoom maths: peak and edge values, symmetry, rest layout, the point under the pointer staying put, the centre icon being largest, continuity as the pointer moves, easing, non-zoomable slots, empty dock | Pass |
 | `previewcontroller` (`tests/tst_previewcontroller.qml`) | Preview timing: opens only after the delay, passing over doesn't open, switching, crossing a neighbour, holding over the card, closing, dismiss after click, disabled, last window closed, pinning | Pass |
 | `launchersearch` (`tests/tst_launchersearch.qml`) | Search ranking: empty query, case, generic name and keywords, name ranked first, later words, all words required | Pass |
-| `appstreamtest` | Added automatically by KDE's CMake settings; KDock ships no AppStream file yet | Pass (nothing to check) |
+| `appstreamtest` | Added automatically by KDE's CMake settings; PowerDock ships no AppStream file yet | Pass (nothing to check) |
 
 Fresh clone, Release build (2026-12-17, after the publishing tidy-up): configured and built with no warnings, 4/4 tests passed.
 
@@ -21,14 +21,16 @@ Package and install script (2026-12-17), in a scratch copy with a local `v0.1.0`
 
 | Check | Result |
 |---|---|
-| `makepkg` from the recipe (local source instead of GitHub) | Builds, 4/4 tests passed; contains `/usr/bin/kdock` and the desktop file |
+| `makepkg` from the recipe (local source instead of GitHub) | Builds, 4/4 tests passed; contains `/usr/bin/powerdock` and the desktop file |
 | `get.sh` piped into `bash`, fresh install with `--autostart`, temporary `HOME` | Installed `v0.1.0`, login entry written |
 | Run again after newer tags `v0.9.0` and `v0.10.0` | Installed `v0.10.0` |
-| `KDOCK_REF=main`; a version that doesn't exist | Installed `main`; clear error |
+| `POWERDOCK_REF=main`; a version that doesn't exist | Installed `main`; clear error |
 | Missing package (stand-in `pacman`); unknown option | Prints the `sudo pacman` command and stops; clear error |
 | Script cut off halfway | Syntax error, nothing run |
 
 Not tried: installing the package with pacman, the real GitHub URL (the repository is private), and distributions other than Arch-based ones.
+
+After the rename to PowerDock (2026-12-17): clean rebuild with no warnings, 4/4 tests; installed copy running with the previous settings, Super shortcut registered to it.
 
 There are no automated UI tests. No input-injection tool is available on the development machine.
 
@@ -44,12 +46,12 @@ There are no automated UI tests. No input-injection tool is available on the dev
 | Zoom and hover label (captured while the pointer happened to be over the dock) | ✅ |
 | Unread badge and progress bar (`scripts/test-badges.py`) | ✅ |
 | Settings window opens on a second launch and shows current values | ✅ |
-| Settings change is saved to `kdockrc` (icon size and max zoom changed by the user) | ✅ file contents |
+| Settings change is saved to `powerdockrc` (icon size and max zoom changed by the user) | ✅ file contents |
 
 | `./install.sh` installs and starts from `~/.local` with a clean journal | ✅ |
 | Login entry is parsed correctly by systemd's autostart generator | ✅ (actual re-login not yet tried) |
 | Settings open through the installed launcher entry | ✅ |
-| Live window thumbnails work (throwaway test, not part of KDock yet) | ✅ |
+| Live window thumbnails work (throwaway test, not part of PowerDock yet) | ✅ |
 
 | Two dots under an app with two windows (installed dock) | ✅ |
 | Preview card for two windows and for one window, live thumbnails (opened with `--preview`, dev build) | ✅ |
@@ -117,7 +119,7 @@ Mark each ✅ or ❌ with the date. File failures in [BUGS.md](BUGS.md).
 - [ ] Trash: click opens it; "Empty Trash…" asks for confirmation; icon updates
 - [ ] Right-click empty dock space → Dock Settings
 - [ ] Every setting applies live
-- [ ] "Start KDock when I log in" works after a re-login
+- [ ] "Start PowerDock when I log in" works after a re-login
 - [ ] "Reset to Defaults" keeps the pinned apps
 
 ### Theming

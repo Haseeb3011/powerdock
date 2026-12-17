@@ -12,7 +12,7 @@ class DockApp : public QObject
     QML_ELEMENT
     QML_SINGLETON
 
-    /// Whether KDock starts when the user logs in (~/.config/autostart).
+    /// Whether PowerDock starts when the user logs in (~/.config/autostart).
     Q_PROPERTY(bool startAtLogin READ startAtLogin WRITE setStartAtLogin NOTIFY startAtLoginChanged)
     Q_PROPERTY(QString version READ version CONSTANT)
 

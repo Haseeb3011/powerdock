@@ -20,11 +20,7 @@
 2. **Manual testing** by the user; fix what turns up.
 3. **Improve the app launcher** (basic version built): favourites, categories, recent apps, file and calculator search (KRunner), right-click to pin, and the design review.
 
-**Before making the repository public:**
-
-- **Name:** decide whether to keep "KDock". Other projects use it, including two similar Plasma 6 docks ([thicking/kdockw](https://github.com/thicking/kdockw), [cesarconte/kdock](https://github.com/cesarconte/kdock)) ([ADR-033](DECISIONS.md#adr-033-preparing-to-publish)).
-
-- **Release:** once the name is settled and the repository is public: tag `v0.1.0`, try the one-line install from GitHub, and publish the package on the AUR (needs the user's account).
+- **Release:** once the repository is public: tag `v0.1.0`, try the one-line install from GitHub, and publish the package on the AUR (needs the user's account).
 
 Done since v0.1: installed to `~/.local`; old task panel removed by the user.
 

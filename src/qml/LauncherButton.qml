@@ -2,7 +2,7 @@
 
 import QtQuick
 import org.kde.kirigami as Kirigami
-import org.kde.kdock
+import io.github.haseeb3011.powerdock
 
 // The app launcher's button at the start of the dock.
 Item {

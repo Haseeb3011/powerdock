@@ -3,7 +3,7 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.taskmanager as TaskManager
-import org.kde.kdock
+import io.github.haseeb3011.powerdock
 
 // One app in the dock: icon, running indicator, bounce, click handling.
 Item {

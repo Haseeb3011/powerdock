@@ -2,7 +2,7 @@
 
 import QtQuick
 import org.kde.kirigami as Kirigami
-import org.kde.kdock
+import io.github.haseeb3011.powerdock
 
 // A small puff of smoke where an app was dragged off the dock.
 // Create it with a centre point and an icon; it destroys itself when done.

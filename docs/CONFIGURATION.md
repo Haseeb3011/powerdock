@@ -1,8 +1,8 @@
 # Configuration
 
-KDock stores its settings in `~/.config/kdockrc` (KConfig INI format), generated from `src/kdocksettings.kcfg`. Every setting marked "UI" can be changed in the settings window, which applies changes immediately. Values outside the allowed range are clamped.
+PowerDock stores its settings in `~/.config/powerdockrc` (KConfig INI format), generated from `src/powerdocksettings.kcfg`. Every setting marked "UI" can be changed in the settings window, which applies changes immediately. Values outside the allowed range are clamped.
 
-Editing the file by hand: quit KDock first, because it doesn't watch the file.
+Editing the file by hand: quit PowerDock first, because it doesn't watch the file.
 
 ## [General]
 
@@ -50,8 +50,8 @@ Editing the file by hand: quit KDock first, because it doesn't watch the file.
 
 ## Settings stored elsewhere
 
-- **Start at login:** `~/.config/autostart/org.kde.kdock.desktop`, created by the settings checkbox.
-- **Animation speed, theme, icons, colours:** System Settings. KDock follows them.
+- **Start at login:** `~/.config/autostart/io.github.haseeb3011.powerdock.desktop`, created by the settings checkbox.
+- **Animation speed, theme, icons, colours:** System Settings. PowerDock follows them.
 
 ## Not configurable yet
 

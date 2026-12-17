@@ -2,7 +2,7 @@
 
 #include "dockapp.h"
 
-#include "kdocksettings.h"
+#include "powerdocksettings.h"
 
 #include <QCoreApplication>
 #include <QDBusConnection>
@@ -19,7 +19,7 @@ using namespace Qt::StringLiterals;
 
 static QString autostartPath()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/autostart/org.kde.kdock.desktop"_L1;
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/autostart/io.github.haseeb3011.powerdock.desktop"_L1;
 }
 
 // Quote a program path for a desktop file's Exec= line, as the Desktop Entry
@@ -59,7 +59,7 @@ void DockApp::setStartAtLogin(bool enable)
         KDesktopFile file(autostartPath());
         KConfigGroup group = file.desktopGroup();
         group.writeEntry("Type", u"Application"_s);
-        group.writeEntry("Name", u"KDock"_s);
+        group.writeEntry("Name", u"PowerDock"_s);
         group.writeEntry("Comment", u"A macOS-style dock for KDE Plasma"_s);
         group.writeEntry("Icon", u"latte-dock"_s);
         // Absolute path, so a build-tree or ~/.local install works too.

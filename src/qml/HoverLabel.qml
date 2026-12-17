@@ -3,7 +3,7 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.ksvg as KSvg
-import org.kde.kdock
+import io.github.haseeb3011.powerdock
 
 // The app name shown above the hovered icon, drawn with the Plasma Style's tooltip frame.
 KSvg.FrameSvgItem {

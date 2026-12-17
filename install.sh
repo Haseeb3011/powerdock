@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Build an optimised KDock, install it for the current user (~/.local) and start it.
+# Build an optimised PowerDock, install it for the current user (~/.local) and start it.
 #
 #   ./install.sh               install and (re)start
-#   ./install.sh --autostart   also start KDock at login
+#   ./install.sh --autostart   also start PowerDock at login
 set -euo pipefail
 cd "$(dirname "$0")"
 
 prefix="$HOME/.local"
-autostart="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/org.kde.kdock.desktop"
+autostart="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/io.github.haseeb3011.powerdock.desktop"
 
 gen=()
 [[ ! -f build-release/CMakeCache.txt && -x /usr/bin/ninja ]] && gen=(-G Ninja)
@@ -23,16 +23,16 @@ if [[ "${1:-}" == "--autostart" || -f "$autostart" ]]; then
     cat > "$autostart" <<ENTRY
 [Desktop Entry]
 Type=Application
-Name=KDock
+Name=PowerDock
 Comment=A macOS-style dock for KDE Plasma
 Icon=latte-dock
-Exec="$prefix/bin/kdock"
+Exec="$prefix/bin/powerdock"
 OnlyShowIn=KDE;
 X-KDE-AutostartPhase=2
 ENTRY
 fi
 
-# Replace whatever KDock is running with the installed one.
-pkill -x kdock 2>/dev/null && sleep 0.6 || true
-kstart --application org.kde.kdock >/dev/null 2>&1
-echo "KDock installed to $prefix and started."
+# Replace whatever PowerDock is running with the installed one.
+pkill -x powerdock 2>/dev/null && sleep 0.6 || true
+kstart --application io.github.haseeb3011.powerdock >/dev/null 2>&1
+echo "PowerDock installed to $prefix and started."

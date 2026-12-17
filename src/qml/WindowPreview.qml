@@ -5,7 +5,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.ksvg as KSvg
 import org.kde.pipewire as PipeWire
 import org.kde.taskmanager as TaskManager
-import org.kde.kdock
+import io.github.haseeb3011.powerdock
 
 // The card of live window thumbnails above an app. Built from the same parts as
 // Plasma's task manager: the Style's tooltip frame and item highlight, and

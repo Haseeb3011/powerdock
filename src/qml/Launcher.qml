@@ -3,7 +3,7 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.ksvg as KSvg
-import org.kde.kdock
+import io.github.haseeb3011.powerdock
 
 import "LauncherSearch.js" as LauncherSearch
 
@@ -15,7 +15,7 @@ LauncherWindow {
     // Space between the card and the bottom of the screen (the dock's height).
     property int bottomOffset: 0
 
-    title: "KDock Launcher"
+    title: "PowerDock Launcher"
     blurItems: [card]
 
     readonly property var results: LauncherSearch.search(AppLauncher.apps, input.text)

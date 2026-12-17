@@ -5,7 +5,7 @@
   - **Previews: awaiting review.** A first version of option A is built but **off by default**; the owner has been sent screenshots. Option C is not built.
 - **Requested:** a native-looking preview of an app's open windows, and a mark that shows when an app has more than one window.
 
-## 1. Where KDock is today
+## 1. Where PowerDock is today
 
 - A running app has **one dot**, however many windows it has.
 - The only ways to see an app's windows are the right-click menu (titles only) and clicking the app, which raises or cycles them.
@@ -25,7 +25,7 @@ Also available from KWin over D-Bus:
 - `org.kde.KWin.HighlightWindow.highlightWindows(ids)`: fades other windows, so the hovered thumbnail's window stands out;
 - `org.kde.KWin.Effect.WindowView1.activate(ids)`: KWin's full-screen overview of just the given windows.
 
-**Permission:** window streams use KWin's `zkde_screencast_unstable_v1` interface, which lets a program see window contents. KDock must declare it in its desktop file (`X-KDE-Wayland-Interfaces`), as Plasma does. This machine currently doesn't enforce the restriction, but other systems do.
+**Permission:** window streams use KWin's `zkde_screencast_unstable_v1` interface, which lets a program see window contents. PowerDock must declare it in its desktop file (`X-KDE-Wayland-Interfaces`), as Plasma does. This machine currently doesn't enforce the restriction, but other systems do.
 
 **Limit:** previews show **windows**. Browser tabs inside one window are not visible to any dock; Plasma's panel has the same limit.
 
@@ -50,7 +50,7 @@ Rest the pointer on a running app for a moment and a card opens above its icon:
 
 ```
         ┌─ Code ──────────────────────────────┐
-        │  main.cpp — KDock   ✕   BUGS.md   ✕ │
+        │  main.cpp — PowerDock   ✕   BUGS.md   ✕ │
         │  ┌──────────────┐    ┌────────────┐ │
         │  │ live picture │    │live picture│ │
         │  └──────────────┘    └────────────┘ │

@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-pkgname=kdock
+pkgname=powerdock
 pkgver=0.1.0
 pkgrel=1
 pkgdesc="A macOS-style dock for KDE Plasma 6 that follows your Plasma theme"
 arch=(x86_64)
-url="https://github.com/Haseeb3011/kdock"
+url="https://github.com/Haseeb3011/powerdock"
 license=(GPL-2.0-or-later)
 depends=(
   gcc-libs glibc libglvnd libx11

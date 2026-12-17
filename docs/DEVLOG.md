@@ -1,5 +1,7 @@
 # Development log
 
+> The project was called **KDock** until it was renamed to **PowerDock** on 2026-12-17 ([ADR-035](DECISIONS.md#adr-035-the-name-powerdock-and-the-app-id)). Earlier entries below keep the old name, commands and paths.
+
 A dated journal of the work. Newest sessions go at the bottom.
 
 ## 2026-12-17: Planning
@@ -85,3 +87,13 @@ A dated journal of the work. Newest sessions go at the bottom.
 - Wrote `get.sh` and `packaging/aur/PKGBUILD` (ADR-034), and tested both from a scratch copy without installing anything on the machine (see TESTING).
 - No release is tagged yet: the name comes first.
 - Checked names by exact repository name on GitHub, and on the AUR and pacman repositories. Nothing found for SwellDock, CrestDock, RippleDock, TideDock, BerthDock, SurgeDock, PierDock and QuayDock. Slipway, LensDock, WaveDock and ArcDock are taken. Trademarks and websites were not checked.
+
+## 2026-12-17: Renamed to PowerDock
+
+**Request:** Rename to MagniDock; during the work, the user chose PowerDock instead.
+
+- Renamed through the code, build, install script, package recipe and current docs, and moved off the `org.kde` app ID (ADR-035, BUG-029). Rebuilt from scratch.
+- Moved the installed copy: copied `kdockrc` to `powerdockrc`, released the old Super-key shortcut so the saved previous owner was kept, installed, and removed the old files. A backup of the shortcuts file is at `~/.config/kglobalshortcutsrc.before-powerdock`.
+- The dock was not seen on screen afterwards: Visibility had been set back to Dodge windows and it was hidden behind windows. KWin reports its surface, and the log shows no QML errors.
+- Retook the settings screenshot. Renamed the GitHub repository. The local folder is still called `KDock`.
+

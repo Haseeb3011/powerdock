@@ -17,13 +17,13 @@
 
 #include <Plasma/Theme>
 
-#include "kdocksettings.h"
+#include "powerdocksettings.h"
 
 // On first run, pin the same apps as the user's existing Plasma task manager,
-// so switching to KDock doesn't lose their launchers.
+// so switching to PowerDock doesn't lose their launchers.
 static void importPanelLaunchers()
 {
-    KConfigGroup general = KSharedConfig::openConfig(QStringLiteral("kdockrc"))->group(QStringLiteral("General"));
+    KConfigGroup general = KSharedConfig::openConfig(QStringLiteral("powerdockrc"))->group(QStringLiteral("General"));
     if (general.hasKey("Launchers")) {
         return;
     }
@@ -58,16 +58,20 @@ int main(int argc, char **argv)
     // QApplication (not QGuiApplication): native QMenu context menus come later.
     QApplication app(argc, argv);
 
-    KLocalizedString::setApplicationDomain("kdock");
+    KLocalizedString::setApplicationDomain("powerdock");
 
-    KAboutData about(QStringLiteral("kdock"),
-                     i18n("KDock"),
-                     QStringLiteral(KDOCK_VERSION_STRING),
+    KAboutData about(QStringLiteral("powerdock"),
+                     i18n("PowerDock"),
+                     QStringLiteral(POWERDOCK_VERSION_STRING),
                      i18n("A macOS-style dock for KDE Plasma"),
                      KAboutLicense::GPL_V2);
+    // Not a KDE project, so none of KAboutData's kde.org defaults.
+    about.setOrganizationDomain("haseeb3011.github.io");
+    about.setDesktopFileName(QStringLiteral("io.github.haseeb3011.powerdock"));
+    about.setHomepage(QStringLiteral("https://github.com/Haseeb3011/powerdock"));
+    about.setBugAddress("https://github.com/Haseeb3011/powerdock/issues");
     KAboutData::setApplicationData(about);
     QApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral("latte-dock"), QIcon::fromTheme(QStringLiteral("user-desktop"))));
-    QApplication::setDesktopFileName(QStringLiteral("org.kde.kdock"));
 
     QCommandLineParser parser;
     const QCommandLineOption previewOption(QStringLiteral("preview"),
@@ -106,9 +110,9 @@ int main(int argc, char **argv)
         },
         Qt::QueuedConnection);
 
-    engine.loadFromModule("org.kde.kdock", "Dock");
+    engine.loadFromModule("io.github.haseeb3011.powerdock", "Dock");
 
-    // Launching KDock again while it runs (e.g. from the app launcher) opens its
+    // Launching PowerDock again while it runs (e.g. from the app launcher) opens its
     // settings, or with --preview shows an app's windows.
     QObject::connect(&service, &KDBusService::activateRequested, &engine, [&engine, &parser, &previewOption, &launcherOption](const QStringList &arguments) {
         const auto roots = engine.rootObjects();

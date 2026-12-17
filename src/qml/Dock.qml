@@ -4,7 +4,7 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.ksvg as KSvg
 import org.kde.taskmanager as TaskManager
-import org.kde.kdock
+import io.github.haseeb3011.powerdock
 
 import "Magnifier.js" as Magnifier
 
@@ -35,7 +35,7 @@ DockWindow {
     height: Math.ceil(floatingGap + background.margins.bottom + indicatorSpace
                       + iconSize * maxZoom + bounceHeight + popupSpace + Kirigami.Units.smallSpacing)
 
-    title: "KDock"
+    title: "PowerDock"
     blurItems: [background, hoverLabel, removeLabel, windowPreview]
     inputRect: Qt.rect(hoverZone.x, hoverZone.y, hoverZone.width, hoverZone.height)
     // The open preview card, plus the strip between it and the icons.
@@ -145,7 +145,7 @@ DockWindow {
 
     // ---- Visibility: always visible, auto-hide, dodge windows ---------------
 
-    // Values of DockSettings.hideMode (see kdocksettings.kcfg).
+    // Values of DockSettings.hideMode (see powerdocksettings.kcfg).
     readonly property int hideModeAlwaysVisible: 0
     readonly property int hideModeAutoHide: 1
     readonly property int hideModeDodgeWindows: 2
@@ -474,7 +474,7 @@ DockWindow {
         previewControl.dismiss();
     }
 
-    // `kdock --preview <name>`: open an app's card without the pointer.
+    // `powerdock --preview <name>`: open an app's card without the pointer.
     function showPreview(name) {
         if (!DockSettings.showPreviews) {
             console.warn("Window previews are turned off in Dock Settings.");

@@ -2,7 +2,7 @@
 
 import QtQuick
 import org.kde.kirigami as Kirigami
-import org.kde.kdock
+import io.github.haseeb3011.powerdock
 
 // The Trash at the end of the dock: click to open, drop files to delete them.
 Item {

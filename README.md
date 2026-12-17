@@ -1,10 +1,10 @@
-# KDock
+# PowerDock
 
 A macOS-style dock for **KDE Plasma 6** that still looks like part of Plasma.
 
-KDock adds the dock behaviours Plasma's panels lack: parabolic zoom, bounce on launch, running dots, unread badges, dragging an icon off the dock to remove it, and a Trash. It draws everything with your own Plasma Style, colour scheme, accent colour, icon theme, blur and animation speed, so it looks like part of the desktop rather than a reskin.
+PowerDock adds the dock behaviours Plasma's panels lack: parabolic zoom, bounce on launch, running dots, unread badges, dragging an icon off the dock to remove it, and a Trash. It draws everything with your own Plasma Style, colour scheme, accent colour, icon theme, blur and animation speed, so it looks like part of the desktop rather than a reskin.
 
-![KDock on the MacTahoe-Dark Plasma Style](docs/images/dock.png)
+![PowerDock on the MacTahoe-Dark Plasma Style](docs/images/dock.png)
 
 > **Status:** v0.1, working prototype. Every v1 feature is implemented and the dock runs on Plasma 6.8 / Wayland. Much of the interactive behaviour (drag, drop, menus, hiding, bounce) has **not been verified yet**; see [docs/TESTING.md](docs/TESTING.md) for exactly what has and hasn't been checked.
 
@@ -15,7 +15,7 @@ KDock adds the dock behaviours Plasma's panels lack: parabolic zoom, bounce on l
 | **Parabolic zoom** | Icons swell as the pointer passes over them, with a smooth cos² falloff. The icon under the pointer never slides away. Icons stay sharp at every size. |
 | **Bounce** | An app bounces while it launches, and bounces 3 times when it asks for attention, repeating every 5 s. |
 | **Running dots** | One dot per open window (up to 3). The active app's dots use your accent colour. |
-| **Window previews** *(in review, off by default)* | Live thumbnails of an app's windows on hover: click to switch, close from the card. While in review, KDock does not request screen-capture permission, so on some systems the card shows app icons instead. |
+| **Window previews** *(in review, off by default)* | Live thumbnails of an app's windows on hover: click to switch, close from the card. While in review, PowerDock does not request screen-capture permission, so on some systems the card shows app icons instead. |
 | **Pinned apps** | Pinned apps come first, then a separator, then other running apps. Your pins are imported from Plasma's task manager on first run. |
 | **Drag and drop** | Drag icons to reorder them. Drag a pinned icon off the dock to remove it, with a puff of smoke. Drag a running app among the pinned ones to pin it. Drop an app on the dock to pin it. Drop files on an app to open them with it, or on the Trash to delete them. Hold a file over an app to bring its window forward. |
 | **Smart clicks** | Click to launch or focus an app. Click the active app to minimise it. Click an app with several windows to bring them all forward, or to cycle through them if it's already in front. Middle-click opens a new window. |
@@ -25,13 +25,13 @@ KDock adds the dock behaviours Plasma's panels lack: parabolic zoom, bounce on l
 | **Trash** | An empty or full icon, click to open, right-click to empty, drop files to delete them. |
 | **Visibility** | Always visible (maximised windows stop above the dock), auto-hide, dodge windows, or dodge the active window. Push the pointer against the bottom edge to reveal it. |
 | **Magic Lamp** | Minimised windows fly into their own icon. |
-| **Settings** | A settings window that applies changes live. Open it by right-clicking the dock or launching KDock again. |
+| **Settings** | A settings window that applies changes live. Open it by right-clicking the dock or launching PowerDock again. |
 
 ![Settings window](docs/images/settings.png)
 
 ## Why a standalone dock and not a panel widget?
 
-A Plasma panel can't let icons grow past its own height, and it can't let clicks pass through its empty space. Real zoom needs both. KDock is therefore its own Wayland layer-shell surface, like a panel, but it still uses Plasma's own libraries for tasks, theming and blur. The full reasoning is in [docs/DECISIONS.md](docs/DECISIONS.md#adr-001-standalone-dock-instead-of-a-panel-widget).
+A Plasma panel can't let icons grow past its own height, and it can't let clicks pass through its empty space. Real zoom needs both. PowerDock is therefore its own Wayland layer-shell surface, like a panel, but it still uses Plasma's own libraries for tasks, theming and blur. The full reasoning is in [docs/DECISIONS.md](docs/DECISIONS.md#adr-001-standalone-dock-instead-of-a-panel-widget).
 
 ## Requirements
 
@@ -45,14 +45,14 @@ On Arch or CachyOS, a Plasma desktop only needs the build tools:
 sudo pacman -S --needed base-devel cmake extra-cmake-modules ninja
 ```
 
-KDock has only been built and run on CachyOS. Package names on other distributions will differ.
+PowerDock has only been built and run on CachyOS. Package names on other distributions will differ.
 
 ## Build and run
 
 ```sh
-git clone https://github.com/Haseeb3011/kdock.git
-cd kdock
-./run.sh            # configures on first run, builds, replaces a running KDock, starts it
+git clone https://github.com/Haseeb3011/powerdock.git
+cd powerdock
+./run.sh            # configures on first run, builds, replaces a running PowerDock, starts it
 ```
 
 Or by hand:
@@ -60,55 +60,55 @@ Or by hand:
 ```sh
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build
-./build/bin/kdock
+./build/bin/powerdock
 ctest --test-dir build          # unit tests
 ```
 
-While you try KDock, set your existing bottom task panel to auto-hide or remove it, or the two will overlap.
+While you try PowerDock, set your existing bottom task panel to auto-hide or remove it, or the two will overlap.
 
 ## Install
 
-Every option builds KDock from source against your own Qt and Plasma, so it looks and behaves the same however you install it.
+Every option builds PowerDock from source against your own Qt and Plasma, so it looks and behaves the same however you install it.
 
 **As a package (Arch, CachyOS).** Pacman then knows about it and can remove it cleanly.
 
 ```sh
-git clone https://github.com/Haseeb3011/kdock.git
-cd kdock/packaging/aur
+git clone https://github.com/Haseeb3011/powerdock.git
+cd powerdock/packaging/aur
 makepkg -si
 ```
 
-Then open **KDock**, and tick **Start KDock when I log in** in its settings. To update, run `git pull` and `makepkg -si` again.
+Then open **PowerDock**, and tick **Start PowerDock when I log in** in its settings. To update, run `git pull` and `makepkg -si` again.
 
 **With one command.** This installs the newest release into `~/.local`. Run it again to update, or to rebuild after a Plasma upgrade. [Read the script](get.sh) first if you like; it never uses `sudo`.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Haseeb3011/kdock/main/get.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Haseeb3011/powerdock/main/get.sh | bash
 ```
 
-To also start KDock at login, end the line with `| bash -s -- --autostart`.
+To also start PowerDock at login, end the line with `| bash -s -- --autostart`.
 
 **From a clone.** `./install.sh --autostart` installs what you have checked out into `~/.local`.
 
 Use either the package or `~/.local`, not both: the copy in `~/.local` takes priority over the packaged one.
 
-**KDock takes the Super key** from Plasma's application launcher while it is set to. Untick **Open it with the Super key** in the settings to give it back.
+**PowerDock takes the Super key** from Plasma's application launcher while it is set to. Untick **Open it with the Super key** in the settings to give it back.
 
 ## Uninstall
 
-1. In the settings, untick **Open it with the Super key** and **Start KDock when I log in**.
-2. Quit it with `pkill kdock`, then remove it the way you installed it:
+1. In the settings, untick **Open it with the Super key** and **Start PowerDock when I log in**.
+2. Quit it with `pkill powerdock`, then remove it the way you installed it:
 
 ```sh
-sudo pacman -R kdock                  # package
-rm -rf ~/.local/bin/kdock ~/.local/share/applications/org.kde.kdock.desktop ~/.cache/kdock   # ~/.local
+sudo pacman -R powerdock                  # package
+rm -rf ~/.local/bin/powerdock ~/.local/share/applications/io.github.haseeb3011.powerdock.desktop ~/.cache/powerdock   # ~/.local
 ```
 
-Your settings stay in `~/.config/kdockrc` until you delete that file.
+Your settings stay in `~/.config/powerdockrc` until you delete that file.
 
 ## Using it
 
-- **Settings:** right-click any icon → **Dock Settings…**, or open **KDock** from KRunner or your app launcher.
+- **Settings:** right-click any icon → **Dock Settings…**, or open **PowerDock** from KRunner or your app launcher.
 - **Open apps:** press the **Super** key or click the launcher button, then type.
 - **Pin an app:** right-click it → **Keep in Dock**, or drop it onto the dock.
 - **Remove a pin:** drag it off the dock, or untick **Keep in Dock**.
@@ -117,12 +117,12 @@ Your settings stay in `~/.config/kdockrc` until you delete that file.
 
 | Document | Contents |
 |---|---|
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How KDock works: components, data flow, coordinates, rendering, every file |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How PowerDock works: components, data flow, coordinates, rendering, every file |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Every design decision, with context, alternatives and consequences |
 | [docs/BUGS.md](docs/BUGS.md) | Every bug found so far: symptom, cause, fix, status |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Setting up, building, debugging, testing tools, conventions |
 | [docs/TESTING.md](docs/TESTING.md) | Automated tests and the manual test checklist with results |
-| [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Every setting in `~/.config/kdockrc` |
+| [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Every setting in `~/.config/powerdockrc` |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Phases done, open questions, what comes next |
 | [docs/proposals/](docs/proposals/window-previews-and-indicators.md) | Designs waiting for a decision |
 | [docs/DEVLOG.md](docs/DEVLOG.md) | A dated journal of the work, step by step |
@@ -133,4 +133,4 @@ Bug reports and patches are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-GPL-2.0-or-later (see [LICENSES/](LICENSES/)), because KDock links Plasma's GPL `libtaskmanager`.
+GPL-2.0-or-later (see [LICENSES/](LICENSES/)), because PowerDock links Plasma's GPL `libtaskmanager`.

@@ -1,25 +1,25 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Download KDock, build it and install it for the current user (~/.local).
+# Download PowerDock, build it and install it for the current user (~/.local).
 # Run it again to update, or to rebuild after a Plasma upgrade.
 #
-#   curl -fsSL https://raw.githubusercontent.com/Haseeb3011/kdock/main/get.sh | bash
-#   curl -fsSL https://raw.githubusercontent.com/Haseeb3011/kdock/main/get.sh | bash -s -- --autostart
+#   curl -fsSL https://raw.githubusercontent.com/Haseeb3011/powerdock/main/get.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Haseeb3011/powerdock/main/get.sh | bash -s -- --autostart
 #
-#   KDOCK_REF=<tag or branch>   install that instead of the newest release
-#   KDOCK_REPO=<url>            download from somewhere else
+#   POWERDOCK_REF=<tag or branch>   install that instead of the newest release
+#   POWERDOCK_REPO=<url>            download from somewhere else
 set -euo pipefail
 
 die() {
-    printf 'KDock: %s\n' "$*" >&2
+    printf 'PowerDock: %s\n' "$*" >&2
     exit 1
 }
 
 # Everything runs from main, so a download that is cut off does nothing.
 main() {
-    local repo="${KDOCK_REPO:-https://github.com/Haseeb3011/kdock.git}"
-    local source_dir="${XDG_CACHE_HOME:-$HOME/.cache}/kdock/source"
-    local ref="${KDOCK_REF:-}"
+    local repo="${POWERDOCK_REPO:-https://github.com/Haseeb3011/powerdock.git}"
+    local source_dir="${XDG_CACHE_HOME:-$HOME/.cache}/powerdock/source"
+    local ref="${POWERDOCK_REF:-}"
     local arg tags missing commit
 
     for arg in "$@"; do
@@ -27,8 +27,8 @@ main() {
     done
 
     [[ $EUID -ne 0 ]] || die "run this as your own user, not as root: it installs into your home folder."
-    [[ ! -e /usr/bin/kdock ]] || die "KDock is already installed as a package. Update it with your package manager."
-    [[ ${XDG_SESSION_TYPE:-} == wayland ]] || echo "Warning: KDock needs a Plasma 6 Wayland session."
+    [[ ! -e /usr/bin/powerdock ]] || die "PowerDock is already installed as a package. Update it with your package manager."
+    [[ ${XDG_SESSION_TYPE:-} == wayland ]] || echo "Warning: PowerDock needs a Plasma 6 Wayland session."
 
     # Never run sudo from a piped script: say what is missing and stop.
     if command -v pacman >/dev/null; then
@@ -40,7 +40,7 @@ main() {
   sudo pacman -S --needed $(echo $missing)"
         fi
     else
-        echo "Warning: KDock has only been tested on Arch-based systems. Trying the build anyway."
+        echo "Warning: PowerDock has only been tested on Arch-based systems. Trying the build anyway."
         for arg in git cmake; do
             command -v "$arg" >/dev/null || die "please install $arg first."
         done
@@ -65,7 +65,7 @@ main() {
         git -C "$source_dir" rev-parse --quiet --verify "$ref^{commit}") || die "there is no version called $ref"
     git -C "$source_dir" checkout --quiet --force --detach "$commit"
 
-    echo "Building KDock $ref..."
+    echo "Building PowerDock $ref..."
     # Start clean: after a Plasma upgrade an old build may not notice the new libraries.
     rm -rf "$source_dir/build-release"
     "$source_dir/install.sh" "$@" </dev/null

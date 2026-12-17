@@ -1,17 +1,17 @@
 # Architecture
 
-This document explains how KDock works, from the window it lives in down to how one icon decides where to draw itself. For *why* things are built this way, see [DECISIONS.md](DECISIONS.md); each section links the relevant decision.
+This document explains how PowerDock works, from the window it lives in down to how one icon decides where to draw itself. For *why* things are built this way, see [DECISIONS.md](DECISIONS.md); each section links the relevant decision.
 
 ## 1. The big picture
 
-KDock is one process, `kdock`, with:
+PowerDock is one process, `powerdock`, with:
 
 - a **C++ backend** (in `src/*.cpp`), for the things QML can't do or does badly: the layer-shell window, blur, D-Bus, native menus, KIO jobs and autostart files;
 - a **QML front end** (in `src/qml/`), for everything visual: layout, zoom, animation, input;
 - **Plasma's own libraries** for the hard parts: `libtaskmanager` for windows and launchers, `libplasma` and `KSvg` for theming, `KWindowEffects` for blur, `Kirigami` for the settings window.
 
 ```
-             ┌──────────────────────────── kdock process ─────────────────────────────┐
+             ┌──────────────────────────── powerdock process ─────────────────────────────┐
              │                                                                          │
  KWin ◄──────┤ DockWindow (C++)  layer-shell surface, input mask, blur region          │
  (Wayland)   │   └─ Dock.qml     layout, zoom, hide/show, drag & drop                   │
@@ -21,7 +21,7 @@ KDock is one process, `kdock`, with:
              │        └─ SettingsWindow.qml (separate normal window, on demand)        │
              │                                                                          │
  plasma-     │ TasksModel (libtaskmanager, QML)  windows + pinned launchers            │
- windowmgmt ◄┤ DockSettings (KConfigXT)          ~/.config/kdockrc                     │
+ windowmgmt ◄┤ DockSettings (KConfigXT)          ~/.config/powerdockrc                     │
  protocol    │ DockTheme (C++ singleton)         Plasma Style colours                  │
              │ LauncherBadges (C++ singleton) ◄──── session D-Bus: Unity LauncherEntry  │
              │ DockMenus (C++ singleton)         native QMenu popups                    │
@@ -33,11 +33,11 @@ KDock is one process, `kdock`, with:
 ## 2. Source tree
 
 ```
-KDock/
+PowerDock/
 ├── CMakeLists.txt              Top level: ECM, find_package for Qt/KF6/Plasma/LayerShellQt/LibTaskManager
 ├── run.sh                      Configure (first time), build, kill old instance, run with stderr logging
 ├── src/
-│   ├── CMakeLists.txt          The kdock target, its QML module (org.kde.kdock), kcfg, links, install rules
+│   ├── CMakeLists.txt          The powerdock target, its QML module (io.github.haseeb3011.powerdock), kcfg, links, install rules
 │   ├── main.cpp                App setup; imports pins from Plasma's task manager on first run
 │   ├── dockwindow.{h,cpp}      DockWindow: the layer-shell surface (QQuickWindow subclass)
 │   ├── docktheme.{h,cpp}       DockTheme: Plasma Style colours for QML
@@ -45,7 +45,7 @@ KDock/
 │   ├── dockmenus.{h,cpp}       DockMenus: context menus (app, Trash, dock)
 │   ├── trash.{h,cpp}           Trash: empty/full state, open, empty, move to trash
 │   ├── dockapp.{h,cpp}         DockApp: start at login, reset to defaults, version
-│   ├── kdocksettings.kcfg      Settings schema → generated DockSettings class
+│   ├── powerdocksettings.kcfg      Settings schema → generated DockSettings class
 │   └── qml/
 │       ├── Dock.qml            Root: metrics, slots, zoom, visibility, drag & drop, tasks model
 │       ├── DockItem.qml        One app: icon, dot, badge, progress, bounce, clicks, drag start
@@ -54,7 +54,7 @@ KDock/
 │       ├── Poof.qml            Smoke puff when an app is dragged off
 │       ├── Magnifier.js        Pure zoom/layout maths (unit-tested)
 │       └── SettingsWindow.qml  Kirigami settings window
-├── data/org.kde.kdock.desktop  App launcher entry
+├── data/io.github.haseeb3011.powerdock.desktop  App launcher entry
 ├── scripts/test-badges.py      Publishes fake badges for testing
 ├── tests/
 │   ├── CMakeLists.txt          Registers the QML test with CTest (uses the Qt 6 qmltestrunner)
@@ -101,7 +101,7 @@ An empty `QRegion` would mean "the whole window takes input", so `updateInputMas
 
 `blurItems` is a list of QML items, currently the dock background and the two labels. For each visible item with opacity > 0, `updateEffects()`:
 
-1. builds its shape. If the item has an `imagePath` (it is a `KSvg.FrameSvgItem`), KDock keeps its own `KSvg::FrameSvg` for that image path and prefix, resizes it to the item's exact size and takes its `mask()`. Otherwise the shape is the item's rectangle. (Why its own FrameSvg: [BUG-010](BUGS.md#bug-010-blur-region-wider-than-the-dock-square-corner).)
+1. builds its shape. If the item has an `imagePath` (it is a `KSvg.FrameSvgItem`), PowerDock keeps its own `KSvg::FrameSvg` for that image path and prefix, resizes it to the item's exact size and takes its `mask()`. Otherwise the shape is the item's rectangle. (Why its own FrameSvg: [BUG-010](BUGS.md#bug-010-blur-region-wider-than-the-dock-square-corner).)
 2. moves it to the item's scene position (`mapToScene`, which includes the slide-away offset);
 3. merges all the shapes into one region.
 
@@ -131,9 +131,9 @@ Updates are **coalesced**. Every geometry change calls `scheduleEffectsUpdate()`
 
 Rows expose roles such as `IsLauncher`, `IsWindow`, `IsStartup`, `IsActive`, `IsGroupParent`, `IsDemandingAttention`, `HasLauncher`, `LauncherUrlWithoutIcon`, `AppId`, `AppName`, `decoration` and `display`. Methods used: `requestActivate`, `requestNewInstance`, `requestToggleMinimized`, `requestClose`, `requestOpenUrls`, `requestAddLauncher`, `requestRemoveLauncher`, `move`, `syncLaunchers`, `requestPublishDelegateGeometry`.
 
-**Persistence:** on startup `launcherList` is set from `DockSettings.launchers`. Whenever the model changes its launcher list (pin, unpin, reorder plus `syncLaunchers()`), `onLauncherListChanged` writes it back and saves `kdockrc`.
+**Persistence:** on startup `launcherList` is set from `DockSettings.launchers`. Whenever the model changes its launcher list (pin, unpin, reorder plus `syncLaunchers()`), `onLauncherListChanged` writes it back and saves `powerdockrc`.
 
-**First-run import:** if `kdockrc` has no `Launchers` key yet, `importPanelLaunchers()` in `main.cpp` reads `plasma-org.kde.plasma.desktop-appletsrc`. It finds the first panel (`org.kde.panel`) containing `org.kde.plasma.icontasks` or `org.kde.plasma.taskmanager` and copies that widget's `launchers`. See [ADR-012](DECISIONS.md#adr-012-import-pinned-apps-from-plasmas-task-manager-on-first-run).
+**First-run import:** if `powerdockrc` has no `Launchers` key yet, `importPanelLaunchers()` in `main.cpp` reads `plasma-org.kde.plasma.desktop-appletsrc`. It finds the first panel (`org.kde.panel`) containing `org.kde.plasma.icontasks` or `org.kde.plasma.taskmanager` and copies that widget's `launchers`. See [ADR-012](DECISIONS.md#adr-012-import-pinned-apps-from-plasmas-task-manager-on-first-run).
 
 ## 5. Layout
 
@@ -202,7 +202,7 @@ When the pointer is outside the row, the zoomed point is extrapolated linearly f
 
 ### 5.5 Rendering icons sharply
 
-`Kirigami.Icon` rasterises an icon at its item size, and re-rasterising every frame while zooming is expensive. KDock instead:
+`Kirigami.Icon` rasterises an icon at its item size, and re-rasterising every frame while zooming is expensive. PowerDock instead:
 
 - renders each icon at `renderSize` = `iconSize × maxZoom` **while zoom is active** (`hiResIcons`: pointer inside, zoom easing, or dragging), and at exactly `iconSize` otherwise;
 - displays it at `iconSize × zoom × appear` through a `scale` transform with `transformOrigin: Item.Bottom`.
@@ -272,7 +272,7 @@ The windows of a group are read as child rows (`makeModelIndex(row, child)`) wit
 
 ## 10. Drag and drop
 
-### 10.1 Dragging icons (inside KDock)
+### 10.1 Dragging icons (inside PowerDock)
 
 - `beginDrag(row)` stores the icon, whether it was pinned, and its launcher URL, and sets `dragRow`.
 - `moveDrag(pos)` updates `dragScenePos` and `pointerX`, so zoom keeps tracking. If the pointer is over another task slot it calls `tasksModel.move(dragRow, target)` **live**, and the other icons slide out of the way. A pinned app can't be moved to the right of the separator.
@@ -302,7 +302,7 @@ Decision: [ADR-013](DECISIONS.md#adr-013-badges-from-unity-launcherentry-only).
 - Updates are **partial merges** of `count`, `count-visible`, `progress` (clamped to 0…1), `progress-visible` and `urgent`.
 - A `QDBusServiceWatcher` watches each sender's unique bus name. When it disappears (the app quit), that app's entries are dropped.
 - QML calls `entry(launcherUrl, appId)` inside a binding that also reads `revision`, which increments on every change, so badges update live.
-- **Limitation:** the protocol has no query method, so badges sent before KDock started appear only after the app's next update.
+- **Limitation:** the protocol has no query method, so badges sent before PowerDock started appear only after the app's next update.
 
 ## 12. Menus (`DockMenus`)
 
@@ -347,10 +347,10 @@ A `Plasma::Theme` instance is created in `main()`, in `DockWindow` and in `DockT
 
 ## 15. Settings, the settings window and app plumbing
 
-- `kdocksettings.kcfg` is compiled by `kconfig_target_kcfg_file` into the `DockSettings` singleton (with mutators, notify signals and properties, registered to QML). C++ (`DockSettings::self()`) and QML share one instance; the generated `create()` returns `self()`. Keys: [CONFIGURATION.md](CONFIGURATION.md).
+- `powerdocksettings.kcfg` is compiled by `kconfig_target_kcfg_file` into the `DockSettings` singleton (with mutators, notify signals and properties, registered to QML). C++ (`DockSettings::self()`) and QML share one instance; the generated `create()` returns `self()`. Keys: [CONFIGURATION.md](CONFIGURATION.md).
 - `SettingsWindow.qml` is a `Kirigami.ApplicationWindow` with a `FormLayout`. Every control writes its setting and calls `DockSettings.save()` immediately, and the dock reacts through bindings (live apply). It sets `transientParent: null` so it is a normal top-level window, not a child of the layer surface. It destroys itself when closed, with a deferred `destroy`.
-- **Opening it:** from the dock's right-click menu (`DockMenus.settingsRequested` → `Dock.openSettings()`), or by **starting `kdock` again**. `KDBusService(Unique)` forwards the second launch to the running instance as `activateRequested`, and `main.cpp` invokes `openSettings` on the QML root.
-- `DockApp.startAtLogin` writes or removes `~/.config/autostart/org.kde.kdock.desktop`, with `Exec=` set to the running binary's absolute path and `X-KDE-AutostartPhase=2`. `resetToDefaults()` restores every setting except the pinned apps.
+- **Opening it:** from the dock's right-click menu (`DockMenus.settingsRequested` → `Dock.openSettings()`), or by **starting `powerdock` again**. `KDBusService(Unique)` forwards the second launch to the running instance as `activateRequested`, and `main.cpp` invokes `openSettings` on the QML root.
+- `DockApp.startAtLogin` writes or removes `~/.config/autostart/io.github.haseeb3011.powerdock.desktop`, with `Exec=` set to the running binary's absolute path and `X-KDE-AutostartPhase=2`. `resetToDefaults()` restores every setting except the pinned apps.
 - `KCrash::initialize()` turns on KDE crash handling (DrKonqi).
 
 ## 16. Window previews (off by default, in review)
@@ -385,5 +385,5 @@ See [ADR-029](DECISIONS.md#adr-029-a-basic-app-launcher-inside-kdock).
 
 - **Keys:** type to search; arrows and Tab move; Enter launches; Escape clears the search, then closes.
 - **Closing:** Escape, a click outside the card, the Super key again, launching an app, or losing focus.
-- **Ways to open:** the dock button, the Super key, or `kdock --launcher`.
+- **Ways to open:** the dock button, the Super key, or `powerdock --launcher`.
 - **Super key:** [ADR-030](DECISIONS.md#adr-030-kdock-takes-over-the-super-key). `setSuperKeyEnabled` runs at start-up and when the setting changes.

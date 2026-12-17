@@ -1,5 +1,7 @@
 # Bug log
 
+> The project was called **KDock** until it was renamed to **PowerDock** on 2026-12-17 ([ADR-035](DECISIONS.md#adr-035-the-name-powerdock-and-the-app-id)). Earlier entries below keep the old name, commands and paths.
+
 Every bug found while building KDock, including ones caught in review before they ever ran. Each entry has: **found** (date and how), **symptom**, **cause**, **fix** and **status**. Entries are never deleted; fixed bugs stay here as a record of what went wrong and why.
 
 **Statuses:** Open · Fixed · Workaround · Won't fix · Not a bug · Known limitation
@@ -34,6 +36,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [026](#bug-026-whole-screen-blurred-behind-the-launcher) | Whole screen blurred behind the launcher | Fixed |
 | [027](#bug-027-deprecated-sync-in-the-super-key-code) | Deprecated `sync()` in the Super key code | Fixed |
 | [028](#bug-028-launcher-button-showed-an-apple-logo) | Launcher button showed an Apple logo | Fixed |
+| [029](#bug-029-the-app-identified-itself-as-a-kde-project) | The app identified itself as a KDE project | Fixed |
 
 ---
 
@@ -257,3 +260,11 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** `start-here-kde` is replaced by the icon theme's "start" logo, which here is an Apple. The logo was noted in the hand-over but not changed before showing it.
 - **Fix:** A generic app grid ([ADR-032](DECISIONS.md#adr-032-a-generic-launcher-icon)). Verified by screenshot.
 - **Status:** Fixed.
+
+## BUG-029: The app identified itself as a KDE project
+
+- **Symptom:** none visible; found while renaming, before any release. The app ID and QML module were `org.kde.kdock`, and `KAboutData`'s defaults gave a `kde.org` domain and KDE's bug-report address.
+- **Cause:** KDE's conventions were copied into a project that isn't part of KDE.
+- **Fix:** the ID and module are `io.github.haseeb3011.powerdock`; `main.cpp` sets the organisation domain, homepage and bug address to the project's own.
+- **Status:** Fixed.
+

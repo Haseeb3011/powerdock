@@ -27,7 +27,7 @@ class Window;
 }
 
 /*
- * Common base of KDock's surfaces: a transparent Wayland layer-shell window
+ * Common base of PowerDock's surfaces: a transparent Wayland layer-shell window
  * that applies the Plasma Style's blur and contrast behind chosen items.
  */
 class ShellWindow : public QQuickWindow, public QQmlParserStatus

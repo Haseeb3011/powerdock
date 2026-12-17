@@ -1,10 +1,10 @@
 # Development guide
 
-How to set up, build, run, debug and extend KDock.
+How to set up, build, run, debug and extend PowerDock.
 
 ## 1. Development environment
 
-KDock was built and tested on this setup:
+PowerDock was built and tested on this setup:
 
 | Component | Version |
 |---|---|
@@ -33,14 +33,14 @@ sudo pacman -S extra-cmake-modules ninja
 ./run.sh                     # the normal loop: build and (re)start the dock
 ```
 
-`run.sh` configures a Debug build in `build/` on the first run (Ninja if available), builds with all cores, stops a running `kdock`, sets `QT_FORCE_STDERR_LOGGING=1` and runs the new binary in the foreground. Stop it with Ctrl+C.
+`run.sh` configures a Debug build in `build/` on the first run (Ninja if available), builds with all cores, stops a running `powerdock`, sets `QT_FORCE_STDERR_LOGGING=1` and runs the new binary in the foreground. Stop it with Ctrl+C.
 
 Manual equivalent:
 
 ```sh
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build
-QT_FORCE_STDERR_LOGGING=1 ./build/bin/kdock
+QT_FORCE_STDERR_LOGGING=1 ./build/bin/powerdock
 ```
 
 `compile_commands.json` is written to `build/` for editors and clang tools.
@@ -52,9 +52,9 @@ QT_FORCE_STDERR_LOGGING=1 ./build/bin/kdock
 ./install.sh --autostart   # also start at login
 ```
 
-It installs `~/.local/bin/kdock` and `~/.local/share/applications/org.kde.kdock.desktop`.
+It installs `~/.local/bin/powerdock` and `~/.local/share/applications/io.github.haseeb3011.powerdock.desktop`.
 
-To remove: untick **Open it with the Super key** (this gives the key back), untick "Start KDock when I log in", run `pkill kdock`, then delete those two files.
+To remove: untick **Open it with the Super key** (this gives the key back), untick "Start PowerDock when I log in", run `pkill powerdock`, then delete those two files.
 
 ## 4. Testing
 
@@ -68,16 +68,16 @@ Details and the manual checklist are in [TESTING.md](TESTING.md).
 
 | Need | Command |
 |---|---|
-| Errors and `console.log` from a running dock | `journalctl --user -t kdock -f` |
-| Same, in the terminal | `QT_FORCE_STDERR_LOGGING=1 ./build/bin/kdock` |
-| Is it running? | `pgrep -a kdock` |
-| Current settings | `cat ~/.config/kdockrc` |
-| Wayland protocol traffic (blur, masks, layer-shell) | `WAYLAND_DEBUG=1 ./build/bin/kdock 2> wl.log` |
+| Errors and `console.log` from a running dock | `journalctl --user -t powerdock -f` |
+| Same, in the terminal | `QT_FORCE_STDERR_LOGGING=1 ./build/bin/powerdock` |
+| Is it running? | `pgrep -a powerdock` |
+| Current settings | `cat ~/.config/powerdockrc` |
+| Wayland protocol traffic (blur, masks, layer-shell) | `WAYLAND_DEBUG=1 ./build/bin/powerdock 2> wl.log` |
 | Screenshot without interaction | `spectacle -b -n -f -o shot.png` |
 | Fake badges | `scripts/test-badges.py` (see `--help`) |
-| Open or close the launcher | `kdock --launcher` |
-| Open a window preview without the mouse (previews must be on) | `kdock --preview code` (stays 12 s) |
-| Reset KDock's settings | quit KDock, then `rm ~/.config/kdockrc` (pins are re-imported) |
+| Open or close the launcher | `powerdock --launcher` |
+| Open a window preview without the mouse (previews must be on) | `powerdock --preview code` (stays 12 s) |
+| Reset PowerDock's settings | quit PowerDock, then `rm ~/.config/powerdockrc` (pins are re-imported) |
 
 **Important:** on a systemd session Qt logs to the journal, not the terminal. A dock that "silently" fails to start has almost always logged a QML error there ([BUG-006](BUGS.md#bug-006-dock-silently-fails-to-start-readonly-property-with-a-behavior)).
 
@@ -90,7 +90,7 @@ No input-injection tool (`ydotool`, `dotool`, `kdotool`, `wtype`) is installed, 
 ## 6. Code conventions
 
 - **C++:** C++17 with KDE compiler settings. Strings must be explicit: `u"…"_s`, `"…"_L1` or `QStringLiteral`. Signals and slots use `Q_SIGNALS`, `Q_SLOTS` and `Q_EMIT` (no Qt keywords).
-- **QML:** types from the module are used directly (`import org.kde.kdock`). Colours come from `DockTheme` (Plasma Style), never hard-coded, except the white badge text and the progress track. Sizes derive from `iconSize` or `Kirigami.Units`. Durations come from `Kirigami.Units`, and any infinite animation must be guarded against a zero duration.
+- **QML:** types from the module are used directly (`import io.github.haseeb3011.powerdock`). Colours come from `DockTheme` (Plasma Style), never hard-coded, except the white badge text and the progress track. Sizes derive from `iconSize` or `Kirigami.Units`. Durations come from `Kirigami.Units`, and any infinite animation must be guarded against a zero duration.
 - **User-visible text:** `i18nc()` with a context, in QML and C++.
 - **Files** carry an SPDX licence header.
 - **TasksModel use** stays in `Dock.qml`, `DockItem.qml` and `dockmenus.cpp`, to limit the damage if Plasma changes the API.
@@ -98,7 +98,7 @@ No input-injection tool (`ydotool`, `dotool`, `kdotool`, `wtype`) is installed, 
 ## 7. How to add things
 
 **A new setting**
-1. Add an `<entry>` to `src/kdocksettings.kcfg`.
+1. Add an `<entry>` to `src/powerdocksettings.kcfg`.
 2. Use `DockSettings.myKey` in QML (it has a change signal).
 3. Add a control to `src/qml/SettingsWindow.qml` that writes the value and calls `settingsWindow.save()`.
 4. Document it in [CONFIGURATION.md](CONFIGURATION.md).
@@ -123,8 +123,8 @@ Every change keeps the docs true ([ADR-023](DECISIONS.md#adr-023-document-every-
 2. Commit, then `git tag vx.y.z` and `git push origin main vx.y.z`. Both `get.sh` and the package recipe install the tag.
 3. For the AUR, copy `PKGBUILD` into the AUR repository, run `makepkg --printsrcinfo > .SRCINFO` there, commit both and push. This needs the owner's AUR account and SSH key.
 
-To test `get.sh` without touching the running dock, give it a temporary `HOME`, point `KDOCK_REPO` at a local clone, and put stand-ins for `pkill`, `kstart` and `kbuildsycoca6` first in `PATH`.
+To test `get.sh` without touching the running dock, give it a temporary `HOME`, point `POWERDOCK_REPO` at a local clone, and put stand-ins for `pkill`, `kstart` and `kbuildsycoca6` first in `PATH`.
 
 ## 10. Git
 
-The remote is `origin` → `github.com/Haseeb3011/kdock`. The main branch is `main`. Commits use the GitHub no-reply address, configured in this repository's local git config.
+The remote is `origin` → `github.com/Haseeb3011/powerdock`. The main branch is `main`. Commits use the GitHub no-reply address, configured in this repository's local git config.

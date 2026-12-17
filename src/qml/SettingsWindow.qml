@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
-import org.kde.kdock
+import io.github.haseeb3011.powerdock
 
 // Dock settings. Every change applies (and is saved) immediately.
 Kirigami.ApplicationWindow {
@@ -124,7 +124,7 @@ Kirigami.ApplicationWindow {
 
             QQC2.ComboBox {
                 Kirigami.FormData.label: i18nc("@label:listbox", "Visibility:")
-                // Same order as HideMode in kdocksettings.kcfg.
+                // Same order as HideMode in powerdocksettings.kcfg.
                 model: [
                     i18nc("@item:inlistbox", "Always visible"),
                     i18nc("@item:inlistbox", "Auto-hide"),
@@ -168,7 +168,7 @@ Kirigami.ApplicationWindow {
             }
 
             QQC2.CheckBox {
-                text: i18nc("@option:check", "Start KDock when I log in")
+                text: i18nc("@option:check", "Start PowerDock when I log in")
                 checked: DockApp.startAtLogin
                 onToggled: DockApp.startAtLogin = checked
             }

@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-add_executable(kdock)
+add_executable(powerdock)
 
-target_sources(kdock PRIVATE
+target_sources(powerdock PRIVATE
     main.cpp
 )
 
-qt_add_qml_module(kdock
-    URI org.kde.kdock
+qt_add_qml_module(powerdock
+    URI io.github.haseeb3011.powerdock
     VERSION 1.0
     QML_FILES
         qml/Dock.qml
@@ -34,8 +34,8 @@ qt_add_qml_module(kdock
         dockapp.cpp dockapp.h
 )
 
-kconfig_target_kcfg_file(kdock
-    FILE kdocksettings.kcfg
+kconfig_target_kcfg_file(powerdock
+    FILE powerdocksettings.kcfg
     CLASS_NAME DockSettings
     MUTATORS
     SINGLETON
@@ -45,9 +45,9 @@ kconfig_target_kcfg_file(kdock
     QML_REGISTRATION
 )
 
-target_compile_definitions(kdock PRIVATE KDOCK_VERSION_STRING="${PROJECT_VERSION}")
+target_compile_definitions(powerdock PRIVATE POWERDOCK_VERSION_STRING="${PROJECT_VERSION}")
 
-target_link_libraries(kdock PRIVATE
+target_link_libraries(powerdock PRIVATE
     Qt6::Core
     Qt6::Gui
     Qt6::Widgets
@@ -74,8 +74,8 @@ target_link_libraries(kdock PRIVATE
     LayerShellQt::Interface
 )
 
-install(TARGETS kdock ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+install(TARGETS powerdock ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
 # The launcher entry needs the installed binary's absolute path: ~/.local/bin
 # is not on every session's PATH, and KWin matches permissions by that path.
-configure_file(../data/org.kde.kdock.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/org.kde.kdock.desktop @ONLY)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.kde.kdock.desktop DESTINATION ${KDE_INSTALL_APPDIR})
+configure_file(../data/io.github.haseeb3011.powerdock.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/io.github.haseeb3011.powerdock.desktop @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/io.github.haseeb3011.powerdock.desktop DESTINATION ${KDE_INSTALL_APPDIR})

@@ -1,4 +1,4 @@
-# KDock
+# PowerDock
 
 A macOS-style dock for KDE Plasma 6 (Qt 6/QML + C++, Wayland layer-shell). Start with README.md and docs/ARCHITECTURE.md.
 
@@ -25,6 +25,6 @@ Don't record something as verified unless it was actually observed.
 
 - Show visual changes to the owner (screenshot or Claude artifact) and keep new visual features off until they approve them. Approval covers only what was clearly approved.
 
-- Keep KDock natively themed: Plasma Style assets and colours, no custom skin.
+- Keep PowerDock natively themed: Plasma Style assets and colours, no custom skin.
 - Don't modify the owner's Plasma panels or config without asking first.
 - Keep TasksModel use within Dock.qml, DockItem.qml and dockmenus.cpp.
