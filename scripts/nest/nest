@@ -7,14 +7,15 @@
 #   nest start [WxH] [SCREENS]      start the desktop (1280x720, one screen) and the dock
 #   nest dock                       (re)start the dock in it
 #   nest stop
-#   nest quit-apps                  close the apps opened in it (never use pkill: it reaches yours)
+#   nest quit-apps [NAME]           close the apps opened in it (never use pkill: it reaches yours)
 #   nest js 'CODE'                  run QML/JavaScript inside the dock, print the result
 #   nest input ACTION...            pointer and keys, see inject.c: move, glide, down, up,
 #                                   scroll, key, type, sleep
 #   nest shot NAME                  screenshot to shots/NAME.png
-#   nest film NAME MS [X,Y,W,H] [ACTION...]
-#                                   capture frames while doing ACTION; shots/NAME.png is
-#                                   the contact sheet, shots/NAME/ the frames
+#   nest film NAME MS [X,Y,W,H] [ACTION... | sh 'COMMANDS']
+#                                   capture frames while doing ACTION (or running
+#                                   COMMANDS); shots/NAME.png is the contact sheet,
+#                                   shots/NAME/ the frames
 #   nest log                        the dock's warnings, counted
 #   nest audit                      frames drawn smaller than their corners
 #   nest sh 'COMMANDS'              run a shell command inside the desktop
@@ -49,6 +50,7 @@ inside() {
         [[ -e $N/next.sh || -e $N/running.sh ]] || break
         sleep 0.05
     done
+    ((i < 1200)) || die "the command did not finish: start anything that keeps running with > /dev/null 2>&1 &"
     cat "$N/out.log"
 }
 
@@ -173,11 +175,14 @@ processes() {
     done
 }
 
+# All of them, or those whose name starts with $1.
 quit_apps() {
-    local pid
+    local pid name
     for pid in $(processes); do
-        case $(cat "/proc/$pid/comm" 2> /dev/null) in
-            kwin_wayland* | dbus* | powerdock | bash | inject | qml* | sleep | kactivitymanage* | '') ;;
+        name=$(cat "/proc/$pid/comm" 2> /dev/null) || continue
+        [[ $name == "${1:-}"* ]] || continue
+        case $name in
+            kwin_wayland* | dbus* | powerdock | bash | inject | qml* | python* | sleep | kactivitymanage* | '') ;;
             *) kill "$pid" 2> /dev/null || true ;;
         esac
     done
@@ -239,16 +244,19 @@ film() {
     fi
     rm -rf "$N/shots/${name:?}"
     local act=true
-    if (($#)); then
+    if [[ ${1:-} == sh ]]; then
+        act=$2
+    elif (($#)); then
         local before
         before=$(cat "$N/input.sent" 2> /dev/null || echo 0)
         echo $((before + 1)) > "$N/input.sent"
         act="echo $(quoted "$*") > $(quoted "$N/input")"
     fi
     inside "$(quoted python3 -I "$here/film.py" "$N/shots/$name" "$ms" $area)&
+camera=\$!
 sleep 0.15
 $act
-wait"
+wait \$camera"
     magick montage -label '%t' "$N/shots/$name/*.png" -tile 4x -geometry +3+3 -background '#404040' -fill white \
         "$N/shots/$name.png"
     echo "$N/shots/$name.png"
@@ -261,7 +269,7 @@ case $command in
     start) start "$@" ;;
     dock) dock ;;
     stop) stop ;;
-    quit-apps) quit_apps ;;
+    quit-apps) quit_apps "${1:-}" ;;
     js) js "$1" ;;
     input) input "$@" ;;
     sh) inside "$1" ;;

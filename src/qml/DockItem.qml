@@ -56,7 +56,9 @@ Item {
     x: slotX
     Behavior on x {
         // Slide when items are added, removed or reordered (not while zooming).
-        enabled: item.dock.animateLayout
+        // A new icon has no place until the dock has laid it out: it grows where
+        // it belongs, and only then slides with the others (BUG-058).
+        enabled: item.dock.animateLayout && item.appear >= 1
         NumberAnimation {
             duration: Kirigami.Units.longDuration
             easing.type: Easing.OutCubic

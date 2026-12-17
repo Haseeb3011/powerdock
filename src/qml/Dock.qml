@@ -71,9 +71,47 @@ DockWindow {
         return lastPinned >= 0 && hasUnpinned ? lastPinned : -1;
     }
 
+    // The room a departed icon leaves. It closes over time, so the background,
+    // the separators and every icon after it move as one (BUG-059).
+    property int gapRow: -1
+    property real gapWidth: 0
+    NumberAnimation {
+        id: closeGap
+        target: root
+        property: "gapWidth"
+        to: 0
+        duration: Kirigami.Units.longDuration
+        easing.type: Easing.OutCubic
+    }
+    function leaveGap(row, width) {
+        if (animationsEnabled && width > 0) {
+            closeGap.stop();
+            gapRow = row;
+            gapWidth += width;
+            closeGap.start();
+        }
+    }
+    // The line between pinned and running apps goes with the last running one.
+    property int lastSeparatorAfter: -1
+    onSeparatorAfterChanged: {
+        if (separatorAfter < 0 && lastSeparatorAfter >= 0) {
+            leaveGap(lastSeparatorAfter + 1, separatorSlotSize);
+        }
+        lastSeparatorAfter = separatorAfter;
+    }
+
     readonly property var slots: {
         itemsRevision;
         const list = [];
+        const gap = gapWidth > 0 ? Math.min(gapRow, tasksRepeater.count) : -1;
+        // The line after the pinned apps opens with the first running app.
+        let separatorGrow = 0;
+        for (let i = separatorAfter + 1; separatorAfter >= 0 && i < tasksRepeater.count; ++i) {
+            const it = tasksRepeater.itemAt(i);
+            if (it && !it.isPinned) {
+                separatorGrow = Math.max(separatorGrow, it.appear);
+            }
+        }
         const taskSlot = [];
         const separatorSlots = [];
         let trashSlot = -1;
@@ -84,12 +122,18 @@ DockWindow {
         }
         for (let i = 0; i < tasksRepeater.count; ++i) {
             const it = tasksRepeater.itemAt(i);
+            if (i === gap) {
+                list.push({ type: "gap", width: gapWidth, zoomable: false });
+            }
             taskSlot.push(list.length);
             list.push({ type: "task", row: i, width: slotSize * (it ? it.appear : 1), zoomable: true });
             if (i === separatorAfter) {
                 separatorSlots.push(list.length);
-                list.push({ type: "separator", width: separatorSlotSize, zoomable: false });
+                list.push({ type: "separator", width: separatorSlotSize * separatorGrow, zoomable: false });
             }
+        }
+        if (gap === tasksRepeater.count) {
+            list.push({ type: "gap", width: gapWidth, zoomable: false });
         }
         if (DockSettings.showTrash) {
             if (list.length > 0) {
@@ -133,7 +177,7 @@ DockWindow {
                                        : trashHovered ? trashLoader.item
                                        : hoveredSlot >= 0 && hoveredSlot === slots.launcherSlot ? launcherLoader.item : null
 
-    // Slide items into place when the model changes (but not while zooming).
+    // Slide items into place when they are reordered (but not while zooming).
     property bool animateLayout: false
     function pulseLayoutAnimation() {
         if (animationsEnabled) {
@@ -351,8 +395,8 @@ DockWindow {
             }
         }
 
-        onRowsInserted: root.pulseLayoutAnimation()
-        onRowsRemoved: root.pulseLayoutAnimation()
+        // An added icon grows into its place and a removed one leaves a
+        // closing gap; only a reorder needs the icons to slide.
         onRowsMoved: root.pulseLayoutAnimation()
     }
 
@@ -721,6 +765,7 @@ DockWindow {
                     if (item === previewControl.current) {
                         previewControl.close();
                     }
+                    root.leaveGap(index, root.slotSize * item.appear);
                     root.itemsRevision++;
                 }
 

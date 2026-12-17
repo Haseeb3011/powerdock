@@ -47,6 +47,8 @@ Every bug found while building KDock, including ones caught in review before the
 | [055](#bug-055-letters-typed-as-a-folder-closed-replaced-each-other) | Letters lost typing as a folder closed | Fixed |
 | [056](#bug-056-the-window-preview-was-cut-off-on-closing-blinked-between-apps-and-wore-the-name-label) | Preview card: abrupt close, blink, label across it | Fixed |
 | [057](#bug-057-enter-could-start-an-app-other-than-the-one-in-view) | Enter could start an app out of view | Fixed |
+| [058](#bug-058-an-app-that-was-not-pinned-flew-in-from-the-end-of-the-dock) | An unpinned app flew in from the end of the dock | Fixed |
+| [059](#bug-059-icons-and-the-dock-background-moved-at-different-speeds-as-apps-opened-and-closed) | Icons and background moved apart as apps opened and closed | Fixed |
 
 ---
 
@@ -493,6 +495,22 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** the list drew a highlight for both; the grid kept its choice when the page changed.
 - **Fix:** one highlight, the keyboard's while it has one, and moving the mouse takes over. Turning a page drops a choice that is no longer shown. The "has the mouse really moved" check, copied in three lists, is now one component (`PointerWatch`).
 - **Status:** Fixed; both reproduced first, then checked.
+
+## BUG-058: An app that was not pinned flew in from the end of the dock
+
+- **Found:** 2026-12-18, filming an app starting.
+- **Symptom:** its icon appeared at the left end of the dock and slid across the other icons to its place.
+- **Cause:** adding a row turned on the sliding animation for every icon, including the new one, which is created before the dock has given it a slot.
+- **Fix:** a new icon grows where it belongs; only reordering slides icons.
+- **Status:** Fixed; checked frame by frame.
+
+## BUG-059: Icons and the dock background moved at different speeds as apps opened and closed
+
+- **Found:** 2026-12-18, filming an app starting and quitting.
+- **Symptom:** on quitting, the background shrank at once while the Trash was still sliding, so it sat outside the dock for about a tenth of a second; on starting, the growing icon overlapped the Trash.
+- **Cause:** the background follows the layout directly, while each icon had a second animation of its own on top, which lagged behind.
+- **Fix:** one value drives both: a departed icon leaves a gap that closes, and the separator opens with its first app. Sliding animations are left for reordering.
+- **Status:** Fixed; checked frame by frame and by tracing the background's width. In the first frame of a change the blurred area can be a few pixels ahead of the painted one (the render thread's commit order, as in BUG-051); it lasts one frame.
 
 ## Known limitation: a dark Plasma Style with light application colours
 
