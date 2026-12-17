@@ -46,6 +46,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [054](#bug-054-a-double-click-on-a-folder-or-a-quick-click-as-it-closed-started-an-app) | Double-click on a folder started an app | Fixed |
 | [055](#bug-055-letters-typed-as-a-folder-closed-replaced-each-other) | Letters lost typing as a folder closed | Fixed |
 | [056](#bug-056-the-window-preview-was-cut-off-on-closing-blinked-between-apps-and-wore-the-name-label) | Preview card: abrupt close, blink, label across it | Fixed |
+| [057](#bug-057-enter-could-start-an-app-other-than-the-one-in-view) | Enter could start an app out of view | Fixed |
 
 ---
 
@@ -484,6 +485,14 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** closing cleared the card's contents, so there was nothing to fade; every change of app restarted the fade from nothing; the label showed whenever the hovered app was not the card's.
 - **Fix:** the card keeps its contents while it fades out (and takes no pointer), stays solid when its app changes, and labels wait until it is gone. Blur is no longer asked for anything under a quarter visible, as it cannot fade with it.
 - **Status:** Fixed; checked frame by frame.
+
+## BUG-057: Enter could start an app other than the one in view
+
+- **Found:** 2026-12-18, reading the launcher's keyboard handling.
+- **Symptom:** in "All apps" the keyboard's row and the pointer's row could be lit at once, and Enter started the keyboard's. On the full screen, after choosing an app with the arrow keys and turning the page with the wheel or a dot, Enter started the app left behind on the other page.
+- **Cause:** the list drew a highlight for both; the grid kept its choice when the page changed.
+- **Fix:** one highlight, the keyboard's while it has one, and moving the mouse takes over. Turning a page drops a choice that is no longer shown. The "has the mouse really moved" check, copied in three lists, is now one component (`PointerWatch`).
+- **Status:** Fixed; both reproduced first, then checked.
 
 ## Known limitation: a dark Plasma Style with light application colours
 

@@ -50,19 +50,7 @@ Item {
     property int currentIndex: -1
 
     // The grid appearing under a resting pointer must not take the selection.
-    property point pointerAt: Qt.point(-1, -1)
-
-    function pointerMoved(item, x, y) {
-        const at = item.mapToGlobal(x, y);
-        const first = pointerAt.x < 0;
-        // Under a still pointer, what slides past reports places that differ
-        // by rounding.
-        const moved = !first && Math.hypot(at.x - pointerAt.x, at.y - pointerAt.y) > 1;
-        if (first || moved) {
-            pointerAt = at;
-        }
-        return moved;
-    }
+    readonly property PointerWatch pointer: PointerWatch {}
 
     function reset() {
         search.text = "";
@@ -183,6 +171,13 @@ Item {
             boundsBehavior: Flickable.StopAtBounds
             clip: true
             model: view.pageList
+            // Turned by the wheel or a dot, the choice left behind is dropped:
+            // Enter must not start an app that is out of sight (BUG-057).
+            onCurrentIndexChanged: {
+                if (view.currentIndex >= 0 && Math.floor(view.currentIndex / view.perPage) !== currentIndex) {
+                    view.currentIndex = -1;
+                }
+            }
 
             delegate: Item {
                 id: page
@@ -233,7 +228,7 @@ Item {
                                 hoverEnabled: true
                                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                                 onPositionChanged: mouse => {
-                                    if (view.pointerMoved(this, mouse.x, mouse.y)) {
+                                    if (view.pointer.moved(this, mouse.x, mouse.y)) {
                                         view.currentIndex = tile.appIndex;
                                     }
                                 }

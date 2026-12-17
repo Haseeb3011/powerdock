@@ -64,21 +64,11 @@ Item {
 
     // Tiles sliding under a resting pointer, as the arrow keys scroll them,
     // must not take the selection (shared with the open folder's tiles).
-    property point pointerAt: Qt.point(-1, -1)
-
-    function pointerMoved(item, x, y) {
-        const at = item.mapToGlobal(x, y);
-        const first = pointerAt.x < 0;
-        const moved = !first && Math.hypot(at.x - pointerAt.x, at.y - pointerAt.y) > 1;
-        if (first || moved) {
-            pointerAt = at;
-        }
-        return moved;
-    }
+    readonly property PointerWatch pointer: PointerWatch {}
 
     function reset() {
         close();
-        pointerAt = Qt.point(-1, -1);
+        pointer.forget();
         currentIndex = -1;
         drag = null;
         drop = null;

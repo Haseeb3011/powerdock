@@ -24,6 +24,9 @@ ListView {
         return letter.toLocaleLowerCase() !== letter ? letter : "#";
     }
 
+    // Rows scrolling under a resting pointer must not take the selection.
+    readonly property PointerWatch pointer: PointerWatch {}
+
     function step(rows) {
         currentIndex = Math.max(0, Math.min(count - 1, currentIndex + rows));
     }
@@ -36,6 +39,7 @@ ListView {
 
     function reset() {
         currentIndex = -1;
+        pointer.forget();
         positionViewAtBeginning();
     }
 
@@ -73,7 +77,8 @@ ListView {
                 anchors.fill: parent
                 imagePath: "widgets/viewitem"
                 prefix: "hover"
-                visible: area.containsMouse || list.currentIndex === row.index
+                // One row only: the keyboard's while it has one (BUG-057).
+                visible: list.currentIndex >= 0 ? list.currentIndex === row.index : area.containsMouse
             }
             Kirigami.Icon {
                 id: appIcon
@@ -97,6 +102,11 @@ ListView {
                 anchors.fill: parent
                 hoverEnabled: true
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onPositionChanged: mouse => {
+                    if (list.pointer.moved(area, mouse.x, mouse.y)) {
+                        list.currentIndex = -1;
+                    }
+                }
                 onClicked: mouse => {
                     if (mouse.button === Qt.RightButton) {
                         list.menuRequested(row.modelData.id, area, Qt.point(mouse.x, mouse.y));

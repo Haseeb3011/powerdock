@@ -41,6 +41,7 @@ qt_add_qml_module(powerdock
         qml/FolderPopup.qml
         qml/FavoriteTile.qml
         qml/LauncherLabel.qml
+        qml/PointerWatch.qml
         qml/FavoriteLayout.js
         qml/Magnifier.js
     SOURCES

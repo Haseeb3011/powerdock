@@ -51,7 +51,7 @@ AppTile {
                        && Math.hypot(mouse.x - pressPoint.x, mouse.y - pressPoint.y) > Application.styleHints.startDragDistance) {
                 dragged = true;
                 tile.grid.startDrag({ key: tile.key, folder: tile.folderIndex, index: tile.position }, point);
-            } else if (!pressed && tile.grid.pointerMoved(area, mouse.x, mouse.y)) {
+            } else if (!pressed && tile.grid.pointer.moved(area, mouse.x, mouse.y)) {
                 tile.pointerMoved();
             }
         }

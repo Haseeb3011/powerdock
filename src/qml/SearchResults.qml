@@ -27,19 +27,7 @@ ListView {
     }
 
     // Rows appearing under a resting pointer must not take the selection.
-    property point pointerAt: Qt.point(-1, -1)
-
-    function pointerMoved(item, x, y) {
-        const at = item.mapToGlobal(x, y);
-        const first = pointerAt.x < 0;
-        // Under a still pointer, what slides past reports places that differ
-        // by rounding.
-        const moved = !first && Math.hypot(at.x - pointerAt.x, at.y - pointerAt.y) > 1;
-        if (first || moved) {
-            pointerAt = at;
-        }
-        return moved;
-    }
+    readonly property PointerWatch pointer: PointerWatch {}
 
     function step(rows) {
         picked = true;
@@ -137,7 +125,7 @@ ListView {
             anchors.fill: parent
             hoverEnabled: true
             onPositionChanged: mouse => {
-                if (list.pointerMoved(this, mouse.x, mouse.y)) {
+                if (list.pointer.moved(this, mouse.x, mouse.y)) {
                     list.picked = true;
                     list.currentIndex = row.index;
                 }
