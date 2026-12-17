@@ -32,6 +32,7 @@ Q_SIGNALS:
 
 private:
     void refresh();
+    void changed(const QString &path);
 
     KDirWatch *m_watch = nullptr;
     bool m_empty = true;

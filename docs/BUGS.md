@@ -51,6 +51,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [059](#bug-059-icons-and-the-dock-background-moved-at-different-speeds-as-apps-opened-and-closed) | Icons and background moved apart as apps opened and closed | Fixed |
 | [060](#bug-060-a-pinned-apps-icon-vanished-and-grew-back-on-every-launch-and-quit) | Pinned icons vanished and regrew on launch and quit | Fixed |
 | [061](#bug-061-the-dock-stayed-zoomed-while-an-icon-was-held-off-it) | Dock stayed zoomed while dragging an icon off | Fixed |
+| [062](#bug-062-the-trash-stayed-empty-after-some-apps-deleted-files) | Trash stayed empty after some apps deleted files | Fixed |
 
 ---
 
@@ -529,6 +530,14 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** the rule meant to let the dock rest was overridden by the hover check, which stays true while the button is held and the pointer is over the (tall, clear) window.
 - **Fix:** an icon dragged off the dock ends the zoom; bringing it back zooms again.
 - **Status:** Fixed; checked.
+
+## BUG-062: The Trash stayed empty after some apps deleted files
+
+- **Found:** 2026-12-18, filling the trash from the command line.
+- **Symptom:** a file trashed with `gio trash` (which GTK and Electron apps use) left the dock showing an empty Trash.
+- **Cause:** the dock read only the setting that KDE's own trash code writes (`trashrc`).
+- **Fix:** the home folder's trash is watched too, and has the last word when it changes.
+- **Status:** Fixed; filled and emptied both ways. Trash folders on other disks are still only known through `trashrc`.
 
 ## Known limitation: a dark Plasma Style with light application colours
 
