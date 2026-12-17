@@ -1,0 +1,42 @@
+# Configuration
+
+KDock stores its settings in `~/.config/kdockrc` (KConfig INI format), generated from `src/kdocksettings.kcfg`. Every setting marked "UI" can be changed in the settings window, which applies changes immediately. Values outside the allowed range are clamped.
+
+Editing the file by hand: quit KDock first, because it doesn't watch the file.
+
+## [General]
+
+| Key | Type | Default | Range | UI | Meaning |
+|---|---|---|---|---|---|
+| `Launchers` | string list | file manager, browser, Konsole, System Settings (or imported from Plasma on first run) | | by dragging or menus | Pinned apps, in order, as launcher URLs (`applications:x.desktop`, `preferred://browser`, …) |
+| `IconSize` | int | 48 | 24–128 | ✅ | Resting icon size in pixels |
+| `FloatingGap` | int | 6 | 0–64 | ✅ | Space between the dock and the screen edge |
+| `HideMode` | enum | `DodgeWindows` | `AlwaysVisible`, `AutoHide`, `DodgeWindows`, `DodgeActiveWindow` | ✅ | When the dock gets out of the way |
+| `ShowTrash` | bool | true | | ✅ | Trash item at the end |
+| `CurrentDesktopOnly` | bool | false | | ✅ | Only show windows of the current virtual desktop |
+| `MinimizeOnClick` | bool | true | | ✅ | Clicking the active app minimises it |
+
+## [Magnification]
+
+| Key | Type | Default | Range | UI | Meaning |
+|---|---|---|---|---|---|
+| `Magnification` | bool | true | | ✅ | Zoom icons under the pointer |
+| `MaxZoom` | double | 1.8 | 1.0–3.0 (UI: 1.2–3.0) | ✅ | Scale of the icon under the pointer |
+| `ZoomRange` | double | 2.5 | 1.0–6.0 | ✅ | How far zoom spreads, in icon slots |
+
+## [Indicators]
+
+| Key | Type | Default | UI | Meaning |
+|---|---|---|---|---|
+| `ShowIndicators` | bool | true | ✅ | Dots under running apps |
+| `BounceOnLaunch` | bool | true | ✅ | Bounce while an app is opening |
+| `BounceOnAttention` | bool | true | ✅ | Bounce (and briefly reveal the dock) when an app wants attention |
+
+## Settings stored elsewhere
+
+- **Start at login:** `~/.config/autostart/org.kde.kdock.desktop`, created by the settings checkbox.
+- **Animation speed, theme, icons, colours:** System Settings. KDock follows them.
+
+## Not configurable yet
+
+Screen choice, dock edge (bottom only), zoom-on-drag, and the hide and show delays (600 ms and 120 ms).

@@ -1,0 +1,40 @@
+# Development log
+
+A dated journal of the work. Newest sessions go at the bottom.
+
+## 2026-12-17: Planning
+
+**Request:** A dock for KDE Plasma. The user liked Plasma's native panels but wanted a few macOS behaviours they lack (parabolic zoom, specific animations), with full native integration rather than a new look. Plan first, then build on this machine.
+
+**Investigation:**
+- Plasma 6.8.4 / Wayland, Qt 6.12.1, KF6 6.33, one 1080p screen, Intel graphics.
+- LibTaskManager, layer-shell-qt and libplasma headers present; `extra-cmake-modules` missing.
+- KWin's Magic Lamp effect already enabled.
+- Existing panels: a bottom task panel (Kickoff + icon tasks), a system tray panel and a system-monitor panel.
+
+**Decisions with the user:** a standalone dock rather than a panel widget ([ADR-001](DECISIONS.md#adr-001-standalone-dock-instead-of-a-panel-widget)); v1 includes all four feature groups (zoom, bounce and dots; pinning and drag; auto-hide and dodge; badges, menus and Trash). The plan was approved with six implementation phases.
+
+## 2026-12-17: Implementation, phases 0–6
+
+**Phase 0 (scaffold).** `sudo` needs a password, so the user installed `extra-cmake-modules` and `ninja`. Built the layer-shell window with the Plasma panel background, shadow and blur. Fixed a deprecated API (BUG-001).
+
+**Phases 1–2 (tasks, zoom, bounce).** Added the settings schema, `DockTheme` (ADR-005), `Magnifier.js` and `DockItem`. Added the first-run import of pinned apps (it brought over the file manager, Brave, Spotify and Stremio). Fixed the header name (BUG-002), the Qt 5 test runner (BUG-003), the pragma warning (BUG-004), a duplicate handler (BUG-005) and the "(Launcher)" label (BUG-008). All magnifier tests passed. First screenshot with zoom and label.
+
+**Phase 3 (drag and drop).** Added the slot model with a separator, live reordering, drag-off with the puff, and external drops. The dock failed to start silently (BUG-006); found through forced stderr logging (BUG-007), and `run.sh` now always enables it.
+
+**Phase 4 (visibility).** Added hide modes (default: dodge windows), overlap detection with a second tasks model, the reveal strip and the exclusive zone. Screen geometry is exposed from C++ (BUG-013 caught in review).
+
+**Phase 5 (badges, menus, Trash).** Added the Unity LauncherEntry listener, native QMenus, the Trash item and its separator. Fixed the moc type error (BUG-009) and a job lifetime bug (BUG-011). Badge testing showed that senders must stay connected (BUG-012). Zooming into screenshots showed blur sticking out at the right corner (BUG-010), fixed the way PanelView does it.
+
+**Phase 6 (settings and integration).** Added the Kirigami settings window, `DockApp` (autostart, reset), opening settings on a second launch, and the desktop file. Fixed the rounded "3 icons" (BUG-015), the window icon (BUG-016) and a deprecated `sync()` (BUG-017).
+
+**State at the end:** v0.1 running; not committed; the old task panel still present (BUG-014, waiting for the user).
+
+## 2026-12-17: Documentation and GitHub
+
+**Request:** Document the project in great detail (decisions, everything done, every bug) in Markdown, put it under git, push it to the user's GitHub, then the user will review.
+
+- The user chose the name `kdock`, a private repository, and a no-reply commit email (ADR-024).
+- The settings file showed the user had already changed icon size (40) and max zoom (1.5) through the settings window.
+- Traced BUG-019 to KDE's CMake settings asking git for `origin`.
+- Wrote `README.md`, `docs/` (architecture, decisions, bugs, development, testing, configuration, roadmap, this log), `CLAUDE.md` and the licence; added `scripts/test-badges.py` and cropped screenshots (no desktop contents beyond the dock and settings window).

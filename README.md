@@ -1,0 +1,78 @@
+# KDock
+
+A macOS-style dock for **KDE Plasma 6** that still looks like part of Plasma.
+
+KDock adds the dock behaviours Plasma's panels lack: parabolic zoom, bounce on launch, running dots, unread badges, dragging an icon off the dock to remove it, and a Trash. It draws everything with your own Plasma Style, colour scheme, accent colour, icon theme, blur and animation speed, so it looks like part of the desktop rather than a reskin.
+
+![KDock on the MacTahoe-Dark Plasma Style](docs/images/dock.png)
+
+> **Status:** v0.1, working prototype. Every v1 feature is implemented and the dock runs on Plasma 6.8 / Wayland. Much of the interactive behaviour (drag, drop, menus, hiding, bounce) has **not been verified yet**; see [docs/TESTING.md](docs/TESTING.md) for exactly what has and hasn't been checked.
+
+## Features
+
+| Feature | What it does |
+|---|---|
+| **Parabolic zoom** | Icons swell as the pointer passes over them, with a smooth cos² falloff. The icon under the pointer never slides away. Icons stay sharp at every size. |
+| **Bounce** | An app bounces while it launches, and bounces 3 times when it asks for attention, repeating every 5 s. |
+| **Running dots** | A dot under every running app. The active app's dot uses your accent colour. |
+| **Pinned apps** | Pinned apps come first, then a separator, then other running apps. Your pins are imported from Plasma's task manager on first run. |
+| **Drag and drop** | Drag icons to reorder them. Drag a pinned icon off the dock to remove it, with a puff of smoke. Drag a running app among the pinned ones to pin it. Drop an app on the dock to pin it. Drop files on an app to open them with it, or on the Trash to delete them. Hold a file over an app to bring its window forward. |
+| **Smart clicks** | Click to launch or focus an app. Click the active app to minimise it. Click an app with several windows to bring them all forward, or to cycle through them if it's already in front. Middle-click opens a new window. |
+| **Badges** | Unread counts, progress bars and urgency from apps that publish them, such as Thunderbird, Telegram, Discord and Firefox downloads. |
+| **Right-click menus** | Native menus listing the app's windows, its own actions (for example "New Private Window"), New Window, Keep in Dock, and Close. |
+| **Trash** | An empty or full icon, click to open, right-click to empty, drop files to delete them. |
+| **Visibility** | Always visible (maximised windows stop above the dock), auto-hide, dodge windows, or dodge the active window. Push the pointer against the bottom edge to reveal it. |
+| **Magic Lamp** | Minimised windows fly into their own icon. |
+| **Settings** | A settings window that applies changes live. Open it by right-clicking the dock or launching KDock again. |
+
+![Settings window](docs/images/settings.png)
+
+## Why a standalone dock and not a panel widget?
+
+A Plasma panel can't let icons grow past its own height, and it can't let clicks pass through its empty space. Real zoom needs both. KDock is therefore its own Wayland layer-shell surface, like a panel, but it still uses Plasma's own libraries for tasks, theming and blur. The full reasoning is in [docs/DECISIONS.md](docs/DECISIONS.md#adr-001-standalone-dock-instead-of-a-panel-widget).
+
+## Requirements
+
+- KDE Plasma 6 on **Wayland**. It was developed on Plasma 6.8.4, KF6 6.33 and Qt 6.12.1. X11 is not supported.
+- Build tools: CMake ≥ 3.22, a C++17 compiler, `extra-cmake-modules`, and Ninja (optional).
+- Libraries, all shipped with a normal Plasma install: Qt 6 (Quick, Widgets, DBus), KF6 (CoreAddons, Config, I18n, WindowSystem, DBusAddons, Crash, Service, KIO, Svg, Kirigami), libplasma, plasma-workspace's `LibTaskManager`, and `layer-shell-qt`.
+
+On Arch or CachyOS, a Plasma desktop only needs:
+
+```sh
+sudo pacman -S extra-cmake-modules ninja
+```
+
+## Build and run
+
+```sh
+./run.sh            # configures on first run, builds, replaces a running KDock, starts it
+```
+
+Or by hand:
+
+```sh
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake --build build
+./build/bin/kdock
+ctest --test-dir build          # unit tests
+```
+
+While you try KDock, set your existing bottom task panel to auto-hide or remove it, or the two will overlap.
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How KDock works: components, data flow, coordinates, rendering, every file |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Every design decision, with context, alternatives and consequences |
+| [docs/BUGS.md](docs/BUGS.md) | Every bug found so far: symptom, cause, fix, status |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Setting up, building, debugging, testing tools, conventions |
+| [docs/TESTING.md](docs/TESTING.md) | Automated tests and the manual test checklist with results |
+| [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Every setting in `~/.config/kdockrc` |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Phases done, open questions, what comes next |
+| [docs/DEVLOG.md](docs/DEVLOG.md) | A dated journal of the work, step by step |
+
+## License
+
+GPL-2.0-or-later (see [LICENSES/](LICENSES/)), because KDock links Plasma's GPL `libtaskmanager`.

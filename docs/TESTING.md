@@ -1,0 +1,83 @@
+# Testing
+
+What has been verified, how, and what still needs a human.
+
+## Automated tests
+
+```sh
+ctest --test-dir build --output-on-failure
+```
+
+| Test | Covers | Result (2026-12-17) |
+|---|---|---|
+| `magnifier` (`tests/tst_magnifier.qml`) | Zoom maths: peak and edge values, symmetry, rest layout, the point under the pointer staying put, the centre icon being largest, continuity as the pointer moves, easing, non-zoomable slots, empty dock | Pass |
+| `appstreamtest` | Added automatically by KDE's CMake settings; KDock ships no AppStream file yet | Pass (nothing to check) |
+
+There are no automated UI tests. No input-injection tool is available on the development machine.
+
+## Verified on screen (screenshots, 2026-12-17)
+
+| Check | Result |
+|---|---|
+| Dock appears at the bottom with the Plasma Style background, shadow and blur | ✅ |
+| Blur follows the rounded corners | ✅ after [BUG-010](BUGS.md#bug-010-blur-region-wider-than-the-dock-square-corner) |
+| Pinned apps imported from the old task manager | ✅ |
+| Running apps after a separator, with dots | ✅ |
+| Trash at the end, showing "full" when it has items | ✅ |
+| Zoom and hover label (captured while the pointer happened to be over the dock) | ✅ |
+| Unread badge and progress bar (`scripts/test-badges.py`) | ✅ |
+| Settings window opens on a second launch and shows current values | ✅ |
+| Settings change is saved to `kdockrc` (icon size and max zoom changed by the user) | ✅ file contents |
+
+## Manual checklist (not yet verified)
+
+Mark each ✅ or ❌ with the date. File failures in [BUGS.md](BUGS.md).
+
+### Zoom and animation
+- [ ] Zoom is smooth, with no jitter, while moving across the dock
+- [ ] The icon under the pointer stays under it
+- [ ] Icons are sharp both zoomed and at rest
+- [ ] Zoom eases in and out when entering and leaving
+- [ ] Launching a not-running app: the icon bounces until its window appears
+- [ ] An app asking for attention bounces 3 times, then again every 5 s
+- [ ] Animation speed "instant" in System Settings: no bouncing, no easing, no CPU spike
+
+### Clicking
+- [ ] Click launches, focuses, minimises (single window)
+- [ ] Click brings all windows of a multi-window app forward, then cycles
+- [ ] Middle-click opens a new window
+- [ ] Transparent area above the dock passes clicks to the window underneath
+- [ ] Pushing the pointer to the very bottom edge still hits the icon
+- [ ] Minimise: Magic Lamp flies into the right icon
+
+### Drag and drop
+- [ ] Reorder pinned and running apps; the order survives a restart
+- [ ] Drag a pinned icon off: "Remove" label, puff, gone after restart
+- [ ] Drag a running app left of the separator: becomes pinned
+- [ ] Drop an app from the launcher: pinned where dropped
+- [ ] Drop a file on an app: opens with it
+- [ ] Hold a file over a running app: its window comes forward
+- [ ] Drop a file on the Trash: moved to trash
+- [ ] Drag a pinned app onto the Trash: unpinned
+
+### Visibility
+- [ ] Always visible: maximised windows stop above the dock
+- [ ] Auto-hide: hides after leaving, returns when pushing against the edge
+- [ ] Dodge windows: hides while a window overlaps, returns when it moves away
+- [ ] Dodge active window: only the active window matters
+- [ ] Fullscreen app covers the dock
+- [ ] Attention from an app briefly reveals a hidden dock
+
+### Menus, Trash, settings
+- [ ] App menu: window list, app actions, New Window, Keep in Dock, Close
+- [ ] Menu appears above the icon; the dock stays visible while it's open
+- [ ] Trash: click opens it; "Empty Trash…" asks for confirmation; icon updates
+- [ ] Right-click empty dock space → Dock Settings
+- [ ] Every setting applies live
+- [ ] "Start KDock when I log in" works after a re-login
+- [ ] "Reset to Defaults" keeps the pinned apps
+
+### Theming
+- [ ] Switching Plasma Style updates background, blur and colours live
+- [ ] Switching colour scheme or accent colour updates dots and labels
+- [ ] Switching icon theme updates icons

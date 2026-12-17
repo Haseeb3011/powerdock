@@ -1,0 +1,195 @@
+# Bug log
+
+Every bug found while building KDock, including ones caught in review before they ever ran. Each entry has: **found** (date and how), **symptom**, **cause**, **fix** and **status**. Entries are never deleted; fixed bugs stay here as a record of what went wrong and why.
+
+**Statuses:** Open · Fixed · Workaround · Won't fix · Not a bug · Known limitation
+
+| # | Summary | Status |
+|---|---|---|
+| [001](#bug-001-deprecated-layershellqt-screen-api) | Deprecated LayerShellQt screen API | Fixed |
+| [002](#bug-002-generated-settings-header-not-found) | Generated settings header not found | Fixed |
+| [003](#bug-003-unit-test-fails-with-no-output) | Unit test fails with no output | Fixed |
+| [004](#bug-004-pragma-library-warning-from-cmake) | `.pragma library` warning from CMake | Fixed |
+| [005](#bug-005-duplicate-signal-handler-in-dockitem) | Duplicate signal handler in DockItem | Fixed |
+| [006](#bug-006-dock-silently-fails-to-start-readonly-property-with-a-behavior) | Dock silently fails to start | Fixed |
+| [007](#bug-007-qt-messages-not-visible-in-the-terminal) | Qt messages not visible in the terminal | Workaround |
+| [008](#bug-008-label-says-spotify-launcher) | Label says "Spotify (Launcher)" | Fixed |
+| [009](#bug-009-moc-static-assertion-on-qquickitem) | moc static assertion on `QQuickItem*` | Fixed |
+| [010](#bug-010-blur-region-wider-than-the-dock-square-corner) | Blur region wider than the dock | Fixed |
+| [011](#bug-011-trash-jobs-parented-to-a-temporary-object) | Trash jobs parented to a temporary object | Fixed |
+| [012](#bug-012-badges-sent-with-gdbus-vanish-immediately) | Badges sent with `gdbus` vanish immediately | Not a bug |
+| [013](#bug-013-qtuniqueconnection-with-a-lambda) | `Qt::UniqueConnection` with a lambda | Fixed |
+| [014](#bug-014-old-plasma-task-panel-overlaps-kdock) | Old Plasma task panel overlaps KDock | Open |
+| [015](#bug-015-spread-label-rounds-25-to-3) | "Spread" label rounds 2.5 to 3 | Fixed |
+| [016](#bug-016-settings-window-shows-a-generic-icon-in-the-dock) | Settings window shows a generic icon | Fixed (to verify after install) |
+| [017](#bug-017-deprecated-kconfigsync) | Deprecated `KConfig::sync()` | Fixed |
+| [018](#bug-018-badges-sent-before-kdock-started-are-missing) | Badges sent before KDock started are missing | Known limitation |
+| [019](#bug-019-error-no-such-remote-origin-during-builds) | "No such remote 'origin'" during builds | Open (harmless) |
+| [020](#bug-020-portal-warning-app-info-not-found) | Portal warning "App info not found" | Open (until installed) |
+| [021](#bug-021-second-kdock-exits-silently-during-restarts) | Second `kdock` exits silently during restarts | Workaround |
+
+---
+
+## BUG-001: Deprecated LayerShellQt screen API
+
+- **Found:** 2026-12-17, first build (compiler warning).
+- **Symptom:** `‘setScreenConfiguration’ is deprecated: Since 6.6. Use wantsToBeOnActiveScreen and screen instead`.
+- **Cause:** The code was written against the older LayerShellQt API.
+- **Fix:** Use `setWantsToBeOnActiveScreen(false)` and let the `QWindow`'s screen decide (`src/dockwindow.cpp`).
+- **Status:** Fixed.
+
+## BUG-002: Generated settings header not found
+
+- **Found:** 2026-12-17, build error.
+- **Symptom:** `fatal error: docksettings.h: No such file or directory`.
+- **Cause:** `kconfig_target_kcfg_file` names the generated files after the **`.kcfg` file** (`kdocksettings.h`), not after `CLASS_NAME` (`DockSettings`).
+- **Fix:** `#include "kdocksettings.h"`.
+- **Status:** Fixed.
+
+## BUG-003: Unit test fails with no output
+
+- **Found:** 2026-12-17, first `ctest` run.
+- **Symptom:** The `magnifier` test failed, printing nothing, even with `--output-on-failure`.
+- **Cause:** `/usr/bin/qmltestrunner` on this system belongs to **qt5-declarative**. The Qt 5 runner couldn't load the Qt 6 test (`Library import requires a version`), and its messages went to the journal (see [BUG-007](#bug-007-qt-messages-not-visible-in-the-terminal)). Running `/usr/lib/qt6/bin/qmltestrunner` passed all 10 tests.
+- **Fix:** `tests/CMakeLists.txt` first looks for `qmltestrunner` in Qt 6's own bin directory (`QT6_INSTALL_PREFIX/QT6_INSTALL_BINS`), then falls back to `qmltestrunner6` or `qmltestrunner`.
+- **Status:** Fixed.
+
+## BUG-004: `.pragma library` warning from CMake
+
+- **Found:** 2026-12-17, configure warning.
+- **Symptom:** `qml/Magnifier.js is not an ECMAScript module and also doesn't contain '.pragma library'`.
+- **Cause:** The licence comment came before `.pragma library`. Qt's CMake check only looks at the start of the file.
+- **Fix:** Move `.pragma library` to line 1. Without the fix the library would have been re-evaluated in every QML document that imports the module.
+- **Status:** Fixed.
+
+## BUG-005: Duplicate signal handler in DockItem
+
+- **Found:** 2026-12-17, during code review, before running.
+- **Symptom (would have been):** QML load error, because `onIsRunningChanged` was assigned twice in `DockItem.qml` (once to stop the launch bounce, once to publish geometry).
+- **Fix:** Merged into one handler.
+- **Status:** Fixed.
+
+## BUG-006: Dock silently fails to start (readonly property with a Behavior)
+
+- **Found:** 2026-12-17, after adding drag and drop. `pgrep kdock` showed no process and the log file was empty.
+- **Symptom:** KDock exited at start-up with nothing printed.
+- **Cause:** `Dock.qml:495: Invalid property assignment: "size" is a read-only property`. The drag ghost declared `readonly property real size` and a `Behavior on size`, which isn't allowed. The error went to the journal ([BUG-007](#bug-007-qt-messages-not-visible-in-the-terminal)); it only showed up when run with `QT_FORCE_STDERR_LOGGING=1`.
+- **Fix:** Made it a normal property.
+- **Lesson:** Always run with `QT_FORCE_STDERR_LOGGING=1` (`run.sh` does), or check `journalctl --user -t kdock`.
+- **Status:** Fixed.
+
+## BUG-007: Qt messages not visible in the terminal
+
+- **Found:** 2026-12-17.
+- **Symptom:** QML errors and warnings, `console.log` output, and qmltestrunner results never appear in the terminal.
+- **Cause:** On this system (a systemd session), Qt sends its log output to the journal when stderr isn't a terminal or when journald is detected.
+- **Workaround:** `run.sh` exports `QT_FORCE_STDERR_LOGGING=1`. Otherwise read `journalctl --user -t kdock`. Earlier runs were checked in the journal: no warnings besides BUG-006 and BUG-020.
+- **Status:** Workaround (environment behaviour, not a KDock bug).
+
+## BUG-008: Label says "Spotify (Launcher)"
+
+- **Found:** 2026-12-17, first screenshot with icons.
+- **Symptom:** The hover label for a pinned app that isn't running read "Spotify (Launcher)".
+- **Cause:** libtaskmanager's `display` role adds " (Launcher)" for launcher rows.
+- **Fix:** Use the `AppName` role, falling back to `display`.
+- **Status:** Fixed.
+
+## BUG-009: moc static assertion on `QQuickItem*`
+
+- **Found:** 2026-12-17, building the menus.
+- **Symptom:** `static assertion failed: Pointer Meta Types must either point to fully-defined types or be declared with Q_DECLARE_OPAQUE_POINTER(T *)`.
+- **Cause:** `dockmenus.h` forward-declared `QQuickItem` but used `QQuickItem*` in `Q_INVOKABLE` signatures. moc needs the full type for meta-type registration.
+- **Fix:** `#include <QQuickItem>` in the header.
+- **Status:** Fixed.
+
+## BUG-010: Blur region wider than the dock, square corner
+
+- **Found:** 2026-12-17, zooming into a screenshot of the dock's right edge.
+- **Symptom:** A few pixels of darker, blurred, square-cornered area stuck out past the dock's rounded right corner. The left edge was fine.
+- **Cause:** The blur region came from `KSvg.FrameSvgItem.mask()`. The item's internal `FrameSvg` isn't resized when the item is; it lags at an older size, here from when the dock was wider while zoomed.
+- **First attempt (didn't help):** Send the region after the next render sync (`afterSynchronizing`), assuming the item resizes its frame while rendering. The artefact remained. That change was kept, because it still coalesces updates well.
+- **Fix:** As Plasma's own `PanelView` does, keep our own `KSvg::FrameSvg` for each image path and prefix, `resizeFrame()` it to the item's exact size, and use its `mask()` ([ADR-019](DECISIONS.md#adr-019-blur-shape-from-our-own-framesvg)). Verified with a zoomed-in screenshot: clean rounded corner.
+- **Status:** Fixed.
+
+## BUG-011: Trash jobs parented to a temporary object
+
+- **Found:** 2026-12-17, during code review, before running.
+- **Symptom (would have been):** "Empty Trash…" from the menu does nothing, or crashes.
+- **Cause:** The menu ran `Trash().emptyTrash()` on a temporary `Trash` object, and the KIO job was created with that temporary as its parent, so the job was destroyed immediately.
+- **Fix:** KIO jobs are created without a parent (`nullptr`); KJobs delete themselves when finished.
+- **Status:** Fixed.
+
+## BUG-012: Badges sent with `gdbus` vanish immediately
+
+- **Found:** 2026-12-17, testing badges.
+- **Symptom:** After `gdbus emit … LauncherEntry.Update` the badge didn't appear, although a second emit seemed to work.
+- **Cause:** By design, KDock drops an app's badges when the sender's D-Bus connection disappears. `gdbus emit` disconnects right after sending.
+- **Resolution:** Not a bug. Test with `scripts/test-badges.py`, which stays connected. With it, a red "7" appeared on Spotify and a progress bar on Brave.
+- **Status:** Not a bug.
+
+## BUG-013: `Qt::UniqueConnection` with a lambda
+
+- **Found:** 2026-12-17, during code review, before running.
+- **Symptom (would have been):** Qt warning at runtime and duplicate connections. `Qt::UniqueConnection` only works with pointer-to-member slots.
+- **Fix:** A private member slot, `handleScreenGeometryChanged()`.
+- **Status:** Fixed.
+
+## BUG-014: Old Plasma task panel overlaps KDock
+
+- **Found:** 2026-12-17, screenshot.
+- **Symptom:** The user's old bottom panel (Kickoff plus Icons-only Task Manager, containment 23, in a dodge-style visibility mode) appeared on top of KDock, and both docks were visible at once.
+- **Cause:** Both live at the bottom edge. KDock is meant to replace that panel.
+- **Fix:** Pending the user's decision ([ADR-021](DECISIONS.md#adr-021-leave-the-users-existing-panel-alone-until-they-decide)): back up the Plasma config, then remove or hide containment 23. Until then, set that panel to auto-hide while testing.
+- **Status:** Open.
+
+## BUG-015: "Spread" label rounds 2.5 to 3
+
+- **Found:** 2026-12-17, settings window screenshot.
+- **Symptom:** The default spread of 2.5 showed as "3 icons".
+- **Cause:** `i18ncp` (plural form) formats its number argument as an integer.
+- **Fix:** Format with one decimal place (`toLocaleString(Qt.locale(), "f", 1)`) in a non-plural string. It now reads "2.5 icons".
+- **Status:** Fixed.
+
+## BUG-016: Settings window shows a generic icon in the dock
+
+- **Found:** 2026-12-17, screenshot with the settings window open.
+- **Symptom:** The settings window appeared in the dock as a running app with a generic "desktop" icon.
+- **Cause:** The window icon was `user-desktop`, and `org.kde.kdock.desktop` isn't installed yet, so Plasma can't match the window to an app entry.
+- **Fix:** The window icon is now `latte-dock` (falling back to `user-desktop`). The `.desktop` file is installed by `cmake --install`; once installed, the window should be matched to KDock.
+- **Status:** Fixed in code. Verify after installing.
+
+## BUG-017: Deprecated `KConfig::sync()`
+
+- **Found:** 2026-12-17, compiler warning in `dockapp.cpp`.
+- **Fix:** `syncNow()` (KF 6.33+).
+- **Status:** Fixed.
+
+## BUG-018: Badges sent before KDock started are missing
+
+- **Found:** 2026-12-17. Plasma's panel showed "47" on WhatsApp; KDock showed nothing.
+- **Cause:** (1) The Unity LauncherEntry protocol has no query method, so updates sent before KDock started are lost. (2) Plasma's own task manager also counts unread notifications, which KDock doesn't ([ADR-025](DECISIONS.md#adr-025-no-notification-count-badges-for-now)).
+- **Status:** Known limitation. Badges appear after the app's next update.
+
+## BUG-019: "error: No such remote 'origin'" during builds
+
+- **Found:** 2026-12-17, printed during CMake configure and build.
+- **Cause:** KDE's `KDECMakeSettings.cmake` (from extra-cmake-modules, line 334) runs `git remote get-url --all origin`. The repository had no remote yet. The related `fatal: no such branch: 'main'` appeared because there were no commits.
+- **Impact:** None; the build succeeds.
+- **Fix:** Adding the GitHub remote `origin`.
+- **Status:** Open until confirmed on a build after the remote was added.
+
+## BUG-020: Portal warning "App info not found"
+
+- **Found:** 2026-12-17, every start-up.
+- **Symptom:** `qt.qpa.services: Failed to register with host portal … App info not found for 'org.kde.kdock'`.
+- **Cause:** `QApplication::setDesktopFileName("org.kde.kdock")`, but the `.desktop` file isn't installed when running from the build tree.
+- **Fix:** Install KDock (`cmake --install build`), which puts `org.kde.kdock.desktop` into the applications directory.
+- **Status:** Open until installed (harmless).
+
+## BUG-021: Second `kdock` exits silently during restarts
+
+- **Found:** 2026-12-17.
+- **Symptom:** After `pkill kdock`, a new `kdock` started immediately sometimes exits at once.
+- **Cause:** `KDBusService(Unique)`: if the old instance still owns the D-Bus name, the new one hands over to it (which opens the settings window) and exits.
+- **Workaround:** `run.sh` waits briefly after killing the old instance.
+- **Status:** Workaround (expected behaviour of a single-instance app).

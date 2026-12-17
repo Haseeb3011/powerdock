@@ -1,0 +1,277 @@
+# Design decisions
+
+Every significant decision in KDock, written as an Architecture Decision Record (ADR). Each record gives its context, the decision, the alternatives considered and the consequences. Records are never deleted: if a decision changes, the old record gets the status **Superseded by ADR-NNN** and a new record explains why.
+
+**Statuses:** Accepted · Superseded · Proposed (not yet decided) · Deferred
+
+| # | Decision | Status |
+|---|---|---|
+| [001](#adr-001-standalone-dock-instead-of-a-panel-widget) | Standalone dock instead of a panel widget | Accepted |
+| [002](#adr-002-wayland-layer-shell-surface-via-layershellqt) | Wayland layer-shell surface via LayerShellQt | Accepted |
+| [003](#adr-003-reuse-plasmas-tasksmodel-from-libtaskmanager) | Reuse Plasma's TasksModel | Accepted |
+| [004](#adr-004-native-theming-through-plasmas-own-assets) | Native theming through Plasma's own assets | Accepted |
+| [005](#adr-005-plasma-style-colours-via-plasmatheme-not-kirigamitheme) | Plasma Style colours via `Plasma::Theme` | Accepted |
+| [006](#adr-006-cos-magnification-anchored-at-the-pointer) | cos² magnification anchored at the pointer | Accepted |
+| [007](#adr-007-render-icons-at-maximum-size-only-while-zooming) | Render icons at maximum size only while zooming | Accepted |
+| [008](#adr-008-in-window-hover-label-instead-of-plasma-tooltips) | In-window hover label instead of Plasma tooltips | Accepted |
+| [009](#adr-009-c-backend-qml-front-end-kconfigxt-settings) | C++ backend, QML front end, KConfigXT settings | Accepted |
+| [010](#adr-010-visibility-modes-and-how-dodging-works) | Visibility modes and how dodging works | Accepted |
+| [011](#adr-011-click-behaviour) | Click behaviour | Accepted |
+| [012](#adr-012-import-pinned-apps-from-plasmas-task-manager-on-first-run) | Import pinned apps on first run | Accepted |
+| [013](#adr-013-badges-from-unity-launcherentry-only) | Badges from Unity LauncherEntry only | Accepted |
+| [014](#adr-014-native-qmenu-context-menus-built-in-c) | Native QMenu context menus built in C++ | Accepted |
+| [015](#adr-015-trash-state-from-trashrc) | Trash state from `trashrc` | Accepted |
+| [016](#adr-016-pinnedrunning-separator-and-pinning-by-dragging) | Pinned/running separator and pinning by dragging | Accepted |
+| [017](#adr-017-live-drag-reordering-and-drag-off-to-remove) | Live drag reordering and drag-off to remove | Accepted |
+| [018](#adr-018-bottom-edge-only-in-v1) | Bottom edge only in v1 | Accepted |
+| [019](#adr-019-blur-shape-from-our-own-framesvg) | Blur shape from our own FrameSvg | Accepted |
+| [020](#adr-020-single-instance-second-launch-opens-settings) | Single instance; second launch opens settings | Accepted |
+| [021](#adr-021-leave-the-users-existing-panel-alone-until-they-decide) | Leave the user's existing panel alone until they decide | Accepted |
+| [022](#adr-022-gpl-20-or-later) | GPL-2.0-or-later | Accepted |
+| [023](#adr-023-document-every-decision-and-bug) | Document every decision and bug | Accepted |
+| [024](#adr-024-private-github-repository-and-no-reply-commit-email) | Private GitHub repository, no-reply commit email | Accepted |
+| [025](#adr-025-no-notification-count-badges-for-now) | No notification-count badges for now | Deferred |
+
+---
+
+## ADR-001: Standalone dock instead of a panel widget
+
+- **Status:** Accepted, 2026-12-17. The user chose it from two options presented during planning.
+- **Context:** The goal is macOS dock behaviour (above all parabolic zoom) while staying native to Plasma. Plasma's panels are windows of fixed thickness owned by plasmashell. A widget inside a panel can't draw outside the panel's rectangle and can't change the panel's input region.
+- **Options:**
+  1. **Panel widget:** a replacement for the Icons-only Task Manager. Panel features (floating, auto-hide, settings) stay native, but zoom can only grow within a thick panel, and the empty space above resting icons would block clicks on the windows beneath.
+  2. **Standalone dock (chosen):** our own surface on the screen edge, using Plasma's libraries for tasks, theming and blur.
+  3. A hybrid (widget plus an overlay window for zoom): fragile synchronisation of two windows, visible glitches. Rejected.
+- **Decision:** Option 2.
+- **Consequences:**
+  - Real zoom over windows and true click-through are possible.
+  - KDock must implement what panels give for free: hiding, reserving space, settings UI, and screen handling.
+  - KDock replaces the user's bottom task panel (Plasma containment 23: Kickoff plus Icons-only Task Manager). Their tray panel (44) and system-monitor panel (67) stay.
+  - It depends on libtaskmanager's QML API, which isn't a stable public API, so Plasma upgrades may need small fixes. Latte Dock suffered from the same. We keep TasksModel use in few places to limit the impact.
+
+## ADR-002: Wayland layer-shell surface via LayerShellQt
+
+- **Status:** Accepted
+- **Context:** A dock must sit at a screen edge above normal windows, never take focus, optionally reserve space, and appear on every desktop. On Wayland, the `wlr-layer-shell` protocol (which KWin supports) does exactly this, and layer-shell-qt makes it usable from Qt.
+- **Decision:**
+  - `LayerShellQt::Window` on a `QQuickWindow` subclass, at `LayerTop`, anchored bottom + left + right, with no keyboard interactivity.
+  - The surface is **as wide as the screen** and **tall enough for a fully zoomed, bouncing icon plus its label**. Only a computed input region takes clicks.
+- **Alternatives:**
+  - Resize the surface to the dock's current width every frame while zooming. That means many configure round-trips and jitter. Rejected.
+  - The plasma-shell protocol (what plasmashell uses): private to Plasma and not usable from third-party clients. Rejected.
+  - X11: not targeted, since the user runs Wayland.
+- **Consequences:** The window never resizes during zoom, which keeps it smooth. Click-through relies on `QWindow::setMask` mapping to the Wayland input region (it does in QtWayland). Fullscreen windows correctly cover the dock.
+
+## ADR-003: Reuse Plasma's TasksModel from libtaskmanager
+
+- **Status:** Accepted
+- **Context:** Tracking windows, app identity, grouping, startup notifications, launchers, activities and desktops correctly on Wayland is a lot of subtle work. Plasma's task manager already does it in `libtaskmanager`, which ships a QML module (`org.kde.taskmanager`) and C++ headers.
+- **Decision:** Use `TaskManager.TasksModel`, configured like Plasma's Icons-only Task Manager in manual-sort mode, plus a second, ungrouped model for overlap detection. Use the C++ class directly where needed (menus).
+- **Alternatives:** Our own window tracking via the `plasma-window-management` protocol (a large amount of duplicated work); KWin scripting (asynchronous and awkward).
+- **Consequences:**
+  - App matching, launch feedback, grouping and persistence behave exactly like Plasma's task manager.
+  - Magic Lamp is supported through `requestPublishDelegateGeometry`.
+  - The API may change between Plasma releases.
+  - Licence: libtaskmanager is GPL, which led to [ADR-022](#adr-022-gpl-20-or-later).
+
+## ADR-004: Native theming through Plasma's own assets
+
+- **Status:** Accepted
+- **Context:** The user insisted that KDock be "natively integrated to everything, the theming and everything", with no visual reskin.
+- **Decision:**
+  - The background is the active Plasma Style's `widgets/panel-background` SVG, and the shadow is the same SVG's `shadow` prefix.
+  - Blur and contrast come from `KWindowEffects`, with values from `Plasma::Theme`.
+  - The label uses the `widgets/tooltip` frame.
+  - Animation durations come from `Kirigami.Units`, which follow Plasma's animation-speed setting.
+  - Menus use QMenu, so they take the user's widget style. The settings window is Kirigami.
+- **Alternatives:** Our own rounded rectangle and glass look. Rejected because it would ignore the user's style.
+- **Consequences:** KDock looks right with any Plasma Style; it was verified with MacTahoe-Dark. Its look depends on the style's panel SVG, which may have large margins in some styles.
+
+## ADR-005: Plasma Style colours via `Plasma::Theme`, not `Kirigami.Theme`
+
+- **Status:** Accepted
+- **Context:** In a normal app, `Kirigami.Theme` reports the **application colour scheme**, which can differ from the **Plasma Style's** colours that panels use. This user has the MacTahoe-Dark Plasma Style and a Kvantum widget style. A probe to compare the two in QML printed nothing (Qt's log output is routed to the journal; see [BUG-007](BUGS.md#bug-007-qt-messages-not-visible-in-the-terminal)).
+- **Decision:** A small C++ singleton, `DockTheme`, exposes `Plasma::Theme::color(role, colorSet)` for text, background, highlight, negative and tooltip colours, and is notified on `themeChanged`. That is the same source panels use.
+- **Consequences:** Dots, separators and badges match the panel's colours exactly and update live when the style changes. The settings window, being an app window, deliberately uses the app colour scheme.
+
+## ADR-006: cos² magnification anchored at the pointer
+
+- **Status:** Accepted
+- **Context:** Zoom is the headline feature. It must be smooth (no kinks), symmetric, and the icon under the pointer must not "run away" as neighbours grow.
+- **Decision:**
+  - scale = `1 + (max−1)·cos²(πd/2R)` inside range R, and 1 outside it. This curve has zero slope at both the peak and the edge, so there are no visible kinks.
+  - Positions are cumulative sums of the zoomed widths, shifted so the point under the pointer maps to itself. The background spans the zoomed extent, so the dock widens as on macOS.
+  - `amount` (0…1) eases zoom in and out.
+  - The maths lives in `Magnifier.js` as pure functions, covered by unit tests (continuity, anchoring, symmetry, easing, empty input).
+- **Alternatives:**
+  - A Gaussian falloff: never exactly reaches 1, so needs a cutoff, which leaves a kink.
+  - A linear falloff: kinks at the peak and the edge.
+  - Not anchoring: the icon slides away from the pointer.
+- **Consequences:** Default max zoom 1.8×, range 2.5 slots. Both are configurable.
+
+## ADR-007: Render icons at maximum size only while zooming
+
+- **Status:** Accepted
+- **Context:** Scaling a 48 px raster up to 86 px looks blurry, and re-rasterising SVG icons at a new size on every frame is costly.
+- **Decision:** While zoom is active, icons render once at `iconSize × maxZoom` and are drawn smaller with a `scale` transform. At rest they render at exactly `iconSize`. `roundToIconSize: false` stops Kirigami from snapping sizes.
+- **Alternatives:** Always render at max size (resting icons are slightly soft from downscaling); re-render every frame (slow).
+- **Consequences:** Sharp at rest, sharp when zoomed, and one re-render per icon on hover enter and exit.
+
+## ADR-008: In-window hover label instead of Plasma tooltips
+
+- **Status:** Accepted
+- **Context:** macOS shows the app name just above the hovered icon, following the zoom. Plasma's `ToolTipArea` opens a separate popup window positioned relative to the item. Popups from a layer-shell surface are a less-tested path, and the popup wouldn't follow the icon smoothly.
+- **Decision:** Draw the label inside the dock's own surface, using the Plasma Style's `widgets/tooltip` frame and tooltip text colour, blurred like the dock. The window height includes room for it.
+- **Consequences:** It looks native and moves smoothly with the zoom. The window is about 30 px taller, which costs nothing because that area is click-through.
+
+## ADR-009: C++ backend, QML front end, KConfigXT settings
+
+- **Status:** Accepted
+- **Context:** Animation-heavy UI is easiest in QML. Layer-shell, blur, D-Bus, KIO and QMenu need C++.
+- **Decision:**
+  - The QML module `org.kde.kdock` is built with `qt_add_qml_module`, with C++ types registered through `QML_ELEMENT` and `QML_SINGLETON`.
+  - Settings come from `kdocksettings.kcfg` via `kconfig_target_kcfg_file(... SINGLETON GENERATE_PROPERTIES MUTATORS QML_REGISTRATION ...)`, giving one `DockSettings` instance shared by C++ and QML, with change signals.
+  - The build uses KDE's ECM settings (`KDEInstallDirs`, `KDECMakeSettings`, `KDECompilerSettings`), which enforce strict string casts (`QStringLiteral`, `_s`, `_L1`).
+- **Consequences:**
+  - ECM (`extra-cmake-modules`) is a hard build dependency, because KF6CoreAddons itself loads it.
+  - The generated header is named after the `.kcfg` file (`kdocksettings.h`), not the class ([BUG-002](BUGS.md#bug-002-generated-settings-header-not-found)).
+
+## ADR-010: Visibility modes and how dodging works
+
+- **Status:** Accepted
+- **Context:** macOS offers "always visible" (windows don't cover the dock) and "automatically hide". Plasma panels add "dodge windows". The user's old task panel used a dodge-style mode.
+- **Decision:**
+  - Four modes: **Always visible** (reserves space with the exclusive zone), **Auto-hide**, **Dodge windows** (default), and **Dodge the active window**.
+  - Overlap is computed in QML from an ungrouped TasksModel's `Geometry` role against the resting dock rectangle plus the gap below it.
+  - Hidden means the visuals slide below the edge and the input region shrinks to a 2 px strip.
+  - It shows after 120 ms and hides after 600 ms.
+  - It never hides while hovered, dragging, a menu is open, or (for 3 s) when an app asks for attention.
+- **Alternatives:** KWin screen-edge reservations (`plasma-shell` auto-hide); not available to layer-shell clients.
+- **Consequences:** A 2 px strip at the bottom edge always belongs to the dock, as with Plasma's own auto-hide panels. Dodging uses the resting rectangle, so a zoomed dock never makes itself hide.
+
+## ADR-011: Click behaviour
+
+- **Status:** Accepted
+- **Context:** macOS: a click activates the app, bringing all its windows forward. Plasma and Windows users expect clicking the active app to minimise it.
+- **Decision:**
+  - **Launcher:** launch it.
+  - **Single window:** activate it, or minimise it if already active (this is a setting, on by default).
+  - **Group, none active:** activate all non-minimised windows from oldest to newest.
+  - **Group, one active:** cycle to the least recently used window.
+  - **Middle-click:** new instance.
+- **Consequences:** Behaviour mixes both conventions and is documented in [ARCHITECTURE §9](ARCHITECTURE.md#9-what-a-left-click-does-dockactivate). Raising several windows at once may flash briefly on slow systems.
+
+## ADR-012: Import pinned apps from Plasma's task manager on first run
+
+- **Status:** Accepted
+- **Context:** Switching to KDock shouldn't lose the user's pinned apps.
+- **Decision:** If `kdockrc` has no `Launchers` key, copy `launchers` from the first Icons-only or regular task manager found in a Plasma panel (read-only access to `plasma-org.kde.plasma.desktop-appletsrc`). If none is found, the defaults are file manager, browser, Konsole and System Settings.
+- **Consequences:** On this machine it imported `preferred://filemanager`, Brave, Spotify and Stremio. The import never runs again once the key exists.
+
+## ADR-013: Badges from Unity LauncherEntry only
+
+- **Status:** Accepted
+- **Context:** Apps publish counts and progress with the `com.canonical.Unity.LauncherEntry.Update` D-Bus signal. Thunderbird, Telegram, Discord, Firefox and many Electron apps use it.
+- **Decision:**
+  - Listen to the signal from any sender and merge partial updates.
+  - Drop an app's badges when its D-Bus connection disappears.
+  - Match apps by normalised desktop-file id.
+- **Consequences:** No polling. But the protocol has no "query", so counts sent before KDock started are unknown until the app's next update. See [ADR-025](#adr-025-no-notification-count-badges-for-now) for the notification-based alternative.
+
+## ADR-014: Native QMenu context menus built in C++
+
+- **Status:** Accepted
+- **Context:** Menus must look like the rest of the desktop (the user's widget style is Kvantum) and need app metadata (desktop actions) and task operations.
+- **Decision:**
+  - `DockMenus` builds `QMenu`s in C++, casting the QML TasksModel to `TaskManager::TasksModel*` (linking `PW::LibTaskManager`).
+  - App actions come from `KService` and launch with `KIO::ApplicationLauncherJob`.
+  - Each menu is a popup transient to the dock window and placed centred above the icon.
+  - The last entry says **Close Window / Close All N Windows**, not "Quit". Closing windows doesn't quit tray apps, and we shouldn't claim otherwise.
+- **Alternatives:** QML `Menu` (Kirigami or Plasma Components). It would not follow the Kvantum widget style and would be another popup type on a layer surface.
+- **Consequences:** Menus look native, and `QApplication` (not `QGuiApplication`) is required.
+
+## ADR-015: Trash state from `trashrc`
+
+- **Status:** Accepted
+- **Decision:** KIO's trash worker maintains `[Status] Empty` in `~/.config/trashrc`. KDock watches that file with `KDirWatch` instead of listing `trash:/`. Opening, emptying and trashing use the same KIO jobs as Dolphin, with the user's confirmation settings.
+- **Consequences:** Cheap and immediate. If a future KIO stops writing that key, the icon would always look empty; that is easy to detect and switch to `KDirLister`.
+
+## ADR-016: Pinned/running separator and pinning by dragging
+
+- **Status:** Accepted
+- **Decision:**
+  - The separator sits after the last pinned row, and only when an unpinned row exists.
+  - A second separator precedes the Trash.
+  - Pinned apps can't be dragged to the right of the separator.
+  - An unpinned app dropped to the left of the last pinned app gets pinned (macOS behaviour).
+  - Separators are thin lines in the Plasma text colour at 35% opacity, and they don't zoom.
+- **Consequences:** If manual sorting ever places an unpinned app among pinned ones, it appears inside the pinned group until moved. That is acceptable.
+
+## ADR-017: Live drag reordering and drag-off to remove
+
+- **Status:** Accepted
+- **Decision:**
+  - While dragging, call `TasksModel.move()` whenever the pointer crosses into another slot, so neighbours slide aside.
+  - The icon follows the pointer as a ghost.
+  - Above the zoomed icons is the "remove zone": it shows a "Remove" label, and releasing there unpins with a puff of smoke.
+  - Dropping onto the Trash also unpins.
+  - `syncLaunchers()` persists the order on release.
+- **Alternatives:** Qt Quick's `Drag` with `DropArea` for internal moves. That would make internal and external drags interfere and complicate the ghost. Rejected.
+- **Consequences:** It relies on Wayland's implicit pointer grab delivering motion outside the surface during a press. This is standard behaviour, but drag-off has not yet been verified by hand ([TESTING.md](TESTING.md)).
+
+## ADR-018: Bottom edge only in v1
+
+- **Status:** Accepted
+- **Decision:** v1 supports the bottom edge on one (primary) screen. The layout maths works along one axis, so left and right edges mainly need the axis and anchors swapped.
+- **Consequences:** Left and right edges and multiple monitors are on the [roadmap](ROADMAP.md).
+
+## ADR-019: Blur shape from our own FrameSvg
+
+- **Status:** Accepted
+- **Context:** Using `FrameSvgItem.mask()` produced a blur region with square corners that stuck out past the dock's rounded right edge ([BUG-010](BUGS.md#bug-010-blur-region-wider-than-the-dock-square-corner)). Sending the region after the next render didn't fix it.
+- **Decision:** Do what Plasma's `PanelView` does. Keep a `KSvg::FrameSvg` per image path and prefix, `resizeFrame()` it to the item's exact size, and use its `mask()`.
+- **Consequences:** The blur matches the rounded shape exactly. A few cached FrameSvg objects live in `DockWindow`.
+
+## ADR-020: Single instance; second launch opens settings
+
+- **Status:** Accepted
+- **Decision:** `KDBusService(Unique)` allows only one KDock. Starting `kdock` again (for example from the app launcher) opens the settings window in the running instance instead.
+- **Consequences:** The app launcher entry doubles as "open settings", like many macOS utilities. During development a freshly started `kdock` silently exits if the old one hasn't finished quitting; `run.sh` kills the old one and waits first.
+
+## ADR-021: Leave the user's existing panel alone until they decide
+
+- **Status:** Accepted
+- **Context:** The old bottom task panel (containment 23) overlaps KDock; it was seen popping up over it during testing ([BUG-014](BUGS.md#bug-014-old-plasma-task-panel-overlaps-kdock)). Removing it means editing Plasma's configuration.
+- **Decision:** Don't touch the user's Plasma panels without explicit approval. When approved, back up `plasma-org.kde.plasma.desktop-appletsrc` first and remove or hide only containment 23.
+- **Status of the question:** asked; waiting for the user.
+
+## ADR-022: GPL-2.0-or-later
+
+- **Status:** Accepted
+- **Decision:** Licence KDock under GPL-2.0-or-later, because it links GPL `libtaskmanager`. Files carry SPDX headers, and the full text is in `LICENSES/`.
+
+## ADR-023: Document every decision and bug
+
+- **Status:** Accepted, 2026-12-17, requested by the user.
+- **Decision:**
+  - Every decision goes in this file.
+  - Every bug (including ones caught before running) goes in [BUGS.md](BUGS.md), with symptom, cause, fix and status.
+  - Each work session goes in [DEVLOG.md](DEVLOG.md).
+  - Architecture changes go in [ARCHITECTURE.md](ARCHITECTURE.md).
+  - The rule is restated in `CLAUDE.md` so future sessions follow it.
+
+## ADR-024: Private GitHub repository and no-reply commit email
+
+- **Status:** Accepted, 2026-12-17, the user's choice.
+- **Decision:**
+  - The repository is `github.com/Haseeb3011/kdock`, private while the user reviews it.
+  - Commits use the user's GitHub no-reply address, configured for this repository only, so their personal email isn't published in the history.
+
+## ADR-025: No notification-count badges for now
+
+- **Status:** Deferred
+- **Context:** Plasma's own task manager also shows **unread notification counts** as badges. During testing it showed "47" on WhatsApp where KDock showed nothing. Those counts come from Plasma's notification history, which lives inside plasmashell, the notification server. libnotificationmanager's `Notifications` model expects to run inside that server process; using it from KDock could make KDock compete for the `org.freedesktop.Notifications` name or see an empty history.
+- **Decision:** Don't do it in v1. Options for later:
+  - (a) watch `Notify` calls with a D-Bus monitor and count per app (gives no "read" state);
+  - (b) ask upstream for a D-Bus API exposing unread counts;
+  - (c) investigate whether a read-only client mode of `NotificationManager::Notifications` is safe.
