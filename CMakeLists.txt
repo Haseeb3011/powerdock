@@ -16,6 +16,9 @@ include(KDECompilerSettings NO_POLICY_SCOPE)
 include(FeatureSummary)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+# libkscreen's headers need C++20.
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS
     Core Gui Widgets DBus Qml Quick QuickControls2
@@ -27,6 +30,8 @@ find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS
 )
 
 find_package(LayerShellQt REQUIRED)
+# libkscreen is versioned with Plasma, not with the other frameworks.
+find_package(KF6Screen REQUIRED)
 find_package(Plasma REQUIRED)
 find_package(LibTaskManager REQUIRED)
 

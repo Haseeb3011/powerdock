@@ -19,7 +19,7 @@ Other combinations should work but are untested.
 
 ## 2. Dependencies
 
-On Arch or CachyOS with a Plasma desktop, the Qt, KF6, libplasma, plasma-workspace (LibTaskManager) and layer-shell-qt libraries **and their headers** are already installed. Only these are needed on top:
+On Arch or CachyOS with a Plasma desktop, the Qt, KF6, libplasma, plasma-workspace (LibTaskManager), libkscreen and layer-shell-qt libraries **and their headers** are already installed. Only these are needed on top:
 
 ```sh
 sudo pacman -S extra-cmake-modules ninja
@@ -89,7 +89,7 @@ No input-injection tool (`ydotool`, `dotool`, `kdotool`, `wtype`) is installed, 
 
 ## 6. Code conventions
 
-- **C++:** C++17 with KDE compiler settings. Strings must be explicit: `u"…"_s`, `"…"_L1` or `QStringLiteral`. Signals and slots use `Q_SIGNALS`, `Q_SLOTS` and `Q_EMIT` (no Qt keywords).
+- **C++:** C++20 (libkscreen needs it) with KDE compiler settings. Strings must be explicit: `u"…"_s`, `"…"_L1` or `QStringLiteral`. Signals and slots use `Q_SIGNALS`, `Q_SLOTS` and `Q_EMIT` (no Qt keywords).
 - **QML:** types from the module are used directly (`import io.github.haseeb3011.powerdock`). Colours come from `DockTheme` (Plasma Style), never hard-coded, except the white badge text and the progress track. Sizes derive from `iconSize` or `Kirigami.Units`. Durations come from `Kirigami.Units`, and any infinite animation must be guarded against a zero duration.
 - **User-visible text:** `i18nc()` with a context, in QML and C++.
 - **Files** carry an SPDX licence header.
@@ -130,3 +130,13 @@ To test `get.sh` without touching the running dock, give it a temporary `HOME`, 
 ## 10. Git
 
 The remote is `origin` → `github.com/Haseeb3011/powerdock`. The main branch is `main`. Commits use the GitHub no-reply address, configured in this repository's local git config.
+
+## Testing two screens on a one-screen PC
+
+Run a headless KWin with two virtual screens inside its own D-Bus session, with a temporary `HOME`, `XDG_CONFIG_HOME` and `XDG_RUNTIME_DIR` so nothing real is touched:
+
+```sh
+dbus-run-session -- sh -c 'kwin_wayland --virtual --width 1280 --height 720 --output-count 2 --no-lockscreen --socket wayland-pdtest & ...'
+```
+
+Then start PowerDock with `WAYLAND_DISPLAY=wayland-pdtest`. Install it to a temporary prefix and put that in `XDG_DATA_DIRS`, or KWin won't grant it the window list. `kscreen-doctor output.Virtual-0.disable` / `.enable` stands in for unplugging, `.primary` changes the main screen, and `KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1` on KWin lets `spectacle -b -n -f -o file.png` take screenshots.

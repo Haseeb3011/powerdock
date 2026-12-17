@@ -53,7 +53,7 @@ main() {
     if command -v pacman >/dev/null; then
         missing=$(pacman -T gcc git cmake extra-cmake-modules ninja qt6-base qt6-declarative \
             kcoreaddons kconfig ki18n kwindowsystem kdbusaddons kcrash kservice kio ksvg kirigami \
-            kiconthemes kglobalaccel kpipewire qqc2-desktop-style layer-shell-qt libplasma plasma-workspace) || true
+            kiconthemes kglobalaccel kpipewire qqc2-desktop-style layer-shell-qt libkscreen libplasma plasma-workspace) || true
         if [[ -n $missing ]]; then
             # Unquoted on purpose: one argument per package.
             install_missing $missing

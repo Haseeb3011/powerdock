@@ -142,3 +142,10 @@ A dated journal of the work. Newest sessions go at the bottom.
 
 - Added the prompt (ADR-039) and checked it with stand-ins (TESTING). No new release: the `curl` line takes the script from `main`.
 
+## 2026-12-17: A dock per screen, on/off, launcher icon
+
+**Request:** show the dock on every screen with a choice per screen, both modes for which apps to show, an on/off option, and a choosable icon for the start menu button. The user approved the plan first.
+
+- Built ADR-040 to ADR-043; found and fixed BUG-033 to BUG-036 in a two-screen test session (TESTING).
+- New dependency: libkscreen (in `get.sh`, the package recipe and the Debian check).
+- Installed on the development PC. Not released: the user tests first, then on a two-monitor PC.

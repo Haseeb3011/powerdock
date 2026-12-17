@@ -8,6 +8,7 @@
 
 class QMenu;
 #include <QQuickItem>
+#include <QWindow>
 
 /*
  * Native (Breeze/QStyle) context menus for dock items. They follow the user's
@@ -22,11 +23,15 @@ class DockMenus : public QObject
     /// True while a menu is showing; the dock stays visible meanwhile.
     Q_PROPERTY(bool open READ isOpen NOTIFY openChanged)
 
+    /// The dock the last menu was opened from.
+    Q_PROPERTY(QWindow *window READ window NOTIFY openChanged)
+
 public:
     explicit DockMenus(QObject *parent = nullptr);
     ~DockMenus() override;
 
     bool isOpen() const;
+    QWindow *window() const;
 
     /// Menu for the app at `row` of `tasksModel` (a TaskManager::TasksModel),
     /// shown above `anchor`.
@@ -47,4 +52,5 @@ private:
     void popup(QMenu *menu, QQuickItem *anchor);
 
     QPointer<QMenu> m_menu;
+    QPointer<QWindow> m_window;
 };

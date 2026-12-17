@@ -38,12 +38,14 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         y: dock.iconSize * button.zoom - renderSize
 
-        // A plain app grid, not a distribution or vendor logo (icon themes turn
-        // "start-here" into one). Tinted like the Plasma Style's text.
-        source: "view-app-grid-symbolic"
+        // The user's choice, or a plain app grid: not a distribution or vendor
+        // logo (icon themes turn "start-here" into one).
+        readonly property string chosen: DockSettings.launcherIcon
+        source: chosen || "view-app-grid-symbolic"
         fallback: "view-grid"
-        isMask: true
-        color: DockTheme.textColor
+        // Symbolic icons are tinted like the Plasma Style's text; others keep their colours.
+        isMask: !chosen || chosen.endsWith("-symbolic")
+        color: isMask ? DockTheme.textColor : "transparent"
         roundToIconSize: false
         smooth: true
         transformOrigin: Item.Bottom
@@ -59,7 +61,7 @@ Item {
             if (mouse.button === Qt.RightButton) {
                 DockMenus.showDockMenu(button);
             } else {
-                button.dock.toggleLauncher();
+                button.dock.app.toggleLauncher(button.dock);
             }
         }
     }

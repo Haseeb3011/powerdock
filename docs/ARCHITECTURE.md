@@ -30,6 +30,8 @@ PowerDock is one process, `powerdock`, with:
              └──────────────────────────────────────────────────────────────────────────┘
 ```
 
+`Main.qml` is the root: it makes one `Dock` per chosen screen and owns what exists once ([§18](#18-one-dock-per-screen)).
+
 ## 2. Source tree
 
 ```
@@ -45,9 +47,11 @@ PowerDock/
 │   ├── dockmenus.{h,cpp}       DockMenus: context menus (app, Trash, dock)
 │   ├── trash.{h,cpp}           Trash: empty/full state, open, empty, move to trash
 │   ├── dockapp.{h,cpp}         DockApp: start at login, reset to defaults, version
+│   ├── screens.{h,cpp}         Screens: connected screens and which one is the main one
 │   ├── powerdocksettings.kcfg      Settings schema → generated DockSettings class
 │   └── qml/
-│       ├── Dock.qml            Root: metrics, slots, zoom, visibility, drag & drop, tasks model
+│       ├── Main.qml            Root: one Dock per screen, launcher, settings window, Super key
+│       ├── Dock.qml            One screen's dock: metrics, slots, zoom, visibility, drag & drop, tasks model
 │       ├── DockItem.qml        One app: icon, dot, badge, progress, bounce, clicks, drag start
 │       ├── TrashItem.qml       The Trash slot
 │       ├── HoverLabel.qml      App-name label (Plasma tooltip frame)
@@ -389,3 +393,14 @@ See [ADR-029](DECISIONS.md#adr-029-a-basic-app-launcher-inside-kdock).
 - **Ways to open:** the dock button, the Super key, or `powerdock --launcher`.
 - **Super key:** [ADR-030](DECISIONS.md#adr-030-kdock-takes-over-the-super-key). `setSuperKeyEnabled` runs at start-up and when the setting changes.
 - **Uninstalling:** `powerdock --cleanup` unregisters the shortcut, gives Meta back to the recorded owner and deletes the login entry, without starting a dock. `uninstall.sh` runs it before deleting files ([ADR-036](DECISIONS.md#adr-036-an-uninstaller)).
+
+## 18. One dock per screen
+
+Decisions: [ADR-040](DECISIONS.md#adr-040-one-dock-per-screen), [ADR-041](DECISIONS.md#adr-041-ask-libkscreen-which-screen-is-the-main-one), [ADR-042](DECISIONS.md#adr-042-turning-powerdock-off).
+
+- **`Screens`** (C++ singleton) lists the connected screens, the main one first, from Qt plus libkscreen. It updates on plug, unplug and a change of main screen.
+- **`Main.qml`** works out which screens get a dock (none when turned off) and updates a `ListModel` row by row, so an `Instantiator` adds or removes only the dock concerned.
+- **Placing a window:** `ShellWindow.screenName` sets the screen and the position, both needed (BUG-034). Empty leaves the choice to KWin, which the launcher uses for the Super key.
+- **Once per program:** app launcher, settings window, Super key, the command-line entry points.
+- **Per dock:** its `TasksModel` (optionally filtered to its screen), zoom, hiding and previews. A menu or the launcher keeps only its own dock from hiding.
+- **Shared pins:** each model's `launcherList` is bound to the setting. The dock where the change was made saves it; the others follow and then run `arrangePins()` (BUG-035, BUG-036).

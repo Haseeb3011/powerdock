@@ -77,6 +77,11 @@ bool DockMenus::isOpen() const
     return !m_menu.isNull();
 }
 
+QWindow *DockMenus::window() const
+{
+    return m_window;
+}
+
 void DockMenus::showTaskMenu(QObject *tasksModelObject, int row, QQuickItem *anchor)
 {
     auto *model = qobject_cast<TaskManager::TasksModel *>(tasksModelObject);
@@ -246,6 +251,7 @@ void DockMenus::popup(QMenu *menu, QQuickItem *anchor)
 
     // On Wayland a menu must be a popup of the window that got the click.
     QWindow *parentWindow = anchor ? anchor->window() : nullptr;
+    m_window = parentWindow;
     menu->winId();
     if (parentWindow && menu->windowHandle()) {
         menu->windowHandle()->setTransientParent(parentWindow);

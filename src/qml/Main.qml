@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+import QtQuick
+import org.kde.kirigami as Kirigami
+import io.github.haseeb3011.powerdock
+
+// The application: one dock per chosen screen, and the things there is only one
+// of (the app launcher, the settings window and the Super key).
+QtObject {
+    id: application
+
+    readonly property bool enabled: DockSettings.dockEnabled
+
+    // ---- Docks ---------------------------------------------------------------
+
+    // The main screen always has a dock; the others unless switched off.
+    readonly property var dockScreens: enabled
+        ? Screens.names.filter(name => name === Screens.mainScreen || !DockSettings.hiddenScreens.includes(name))
+        : []
+    onDockScreensChanged: syncDocks()
+
+    // Updated row by row, so plugging in a screen leaves the other docks alone.
+    property ListModel dockModel: ListModel {}
+    function syncDocks() {
+        for (let i = dockModel.count - 1; i >= 0; --i) {
+            if (!dockScreens.includes(dockModel.get(i).name)) {
+                dockModel.remove(i);
+            }
+        }
+        const present = [];
+        for (let i = 0; i < dockModel.count; ++i) {
+            present.push(dockModel.get(i).name);
+        }
+        for (const name of dockScreens) {
+            if (!present.includes(name)) {
+                dockModel.append({ name: name });
+            }
+        }
+    }
+
+    property Instantiator docks: Instantiator {
+        model: application.dockModel
+        delegate: Dock {
+            required property string name
+            screenName: name
+            app: application
+        }
+    }
+
+    // The main screen's dock first.
+    function dockList() {
+        const list = [];
+        for (let i = 0; i < docks.count; ++i) {
+            const dock = docks.objectAt(i);
+            if (dock) {
+                list.push(dock);
+            }
+        }
+        list.sort((a, b) => (b.screenName === Screens.mainScreen) - (a.screenName === Screens.mainScreen));
+        return list;
+    }
+
+    // ---- App launcher ----------------------------------------------------------
+
+    property var launcherWindow: null
+    readonly property bool launcherOpen: launcherWindow !== null && launcherWindow.visible
+
+    // From a dock's button: on that dock's screen. From the Super key or the
+    // command line (no dock): on the screen the user is working on.
+    function toggleLauncher(dock) {
+        if (!enabled) {
+            return;
+        }
+        if (launcherOpen) {
+            launcherWindow.close();
+            return;
+        }
+        if (!launcherWindow) {
+            launcherWindow = launcherComponent.createObject(null);
+        }
+        launcherWindow.screenName = dock ? dock.screenName : "";
+        const any = dock || dockList()[0];
+        launcherWindow.bottomOffset = (any ? any.restHeight : 0) + Kirigami.Units.largeSpacing;
+        launcherWindow.open();
+    }
+
+    property Component launcherComponent: Component {
+        Launcher {}
+    }
+
+    // ---- Settings window ---------------------------------------------------------
+
+    property var settingsWindow: null
+
+    function openSettings() {
+        if (!settingsWindow) {
+            settingsWindow = settingsComponent.createObject(application);
+        }
+        settingsWindow.show();
+        settingsWindow.raise();
+        settingsWindow.requestActivate();
+    }
+
+    property Component settingsComponent: Component {
+        SettingsWindow {}
+    }
+
+    // ---- Command line -------------------------------------------------------------
+
+    // `powerdock --preview <name>`: open an app's card without the pointer.
+    function showPreview(name) {
+        if (!DockSettings.showPreviews) {
+            console.warn("Window previews are turned off in Dock Settings.");
+            return;
+        }
+        if (!dockList().some(dock => dock.showPreview(name))) {
+            console.warn("No running app matches", name);
+        }
+    }
+
+    // ---- Super key and on/off --------------------------------------------------
+
+    readonly property bool wantsSuperKey: enabled && DockSettings.launcherOnSuperKey
+    onWantsSuperKeyChanged: AppLauncher.setSuperKeyEnabled(wantsSuperKey)
+
+    onEnabledChanged: {
+        if (!enabled && launcherOpen) {
+            launcherWindow.close();
+        }
+    }
+
+    property Connections menuConnections: Connections {
+        target: DockMenus
+        function onSettingsRequested() {
+            application.openSettings();
+        }
+    }
+
+    property Connections launcherConnections: Connections {
+        target: AppLauncher
+        function onToggleRequested() {
+            application.toggleLauncher(null);
+        }
+    }
+
+    Component.onCompleted: {
+        AppLauncher.setSuperKeyEnabled(wantsSuperKey);
+        syncDocks();
+    }
+}

@@ -6,6 +6,10 @@
   <kcfgfile name="powerdockrc"/>
 
   <group name="General">
+    <entry name="DockEnabled" type="Bool">
+      <label>Off: no dock, and the Super key goes back to its previous owner.</label>
+      <default>true</default>
+    </entry>
     <entry name="Launchers" type="StringList">
       <label>Apps pinned to the dock, as launcher URLs.</label>
       <default>preferred://filemanager,preferred://browser,applications:org.kde.konsole.desktop,applications:systemsettings.desktop</default>
@@ -61,6 +65,16 @@
     </entry>
   </group>
 
+  <group name="Displays">
+    <entry name="HiddenScreens" type="StringList">
+      <label>Screens without a dock, by connector name. The main screen always has one.</label>
+    </entry>
+    <entry name="ScreenAppsOnly" type="Bool">
+      <label>Each dock shows only the apps with windows on its screen (pinned apps stay).</label>
+      <default>false</default>
+    </entry>
+  </group>
+
   <group name="Launcher">
     <entry name="ShowLauncher" type="Bool">
       <label>Show the app launcher button in the dock.</label>
@@ -69,6 +83,9 @@
     <entry name="LauncherOnSuperKey" type="Bool">
       <label>Open the app launcher with the Super (Meta) key.</label>
       <default>true</default>
+    </entry>
+    <entry name="LauncherIcon" type="String">
+      <label>Icon of the launcher button: a theme icon name or an image path. Empty: an app grid.</label>
     </entry>
   </group>
 

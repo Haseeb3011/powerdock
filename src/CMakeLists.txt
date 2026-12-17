@@ -18,6 +18,7 @@ qt_add_qml_module(powerdock
     URI io.github.haseeb3011.powerdock
     VERSION 1.0
     QML_FILES
+        qml/Main.qml
         qml/Dock.qml
         qml/DockItem.qml
         qml/HoverLabel.qml
@@ -40,6 +41,7 @@ qt_add_qml_module(powerdock
         launcherbadges.cpp launcherbadges.h
         trash.cpp trash.h
         dockapp.cpp dockapp.h
+        screens.cpp screens.h
 )
 
 kconfig_target_kcfg_file(powerdock
@@ -77,6 +79,7 @@ target_link_libraries(powerdock PRIVATE
     KF6::KIOCore
     KF6::KIOGui
     KF6::KIOWidgets
+    KF6::Screen
     PW::LibTaskManager
     Plasma::Plasma
     LayerShellQt::Interface

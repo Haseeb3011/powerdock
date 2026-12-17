@@ -24,10 +24,11 @@
 
 Done since v0.1: installed to `~/.local`; old task panel removed by the user.
 
+Built after v0.1.1, not yet released: a dock per screen, an on/off switch and a choosable launcher icon. Waiting for the user's test, including on a PC with two monitors. Next after that: the app launcher overhaul.
+
 ## Later (post-v1 ideas from the plan)
 
 - Left and right screen edges
-- Multiple monitors (choose a screen, or a dock per screen)
 - Folder stacks
 - Recent apps section
 - Minimised windows as separate tiles

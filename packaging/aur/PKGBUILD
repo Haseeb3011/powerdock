@@ -11,9 +11,9 @@ depends=(
   gcc-libs glibc libglvnd libx11
   qt6-base qt6-declarative
   kcompletion kconfig kcoreaddons kcrash kdbusaddons kglobalaccel ki18n kio
-  kirigami kitemmodels kjobwidgets kservice ksvg kwidgetsaddons kwindowsystem
+  kiconthemes kirigami kitemmodels kjobwidgets kservice ksvg kwidgetsaddons kwindowsystem
   kpipewire qqc2-desktop-style
-  layer-shell-qt libplasma plasma-workspace
+  layer-shell-qt libkscreen libplasma plasma-workspace
 )
 makedepends=(cmake extra-cmake-modules git ninja)
 source=("$pkgname::git+$url.git#tag=v$pkgver")

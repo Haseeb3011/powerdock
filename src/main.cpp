@@ -82,6 +82,8 @@ int main(int argc, char **argv)
     parser.addOption(previewOption);
     const QCommandLineOption launcherOption(QStringLiteral("launcher"), i18n("Open or close the app launcher."));
     parser.addOption(launcherOption);
+    const QCommandLineOption settingsOption(QStringLiteral("settings"), i18n("Open Dock Settings, also when PowerDock is turned off."));
+    parser.addOption(settingsOption);
     const QCommandLineOption cleanupOption(
         QStringLiteral("cleanup"),
         i18n("Give back the Super key and remove the login entry, before uninstalling. Quit the dock first."));
@@ -111,6 +113,14 @@ int main(int argc, char **argv)
 
     importPanelLaunchers();
 
+    // Turned off: leave at once (at login, say), unless the settings were asked for.
+    if (!DockSettings::self()->dockEnabled() && !parser.isSet(settingsOption)) {
+        fputs(qPrintable(i18n("PowerDock is turned off. To turn it on, open it from the application menu or run powerdock --settings.") + u'\n'), stderr);
+        return 0;
+    }
+    // Docks come and go with screens and the on/off switch; that must not end the program.
+    QApplication::setQuitOnLastWindowClosed(false);
+
     QQmlApplicationEngine engine;
     KLocalization::setupLocalizedContext(&engine);
 
@@ -123,7 +133,10 @@ int main(int argc, char **argv)
         },
         Qt::QueuedConnection);
 
-    engine.loadFromModule("io.github.haseeb3011.powerdock", "Dock");
+    engine.loadFromModule("io.github.haseeb3011.powerdock", "Main");
+    if (!DockSettings::self()->dockEnabled() && !engine.rootObjects().isEmpty()) {
+        QMetaObject::invokeMethod(engine.rootObjects().constFirst(), "openSettings");
+    }
 
     // Launching PowerDock again while it runs (e.g. from the app launcher) opens its
     // settings, or with --preview shows an app's windows.
@@ -134,7 +147,7 @@ int main(int argc, char **argv)
         }
         const bool parsed = !arguments.isEmpty() && parser.parse(arguments);
         if (parsed && parser.isSet(launcherOption)) {
-            QMetaObject::invokeMethod(roots.first(), "toggleLauncher");
+            QMetaObject::invokeMethod(roots.first(), "toggleLauncher", Q_ARG(QVariant, QVariant()));
         } else if (parsed && parser.isSet(previewOption)) {
             QMetaObject::invokeMethod(roots.first(), "showPreview", Q_ARG(QVariant, parser.value(previewOption)));
         } else {

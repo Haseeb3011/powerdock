@@ -26,6 +26,8 @@ PowerDock adds the dock behaviours Plasma's panels lack: parabolic zoom, bounce 
 | **Visibility** | Always visible (maximised windows stop above the dock), auto-hide, dodge windows, or dodge the active window. Push the pointer against the bottom edge to reveal it. |
 | **Magic Lamp** | Minimised windows fly into their own icon. |
 | **Settings** | A settings window that applies changes live. Open it by right-clicking the dock or launching PowerDock again. |
+| **Several screens** *(next release)* | A dock on every screen, or only the ones you tick; the main screen always has one. Each dock shows all running apps, or only those on its screen. |
+| **On/off and button icon** *(next release)* | Turn PowerDock off from its settings and back on from the application menu. Choose the launcher button's icon. |
 
 ![Settings window](docs/images/settings.png)
 
@@ -36,8 +38,8 @@ A Plasma panel can't let icons grow past its own height, and it can't let clicks
 ## Requirements
 
 - KDE Plasma 6 on **Wayland**. It was developed on Plasma 6.8.4, KF6 6.33 and Qt 6.12.1. X11 is not supported.
-- Build tools: CMake ≥ 3.22, a C++17 compiler, `extra-cmake-modules`, and Ninja (optional).
-- Libraries, all shipped with a normal Plasma install: Qt 6 (Quick, Widgets, DBus), KF6 (CoreAddons, Config, I18n, WindowSystem, DBusAddons, Crash, Service, KIO, Svg, Kirigami), libplasma, plasma-workspace's `LibTaskManager`, and `layer-shell-qt`.
+- Build tools: CMake ≥ 3.22, a C++20 compiler, `extra-cmake-modules`, and Ninja (optional).
+- Libraries, all shipped with a normal Plasma install: Qt 6 (Quick, Widgets, DBus), KF6 (CoreAddons, Config, I18n, WindowSystem, DBusAddons, Crash, Service, KIO, Svg, Kirigami), libkscreen, libplasma, plasma-workspace's `LibTaskManager`, and `layer-shell-qt`.
 
 On Arch or CachyOS, a Plasma desktop only needs the build tools:
 

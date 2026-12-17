@@ -417,3 +417,28 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Decision:** show the command, ask (default no), and only then run `sudo pacman -S --needed`. Keep `pacman`'s own confirmation. Read the answers from `/dev/tty`, because with `curl | bash` standard input is the script. Without a terminal, print the command and stop.
 - **Not done:** no `--noconfirm`, and no `-y`: refreshing the package list without a full upgrade can break an Arch system. An out-of-date list can make the download fail; the script then suggests `sudo pacman -Syu`.
 
+## ADR-040: One dock per screen
+
+- **Status:** Accepted, 2026-12-17, the user's choice.
+- **Decision:** every chosen screen gets its own dock (`Main.qml` creates them). The main screen always has one; the others have one unless unticked in the settings, so a newly plugged screen gets a dock. By default every dock shows every running app. A setting makes each dock show only the apps with windows on its screen; pinned apps stay on all docks.
+- **Shared:** pinned apps, all settings, the app launcher, the settings window and the Super key. **Per screen:** the task list, zoom, hiding and previews.
+- **Launcher:** from a dock's button it opens on that screen; from the Super key KWin chooses the active screen.
+- **Screens are remembered by connector name** (`HiddenScreens`), so a monitor moved to another port counts as new.
+- **Limit:** dragging a running app that isn't pinned reorders it on that dock only.
+
+## ADR-041: Ask libkscreen which screen is the main one
+
+- **Status:** Accepted, 2026-12-17.
+- **Context:** on Wayland, Qt's `primaryScreen()` does not follow the order set in System Settings.
+- **Decision:** read it from libkscreen, which every Plasma desktop has, falling back to Qt's answer until it replies or if it can't. Its headers need C++20, so the project moved from C++17.
+
+## ADR-042: Turning PowerDock off
+
+- **Status:** Accepted, 2026-12-17, the user asked for an on/off option.
+- **Decision:** a switch at the top of the settings. Off removes every dock, gives the Super key back and, once the settings window closes, quits. At login a turned-off PowerDock exits at once. The application-menu entry runs `powerdock --settings`, which opens the settings even when off, so there is a way back on. When PowerDock is already running, the entry opens the settings as before.
+- **Not chosen:** removing the login entry when off, which would forget the "start at login" choice.
+
+## ADR-043: The launcher button's icon can be chosen
+
+- **Status:** Accepted, 2026-12-17, the user's request.
+- **Decision:** KDE's own icon picker (theme icon or image file), with Reset. The app grid stays the default (ADR-032). Symbolic icons are tinted like the Plasma Style's text; others keep their colours.

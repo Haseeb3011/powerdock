@@ -2,8 +2,10 @@
 
 #include "shellwindow.h"
 
+#include <QGuiApplication>
 #include <QMetaMethod>
 #include <QRegion>
+#include <QScreen>
 
 #include <KSvg/FrameSvg>
 #include <KWindowEffects>
@@ -23,6 +25,7 @@ ShellWindow::ShellWindow(QWindow *parent)
     m_layerWindow->setWantsToBeOnActiveScreen(false); // older LayerShellQt's default
 #endif
 
+    connect(this, &QWindow::screenChanged, this, &ShellWindow::screenNameChanged);
     connect(m_theme.get(), &Plasma::Theme::themeChanged, this, &ShellWindow::scheduleEffectsUpdate);
     connect(
         this,
@@ -46,6 +49,31 @@ ShellWindow::~ShellWindow() = default;
 LayerShellQt::Window *ShellWindow::layerWindow() const
 {
     return m_layerWindow;
+}
+
+QString ShellWindow::screenName() const
+{
+    return screen() ? screen()->name() : QString();
+}
+
+void ShellWindow::setScreenName(const QString &name)
+{
+#ifdef HAVE_LAYERSHELL_WANTS_ACTIVE_SCREEN
+    m_layerWindow->setWantsToBeOnActiveScreen(name.isEmpty());
+#else
+    m_layerWindow->setScreenConfiguration(name.isEmpty() ? LayerShellQt::Window::ScreenFromCompositor
+                                                         : LayerShellQt::Window::ScreenFromQWindow);
+#endif
+    const auto screens = QGuiApplication::screens();
+    for (QScreen *s : screens) {
+        if (s->name() == name) {
+            setScreen(s);
+            // Creating the window, Qt picks its screen from its position.
+            setPosition(s->geometry().topLeft());
+            break;
+        }
+    }
+    Q_EMIT screenNameChanged();
 }
 
 QList<QQuickItem *> ShellWindow::blurItems() const

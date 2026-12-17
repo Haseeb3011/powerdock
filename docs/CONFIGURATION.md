@@ -8,6 +8,7 @@ Editing the file by hand: quit PowerDock first, because it doesn't watch the fil
 
 | Key | Type | Default | Range | UI | Meaning |
 |---|---|---|---|---|---|
+| `DockEnabled` | bool | true | | ✅ | Off: no dock, the Super key goes back, and PowerDock quits when the settings close |
 | `Launchers` | string list | file manager, browser, Konsole, System Settings (or imported from Plasma on first run) | | by dragging or menus | Pinned apps, in order, as launcher URLs (`applications:x.desktop`, `preferred://browser`, …) |
 | `IconSize` | int | 48 | 24–128 | ✅ | Resting icon size in pixels |
 | `FloatingGap` | int | 6 | 0–64 | ✅ | Space between the dock and the screen edge |
@@ -15,6 +16,13 @@ Editing the file by hand: quit PowerDock first, because it doesn't watch the fil
 | `ShowTrash` | bool | true | | ✅ | Trash item at the end |
 | `CurrentDesktopOnly` | bool | false | | ✅ | Only show windows of the current virtual desktop |
 | `MinimizeOnClick` | bool | true | | ✅ | Clicking the active app minimises it |
+
+## [Displays]
+
+| Key | Type | Default | UI | Meaning |
+|---|---|---|---|---|
+| `HiddenScreens` | string list | empty | ✅ | Screens without a dock, by connector name (`HDMI-A-1`). The main screen ignores this and always has one |
+| `ScreenAppsOnly` | bool | false | ✅ | Each dock shows only the apps with windows on its screen; pinned apps stay |
 
 ## [Magnification]
 
@@ -30,6 +38,7 @@ Editing the file by hand: quit PowerDock first, because it doesn't watch the fil
 |---|---|---|---|---|
 | `ShowLauncher` | bool | true | ✅ | App launcher button in the dock |
 | `LauncherOnSuperKey` | bool | true | ✅ | The Super key opens the launcher |
+| `LauncherIcon` | string | empty (app grid) | ✅ | The button's icon: a theme icon name or an image path |
 
 `[SuperKey]` holds `PreviousAction` and `PreviousKeys`, the earlier owner of the key, so it can be given back. Don't edit it.
 
@@ -48,6 +57,15 @@ Editing the file by hand: quit PowerDock first, because it doesn't watch the fil
 | `BounceOnLaunch` | bool | true | ✅ | Bounce while an app is opening |
 | `BounceOnAttention` | bool | true | ✅ | Bounce (and briefly reveal the dock) when an app wants attention |
 
+## Command line
+
+| Option | Effect |
+|---|---|
+| `--settings` | Open the settings, also when PowerDock is turned off (the application-menu entry uses this) |
+| `--launcher` | Open or close the app launcher |
+| `--preview <name>` | Show an app's window preview |
+| `--cleanup` | Give back the Super key and remove the login entry, before uninstalling |
+
 ## Settings stored elsewhere
 
 - **Start at login:** `~/.config/autostart/io.github.haseeb3011.powerdock.desktop`, created by the settings checkbox.
@@ -55,4 +73,4 @@ Editing the file by hand: quit PowerDock first, because it doesn't watch the fil
 
 ## Not configurable yet
 
-Screen choice, dock edge (bottom only), zoom-on-drag, and the hide and show delays (600 ms and 120 ms).
+Dock edge (bottom only), different settings per screen, zoom-on-drag, and the hide and show delays (600 ms and 120 ms).

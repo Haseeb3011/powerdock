@@ -153,3 +153,28 @@ Mark each ✅ or ❌ with the date. File failures in [BUGS.md](BUGS.md).
 ## Older KDE (2026-12-17)
 
 `scripts/test-old-kde.sh`, Debian 13 container (Frameworks 6.13, Plasma 6.3.6, Qt 6.8.2), no screen: builds, 3/3 tests pass, the dock stays running while the launcher and settings window are opened, no QML errors. Behaviour on a real Plasma 6.3 desktop is untested.
+
+## Two screens, on/off and the launcher icon (2026-12-17)
+
+In a private session: a headless `kwin_wayland --virtual --output-count 2` with its own D-Bus, home folder and runtime folder, permission checks on for windows. A scratch copy of the source had a hook that ran commands to change settings and call functions, so **no control was clicked with a pointer**. The hook is not in the repository.
+
+| Check | Result |
+|---|---|
+| A dock on each screen | Yes (after BUG-034) |
+| Apps on either screen show on both docks | Yes |
+| Per-screen mode | Each dock shows its own screen's windows; pinned apps on both |
+| Pin, unpin, reorder from either dock | Both docks stay identical (after BUG-036) |
+| Untick a screen; list the main screen as hidden | Only that dock goes; the main screen keeps its dock |
+| Change the main screen with `kscreen-doctor` | Followed each time |
+| Disable and enable each screen, the main one too | Docks follow; program keeps running; order kept (after BUG-035) |
+| Launcher from each dock's button; with no dock (as from Super); `--launcher` | Right screen; opens and closes |
+| Button icon: theme, symbolic, image file; the picker | Applied live; KDE's picker opens |
+| Switch off | No docks, Super key released, quits when settings close |
+| Start while off: plain, `--settings` | Exits with a message; opens settings only |
+| Switch on again | Both docks and the Super key back |
+
+Debian 13 container (`scripts/test-old-kde.sh`): builds, 3/3 tests, dock starts; no screen list there, so it uses the fallback.
+
+On the development PC (one screen): installed; launcher, pins, running apps and a preview card drawn correctly; settings file unchanged by the update. While the monitor was asleep the dock showed only its first frame, because KWin sends no new frames then; it redrew when the display woke.
+
+**Not tried:** two real monitors, plugging a real cable, clicking the new settings controls, choosing an icon with the picker's OK button, and pressing the Super key with two screens.

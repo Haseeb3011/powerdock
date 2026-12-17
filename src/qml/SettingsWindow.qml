@@ -3,6 +3,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import org.kde.iconthemes as KIconThemes
 import org.kde.kirigami as Kirigami
 import io.github.haseeb3011.powerdock
 
@@ -25,10 +26,82 @@ Kirigami.ApplicationWindow {
         DockSettings.save();
     }
 
+    // Plasma's own icon picker: theme icons or an image file.
+    KIconThemes.IconDialog {
+        id: iconDialog
+
+        // Both signals: picking the same name again only accepts.
+        function apply() {
+            if (iconName !== "") {
+                DockSettings.launcherIcon = iconName;
+                settingsWindow.save();
+            }
+        }
+        onIconNameChanged: apply()
+        onAccepted: apply()
+    }
+
     pageStack.initialPage: Kirigami.ScrollablePage {
         title: settingsWindow.title
 
         Kirigami.FormLayout {
+            // ---- On / off --------------------------------------------------
+
+            QQC2.Switch {
+                Kirigami.FormData.label: i18nc("@label:checkbox", "PowerDock:")
+                text: DockSettings.dockEnabled ? i18nc("@option:check state", "On") : i18nc("@option:check state", "Off")
+                checked: DockSettings.dockEnabled
+                onToggled: {
+                    DockSettings.dockEnabled = checked;
+                    settingsWindow.save();
+                }
+            }
+
+            QQC2.Label {
+                visible: !DockSettings.dockEnabled
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 18
+                wrapMode: Text.Wrap
+                font: Kirigami.Theme.smallFont
+                opacity: 0.7
+                text: i18nc("@info", "Closing this window quits PowerDock. To turn it on again, open PowerDock from the application menu.")
+            }
+
+            // ---- Displays --------------------------------------------------
+
+            Item {
+                Kirigami.FormData.isSection: true
+                Kirigami.FormData.label: i18nc("@title:group", "Displays")
+            }
+
+            Repeater {
+                model: Screens.list
+                delegate: QQC2.CheckBox {
+                    required property var modelData
+                    required property int index
+                    Kirigami.FormData.label: index === 0 ? i18nc("@label:checkbox", "Show the dock on:") : ""
+                    text: modelData.isMain
+                          ? i18nc("@option:check %1 connector, %2 screen details", "%1 (%2), main screen", modelData.name, modelData.description)
+                          : i18nc("@option:check %1 connector, %2 screen details", "%1 (%2)", modelData.name, modelData.description)
+                    enabled: !modelData.isMain
+                    checked: modelData.isMain || !DockSettings.hiddenScreens.includes(modelData.name)
+                    onToggled: {
+                        const others = DockSettings.hiddenScreens.filter(name => name !== modelData.name);
+                        DockSettings.hiddenScreens = checked ? others : others.concat([modelData.name]);
+                        settingsWindow.save();
+                    }
+                }
+            }
+
+            QQC2.CheckBox {
+                Kirigami.FormData.label: i18nc("@label:checkbox", "Each dock:")
+                text: i18nc("@option:check", "Only shows the apps with windows on its screen")
+                checked: DockSettings.screenAppsOnly
+                onToggled: {
+                    DockSettings.screenAppsOnly = checked;
+                    settingsWindow.save();
+                }
+            }
+
             // ---- Size & magnification ----------------------------------------
 
             Item {
@@ -190,6 +263,32 @@ Kirigami.ApplicationWindow {
                 }
             }
 
+            RowLayout {
+                Kirigami.FormData.label: i18nc("@label", "Button icon:")
+                enabled: DockSettings.showLauncher
+
+                Kirigami.Icon {
+                    Layout.preferredWidth: Kirigami.Units.iconSizes.medium
+                    Layout.preferredHeight: Kirigami.Units.iconSizes.medium
+                    source: DockSettings.launcherIcon || "view-app-grid-symbolic"
+                    fallback: "view-grid"
+                }
+                QQC2.Button {
+                    icon.name: "document-open"
+                    text: i18nc("@action:button choose an icon", "Choose…")
+                    onClicked: iconDialog.open()
+                }
+                QQC2.Button {
+                    icon.name: "edit-reset"
+                    text: i18nc("@action:button restore the default icon", "Reset")
+                    enabled: DockSettings.launcherIcon !== ""
+                    onClicked: {
+                        DockSettings.launcherIcon = "";
+                        settingsWindow.save();
+                    }
+                }
+            }
+
             QQC2.CheckBox {
                 text: i18nc("@option:check", "Open it with the Super key")
                 checked: DockSettings.launcherOnSuperKey
@@ -287,5 +386,12 @@ Kirigami.ApplicationWindow {
         }
     }
 
-    onClosing: Qt.callLater(destroy)
+    onClosing: {
+        // Switched off, there is nothing left to run.
+        if (DockSettings.dockEnabled) {
+            Qt.callLater(destroy);
+        } else {
+            Qt.quit();
+        }
+    }
 }

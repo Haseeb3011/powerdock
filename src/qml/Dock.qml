@@ -8,8 +8,12 @@ import io.github.haseeb3011.powerdock
 
 import "Magnifier.js" as Magnifier
 
+// The dock on one screen.
 DockWindow {
     id: root
+
+    // Main.qml: the launcher and everything else there is only one of.
+    required property QtObject app
 
     // ---- Metrics -----------------------------------------------------------
 
@@ -151,8 +155,14 @@ DockWindow {
     readonly property int hideModeDodgeWindows: 2
     readonly property int hideModeDodgeActive: 3
 
-    // Something on screen keeps the dock out (a menu, a drag...).
-    property int visibilityLocks: DockMenus.open || launcherOpen ? 1 : 0
+    // The launcher is on this dock's screen.
+    readonly property bool launcherOpen: app.launcherOpen && app.launcherWindow.screenName === screenName
+
+    // Something on screen keeps the dock out (its menu, the launcher).
+    property int visibilityLocks: (DockMenus.open && DockMenus.window === root) || launcherOpen ? 1 : 0
+
+    // Height of the resting dock and the gap below it.
+    readonly property real restHeight: floatingGap + background.height
 
     property bool windowsOverlap: false
     property bool activeWindowOverlap: false
@@ -283,34 +293,8 @@ DockWindow {
     onSlotsChanged: overlapTimer.restart()
 
     Component.onCompleted: {
-        AppLauncher.setSuperKeyEnabled(DockSettings.launcherOnSuperKey);
         overlapTimer.restart();
         syncVisibility();
-    }
-
-    // ---- Settings ----------------------------------------------------------
-
-    property var settingsWindow: null
-
-    function openSettings() {
-        if (!settingsWindow) {
-            settingsWindow = settingsComponent.createObject(root);
-        }
-        settingsWindow.show();
-        settingsWindow.raise();
-        settingsWindow.requestActivate();
-    }
-
-    Component {
-        id: settingsComponent
-        SettingsWindow {}
-    }
-
-    Connections {
-        target: DockMenus
-        function onSettingsRequested() {
-            root.openSettings();
-        }
     }
 
     // ---- Tasks -------------------------------------------------------------
@@ -339,20 +323,50 @@ DockWindow {
         activity: activityInfo.currentActivity
         filterByVirtualDesktop: DockSettings.currentDesktopOnly
         filterByActivity: true
-        filterByScreen: false
+        screenGeometry: root.screenGeometry
+        filterByScreen: DockSettings.screenAppsOnly
+
+        // Pinned apps are shared by all docks. Bound here, so a dock made while
+        // apps are running (a screen plugged in) has its pins before its windows.
+        launcherList: DockSettings.launchers
 
         onLauncherListChanged: {
             if (JSON.stringify(launcherList) !== JSON.stringify(DockSettings.launchers)) {
                 DockSettings.launchers = launcherList;
                 DockSettings.save();
+            } else {
+                // Changed on another dock: the model alone leaves running apps out of place.
+                Qt.callLater(root.arrangePins);
             }
         }
 
         onRowsInserted: root.pulseLayoutAnimation()
         onRowsRemoved: root.pulseLayoutAnimation()
         onRowsMoved: root.pulseLayoutAnimation()
+    }
 
-        Component.onCompleted: launcherList = DockSettings.launchers
+    // Put the pinned icons in the order of the shared list.
+    function arrangePins() {
+        const roles = TaskManager.AbstractTasksModel;
+        const position = row => tasksModel.launcherPosition(tasksModel.data(modelIndex(row), roles.LauncherUrlWithoutIcon));
+        for (let target = 0; target < tasksModel.count; ++target) {
+            // Of the rows not placed yet, the one that comes first in the list.
+            let first = -1;
+            let firstPosition = Infinity;
+            for (let row = target; row < tasksModel.count; ++row) {
+                const p = position(row);
+                if (p >= 0 && p < firstPosition) {
+                    first = row;
+                    firstPosition = p;
+                }
+            }
+            if (first < 0) {
+                return;
+            }
+            if (first !== target) {
+                tasksModel.move(first, target);
+            }
+        }
     }
 
     function modelIndex(row) {
@@ -424,42 +438,6 @@ DockWindow {
     // Dragged above the zoomed icons: releasing here removes the app from the dock.
     readonly property bool dragOutside: dragActive && dragScenePos.y < baselineY - iconSize * maxZoom
 
-    // ---- App launcher --------------------------------------------------------
-
-    property var launcherWindow: null
-    readonly property bool launcherOpen: launcherWindow !== null && launcherWindow.visible
-
-    function toggleLauncher() {
-        if (launcherOpen) {
-            launcherWindow.close();
-            return;
-        }
-        if (!launcherWindow) {
-            launcherWindow = launcherComponent.createObject(null);
-        }
-        launcherWindow.bottomOffset = floatingGap + background.height + Kirigami.Units.largeSpacing;
-        launcherWindow.open();
-    }
-
-    Component {
-        id: launcherComponent
-        Launcher {}
-    }
-
-    Connections {
-        target: AppLauncher
-        function onToggleRequested() {
-            root.toggleLauncher();
-        }
-    }
-
-    Connections {
-        target: DockSettings
-        function onLauncherOnSuperKeyChanged() {
-            AppLauncher.setSuperKeyEnabled(DockSettings.launcherOnSuperKey);
-        }
-    }
-
     // ---- Window previews -----------------------------------------------------
 
     PreviewController {
@@ -474,21 +452,17 @@ DockWindow {
         previewControl.dismiss();
     }
 
-    // `powerdock --preview <name>`: open an app's card without the pointer.
+    // Open the card of the first running app matching `name`, if there is one.
     function showPreview(name) {
-        if (!DockSettings.showPreviews) {
-            console.warn("Window previews are turned off in Dock Settings.");
-            return;
-        }
         const wanted = name.toLowerCase();
         for (let i = 0; i < tasksRepeater.count; ++i) {
             const it = tasksRepeater.itemAt(i);
             if (it && it.canPreview && (it.title + " " + it.appId).toLowerCase().includes(wanted)) {
                 previewControl.pin(it, 12000);
-                return;
+                return true;
             }
         }
-        console.warn("No running app matches", name);
+        return false;
     }
 
     // Centre of a task's icon in the resting (unzoomed) row, in content coordinates.

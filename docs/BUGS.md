@@ -294,3 +294,33 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** with the QML files in `qml/`, Qt's build adds a second module description for that folder, which Qt 6.8 counts as a duplicate. Qt 6.12 does not.
 - **Fix:** `QT_RESOURCE_ALIAS` places the files at the module's root.
 - **Status:** Fixed in v0.1.1.
+
+## BUG-033: A dock's `app` property refers to itself
+
+- **Found:** 2026-12-17, first run of the two-screen work.
+- **Symptom:** binding-loop warnings and `Cannot read property 'launcherOpen' of null`.
+- **Cause:** `app: app` in the dock delegate: the right side means the dock's own property, not the root's id.
+- **Fix:** the root's id is `application`.
+- **Status:** Fixed before release.
+
+## BUG-034: Every dock lands on the first screen
+
+- **Found:** 2026-12-17, two virtual screens: both docks stacked on the left one.
+- **Cause:** `setScreen` worked until the window was created, when Qt picked the screen again from the window's position, still (0, 0).
+- **Fix:** move the window onto the screen as well (`ShellWindow::setScreenName`).
+- **Status:** Fixed before release; verified with two virtual screens.
+
+## BUG-035: A dock created later draws running pinned apps at the end
+
+- **Found:** 2026-12-17, after unplugging and replugging a virtual screen.
+- **Cause:** the pin list was applied after the new dock's task model had already loaded the running windows. The saved order was intact.
+- **Fix:** bind `launcherList` where the model is declared, so it is set first.
+- **Status:** Fixed before release; verified.
+
+## BUG-036: Pinning on one dock shuffles the other
+
+- **Found:** 2026-12-17, two virtual screens.
+- **Symptom:** after "pin" on one dock, running apps on the other moved.
+- **Cause:** replacing `launcherList` on a loaded task model does not put running apps back in the list's order.
+- **Fix:** the receiving dock moves its pinned icons into the list's order (`Dock.arrangePins`).
+- **Status:** Fixed before release; verified for pin, unpin and reorder.
