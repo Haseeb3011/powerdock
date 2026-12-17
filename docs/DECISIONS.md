@@ -511,3 +511,11 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Decision:** a page of 7 by 5 (5 by 7 on an upright screen) spread over 86% of the width and all the height above the dock. Icons take the room a row leaves, 48 to 128 px. A screen too small for that many gets fewer rows or columns (no cell under 7 grid units).
 - **Not chosen:** keeping 64 px icons and adding more of them (9 by 5 at 1920x1080, 12 by 7 at 2560x1440). It was crowded on big screens. Both were shown as screenshots at three sizes.
 - **No setting:** not asked for.
+
+## ADR-054: Section headings keep the style's line
+
+- **Status:** Accepted, 2026-12-17, the user's choice after seeing both.
+- **Context:** the user suggested dropping the horizontal lines on the titles and letters, and asked to discuss it first.
+- **Decision:** keep them, stopping short of the scroll bar (BUG-049). The line is part of Plasma's section header and comes from the theme.
+- **Not chosen:** `PlasmaExtras.Heading` with no line.
+
