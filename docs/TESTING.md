@@ -338,5 +338,5 @@ Seen and left as they are:
 - The dock's background is a little darker while zoomed under a dark window: KWin's blur takes in nearby colour.
 - On a small screen the settings window's lists can be covered by the dock, which is a panel above windows.
 
-**Not tried:** two real monitors, scaling on real hardware, touch, the Super key in this sweep, what the power buttons do, live window thumbnails in this sweep (no PipeWire in the test desktop), how smooth it looks on real hardware. The installed copy on the development PC was not updated.
+**Not tried:** two real monitors, scaling on real hardware, touch, the Super key in this sweep, what the power buttons do, live window thumbnails in this sweep (no PipeWire in the test desktop), how smooth it looks on real hardware. Afterwards, at the user's request, `./install.sh` put this build on the development PC: it built, started, left `powerdockrc` unchanged and logged no warnings in the first minutes. Its behaviour on screen there was not checked.
 

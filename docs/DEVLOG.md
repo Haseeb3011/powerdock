@@ -243,5 +243,7 @@ A dated journal of the work. Newest sessions go at the bottom.
 - New decisions ADR-055 to ADR-062. New [MAINTAINING.md](MAINTAINING.md); `CLAUDE.md` rewritten as the short entry point; architecture brought up to date with a table of all animations.
 - Debian 13 check passed. It downloaded a Debian image, removed again afterwards with the test image.
 
-**Left:** nothing pushed, released or installed. Optional polish, each a new effect needing a yes, is in [ROADMAP.md](ROADMAP.md). What only real hardware can show is listed in [TESTING.md](TESTING.md).
+Then installed on the development PC at the user's request.
+
+**Left:** nothing pushed or released. Optional polish, each a new effect needing a yes, is in [ROADMAP.md](ROADMAP.md). What only real hardware can show is listed in [TESTING.md](TESTING.md).
 
