@@ -40,7 +40,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [030](#adr-030-kdock-takes-over-the-super-key) | KDock takes over the Super key | Accepted |
 | [031](#adr-031-the-launcher-surface-uses-the-dock-window-type) | The launcher surface uses the `dock` window type | Accepted |
 | [032](#adr-032-a-generic-launcher-icon) | A generic launcher icon | Accepted |
-| [033](#adr-033-preparing-to-publish) | Preparing to publish | Accepted; name open |
+| [033](#adr-033-preparing-to-publish) | Preparing to publish | Accepted; name settled in ADR-035 |
 | [034](#adr-034-installing-and-updating) | Installing and updating | Accepted |
 | [035](#adr-035-the-name-powerdock-and-the-app-id) | The name PowerDock, and the app ID | Accepted |
 
@@ -360,7 +360,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-033: Preparing to publish
 
-- **Status:** Accepted, 2026-12-17; the name is **open**.
+- **Status:** Accepted, 2026-12-17; the name was settled later (ADR-035).
 - **Context:** The user asked about open-sourcing KDock, then for the tidying up to be done first.
 - **Done:** license headers on the build files and scripts; `CONTRIBUTING.md`; clone, uninstall and Super-key notes in the README; new screenshots. The history was checked: only the GitHub no-reply address, and no email address, username or home path.
 - **Name:** "KDock" is already used by other projects on GitHub, including the Plasma 6 docks `thicking/kdockw` and `cesarconte/kdock`. The AUR had no `kdock` package. A search for "swelldock" on the AUR and GitHub found nothing. Trademarks were not checked.
