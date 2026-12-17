@@ -385,7 +385,7 @@ Kirigami.ApplicationWindow {
                 wrapMode: Text.Wrap
                 font: Kirigami.Theme.smallFont
                 opacity: 0.7
-                text: i18nc("@info", "Animation speed follows the setting in System Settings → General Behavior.")
+                text: i18nc("@info", "Animation speed follows Plasma's setting in System Settings.")
             }
 
             Item {
