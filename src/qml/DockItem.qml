@@ -159,7 +159,12 @@ Item {
         }
     }
 
-    onDemandsAttentionChanged: if (demandsAttention) bounceForAttention()
+    onDemandsAttentionChanged: {
+        if (demandsAttention) {
+            dock.revealForAttention();
+            bounceForAttention();
+        }
+    }
 
     Timer {
         // Keep nudging every few seconds until the app gets attention.

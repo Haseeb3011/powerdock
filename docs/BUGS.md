@@ -57,6 +57,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [065](#bug-065-instant-animation-speed-did-not-turn-the-docks-animations-off) | "Instant" animation speed still bounced | Fixed |
 | [066](#bug-066-the-first-launcher-from-a-second-screens-button-opened-on-the-first-screen) | First launcher from the second screen opened on the first | Fixed |
 | [067](#bug-067-unplugging-a-screen-left-its-launcher-open-but-invisible) | Unplugging left an invisible "open" launcher | Fixed |
+| [068](#bug-068-a-hidden-dock-stayed-hidden-for-an-app-that-said-it-was-urgent) | Hidden dock ignored urgent apps | Fixed |
 
 ---
 
@@ -583,6 +584,14 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** the compositor takes the window down; nothing told the launcher.
 - **Fix:** a launcher that is hidden from outside is marked closed.
 - **Status:** Fixed; unplug and replug checked on virtual screens.
+
+## BUG-068: A hidden dock stayed hidden for an app that said it was urgent
+
+- **Found:** 2026-12-18, testing attention while dodging windows.
+- **Symptom:** an app marked "urgent" over D-Bus bounced its icon while the dock was hidden, so nothing showed. Windows demanding attention revealed the dock as intended.
+- **Cause:** only the task model's window attention revealed it.
+- **Fix:** any icon asking for attention reveals the dock.
+- **Status:** Fixed; checked with auto-hide.
 
 ## Known limitation: a dark Plasma Style with light application colours
 

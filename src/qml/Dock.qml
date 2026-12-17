@@ -313,13 +313,11 @@ DockWindow {
 
     // Briefly show a hidden dock when an app asks for attention.
     property bool attentionReveal: false
-    Connections {
-        target: tasksModel
-        function onAnyTaskDemandsAttentionChanged() {
-            if (tasksModel.anyTaskDemandsAttention && DockSettings.bounceOnAttention) {
-                root.attentionReveal = true;
-                attentionRevealTimer.restart();
-            }
+    // An icon asks: a window demanding attention, or an app saying it is urgent.
+    function revealForAttention() {
+        if (DockSettings.bounceOnAttention) {
+            attentionReveal = true;
+            attentionRevealTimer.restart();
         }
     }
     Timer {
