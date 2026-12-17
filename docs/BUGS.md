@@ -324,3 +324,10 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** replacing `launcherList` on a loaded task model does not put running apps back in the list's order.
 - **Fix:** the receiving dock moves its pinned icons into the list's order (`Dock.arrangePins`).
 - **Status:** Fixed before release; verified for pin, unpin and reorder.
+
+## BUG-037: Unpinned apps can be in a different order on each dock
+
+- **Found:** 2026-12-17, while building one dock per screen.
+- **Symptom (expected from the design, not reproduced before fixing):** dragging a running app that isn't pinned reorders it on that dock only, because only the pinned order is saved.
+- **Fix:** after a drag, pin or unpin, the other docks take the same order (`Main.shareOrder`), and so does a newly plugged screen's dock. Not done while each dock shows only its own screen's apps; turning that off again gives every dock the main screen's order.
+- **Status:** Fixed before release; verified with two virtual screens.

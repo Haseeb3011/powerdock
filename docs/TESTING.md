@@ -173,6 +173,14 @@ In a private session: a headless `kwin_wayland --virtual --output-count 2` with 
 | Start while off: plain, `--settings` | Exits with a message; opens settings only |
 | Switch on again | Both docks and the Super key back |
 
+Shared order (BUG-037), in the same kind of session, calling the dock's own drag functions:
+
+| Check | Result |
+|---|---|
+| Drag unpinned apps on either dock; pin and unpin running apps; replug a screen | Docks identical after each |
+| Per-screen mode: drag on one dock | Only that dock changes |
+| Per-screen mode turned off again | Every dock takes the main screen's order |
+
 Debian 13 container (`scripts/test-old-kde.sh`): builds, 3/3 tests, dock starts; no screen list there, so it uses the fallback.
 
 On the development PC (one screen): installed; launcher, pins, running apps and a preview card drawn correctly; settings file unchanged by the update. While the monitor was asleep the dock showed only its first frame, because KWin sends no new frames then; it redrew when the display woke.

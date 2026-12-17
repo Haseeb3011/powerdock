@@ -334,6 +334,8 @@ DockWindow {
             if (JSON.stringify(launcherList) !== JSON.stringify(DockSettings.launchers)) {
                 DockSettings.launchers = launcherList;
                 DockSettings.save();
+                // Pinning or unpinning here: the other docks take this order.
+                Qt.callLater(root.app.shareOrder, root);
             } else {
                 // Changed on another dock: the model alone leaves running apps out of place.
                 Qt.callLater(root.arrangePins);
@@ -365,6 +367,37 @@ DockWindow {
             }
             if (first !== target) {
                 tasksModel.move(first, target);
+            }
+        }
+    }
+
+    // What identifies an app's icon, the same on every dock.
+    function appKey(row) {
+        const roles = TaskManager.AbstractTasksModel;
+        const idx = modelIndex(row);
+        return tasksModel.data(idx, roles.AppId) + "|" + tasksModel.data(idx, roles.LauncherUrlWithoutIcon);
+    }
+
+    function appOrder() {
+        const keys = [];
+        for (let row = 0; row < tasksModel.count; ++row) {
+            keys.push(appKey(row));
+        }
+        return keys;
+    }
+
+    // Put the icons in another dock's order.
+    function takeOrder(keys) {
+        let target = 0;
+        for (const key of keys) {
+            for (let row = target; row < tasksModel.count; ++row) {
+                if (appKey(row) === key) {
+                    if (row !== target) {
+                        tasksModel.move(row, target);
+                    }
+                    ++target;
+                    break;
+                }
             }
         }
     }
@@ -536,11 +569,13 @@ DockWindow {
             tasksModel.syncLaunchers();
         }
         dragRow = -1;
+        Qt.callLater(app.shareOrder, root);
     }
 
     function cancelDrag() {
         dragRow = -1;
         tasksModel.syncLaunchers();
+        Qt.callLater(app.shareOrder, root);
     }
 
     function spawnPoof(scenePos, icon) {

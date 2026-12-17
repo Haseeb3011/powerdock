@@ -149,3 +149,9 @@ A dated journal of the work. Newest sessions go at the bottom.
 - Built ADR-040 to ADR-043; found and fixed BUG-033 to BUG-036 in a two-screen test session (TESTING).
 - New dependency: libkscreen (in `get.sh`, the package recipe and the Debian check).
 - Installed on the development PC. Not released: the user tests first, then on a two-monitor PC.
+
+## 2026-12-17: One order on every dock
+
+**Request:** fix unpinned apps reordering on one dock only, without affecting the per-screen option.
+
+- Docks now share the whole order, only while every dock shows every app (BUG-037). Checked with the option off and on.

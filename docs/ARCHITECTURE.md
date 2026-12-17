@@ -404,3 +404,4 @@ Decisions: [ADR-040](DECISIONS.md#adr-040-one-dock-per-screen), [ADR-041](DECISI
 - **Once per program:** app launcher, settings window, Super key, the command-line entry points.
 - **Per dock:** its `TasksModel` (optionally filtered to its screen), zoom, hiding and previews. A menu or the launcher keeps only its own dock from hiding.
 - **Shared pins:** each model's `launcherList` is bound to the setting. The dock where the change was made saves it; the others follow and then run `arrangePins()` (BUG-035, BUG-036).
+- **Shared order:** while every dock shows every app, `Main.shareOrder()` copies one dock's whole order to the others after a drag, pin or unpin, matching icons by app id and launcher URL (BUG-037).

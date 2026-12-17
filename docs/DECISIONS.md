@@ -424,7 +424,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Shared:** pinned apps, all settings, the app launcher, the settings window and the Super key. **Per screen:** the task list, zoom, hiding and previews.
 - **Launcher:** from a dock's button it opens on that screen; from the Super key KWin chooses the active screen.
 - **Screens are remembered by connector name** (`HiddenScreens`), so a monitor moved to another port counts as new.
-- **Limit:** dragging a running app that isn't pinned reorders it on that dock only.
+- **Order:** while every dock shows every app, they share one order, pinned or not; a drag, pin or unpin on one is copied to the others. With per-screen apps the lists differ, so only the pinned order is shared.
 
 ## ADR-041: Ask libkscreen which screen is the main one
 

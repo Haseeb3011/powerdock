@@ -45,6 +45,39 @@ QtObject {
             screenName: name
             app: application
         }
+        // A screen was plugged in: its dock takes the order the others have.
+        onObjectAdded: (index, dock) => Qt.callLater(application.joinOrder, dock)
+    }
+
+    // ---- One order on every dock ----------------------------------------------
+
+    // Only while every dock shows every app. With each showing its own screen's
+    // apps the lists differ, and each keeps its own order.
+    function shareOrder(source) {
+        if (DockSettings.screenAppsOnly || !source) {
+            return;
+        }
+        const keys = source.appOrder();
+        for (const dock of dockList()) {
+            if (dock !== source) {
+                dock.takeOrder(keys);
+            }
+        }
+    }
+
+    function joinOrder(dock) {
+        const source = dockList().find(other => other !== dock);
+        if (!DockSettings.screenAppsOnly && source) {
+            dock.takeOrder(source.appOrder());
+        }
+    }
+
+    // Back to every app everywhere: the main screen's order wins.
+    property Connections orderConnections: Connections {
+        target: DockSettings
+        function onScreenAppsOnlyChanged() {
+            Qt.callLater(application.shareOrder, application.dockList()[0]);
+        }
     }
 
     // The main screen's dock first.
