@@ -45,6 +45,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [053](#bug-053-a-closed-folder-left-a-blurred-patch-over-its-tile) | Blurred patch left after closing a folder | Fixed |
 | [054](#bug-054-a-double-click-on-a-folder-or-a-quick-click-as-it-closed-started-an-app) | Double-click on a folder started an app | Fixed |
 | [055](#bug-055-letters-typed-as-a-folder-closed-replaced-each-other) | Letters lost typing as a folder closed | Fixed |
+| [056](#bug-056-the-window-preview-was-cut-off-on-closing-blinked-between-apps-and-wore-the-name-label) | Preview card: abrupt close, blink, label across it | Fixed |
 
 ---
 
@@ -475,6 +476,14 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** the popup has the keyboard until it has shrunk away, and passed each key on as the whole search text. Backspace's text is a control character, which was passed on too.
 - **Fix:** typed text is added to the search; control characters are left alone.
 - **Status:** Fixed; "kate" arrives whole.
+
+## BUG-056: The window preview was cut off on closing, blinked between apps, and wore the name label
+
+- **Found:** 2026-12-18, filming the preview card.
+- **Symptom:** the card faded in but vanished at once; moving to another app it blinked out and faded back; the next app's name label lay across it.
+- **Cause:** closing cleared the card's contents, so there was nothing to fade; every change of app restarted the fade from nothing; the label showed whenever the hovered app was not the card's.
+- **Fix:** the card keeps its contents while it fades out (and takes no pointer), stays solid when its app changes, and labels wait until it is gone. Blur is no longer asked for anything under a quarter visible, as it cannot fade with it.
+- **Status:** Fixed; checked frame by frame.
 
 ## Known limitation: a dark Plasma Style with light application colours
 

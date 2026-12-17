@@ -149,7 +149,9 @@ void ShellWindow::updateEffects()
 
     QRegion region;
     for (const auto &item : std::as_const(m_blurItems)) {
-        if (!item || !item->isVisible() || item->opacity() <= 0.0 || item->width() <= 0 || item->height() <= 0) {
+        // Blur cannot fade: on something nearly faded away it would be left as
+        // an empty blurred box.
+        if (!item || !item->isVisible() || item->opacity() < 0.25 || item->width() <= 0 || item->height() <= 0) {
             continue;
         }
         const QSizeF size(item->width(), item->height());

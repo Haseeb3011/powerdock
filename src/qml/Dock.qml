@@ -783,7 +783,8 @@ DockWindow {
             x: target ? Math.round(content.x + target.x + (target.width - width) / 2) : x
             y: target ? Math.round(root.baselineY - root.iconSize * target.zoom - height - Kirigami.Units.smallSpacing) : y
             opacity: target && root.zoomAmount > 0.6 && !target.pressed ? 1 : 0
-            visible: opacity > 0
+            // An open card names the app itself; a label would lie across it.
+            visible: opacity > 0 && !previewControl.open
 
             Behavior on opacity {
                 NumberAnimation {
@@ -813,10 +814,10 @@ DockWindow {
             maximumWidth: root.width - Kirigami.Units.largeSpacing * 2
             // Centred on the icon's resting position, so it doesn't move with the zoom.
             x: {
-                if (!appItem) {
+                if (!shownItem) {
                     return 0;
                 }
-                const centre = content.x + root.restCentre(appItem.index);
+                const centre = content.x + root.restCentre(shownItem.index);
                 return Math.round(Math.max(Kirigami.Units.largeSpacing,
                                            Math.min(root.width - width - Kirigami.Units.largeSpacing, centre - width / 2)));
             }

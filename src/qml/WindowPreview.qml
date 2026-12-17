@@ -15,6 +15,8 @@ KSvg.FrameSvgItem {
 
     required property var tasks       // the TasksModel
     property Item appItem: null       // DockItem whose windows are shown
+    // What the card shows: kept after appItem goes, while it fades out.
+    property Item shownItem: null
     property real maximumWidth: 800
     readonly property alias hovered: cardHover.hovered
 
@@ -44,30 +46,39 @@ KSvg.FrameSvgItem {
     height: implicitHeight
     width: Math.min(maximumWidth, windowList.contentWidth + margins.left + margins.right)
 
-    visible: appItem !== null && windowIds.length > 0
+    visible: shownItem !== null && windowIds.length > 0
+    // On its way out it takes no pointer: it is closed already.
+    enabled: appItem !== null
 
     onAppItemChanged: {
         hoveredId = "";
-        windowIds = [];
-        refresh();
+        fade.stop();
         if (appItem) {
-            fadeIn.restart();
+            // Swapped for another app's card while up, it stays solid.
+            if (!visible) {
+                opacity = 0;
+            }
+            windowIds = [];
+            shownItem = appItem;
+            refresh();
         }
+        fade.to = appItem ? 1 : 0;
+        fade.start();
     }
     onHoveredIdChanged: DockApp.highlightWindows(hoveredId ? [hoveredId] : [])
     Component.onDestruction: DockApp.highlightWindows([])
 
     function windowIndexes() {
-        if (!appItem || appItem.index < 0 || appItem.index >= tasks.count) {
+        if (!shownItem || shownItem.index < 0 || shownItem.index >= tasks.count) {
             return [];
         }
-        const top = tasks.makeModelIndex(appItem.index);
+        const top = tasks.makeModelIndex(shownItem.index);
         if (!tasks.data(top, TaskManager.AbstractTasksModel.IsGroupParent)) {
             return tasks.data(top, TaskManager.AbstractTasksModel.IsWindow) ? [top] : [];
         }
         const list = [];
         for (let c = 0; c < tasks.rowCount(top); ++c) {
-            list.push(tasks.makeModelIndex(appItem.index, c));
+            list.push(tasks.makeModelIndex(shownItem.index, c));
         }
         return list;
     }
@@ -107,7 +118,7 @@ KSvg.FrameSvgItem {
 
     Connections {
         target: preview.tasks
-        enabled: preview.appItem !== null
+        enabled: preview.shownItem !== null
         function onDataChanged() { Qt.callLater(preview.refresh); }
         function onRowsInserted() { Qt.callLater(preview.refresh); }
         function onRowsRemoved() { Qt.callLater(preview.refresh); }
@@ -125,12 +136,16 @@ KSvg.FrameSvgItem {
     }
 
     NumberAnimation {
-        id: fadeIn
+        id: fade
         target: preview
         property: "opacity"
-        from: 0
-        to: 1
         duration: Kirigami.Units.shortDuration
+        onFinished: {
+            if (!preview.appItem) {
+                preview.shownItem = null;
+                preview.windowIds = [];
+            }
+        }
     }
 
     Text {
@@ -139,7 +154,7 @@ KSvg.FrameSvgItem {
         y: preview.margins.top
         width: preview.width - x - preview.margins.right
         elide: Text.ElideRight
-        text: preview.appItem ? preview.appItem.title : ""
+        text: preview.shownItem ? preview.shownItem.title : ""
         color: DockTheme.tooltipTextColor
         font: Kirigami.Theme.defaultFont
         opacity: 0.7
