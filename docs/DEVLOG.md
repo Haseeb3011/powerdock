@@ -219,3 +219,8 @@ A dated journal of the work. Newest sessions go at the bottom.
 - **Choice:** option A from the comparison, then push.
 - Built it (ADR-053) and checked five screen sizes. The keyboard test showed an older fault in the resting-pointer check, fixed (BUG-047).
 - Ran the Debian 13 check, as `main` is what a second PC installs from, then pushed everything since the three-screen test.
+
+## 2026-12-17: Label line and heading lines
+
+- **Feedback:** a black line across the name label; heading lines overlapping the scroll bar. Also: perhaps no lines on the titles and letters at all, to be discussed first.
+- Fixed the two faults (BUG-048, BUG-049). Showed the headings with and without lines, from a change made only in the test copy. Waiting for the user's decision.

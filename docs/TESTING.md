@@ -287,3 +287,13 @@ Same kind of session, at five screen sizes, `MacTahoe-Dark`.
 | Debian 13 (Plasma 6.3): build, tests, both styles load | Passed |
 
 **Not tried:** screen scaling other than 100%, a real screen of any size but 1920x1080.
+
+## Name label and scroll bar (2026-12-17)
+
+| Check | Result |
+|---|---|
+| Hover a dock icon, `MacTahoe-Dark`, before and after | Line across the label before; none after |
+| "All apps", before and after | Heading lines crossed the scroll bar before; stop short of it after |
+| Frames smaller than their corners, compact launcher open and dock | Only the name label before; none after |
+
+**Not tried:** the search list's width in a screenshot, the fixes on the development PC by eye.

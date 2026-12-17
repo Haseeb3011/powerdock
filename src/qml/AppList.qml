@@ -16,6 +16,8 @@ ListView {
     signal menuRequested(string appId, Item item, point position)
 
     readonly property var apps: AppLauncher.apps
+    // Short of the scroll bar, so that headings and highlights do not cross it.
+    readonly property real rowWidth: width - (scrollBar.visible ? scrollBar.width : 0)
 
     function letterOf(row) {
         const letter = (apps[row]?.name ?? "").charAt(0).toLocaleUpperCase();
@@ -39,7 +41,9 @@ ListView {
 
     clip: true
     boundsBehavior: Flickable.StopAtBounds
-    QQC2.ScrollBar.vertical: PlasmaComponents.ScrollBar {}
+    QQC2.ScrollBar.vertical: PlasmaComponents.ScrollBar {
+        id: scrollBar
+    }
     model: apps
     currentIndex: -1
     highlightMoveDuration: 0
@@ -52,7 +56,7 @@ ListView {
 
         readonly property string letter: list.letterOf(index)
 
-        width: list.width
+        width: list.rowWidth
 
         PlasmaExtras.ListSectionHeader {
             visible: row.index === 0 || list.letterOf(row.index - 1) !== row.letter

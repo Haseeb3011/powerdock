@@ -13,8 +13,11 @@ KSvg.FrameSvgItem {
 
     imagePath: "widgets/tooltip"
 
-    implicitWidth: Math.ceil(textItem.implicitWidth) + margins.left + margins.right + Kirigami.Units.smallSpacing * 2
-    implicitHeight: Math.ceil(textItem.implicitHeight) + margins.top + margins.bottom
+    // Never smaller than the frame's corners need: a style with round ones
+    // would draw them over each other, as a dark line across the label.
+    implicitWidth: Math.max(minimumDrawingWidth,
+                            Math.ceil(textItem.implicitWidth) + margins.left + margins.right + Kirigami.Units.smallSpacing * 2)
+    implicitHeight: Math.max(minimumDrawingHeight, Math.ceil(textItem.implicitHeight) + margins.top + margins.bottom)
     width: implicitWidth
     height: implicitHeight
 

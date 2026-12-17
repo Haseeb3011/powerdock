@@ -52,9 +52,14 @@ ListView {
         }
     }
 
+    // Short of the scroll bar, so that headings and highlights do not cross it.
+    readonly property real rowWidth: width - (scrollBar.visible ? scrollBar.width : 0)
+
     clip: true
     boundsBehavior: Flickable.StopAtBounds
-    QQC2.ScrollBar.vertical: PlasmaComponents.ScrollBar {}
+    QQC2.ScrollBar.vertical: PlasmaComponents.ScrollBar {
+        id: scrollBar
+    }
     model: search
     highlightMoveDuration: 0
     highlight: KSvg.FrameSvgItem {
@@ -85,7 +90,7 @@ ListView {
     section.property: "category"
     section.delegate: PlasmaExtras.ListSectionHeader {
         required property string section
-        width: list.width
+        width: list.rowWidth
         text: section
         // The search field keeps the keyboard.
         focusPolicy: Qt.NoFocus
@@ -96,7 +101,7 @@ ListView {
         required property int index
         required property var model
 
-        width: list.width
+        width: list.rowWidth
         height: Kirigami.Units.gridUnit * 2.4
 
         Kirigami.Icon {

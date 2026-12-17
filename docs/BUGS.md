@@ -407,6 +407,22 @@ Every bug found while building KDock, including ones caught in review before the
 - **Fix:** a difference of a pixel or less is not a move. The same check in search results changed too.
 - **Status:** Fixed; verified in the test session, and moving the mouse still selects.
 
+## BUG-048: A dark line across the name label over the dock
+
+- **Found:** 2026-12-17, reported by the user with a screenshot.
+- **Symptom:** a darker line across the middle of the label.
+- **Cause:** the label was 43 px tall; `MacTahoe-Dark`'s tooltip frame has 24 px corners, so it needs 48. Shorter, the top and bottom halves are drawn over each other.
+- **Fix:** `HoverLabel` is never smaller than the frame's `minimumDrawingHeight` and `minimumDrawingWidth`. The label is a little taller under this style; styles with smaller corners are unaffected.
+- **Status:** Fixed; checked in the test session. No other frame was too small in the compact launcher and dock.
+
+## BUG-049: Heading lines and highlights ran across the scroll bar
+
+- **Found:** 2026-12-17, reported by the user with a screenshot.
+- **Symptom:** in "All apps", the lines of the letter headings crossed the scroll bar.
+- **Cause:** rows and headings were as wide as the list, under the scroll bar. Search results had the same.
+- **Fix:** both lists keep their rows and headings short of the scroll bar while it shows.
+- **Status:** Fixed; checked in "All apps" in the test session.
+
 ## Known limitation: a dark Plasma Style with light application colours
 
 - A style that ships no colour file (MacTahoe-Dark is one) takes its text colour from the application colour scheme. With a light scheme the dock's button and the launcher's text are dark on its dark background. This is the style and scheme combination, so PowerDock does not override it. Not compared with Plasma's own panel.
