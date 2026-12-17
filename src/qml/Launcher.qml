@@ -2,306 +2,297 @@
 
 import QtQuick
 import org.kde.kirigami as Kirigami
-import org.kde.ksvg as KSvg
 import io.github.haseeb3011.powerdock
 
-import "LauncherSearch.js" as LauncherSearch
+import "FavoriteLayout.js" as FavoriteLayout
 
-// A basic app launcher: search, a grid of applications and session buttons,
-// on the Plasma Style's popup frame.
+// The app launcher: a compact panel or a full-screen grid, as chosen in the
+// settings. This window holds what both share.
 LauncherWindow {
-    id: launcher
+    id: launcherWindow
 
-    // Space between the card and the bottom of the screen (the dock's height).
+    // Space between the panel and the bottom of the screen (the dock's height).
     property int bottomOffset: 0
 
-    title: "PowerDock Launcher"
-    blurItems: [card]
+    readonly property bool fullScreen: DockSettings.launcherStyle === 1
+    // Open, as far as the user is concerned: false while it is closing.
+    property bool opened: false
 
-    readonly property var results: LauncherSearch.search(AppLauncher.apps, input.text)
-    onResultsChanged: grid.currentIndex = 0
+    // ---- Animation: it grows from the dock's button, then the icons arrive ----
+
+    // How far the panel is out, 0 to 1.
+    property real shown: 0
+    // Milliseconds (at normal speed) the icons have had to arrive.
+    property real clock: introLength
+    readonly property int introLength: 440
+    // Plasma's animation speed setting; 0 is "instant".
+    readonly property real speed: Kirigami.Units.longDuration / 200
+    // Where the dock's launcher button is, and how to find it: (screen name) => x.
+    property real originX: -1
+    property var buttonX: null
+    onScreenNameChanged: if (opened && buttonX) originX = buttonX(screenName)
+    onShownChanged: scheduleEffectsUpdate()
+
+    // For the `order`th of `count` icons: 0 not there yet, 1 in place. However
+    // many there are, the last one lands at the same moment.
+    function arrival(order, count) {
+        const step = Math.min(18, 160 / Math.max(1, count - 1));
+        const t = Math.max(0, Math.min(1, (clock - 80 - order * step) / 200));
+        return 1 - Math.pow(1 - t, 3);
+    }
+
+    property NumberAnimation grow: NumberAnimation {
+        target: launcherWindow
+        property: "shown"
+        to: 1
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: [0.2, 0.85, 0.2, 1, 1, 1]
+    }
+    property NumberAnimation arrive: NumberAnimation {
+        target: launcherWindow
+        property: "clock"
+        to: launcherWindow.introLength
+    }
+    property NumberAnimation shrink: NumberAnimation {
+        target: launcherWindow
+        property: "shown"
+        to: 0
+        duration: 160 * launcherWindow.speed
+        easing.type: Easing.InCubic
+        onFinished: launcherWindow.hideNow()
+    }
+
+    // The full-screen grid covers the screen: it goes a layer down, and its dock
+    // a layer up, so the dock stays in view. (Fullscreen windows still end up
+    // behind it: they are only raised while they have the focus.)
+    underDock: fullScreen
+    readonly property bool dockOnTop: fullScreen && visible
+
+    title: "PowerDock Launcher"
+    blurItems: view.item && shown > 0 ? view.item.blurItems : []
+
+    property SearchModel search: SearchModel {}
+
+    // ---- Favorites -----------------------------------------------------------
+
+    readonly property var favoritesByKey: {
+        const map = {};
+        for (const favorite of Favorites.items) {
+            map[favorite.key] = favorite;
+        }
+        return map;
+    }
+    // KDE says which; the stored layout says where.
+    readonly property var entries: FavoriteLayout.reconcile(FavoriteLayout.parse(DockSettings.favoriteLayout),
+                                                            Favorites.items.map(favorite => favorite.key))
+
+    function saveLayout(layout) {
+        DockSettings.favoriteLayout = JSON.stringify(layout);
+        DockSettings.save();
+    }
+
+    function favoriteKeyFor(appId) {
+        const found = Favorites.items.find(favorite => favorite.appId === appId);
+        return found ? found.key : "";
+    }
+
+    // ---- Opening and closing ---------------------------------------------------
 
     // Set once the window has had focus, so losing it can close the launcher.
     property bool wasActive: false
 
     function open() {
-        input.text = "";
-        grid.currentIndex = 0;
-        grid.positionViewAtBeginning();
-        wasActive = false;
+        shrink.stop();
+        view.item.reset();
+        RecentFiles.refresh();
+        if (!visible) {
+            shown = 0;
+            clock = 0;
+        }
+        opened = true;
+        wasActive = active;
         show();
         requestActivate();
-        input.forceActiveFocus();
+        view.item.focusSearch();
+        originX = buttonX ? buttonX(screenName) : -1;
+        if (speed <= 0) {
+            shown = 1;
+            clock = introLength;
+            return;
+        }
+        grow.duration = 240 * speed * (1 - shown);
+        grow.restart();
+        arrive.duration = (introLength - clock) * speed;
+        arrive.restart();
     }
 
     function close() {
-        hide();
+        if (!opened) {
+            return;
+        }
+        opened = false;
+        grow.stop();
+        arrive.stop();
+        if (speed <= 0) {
+            hideNow();
+        } else {
+            shrink.restart();
+        }
     }
 
-    function launchCurrent() {
-        const app = results[grid.currentIndex];
-        if (app) {
-            close();
-            AppLauncher.launch(app.id);
-        }
+    // Gone at once, without the animation.
+    function hideNow() {
+        opened = false;
+        grow.stop();
+        arrive.stop();
+        shrink.stop();
+        hide();
+        shown = 0;
+        search.queryString = "";
+    }
+
+    function launch(appId) {
+        close();
+        AppLauncher.launch(appId);
+    }
+
+    function openFavorite(key) {
+        close();
+        Favorites.open(key);
     }
 
     onActiveChanged: {
         if (active) {
             wasActive = true;
-        } else if (wasActive) {
+        } else if (wasActive && opened && !DockMenus.open) {
             close();
         }
     }
 
-    // A click anywhere outside the card closes the launcher.
+    // ---- The right-click menu --------------------------------------------------
+
+    property var menuTarget: null
+
+    // `tile` is set for a tile of the favorites grid: { key, folder, index, grid }.
+    function showMenu(appId, tile, item, position) {
+        const isFolder = tile !== null && tile.key === "";
+        const favoriteKey = tile ? tile.key : favoriteKeyFor(appId);
+        const launcherUrl = "applications:" + appId;
+        const actions = [];
+        const add = (id, text, icon) => actions.push({ id: id, text: text, icon: icon });
+
+        if (isFolder) {
+            add("ungroup", i18nc("@action:inmenu", "Ungroup Folder"), "folder-open");
+        } else {
+            add("open", i18nc("@action:inmenu", "Open"), "system-run");
+            actions.push({});
+            if (favoriteKey !== "") {
+                add("unfavorite", i18nc("@action:inmenu", "Remove from Favorites"), "bookmark-remove");
+            } else {
+                add("favorite", i18nc("@action:inmenu", "Add to Favorites"), "favorite");
+            }
+            if (tile && tile.folder >= 0) {
+                add("takeout", i18nc("@action:inmenu", "Remove from Folder"), "list-remove");
+            }
+            if (appId !== "") {
+                if (DockSettings.launchers.includes(launcherUrl)) {
+                    add("unpin", i18nc("@action:inmenu", "Unpin from Dock"), "window-unpin");
+                } else {
+                    add("pin", i18nc("@action:inmenu", "Pin to Dock"), "window-pin");
+                }
+            }
+        }
+        menuTarget = { appId: appId, tile: tile, favoriteKey: favoriteKey, launcherUrl: launcherUrl };
+        DockMenus.showLauncherMenu(appId, actions, item, position);
+    }
+
+    function runMenuAction(id) {
+        const target = menuTarget;
+        if (!target) {
+            return;
+        }
+        switch (id) {
+        case "app-action":
+            close();
+            break;
+        case "open":
+            if (target.tile) {
+                openFavorite(target.tile.key);
+            } else {
+                launch(target.appId);
+            }
+            break;
+        case "favorite":
+            Favorites.add(target.appId);
+            break;
+        case "unfavorite":
+            Favorites.remove(target.favoriteKey);
+            break;
+        case "takeout": {
+            const grid = target.tile.grid;
+            grid.apply(FavoriteLayout.moveKey(grid.entries, target.tile.key, target.tile.folder + 1), target.tile.key);
+            break;
+        }
+        case "ungroup": {
+            const grid = target.tile.grid;
+            grid.openFolder = -1;
+            grid.edited(FavoriteLayout.ungroup(grid.entries, target.tile.index));
+            break;
+        }
+        case "pin":
+            DockSettings.launchers = DockSettings.launchers.concat([target.launcherUrl]);
+            DockSettings.save();
+            break;
+        case "unpin":
+            DockSettings.launchers = DockSettings.launchers.filter(url => url !== target.launcherUrl);
+            DockSettings.save();
+            break;
+        }
+    }
+
+    property Connections menuConnections: Connections {
+        target: DockMenus
+        function onLauncherActionTriggered(id) {
+            launcherWindow.runMenuAction(id);
+        }
+        // Closing the menu gives the keyboard back.
+        function onOpenChanged() {
+            if (!DockMenus.open && launcherWindow.opened) {
+                launcherWindow.requestActivate();
+                view.item.focusSearch();
+            }
+        }
+    }
+
+    // A click outside the panel closes the launcher.
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons
-        onClicked: launcher.close()
+        onClicked: launcherWindow.close()
     }
 
-    KSvg.FrameSvgItem {
-        anchors {
-            fill: card
-            topMargin: -margins.top
-            leftMargin: -margins.left
-            rightMargin: -margins.right
-            bottomMargin: -margins.bottom
-        }
-        imagePath: "dialogs/background"
-        prefix: "shadow"
+    Loader {
+        id: view
+        anchors.fill: parent
+        sourceComponent: launcherWindow.fullScreen ? fullScreenView : compactView
+
+        // Symbolic icons and Plasma's own controls in here take the Plasma
+        // Style's colours, which can differ from the application colours.
+        Kirigami.Theme.inherit: false
+        Kirigami.Theme.textColor: DockTheme.textColor
+        Kirigami.Theme.backgroundColor: DockTheme.backgroundColor
+        Kirigami.Theme.highlightColor: DockTheme.highlightColor
+        Kirigami.Theme.highlightedTextColor: DockTheme.highlightedTextColor
     }
 
-    KSvg.FrameSvgItem {
-        id: card
-        imagePath: "dialogs/background"
-        width: Math.min(Kirigami.Units.gridUnit * 34, launcher.width - Kirigami.Units.gridUnit * 2)
-        height: Math.min(Kirigami.Units.gridUnit * 30, launcher.height - launcher.bottomOffset - Kirigami.Units.gridUnit * 2)
-        x: Math.round((launcher.width - width) / 2)
-        y: launcher.height - launcher.bottomOffset - height
-
-        // Swallow clicks on the card's empty areas.
-        MouseArea {
-            anchors.fill: parent
-            acceptedButtons: Qt.AllButtons
+    property Component compactView: Component {
+        CompactLauncher {
+            launcher: launcherWindow
         }
-
-        Item {
-            id: content
-            anchors {
-                fill: parent
-                leftMargin: card.margins.left + Kirigami.Units.largeSpacing
-                rightMargin: card.margins.right + Kirigami.Units.largeSpacing
-                topMargin: card.margins.top + Kirigami.Units.largeSpacing
-                bottomMargin: card.margins.bottom + Kirigami.Units.largeSpacing
-            }
-
-            KSvg.FrameSvgItem {
-                id: searchField
-                width: parent.width
-                height: Kirigami.Units.gridUnit * 2.2
-                imagePath: "widgets/lineedit"
-                prefix: "base"
-
-                Kirigami.Icon {
-                    id: searchIcon
-                    x: Kirigami.Units.largeSpacing
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Kirigami.Units.iconSizes.small
-                    height: width
-                    source: "search"
-                }
-
-                TextInput {
-                    id: input
-                    anchors {
-                        left: searchIcon.right
-                        right: parent.right
-                        leftMargin: Kirigami.Units.largeSpacing
-                        rightMargin: Kirigami.Units.largeSpacing
-                        verticalCenter: parent.verticalCenter
-                    }
-                    clip: true
-                    color: DockTheme.textColor
-                    selectionColor: DockTheme.highlightColor
-                    selectedTextColor: DockTheme.highlightedTextColor
-                    font: Kirigami.Theme.defaultFont
-                    renderType: Text.NativeRendering
-
-                    Keys.onEscapePressed: {
-                        if (text !== "") {
-                            text = "";
-                        } else {
-                            launcher.close();
-                        }
-                    }
-                    Keys.onReturnPressed: launcher.launchCurrent()
-                    Keys.onEnterPressed: launcher.launchCurrent()
-                    Keys.onDownPressed: grid.moveCurrentIndexDown()
-                    Keys.onUpPressed: grid.moveCurrentIndexUp()
-                    Keys.onTabPressed: grid.moveCurrentIndexRight()
-                    Keys.onBacktabPressed: grid.moveCurrentIndexLeft()
-                    // Left and Right move the text cursor while there is text.
-                    Keys.onLeftPressed: event => {
-                        if (text === "") {
-                            grid.moveCurrentIndexLeft();
-                        } else {
-                            event.accepted = false;
-                        }
-                    }
-                    Keys.onRightPressed: event => {
-                        if (text === "") {
-                            grid.moveCurrentIndexRight();
-                        } else {
-                            event.accepted = false;
-                        }
-                    }
-
-                    Text {
-                        visible: input.text === ""
-                        anchors.fill: parent
-                        text: i18nc("@info:placeholder", "Search applications…")
-                        color: DockTheme.textColor
-                        opacity: 0.55
-                        font: input.font
-                        renderType: Text.NativeRendering
-                    }
-                }
-            }
-
-            GridView {
-                id: grid
-                anchors {
-                    top: searchField.bottom
-                    bottom: footer.top
-                    left: parent.left
-                    right: parent.right
-                    topMargin: Kirigami.Units.largeSpacing
-                    bottomMargin: Kirigami.Units.largeSpacing
-                }
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                readonly property int columns: 5
-                cellWidth: Math.floor(width / columns)
-                cellHeight: Kirigami.Units.gridUnit * 6
-                model: launcher.results
-                highlightMoveDuration: 0
-                highlight: KSvg.FrameSvgItem {
-                    imagePath: "widgets/viewitem"
-                    prefix: "hover"
-                }
-
-                delegate: Item {
-                    id: cell
-                    required property var modelData
-                    required property int index
-
-                    width: grid.cellWidth
-                    height: grid.cellHeight
-
-                    Kirigami.Icon {
-                        id: appIcon
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: Kirigami.Units.largeSpacing
-                        width: Kirigami.Units.iconSizes.large
-                        height: width
-                        source: cell.modelData.icon
-                    }
-                    Text {
-                        anchors {
-                            top: appIcon.bottom
-                            left: parent.left
-                            right: parent.right
-                            margins: Kirigami.Units.smallSpacing
-                        }
-                        horizontalAlignment: Text.AlignHCenter
-                        wrapMode: Text.Wrap
-                        maximumLineCount: 2
-                        elide: Text.ElideRight
-                        text: cell.modelData.name
-                        color: DockTheme.textColor
-                        font: Kirigami.Theme.smallFont
-                        renderType: Text.NativeRendering
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        // Not on enter: the grid appearing under a resting pointer
-                        // must not steal the keyboard selection.
-                        onPositionChanged: grid.currentIndex = cell.index
-                        onClicked: {
-                            grid.currentIndex = cell.index;
-                            launcher.launchCurrent();
-                        }
-                    }
-                }
-            }
-
-            Text {
-                anchors.centerIn: grid
-                visible: launcher.results.length === 0
-                text: i18nc("@info", "No applications found")
-                color: DockTheme.textColor
-                opacity: 0.6
-                font: Kirigami.Theme.defaultFont
-                renderType: Text.NativeRendering
-            }
-
-            Row {
-                id: footer
-                anchors.bottom: parent.bottom
-                anchors.right: parent.right
-                spacing: Kirigami.Units.smallSpacing
-
-                Repeater {
-                    model: [
-                        { icon: "system-lock-screen", text: i18nc("@action:button", "Lock"), run: () => AppLauncher.lockScreen() },
-                        { icon: "system-log-out", text: i18nc("@action:button", "Log Out"), run: () => AppLauncher.logOut() },
-                        { icon: "system-reboot", text: i18nc("@action:button", "Restart"), run: () => AppLauncher.restart() },
-                        { icon: "system-shutdown", text: i18nc("@action:button", "Shut Down"), run: () => AppLauncher.shutDown() }
-                    ]
-                    delegate: Item {
-                        id: action
-                        required property var modelData
-                        width: actionRow.implicitWidth + Kirigami.Units.largeSpacing * 2
-                        height: Kirigami.Units.gridUnit * 2
-
-                        KSvg.FrameSvgItem {
-                            anchors.fill: parent
-                            imagePath: "widgets/viewitem"
-                            prefix: "hover"
-                            visible: actionArea.containsMouse
-                        }
-                        Row {
-                            id: actionRow
-                            anchors.centerIn: parent
-                            spacing: Kirigami.Units.smallSpacing
-                            Kirigami.Icon {
-                                width: Kirigami.Units.iconSizes.smallMedium
-                                height: width
-                                source: action.modelData.icon
-                            }
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: action.modelData.text
-                                color: DockTheme.textColor
-                                font: Kirigami.Theme.defaultFont
-                                renderType: Text.NativeRendering
-                            }
-                        }
-                        MouseArea {
-                            id: actionArea
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            onClicked: {
-                                launcher.close();
-                                action.modelData.run();
-                            }
-                        }
-                    }
-                }
-            }
+    }
+    property Component fullScreenView: Component {
+        FullScreenLauncher {
+            launcher: launcherWindow
         }
     }
 }

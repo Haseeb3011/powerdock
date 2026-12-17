@@ -26,7 +26,7 @@ find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS
 
 find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS
     CoreAddons Config I18n WindowSystem DBusAddons Crash
-    Service KIO Svg Kirigami IconThemes GlobalAccel
+    Service KIO Svg Kirigami IconThemes GlobalAccel Runner
 )
 
 find_package(LayerShellQt REQUIRED)
@@ -34,6 +34,9 @@ find_package(LayerShellQt REQUIRED)
 find_package(KF6Screen REQUIRED)
 find_package(Plasma REQUIRED)
 find_package(LibTaskManager REQUIRED)
+# The favorites and recent files of Plasma's launchers.
+find_package(PlasmaActivities REQUIRED)
+find_package(PlasmaActivitiesStats REQUIRED)
 
 qt_policy(SET QTP0001 NEW)
 qt_policy(SET QTP0004 NEW)

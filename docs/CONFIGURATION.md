@@ -36,6 +36,8 @@ Editing the file by hand: quit PowerDock first, because it doesn't watch the fil
 
 | Key | Type | Default | UI | Meaning |
 |---|---|---|---|---|
+| `LauncherStyle` | enum | `CompactPanel` | ✅ | `CompactPanel` or `FullScreen` |
+| `FavoriteLayout` | string (JSON) | empty | by dragging | Order and folders of the favorites. Which apps are favorites is KDE's list, not stored here. Kept by Reset to Defaults |
 | `ShowLauncher` | bool | true | ✅ | App launcher button in the dock |
 | `LauncherOnSuperKey` | bool | true | ✅ | The Super key opens the launcher |
 | `LauncherIcon` | string | empty (app grid) | ✅ | The button's icon: a theme icon name or an image path |

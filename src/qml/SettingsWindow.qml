@@ -253,6 +253,20 @@ Kirigami.ApplicationWindow {
                 Kirigami.FormData.label: i18nc("@title:group", "App Launcher")
             }
 
+            QQC2.ComboBox {
+                Kirigami.FormData.label: i18nc("@label:listbox", "Style:")
+                // Same order as LauncherStyle in powerdocksettings.kcfg.
+                model: [
+                    i18nc("@item:inlistbox", "Compact panel"),
+                    i18nc("@item:inlistbox", "Full screen"),
+                ]
+                currentIndex: DockSettings.launcherStyle
+                onActivated: index => {
+                    DockSettings.launcherStyle = index;
+                    settingsWindow.save();
+                }
+            }
+
             QQC2.CheckBox {
                 Kirigami.FormData.label: i18nc("@label:checkbox", "Launcher:")
                 text: i18nc("@option:check", "Show its button in the dock")

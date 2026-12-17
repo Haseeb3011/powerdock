@@ -29,7 +29,19 @@ qt_add_qml_module(powerdock
         qml/WindowPreview.qml
         qml/Launcher.qml
         qml/LauncherButton.qml
-        qml/LauncherSearch.js
+        qml/CompactLauncher.qml
+        qml/FullScreenLauncher.qml
+        qml/FavoritesGrid.qml
+        qml/SearchField.qml
+        qml/SearchResults.qml
+        qml/AppTile.qml
+        qml/AppList.qml
+        qml/PowerButtons.qml
+        qml/FlatButton.qml
+        qml/FolderPopup.qml
+        qml/FavoriteTile.qml
+        qml/LauncherLabel.qml
+        qml/FavoriteLayout.js
         qml/Magnifier.js
     SOURCES
         shellwindow.cpp shellwindow.h
@@ -42,6 +54,9 @@ qt_add_qml_module(powerdock
         trash.cpp trash.h
         dockapp.cpp dockapp.h
         screens.cpp screens.h
+        favorites.cpp favorites.h
+        recentfiles.cpp recentfiles.h
+        searchmodel.h
 )
 
 kconfig_target_kcfg_file(powerdock
@@ -80,6 +95,9 @@ target_link_libraries(powerdock PRIVATE
     KF6::KIOGui
     KF6::KIOWidgets
     KF6::Screen
+    KF6::Runner
+    Plasma::Activities
+    Plasma::ActivitiesStats
     PW::LibTaskManager
     Plasma::Plasma
     LayerShellQt::Interface

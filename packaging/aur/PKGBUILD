@@ -14,6 +14,7 @@ depends=(
   kiconthemes kirigami kitemmodels kjobwidgets kservice ksvg kwidgetsaddons kwindowsystem
   kpipewire qqc2-desktop-style
   layer-shell-qt libkscreen libplasma plasma-workspace
+  krunner plasma-activities plasma-activities-stats
 )
 makedepends=(cmake extra-cmake-modules git ninja)
 source=("$pkgname::git+$url.git#tag=v$pkgver")

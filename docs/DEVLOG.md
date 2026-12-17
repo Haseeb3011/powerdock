@@ -161,3 +161,30 @@ A dated journal of the work. Newest sessions go at the bottom.
 **Request:** rename the local folder to match.
 
 - `KDock` is now `PowerDock`, with a `KDock` link left so the open session keeps working. Build folders were recreated, as they recorded the old path.
+
+## 2026-12-17: App launcher overhaul
+
+**Request:** build mockups A (compact panel) and B (full screen) with a choice between them; favorites aligned with KDE's; folders in favorites like Windows 10's.
+
+- Studied how Kickoff stores favorites; chose the public activity-statistics library over Kickoff's private model (ADR-045).
+- Built both layouts, folders with drag and drop, recent files, All apps, KRunner search and right-click actions (ADR-044, ADR-046, ADR-047). Removed `LauncherSearch.js`; added `FavoriteLayout.js` with tests.
+- Added three library dependencies to `get.sh`, the package recipe and the Debian check.
+- Tested in a nested session with a small tool that sends real clicks, drags and keys to it. Found and fixed BUG-038 and BUG-039.
+- **For review:** the folders' look and the All apps list, which the mockups did not show.
+
+## 2026-12-17: Folder pop-ups and opening animations, options for review
+
+**Feedback on the overhaul:** the compact panel looks good so far (more comments to come), and search and All apps look good. The folder tiles look right, but an open folder takes too much space as a separate panel below its row: it should be a pop-up, with a slight animation. Opening the launcher should be animated too, in both styles.
+
+- Made interactive mock-ups, outside the repository: three folder pop-ups (grows out of the tile; centered with the panel blurred; small bubble under the tile) and three opening animations (rise from the dock; grow from the launcher button; icons arriving one after another).
+- Nothing changed in the program yet. Waiting for the user's choice.
+
+## 2026-12-17: Opening animation and folder popup
+
+**Choice:** popup "grows out of the folder" with blur; the opening animation as a mix of "grow from the button" and "icons one after another"; everything should follow the theme as if native.
+
+- Built both (ADR-049, ADR-050), and moved the launcher's remaining home-made parts to the Plasma Style's (ADR-051). `ShellWindow` now handles scaled items.
+- Found and fixed BUG-042 to BUG-045. The Debian 13 check caught BUG-044.
+- A mistake while working: a stray command started `run.sh` in the background, which would have replaced the installed dock with a development build. It was stopped before it got that far; the running dock was not touched.
+- Added `qml6-module-qtquick-effects` to the Debian check's package list (it was already installed there as a dependency).
+- **For review:** the feel of the animations on real hardware, and the folder size rule.

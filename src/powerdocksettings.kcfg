@@ -76,6 +76,17 @@
   </group>
 
   <group name="Launcher">
+    <entry name="LauncherStyle" type="Enum">
+      <label>How the app launcher looks.</label>
+      <choices>
+        <choice name="CompactPanel"/>
+        <choice name="FullScreen"/>
+      </choices>
+      <default>CompactPanel</default>
+    </entry>
+    <entry name="FavoriteLayout" type="String">
+      <label>How the favorites are arranged: their order and folders, as JSON. Which apps are favorites is KDE's own list.</label>
+    </entry>
     <entry name="ShowLauncher" type="Bool">
       <label>Show the app launcher button in the dock.</label>
       <default>true</default>

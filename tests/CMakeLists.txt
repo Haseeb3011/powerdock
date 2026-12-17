@@ -17,6 +17,6 @@ add_test(NAME previewcontroller
     COMMAND ${QMLTESTRUNNER} -input ${CMAKE_CURRENT_SOURCE_DIR}/tst_previewcontroller.qml)
 set_tests_properties(previewcontroller PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
-add_test(NAME launchersearch
-    COMMAND ${QMLTESTRUNNER} -input ${CMAKE_CURRENT_SOURCE_DIR}/tst_launchersearch.qml)
-set_tests_properties(launchersearch PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+add_test(NAME favoritelayout
+    COMMAND ${QMLTESTRUNNER} -input ${CMAKE_CURRENT_SOURCE_DIR}/tst_favoritelayout.qml)
+set_tests_properties(favoritelayout PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

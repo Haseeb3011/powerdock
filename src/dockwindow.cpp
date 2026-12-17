@@ -76,6 +76,22 @@ void DockWindow::setExclusiveZone(int zone)
     Q_EMIT exclusiveZoneChanged();
 }
 
+bool DockWindow::overlay() const
+{
+    return m_overlay;
+}
+
+void DockWindow::setOverlay(bool overlay)
+{
+    if (m_overlay == overlay) {
+        return;
+    }
+    m_overlay = overlay;
+    layerWindow()->setLayer(overlay ? LayerShellQt::Window::LayerOverlay : LayerShellQt::Window::LayerTop);
+    requestUpdate(); // the change is applied with the next frame
+    Q_EMIT overlayChanged();
+}
+
 QRect DockWindow::screenGeometry() const
 {
     return screen() ? screen()->geometry() : QRect();

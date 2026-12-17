@@ -96,7 +96,7 @@ QtObject {
     // ---- App launcher ----------------------------------------------------------
 
     property var launcherWindow: null
-    readonly property bool launcherOpen: launcherWindow !== null && launcherWindow.visible
+    readonly property bool launcherOpen: launcherWindow !== null && launcherWindow.opened
 
     // From a dock's button: on that dock's screen. From the Super key or the
     // command line (no dock): on the screen the user is working on.
@@ -111,14 +111,30 @@ QtObject {
         if (!launcherWindow) {
             launcherWindow = launcherComponent.createObject(null);
         }
-        launcherWindow.screenName = dock ? dock.screenName : "";
+        const screen = dock ? dock.screenName : "";
+        // Still closing on another screen: a window that is up cannot move.
+        if (launcherWindow.visible && launcherWindow.screenName !== screen) {
+            launcherWindow.hideNow();
+        }
+        if (!launcherWindow.visible) {
+            launcherWindow.screenName = screen;
+        }
         const any = dock || dockList()[0];
         launcherWindow.bottomOffset = (any ? any.restHeight : 0) + Kirigami.Units.largeSpacing;
         launcherWindow.open();
     }
 
+    // Where the launcher grows from: the button on that screen's dock.
+    function launcherButtonX(screen) {
+        const list = dockList();
+        const dock = list.find(other => other.screenName === screen) ?? list[0];
+        return dock ? dock.launcherButtonX() : -1;
+    }
+
     property Component launcherComponent: Component {
-        Launcher {}
+        Launcher {
+            buttonX: screen => application.launcherButtonX(screen)
+        }
     }
 
     // ---- Settings window ---------------------------------------------------------

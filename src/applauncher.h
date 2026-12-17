@@ -18,13 +18,19 @@ class AppLauncher : public QObject
     QML_ELEMENT
     QML_SINGLETON
 
-    /// Installed applications, sorted by name: { id, name, genericName, keywords, icon }.
+    /// Installed applications, sorted by name: { id, name, icon }.
     Q_PROPERTY(QVariantList apps READ apps NOTIFY appsChanged)
+
+    /// Who is logged in, and their picture (empty if they have none).
+    Q_PROPERTY(QString userName READ userName CONSTANT)
+    Q_PROPERTY(QString userPicture READ userPicture CONSTANT)
 
 public:
     explicit AppLauncher(QObject *parent = nullptr);
 
     QVariantList apps() const;
+    QString userName() const;
+    QString userPicture() const;
 
     Q_INVOKABLE void launch(const QString &storageId);
 

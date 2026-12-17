@@ -9,7 +9,9 @@
 #include <QDBusMessage>
 #include <QDBusPendingCall>
 #include <QDebug>
+#include <QFileInfo>
 #include <QSet>
+#include <QUrl>
 
 #include <KApplicationTrader>
 #include <KConfigGroup>
@@ -19,6 +21,7 @@
 #include <KIO/JobUiDelegateFactory>
 #include <KLocalizedString>
 #include <KService>
+#include <KUser>
 #include <KSharedConfig>
 #include <KSycoca>
 
@@ -39,6 +42,19 @@ AppLauncher::AppLauncher(QObject *parent)
 QVariantList AppLauncher::apps() const
 {
     return m_apps;
+}
+
+QString AppLauncher::userName() const
+{
+    const KUser user;
+    const QString fullName = user.property(KUser::FullName).toString();
+    return fullName.isEmpty() ? user.loginName() : fullName;
+}
+
+QString AppLauncher::userPicture() const
+{
+    const QString path = KUser().faceIconPath();
+    return !path.isEmpty() && QFileInfo::exists(path) ? QUrl::fromLocalFile(path).toString() : QString();
 }
 
 void AppLauncher::reload()
@@ -64,8 +80,6 @@ void AppLauncher::reload()
         apps.append(QVariantMap{
             {u"id"_s, id},
             {u"name"_s, service->name()},
-            {u"genericName"_s, service->genericName()},
-            {u"keywords"_s, service->keywords().join(u' ')},
             {u"icon"_s, service->icon()},
         });
     }

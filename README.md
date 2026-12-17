@@ -21,7 +21,7 @@ PowerDock adds the dock behaviours Plasma's panels lack: parabolic zoom, bounce 
 | **Smart clicks** | Click to launch or focus an app. Click the active app to minimise it. Click an app with several windows to bring them all forward, or to cycle through them if it's already in front. Middle-click opens a new window. |
 | **Badges** | Unread counts, progress bars and urgency from apps that publish them, such as Thunderbird, Telegram, Discord and Firefox downloads. |
 | **Right-click menus** | Native menus listing the app's windows, its own actions (for example "New Private Window"), New Window, Keep in Dock, and Close. |
-| **App launcher** *(basic)* | A button on the dock and the **Super** key open a searchable grid of your apps, with Lock, Log Out, Restart and Shut Down. |
+| **App launcher** *(next release for the new one)* | A button on the dock and the **Super** key open a compact panel (your KDE favorites, with pop-up folders, recent files, all apps) or a full-screen grid. Search apps, files and settings. Lock, Log Out, Restart and Shut Down. |
 | **Trash** | An empty or full icon, click to open, right-click to empty, drop files to delete them. |
 | **Visibility** | Always visible (maximised windows stop above the dock), auto-hide, dodge windows, or dodge the active window. Push the pointer against the bottom edge to reveal it. |
 | **Magic Lamp** | Minimised windows fly into their own icon. |
@@ -39,7 +39,7 @@ A Plasma panel can't let icons grow past its own height, and it can't let clicks
 
 - KDE Plasma 6 on **Wayland**. It was developed on Plasma 6.8.4, KF6 6.33 and Qt 6.12.1. X11 is not supported.
 - Build tools: CMake ≥ 3.22, a C++20 compiler, `extra-cmake-modules`, and Ninja (optional).
-- Libraries, all shipped with a normal Plasma install: Qt 6 (Quick, Widgets, DBus), KF6 (CoreAddons, Config, I18n, WindowSystem, DBusAddons, Crash, Service, KIO, Svg, Kirigami), libkscreen, libplasma, plasma-workspace's `LibTaskManager`, and `layer-shell-qt`.
+- Libraries, all shipped with a normal Plasma install: Qt 6 (Quick, Widgets, DBus), KF6 (CoreAddons, Config, I18n, WindowSystem, DBusAddons, Crash, Service, KIO, Svg, Kirigami, Runner), libkscreen, libplasma, plasma-activities and plasma-activities-stats, plasma-workspace's `LibTaskManager`, and `layer-shell-qt`.
 
 On Arch or CachyOS, a Plasma desktop only needs the build tools:
 
@@ -112,6 +112,7 @@ If you installed the package, it finishes by showing the command that removes it
 
 - **Settings:** right-click any icon → **Dock Settings…**, or open **PowerDock** from KRunner or your app launcher.
 - **Open apps:** press the **Super** key or click the launcher button, then type.
+- **Favorites:** right-click an app to add it. In the compact panel, drag one tile onto another to make a folder.
 - **Pin an app:** right-click it → **Keep in Dock**, or drop it onto the dock.
 - **Remove a pin:** drag it off the dock, or untick **Keep in Dock**.
 

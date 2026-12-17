@@ -3,8 +3,11 @@
 #pragma once
 
 #include <QObject>
+#include <QPointF>
 #include <QPointer>
 #include <QtQml/qqmlregistration.h>
+
+#include <optional>
 
 class QMenu;
 #include <QQuickItem>
@@ -43,13 +46,21 @@ public:
     /// Menu for the empty part of the dock.
     Q_INVOKABLE void showDockMenu(QQuickItem *anchor);
 
+    /// Menu for an app or file in the launcher, at `position` within `item`:
+    /// the app's own actions (none if `appId` is empty), then `actions`, a list
+    /// of { id, text, icon }. An entry without an id is a separator.
+    Q_INVOKABLE void showLauncherMenu(const QString &appId, const QVariantList &actions, QQuickItem *item, const QPointF &position);
+
 Q_SIGNALS:
     void openChanged();
     void settingsRequested();
+    /// One of `actions` was chosen; "app-action" for one of the app's own.
+    void launcherActionTriggered(const QString &id);
 
 private:
     void addSettingsAction(QMenu *menu);
-    void popup(QMenu *menu, QQuickItem *anchor);
+    /// Centred above `anchor`, or at `position` within it.
+    void popup(QMenu *menu, QQuickItem *anchor, const std::optional<QPointF> &position = {});
 
     QPointer<QMenu> m_menu;
     QPointer<QWindow> m_window;

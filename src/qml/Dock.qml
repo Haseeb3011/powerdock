@@ -161,6 +161,15 @@ DockWindow {
     // Something on screen keeps the dock out (its menu, the launcher).
     property int visibilityLocks: (DockMenus.open && DockMenus.window === root) || launcherOpen ? 1 : 0
 
+    // The full-screen launcher leaves the dock in view, until it is gone.
+    overlay: app.launcherWindow !== null && app.launcherWindow.dockOnTop && app.launcherWindow.screenName === screenName
+
+    // The middle of the launcher button on the screen, or -1 without one.
+    function launcherButtonX() {
+        const button = launcherLoader.item;
+        return button ? button.mapToItem(null, button.width / 2, 0).x : -1;
+    }
+
     // Height of the resting dock and the gap below it.
     readonly property real restHeight: floatingGap + background.height
 

@@ -227,6 +227,46 @@ void DockMenus::showDockMenu(QQuickItem *anchor)
     popup(menu, anchor);
 }
 
+void DockMenus::showLauncherMenu(const QString &appId, const QVariantList &actions, QQuickItem *item, const QPointF &position)
+{
+    auto *menu = new QMenu;
+
+    const KService::Ptr service = appId.isEmpty() ? KService::Ptr() : KService::serviceByStorageId(appId);
+    if (service) {
+        const auto serviceActions = service->actions();
+        for (const KServiceAction &serviceAction : serviceActions) {
+            if (serviceAction.noDisplay() || serviceAction.isSeparator()) {
+                continue;
+            }
+            QAction *action = menu->addAction(QIcon::fromTheme(serviceAction.icon(), QIcon::fromTheme(service->icon())), serviceAction.text());
+            connect(action, &QAction::triggered, this, [this, serviceAction] {
+                auto *job = new KIO::ApplicationLauncherJob(serviceAction);
+                job->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, nullptr));
+                job->start();
+                Q_EMIT launcherActionTriggered(u"app-action"_s);
+            });
+        }
+        if (!menu->isEmpty()) {
+            menu->addSeparator();
+        }
+    }
+
+    for (const QVariant &entry : actions) {
+        const QVariantMap map = entry.toMap();
+        const QString id = map.value(u"id"_s).toString();
+        if (id.isEmpty()) {
+            menu->addSeparator();
+            continue;
+        }
+        QAction *action = menu->addAction(QIcon::fromTheme(map.value(u"icon"_s).toString()), map.value(u"text"_s).toString());
+        connect(action, &QAction::triggered, this, [this, id] {
+            Q_EMIT launcherActionTriggered(id);
+        });
+    }
+
+    popup(menu, item, position);
+}
+
 void DockMenus::addSettingsAction(QMenu *menu)
 {
     if (!menu->isEmpty()) {
@@ -236,7 +276,7 @@ void DockMenus::addSettingsAction(QMenu *menu)
     connect(settings, &QAction::triggered, this, &DockMenus::settingsRequested);
 }
 
-void DockMenus::popup(QMenu *menu, QQuickItem *anchor)
+void DockMenus::popup(QMenu *menu, QQuickItem *anchor, const std::optional<QPointF> &position)
 {
     delete m_menu;
     m_menu = menu;
@@ -260,7 +300,9 @@ void DockMenus::popup(QMenu *menu, QQuickItem *anchor)
     // Centred above the anchor, like a macOS dock menu.
     QPoint pos;
     const QSize size = menu->sizeHint();
-    if (anchor) {
+    if (anchor && position) {
+        pos = anchor->mapToGlobal(*position).toPoint();
+    } else if (anchor) {
         const QPointF topLeft = anchor->mapToGlobal(QPointF(0, 0));
         pos = QPoint(qRound(topLeft.x() + anchor->width() / 2 - size.width() / 2.0), qRound(topLeft.y()) - size.height());
     } else {

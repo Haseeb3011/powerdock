@@ -331,3 +331,66 @@ Every bug found while building KDock, including ones caught in review before the
 - **Symptom (expected from the design, not reproduced before fixing):** dragging a running app that isn't pinned reorders it on that dock only, because only the pinned order is saved.
 - **Fix:** after a drag, pin or unpin, the other docks take the same order (`Main.shareOrder`), and so does a newly plugged screen's dock. Not done while each dock shows only its own screen's apps; turning that off again gives every dock the main screen's order.
 - **Status:** Fixed before release; verified with two virtual screens.
+
+## BUG-038: Search listed shortcuts above the app
+
+- **Found:** 2026-12-17, testing the new launcher.
+- **Symptom:** typing "kon" put "Open New Window - Konsole" above Konsole itself.
+- **Cause:** KRunner ranks kinds of result by score unless told which come first; Kickoff reads that list from `krunnerrc`.
+- **Fix:** `SearchModel` reads the same list (apps by default).
+- **Status:** Fixed before release; verified.
+
+## BUG-039: The full-screen launcher covers the dock
+
+- **Found:** 2026-12-17, testing the full-screen style.
+- **Symptom:** the dock was hidden, although its window had moved to the overlay layer.
+- **Cause:** two windows in one layer are stacked by KWin, which kept the focused launcher on top.
+- **Fix:** ADR-048, two different layers.
+- **Status:** Fixed before release; verified.
+
+## BUG-040: A resting pointer takes the search selection
+
+- **Found:** 2026-12-17, testing arrow keys in the new launcher.
+- **Symptom:** with the pointer resting over the results, two presses of Down ended far below the third result, so Enter could open the wrong thing.
+- **Cause:** results appearing under a still pointer send it "moved" events. Results arriving late could also push the selected row down.
+- **Fix:** select on hover only when the pointer's screen position changes; keep the best result selected until the user picks one.
+- **Status:** Fixed before release; verified.
+
+## BUG-041: List functions named `move` hid a built-in property
+
+- **Found:** 2026-12-17, by `qmllint`, before it caused a visible problem.
+- **Cause:** `ListView` already has a `move` transition property.
+- **Fix:** renamed to `step`.
+- **Status:** Fixed.
+
+## BUG-042: Blur ignored a scaled item
+
+- **Found:** 2026-12-17, reading `ShellWindow` before writing the opening animation; not seen on screen.
+- **Cause:** the blur region used the item's position and unscaled size, so a panel growing from a button would have had a full-size blurred rectangle around it.
+- **Fix:** map the frame's shape through the item's transform.
+- **Status:** Fixed; in a test session the window around the half-grown panel stays sharp.
+
+## BUG-043: The blur behind a folder cut off the search field's edge
+
+- **Found:** 2026-12-17, in the first screenshot of the folder popup.
+- **Cause:** the blurred layer ended at the content's edge, and the search field's focus ring reaches past it.
+- **Fix:** blur an item covering the card's whole inside.
+- **Status:** Fixed before release; verified.
+
+## BUG-044: The launcher did not load with Plasma 6.3
+
+- **Found:** 2026-12-17, by the Debian 13 check.
+- **Symptom:** `Cannot assign to non-existent property "focusSequences"`; no launcher at all.
+- **Cause:** `PlasmaExtras.SearchField` got that property after Plasma 6.3.
+- **Fix:** removed it (it only hid a shortcut hint).
+- **Status:** Fixed before release; the check passes.
+
+## BUG-045: A scrolling folder's scroll bar crowded the last column
+
+- **Found:** 2026-12-17, testing a folder of 13.
+- **Fix:** the popup is wider by the scroll bar's width when it scrolls.
+- **Status:** Fixed before release; verified.
+
+## Known limitation: a dark Plasma Style with light application colours
+
+- A style that ships no colour file (MacTahoe-Dark is one) takes its text colour from the application colour scheme. With a light scheme the dock's button and the launcher's text are dark on its dark background. This is the style and scheme combination, so PowerDock does not override it. Not compared with Plasma's own panel.

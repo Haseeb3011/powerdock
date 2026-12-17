@@ -442,3 +442,53 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 - **Status:** Accepted, 2026-12-17, the user's request.
 - **Decision:** KDE's own icon picker (theme icon or image file), with Reset. The app grid stays the default (ADR-032). Symbolic icons are tinted like the Plasma Style's text; others keep their colours.
+
+## ADR-044: Two launcher layouts, chosen in the settings
+
+- **Status:** Accepted, 2026-12-17. The user picked A and B from four mockups and said they will mostly use A.
+- **Decision:** **Compact panel** (default): a panel above the dock with search, favorites, recent files, session buttons and an "All apps" list. **Full screen:** every app in a paged grid, with the dock still in view. `LauncherStyle` chooses.
+- **Not chosen:** a category sidebar (C) and a search bar alone (D).
+- **All apps view:** not in the mockup; added so the compact panel can reach every app. Awaiting the user's review.
+
+## ADR-045: The favorites are KDE's own
+
+- **Status:** Accepted, 2026-12-17, the user's requirement ("aligned with the native KDE favorites").
+- **Decision:** read, add and remove through KDE's activity manager, under the same names Plasma's launchers use, with the public `PlasmaActivitiesStats` library (`Favorites`). A change in Kickoff shows in PowerDock and the other way round. File favorites and "default browser" entries are shown too.
+- **Order:** KDE stores an order per launcher widget, not one for all. PowerDock starts from the stored list that contains the most of today's favorites (newest widget on a tie). Once you rearrange in PowerDock, it keeps its own arrangement, and nothing is written back to Plasma's order.
+- **Not chosen:** Kickoff's own QML model (`org.kde.plasma.private.kicker`), which is private and tied to a widget instance.
+
+## ADR-046: Folders are PowerDock's own arrangement
+
+- **Status:** Accepted, 2026-12-17, the user asked for folders like Windows 10's. Their look and behaviour still await review.
+- **Decision:** drag a tile onto the middle of another to make a folder; drag beside a tile to reorder; a folder opens under its row, where it can be named; drag an app out, or use its menu, to remove it. A folder left with one app becomes that app. `FavoriteLayout` in `powerdockrc` stores order and folders only; which apps are favorites stays KDE's.
+- **Safety:** the stored layout is changed only by something the user does. If KDE's list is briefly empty, nothing is lost.
+- **Limit:** KDE has no folders, so Kickoff shows the same apps flat.
+
+## ADR-047: Search with KRunner
+
+- **Status:** Accepted, 2026-12-17. The user was asked about search and did not answer; this is the default chosen for them.
+- **Decision:** `KRunner::ResultsModel`, the search behind KRunner and Kickoff: apps, files, settings, sums. It follows System Settings → Search, including which kinds come first (apps unless changed). It replaces `LauncherSearch.js`, which searched apps only.
+
+## ADR-048: The full-screen launcher sits under the dock
+
+- **Status:** Accepted, 2026-12-17.
+- **Context:** both on the overlay layer, KWin kept the launcher above the dock (BUG-039).
+- **Decision:** in full-screen style the launcher goes to the *top* layer and its screen's dock to the *overlay* layer while it is open. The compact panel stays on the overlay layer. A fullscreen window still ends up behind either, because KWin raises it only while it has the focus.
+
+## ADR-049: The launcher grows from its button, and the icons arrive one by one
+
+- **Status:** Accepted, 2026-12-17. The user picked a mix of two of the three opening animations shown.
+- **Decision:** the compact panel grows out of the dock's launcher button (240 ms); about a third of the way in, the favorites start popping into place one after another, all done by 440 ms. Only the app icons arrive one by one: search, recent files and the bottom row come with the panel. The total is the same for any number of favorites. Closing shrinks back into the button (160 ms) with no cascade. Full screen zooms in while the icons arrive from the top left to the bottom right.
+- **Speed:** all of it, and the folder popup, follows Plasma's animation speed; "instant" turns it off.
+- **Typing and clicking** work from the first moment; opening again while it is closing turns it round.
+
+## ADR-050: A folder opens as a popup that grows out of its tile
+
+- **Status:** Accepted, 2026-12-17. The user picked it from three popups and asked for the blur of the second one. Replaces the panel under the folder's row in ADR-046.
+- **Decision:** the popup grows from the folder's tile, with everything else on the card blurred and faded behind it. Up to 4 apps are 2 across, 5 to 9 are 3 across, more are 4 across and scroll after 3 rows. A click beside it, or Escape, closes it. An app dragged out of the popup closes it and can be dropped anywhere in the grid. The size rule was Claude's suggestion, to be confirmed by use.
+
+## ADR-051: The launcher is built from the Plasma Style's parts
+
+- **Status:** Accepted, 2026-12-17, the user's requirement: changing the theme must change the launcher "as if it was native".
+- **Decision:** frames, buttons, the search and name fields, tooltips and scroll bars come from the active Plasma Style (`KSvg` frames, `PlasmaExtras.SearchField`, `PlasmaComponents.TextField` and `ScrollBar`); colours come from `DockTheme`; the launcher overrides `Kirigami.Theme` with them, so that symbolic icons and controls match even when the application colour scheme differs. No colours, corner shapes or button looks of our own where the style has one.
+- **Not chosen:** `PlasmaComponents.ToolButton`, whose text takes the application colours; `FlatButton` draws the style's tool-button frame instead.

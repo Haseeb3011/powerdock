@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+import QtQuick
+import QtQuick.Controls as QQC2
+import org.kde.kirigami as Kirigami
+import org.kde.ksvg as KSvg
+import org.kde.plasma.components as PlasmaComponents
+import io.github.haseeb3011.powerdock
+
+// Every installed app under its first letter.
+ListView {
+    id: list
+
+    signal launched(string appId)
+    signal menuRequested(string appId, Item item, point position)
+
+    readonly property var apps: AppLauncher.apps
+
+    function letterOf(row) {
+        const letter = (apps[row]?.name ?? "").charAt(0).toLocaleUpperCase();
+        return letter.toLocaleLowerCase() !== letter ? letter : "#";
+    }
+
+    function step(rows) {
+        currentIndex = Math.max(0, Math.min(count - 1, currentIndex + rows));
+    }
+
+    function activate() {
+        if (apps[currentIndex]) {
+            launched(apps[currentIndex].id);
+        }
+    }
+
+    function reset() {
+        currentIndex = -1;
+        positionViewAtBeginning();
+    }
+
+    clip: true
+    boundsBehavior: Flickable.StopAtBounds
+    QQC2.ScrollBar.vertical: PlasmaComponents.ScrollBar {}
+    model: apps
+    currentIndex: -1
+    highlightMoveDuration: 0
+    highlightFollowsCurrentItem: false
+
+    delegate: Column {
+        id: row
+        required property var modelData
+        required property int index
+
+        readonly property string letter: list.letterOf(index)
+
+        width: list.width
+
+        LauncherLabel {
+            visible: row.index === 0 || list.letterOf(row.index - 1) !== row.letter
+            leftPadding: Kirigami.Units.largeSpacing
+            topPadding: Kirigami.Units.largeSpacing
+            bottomPadding: Kirigami.Units.smallSpacing
+            text: row.letter
+            color: DockTheme.highlightColor
+            font.bold: true
+        }
+        Item {
+            width: parent.width
+            height: Kirigami.Units.gridUnit * 2.1
+
+            KSvg.FrameSvgItem {
+                anchors.fill: parent
+                imagePath: "widgets/viewitem"
+                prefix: "hover"
+                visible: area.containsMouse || list.currentIndex === row.index
+            }
+            Kirigami.Icon {
+                id: appIcon
+                x: Kirigami.Units.largeSpacing
+                anchors.verticalCenter: parent.verticalCenter
+                width: Kirigami.Units.iconSizes.medium
+                height: width
+                source: row.modelData.icon
+            }
+            LauncherLabel {
+                anchors {
+                    left: appIcon.right
+                    right: parent.right
+                    margins: Kirigami.Units.largeSpacing
+                    verticalCenter: parent.verticalCenter
+                }
+                text: row.modelData.name
+            }
+            MouseArea {
+                id: area
+                anchors.fill: parent
+                hoverEnabled: true
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onClicked: mouse => {
+                    if (mouse.button === Qt.RightButton) {
+                        list.menuRequested(row.modelData.id, area, Qt.point(mouse.x, mouse.y));
+                    } else {
+                        list.launched(row.modelData.id);
+                    }
+                }
+            }
+        }
+    }
+}

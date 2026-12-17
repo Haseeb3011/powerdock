@@ -48,6 +48,9 @@ PowerDock/
 │   ├── trash.{h,cpp}           Trash: empty/full state, open, empty, move to trash
 │   ├── dockapp.{h,cpp}         DockApp: start at login, reset to defaults, version
 │   ├── screens.{h,cpp}         Screens: connected screens and which one is the main one
+│   ├── favorites.{h,cpp}       Favorites: KDE's favorites
+│   ├── recentfiles.{h,cpp}     RecentFiles: Plasma's recent files
+│   ├── searchmodel.h           SearchModel: KRunner's search
 │   ├── powerdocksettings.kcfg      Settings schema → generated DockSettings class
 │   └── qml/
 │       ├── Main.qml            Root: one Dock per screen, launcher, settings window, Super key
@@ -57,6 +60,7 @@ PowerDock/
 │       ├── HoverLabel.qml      App-name label (Plasma tooltip frame)
 │       ├── Poof.qml            Smoke puff when an app is dragged off
 │       ├── Magnifier.js        Pure zoom/layout maths (unit-tested)
+│       ├── Launcher.qml …      The app launcher (§17)
 │       └── SettingsWindow.qml  Kirigami settings window
 ├── data/io.github.haseeb3011.powerdock.desktop  App launcher entry
 ├── scripts/test-badges.py      Publishes fake badges for testing
@@ -341,6 +345,9 @@ Decision: [ADR-004](DECISIONS.md#adr-004-native-theming-through-plasmas-own-asse
 | Dock shadow | The same SVG with prefix `shadow`, expanded by its own margins |
 | Blur and contrast | `KWindowEffects`, with parameters from `Plasma::Theme` |
 | Hover label | `widgets/tooltip` frame, text in the Plasma Style's *Tooltip* text colour |
+| Launcher panel and folder popup | `dialogs/background` and its shadow; blur behind the panel as above |
+| Launcher buttons, folder tiles, hover and drop highlight | `widgets/button` and `widgets/viewitem` |
+| Launcher search and name fields, scroll bars | Plasma's own controls (`PlasmaExtras`, `PlasmaComponents`) |
 | Dots, separators, smoke, badge, progress | `DockTheme` (Plasma Style colours: text, highlight/accent, negative) |
 | Icons | Your icon theme through `Kirigami.Icon` |
 | Animation durations | `Kirigami.Units.longDuration` / `shortDuration`, which follow Plasma's animation speed |
@@ -378,18 +385,32 @@ See [ADR-027](DECISIONS.md#adr-027-window-previews-and-multi-window-indicator).
 
 ## 17. App launcher
 
-See [ADR-029](DECISIONS.md#adr-029-a-basic-app-launcher-inside-kdock).
+See [ADR-044](DECISIONS.md#adr-044-two-launcher-layouts-chosen-in-the-settings) to [ADR-051](DECISIONS.md#adr-051-the-launcher-is-built-from-the-plasma-styles-parts).
 
 | Part | Role |
 |---|---|
 | `LauncherButton.qml` | The first slot in the dock; click toggles the launcher, right-click opens the dock menu |
-| `Launcher.qml` | The panel: search field, application grid, session buttons. Created on first use and then hidden and shown |
-| `LauncherWindow` | Full-screen overlay layer (also above fullscreen windows), exclusive keyboard, scope `dock` |
-| `AppLauncher` (C++) | Application list (refreshed when KDE's service database changes), launching with `KIO::ApplicationLauncherJob`, session actions over D-Bus, the Super key |
-| `LauncherSearch.js` | Ranking: every typed word must match; name start, then word start, name, generic name, keywords, id |
+| `Launcher.qml` | The window both styles share: opening and closing, the search model, the favorites arrangement, the right-click menu. Created on first use and then hidden and shown |
+| `CompactLauncher.qml` | The panel: search, favorites, recent files, user and session buttons, "All apps" |
+| `FullScreenLauncher.qml` | The paged grid of every app, search and session buttons |
+| `FavoritesGrid.qml` | Favorite tiles, folders and dragging |
+| `FolderPopup.qml` | An open folder: grows from its tile; name field, scrolling, drop target |
+| `FavoriteTile.qml` | A tile that can be clicked, right-clicked and dragged, in the grid or the popup |
+| `FavoriteLayout.js` | Order and folders: merging the stored layout with KDE's list, and every drag result (unit-tested) |
+| `AppList.qml`, `SearchResults.qml`, `SearchField.qml`, `AppTile.qml`, `PowerButtons.qml`, `FlatButton.qml`, `LauncherLabel.qml` | The pieces |
+| `LauncherWindow` | Full-screen layer surface with exclusive keyboard, scope `dock`; overlay layer, or top layer for the full-screen style |
+| `Favorites` (C++) | KDE's favorites through `PlasmaActivitiesStats`: read, watch, add, remove, open |
+| `RecentFiles` (C++) | The four newest files in Plasma's history, read at each opening |
+| `SearchModel` (C++) | `KRunner::ResultsModel` with Kickoff's order of result kinds |
+| `AppLauncher` (C++) | Application list (refreshed when KDE's service database changes), launching, the user's name and picture, session actions over D-Bus, the Super key |
 
-- **Keys:** type to search; arrows and Tab move; Enter launches; Escape clears the search, then closes.
-- **Closing:** Escape, a click outside the card, the Super key again, launching an app, or losing focus.
+- **Animation:** `Launcher.shown` (0 to 1) grows the panel from `originX`, the dock button's position (`Dock.launcherButtonX`), or zooms the full-screen grid; `Launcher.clock` counts milliseconds for `arrival(order, count)`, which each tile uses. `opened` turns false when closing starts, the window hides when it ends. Durations scale with `Kirigami.Units.longDuration`. `ShellWindow` maps the blur shape through the transform, and QML asks for an update as `shown` changes.
+- **Folder popup:** drawn in a layer over the card; the rest of the card is one item that gets a `MultiEffect` blur (Qt Quick Effects) while the popup is out.
+- **Theme:** the loader overrides `Kirigami.Theme` with `DockTheme`'s colours, so Plasma controls and symbolic icons inside match the Plasma Style.
+- **Keys:** type to search; arrows and Tab move; Enter launches or opens a folder; Escape steps back (search, open folder, All apps) and then closes.
+- **Closing:** Escape, a click outside, the Super key again, launching something, or losing focus (not to its own menu).
+- **Menu:** `DockMenus.showLauncherMenu` shows the app's own actions plus those the launcher asks for, and reports the choice back.
+- **Pin to Dock** edits `DockSettings.launchers`; the docks follow, so no task model is touched here.
 - **Ways to open:** the dock button, the Super key, or `powerdock --launcher`.
 - **Super key:** [ADR-030](DECISIONS.md#adr-030-kdock-takes-over-the-super-key). `setSuperKeyEnabled` runs at start-up and when the setting changes.
 - **Uninstalling:** `powerdock --cleanup` unregisters the shortcut, gives Meta back to the recorded owner and deletes the login entry, without starting a dock. `uninstall.sh` runs it before deleting files ([ADR-036](DECISIONS.md#adr-036-an-uninstaller)).

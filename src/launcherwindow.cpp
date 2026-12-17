@@ -20,3 +20,18 @@ LauncherWindow::LauncherWindow(QWindow *parent)
     layer->setActivateOnShow(true);
 #endif
 }
+
+bool LauncherWindow::underDock() const
+{
+    return m_underDock;
+}
+
+void LauncherWindow::setUnderDock(bool under)
+{
+    if (m_underDock == under) {
+        return;
+    }
+    m_underDock = under;
+    layerWindow()->setLayer(under ? LayerShellQt::Window::LayerTop : LayerShellQt::Window::LayerOverlay);
+    Q_EMIT underDockChanged();
+}

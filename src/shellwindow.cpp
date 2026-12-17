@@ -6,6 +6,7 @@
 #include <QMetaMethod>
 #include <QRegion>
 #include <QScreen>
+#include <QTransform>
 
 #include <KSvg/FrameSvg>
 #include <KWindowEffects>
@@ -152,6 +153,7 @@ void ShellWindow::updateEffects()
         if (!item || !item->isVisible() || item->opacity() <= 0.0 || item->width() <= 0 || item->height() <= 0) {
             continue;
         }
+        const QSizeF size(item->width(), item->height());
         QRegion itemMask;
         const QVariant imagePath = item->property("imagePath");
         if (imagePath.isValid() && !imagePath.toString().isEmpty()) {
@@ -166,13 +168,19 @@ void ShellWindow::updateEffects()
                 svg->setElementPrefix(prefix);
                 m_frameSvgs.insert(key, svg);
             }
-            svg->resizeFrame(item->size());
+            svg->resizeFrame(size);
             itemMask = svg->mask();
         }
         if (itemMask.isEmpty()) {
-            itemMask = QRegion(QRect(0, 0, qRound(item->width()), qRound(item->height())));
+            itemMask = QRegion(QRect(QPoint(0, 0), size.toSize()));
         }
-        region += itemMask.translated(item->mapToScene(QPointF(0, 0)).toPoint());
+        // Where the item is drawn, also while a transform scales it (the
+        // launcher grows out of its button).
+        const QRectF drawn = item->mapRectToScene(QRectF(QPointF(0, 0), size));
+        QTransform place;
+        place.translate(drawn.x(), drawn.y());
+        place.scale(drawn.width() / size.width(), drawn.height() / size.height());
+        region += place.map(itemMask);
     }
 
     if (region.isEmpty()) {

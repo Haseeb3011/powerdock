@@ -19,7 +19,7 @@ Other combinations should work but are untested.
 
 ## 2. Dependencies
 
-On Arch or CachyOS with a Plasma desktop, the Qt, KF6, libplasma, plasma-workspace (LibTaskManager), libkscreen and layer-shell-qt libraries **and their headers** are already installed. Only these are needed on top:
+On Arch or CachyOS with a Plasma desktop, the Qt, KF6, libplasma, plasma-workspace (LibTaskManager), libkscreen, KRunner, plasma-activities, plasma-activities-stats and layer-shell-qt libraries **and their headers** are already installed. Only these are needed on top:
 
 ```sh
 sudo pacman -S extra-cmake-modules ninja

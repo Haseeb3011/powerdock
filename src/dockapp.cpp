@@ -100,8 +100,10 @@ void DockApp::resetToDefaults()
     DockSettings *settings = DockSettings::self();
     const QStringList launchers = settings->launchers();
     const bool enabled = settings->dockEnabled();
+    const QString favoriteLayout = settings->favoriteLayout();
     settings->setDefaults();
     settings->setLaunchers(launchers);
     settings->setDockEnabled(enabled);
+    settings->setFavoriteLayout(favoriteLayout);
     settings->save();
 }

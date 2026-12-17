@@ -18,13 +18,13 @@
 
 1. **Window previews:** done, on by default ([ADR-027](DECISIONS.md#adr-027-window-previews-and-multi-window-indicator)). The other options in the [proposal](proposals/window-previews-and-indicators.md) stay as ideas.
 2. **Manual testing** by the user; fix what turns up.
-3. **Improve the app launcher** (basic version built): favourites, categories, recent apps, file and calculator search (KRunner), right-click to pin, and the design review.
+3. **App launcher:** overhaul built (compact panel and full screen, KDE favorites with folders, recent files, KRunner search, right-click actions), with opening animations and folder popups; waiting for the user's review. Possible later: categories, recent apps.
 
 - **AUR:** blocked. New account registration was closed on 2026-12-17 (the user saw the notice). The recipe is ready; once an account can be made: add an SSH key, push `PKGBUILD` and `.SRCINFO`, then change the README to `paru -S powerdock`. Reopening is announced on the aur-general list and the Arch news feed.
 
 Done since v0.1: installed to `~/.local`; old task panel removed by the user.
 
-Built after v0.1.1, not yet released: a dock per screen, an on/off switch and a choosable launcher icon. Waiting for the user's test, including on a PC with two monitors. Next after that: the app launcher overhaul.
+Built after v0.1.1, not yet released: a dock per screen, an on/off switch and a choosable launcher icon. Waiting for the user's test, including on a PC with two monitors. The app launcher overhaul has since been built on top and waits for review.
 
 ## Later (post-v1 ideas from the plan)
 

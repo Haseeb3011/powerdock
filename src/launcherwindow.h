@@ -14,6 +14,18 @@ class LauncherWindow : public ShellWindow
     Q_OBJECT
     QML_ELEMENT
 
+    /// One layer down, so that a dock can stay above it. Set before showing.
+    Q_PROPERTY(bool underDock READ underDock WRITE setUnderDock NOTIFY underDockChanged)
+
 public:
     explicit LauncherWindow(QWindow *parent = nullptr);
+
+    bool underDock() const;
+    void setUnderDock(bool under);
+
+Q_SIGNALS:
+    void underDockChanged();
+
+private:
+    bool m_underDock = false;
 };

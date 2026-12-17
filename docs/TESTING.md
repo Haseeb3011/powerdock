@@ -12,7 +12,7 @@ ctest --test-dir build --output-on-failure
 |---|---|---|
 | `magnifier` (`tests/tst_magnifier.qml`) | Zoom maths: peak and edge values, symmetry, rest layout, the point under the pointer staying put, the centre icon being largest, continuity as the pointer moves, easing, non-zoomable slots, empty dock | Pass |
 | `previewcontroller` (`tests/tst_previewcontroller.qml`) | Preview timing: opens only after the delay, passing over doesn't open, switching, crossing a neighbour, holding over the card, closing, dismiss after click, disabled, last window closed, pinning | Pass |
-| `launchersearch` (`tests/tst_launchersearch.qml`) | Search ranking: empty query, case, generic name and keywords, name ranked first, later words, all words required | Pass |
+| `favoritelayout` (`tests/tst_favoritelayout.qml`) | Favorites arrangement: merging with KDE's list, removed and new favorites, one-app folders, junk, every kind of drag, rename, ungroup, inputs left unchanged | Pass |
 | `appstreamtest` | Added automatically by KDE's CMake settings; PowerDock ships no AppStream file yet | Pass (nothing to check) |
 
 Fresh clone, Release build (2026-12-17, after the publishing tidy-up): configured and built with no warnings, 4/4 tests passed.
@@ -85,6 +85,7 @@ There are no automated UI tests. No input-injection tool is available on the dev
 ## Manual checklist (not yet verified)
 
 ### App launcher
+- [ ] It opens smoothly on real hardware, and the blur behind an open folder does not stutter
 - [ ] The Super key opens and closes it
 - [ ] Typing searches at once; arrows, Tab, Enter and Escape work
 - [ ] Clicking an app launches it and the dock shows it bouncing
@@ -188,3 +189,49 @@ Debian 13 container (`scripts/test-old-kde.sh`): builds, 3/3 tests, dock starts;
 On the development PC (one screen): installed; launcher, pins, running apps and a preview card drawn correctly; settings file unchanged by the update. While the monitor was asleep the dock showed only its first frame, because KWin sends no new frames then; it redrew when the display woke.
 
 **Not tried:** two real monitors, plugging a real cable, clicking the new settings controls, choosing an icon with the picker's OK button, and pressing the Super key with two screens.
+
+## App launcher overhaul (2026-12-17)
+
+In a private session as above, one virtual screen, with its own home folder and activity database, so the real favorites were not touched. This time **real pointer and key events** were sent to the nested KWin (its `org_kde_kwin_fake_input` protocol, permission checks off for that session only). Sample favorites and recent files were created for the test; the recent files were written straight into the private database, because events sent over D-Bus were not turned into history there.
+
+| Check | Result |
+|---|---|
+| Favorites shown; "default browser" and a file among them | Yes |
+| First order taken from a Kickoff list (two stored, the fuller one used) | Yes |
+| A favorite added from outside while open | Appears |
+| Drag a tile onto another; open the folder; type a name | Folder made, named, saved |
+| Drag an app out; a folder left with one app | Removed; folder dissolves |
+| Right-click: Remove from Favorites, Add to Favorites (All apps), Pin to Dock, Ungroup | All worked; KDE's database changed accordingly |
+| All apps list; search; Enter | Listed; apps first (BUG-038); Konsole started |
+| Arrow keys in favorites, All apps, search and the full-screen grid | Move the highlight (search after BUG-040, also with the pointer resting on the list) |
+| Full screen: grid, page dots, dock in view, close from the dock button, Escape | Yes (after BUG-039) |
+| Both styles over a fullscreen window | Launcher and dock shown |
+| Settings: Style choice | Shown; chosen by script, not clicked |
+
+The dock once stayed magnified under the open launcher: only when the test's pointer device disconnected between steps. With one device connected throughout, it cleared.
+
+On the development PC: installed; the compact panel showed the real favorites in their Kickoff order and four real recent files. Four favorites KDE still lists are not installed and are left out. KDE's favorites database and `powerdockrc` were unchanged.
+
+**Not tried:** changing favorites or making folders on the development PC, the session buttons, opening a recent file, the wheel for pages, two screens with the new launcher, a touch screen.
+
+## Launcher animations and folder popup (2026-12-17)
+
+In the same kind of private session (1280×720, real pointer and key events, `MacTahoe-Dark`). Animation frames were captured by stopping the animation and setting its two values by hand; timing was sampled from the running program.
+
+| Check | Result |
+|---|---|
+| Compact panel grows from the dock button; favorites arrive one by one | Yes |
+| Full screen zooms in; icons arrive diagonally; dock stays on top until closed | Yes |
+| Timing at animation speed 0.75 | Open about 330 ms, close about 120 ms |
+| Close, then open again 60 ms later | Turns round and stays open |
+| Animation speed "instant" | Opens and closes at once |
+| Blur around the half-grown panel | Window behind stays sharp outside the panel |
+| Folder popup with 6 and 13 apps | 3 across; 4 across and scrolling |
+| In the popup: reorder, rename, drag an app out, drag one back onto the folder | All saved as expected |
+| Keys: open with Enter, move, Enter launches; Escape; typing goes to search | Yes |
+| Click beside the popup; right-click menu, Remove from Folder | Closes only the folder; works, popup stays open |
+| Switch to Breeze with light colours while running | Panel, fields, icons, folder tile and popup follow |
+| `MacTahoe-Dark` with light colours | Text dark on dark: see the known limitation in BUGS.md |
+| Debian 13 (Plasma 6.3, Qt 6.8): build, tests, both styles load | Passed (after BUG-044) |
+
+**Not tried:** how smooth it looks on real hardware (screenshots cannot show that), opening from the Super key with the new animation, two screens, a touch screen.
