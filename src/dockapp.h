@@ -3,6 +3,7 @@
 #pragma once
 
 #include <QObject>
+#include <QTimer>
 #include <QtQml/qqmlregistration.h>
 
 /// App-level things the dock and its settings window need: login start, defaults.
@@ -30,9 +31,15 @@ public:
     /// Ask KWin to fade every window except these; an empty list ends it.
     Q_INVOKABLE void highlightWindows(const QStringList &windowIds);
 
+    /// Return memory freed by a window that was taken down to the system, a moment from now.
+    Q_INVOKABLE void trimMemorySoon();
+
     /// Restore every setting to its default, except the pinned apps and on/off.
     Q_INVOKABLE void resetToDefaults();
 
 Q_SIGNALS:
     void startAtLoginChanged();
+
+private:
+    QTimer *m_trim = nullptr;
 };

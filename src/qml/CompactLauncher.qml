@@ -126,7 +126,7 @@ Item {
                     width: parent.width
                     height: implicitHeight
                     onTextChanged: {
-                        view.launcher.search.queryString = text;
+                        view.launcher.searchFor(text);
                         if (text !== "") {
                             tiles.openFolder = -1;
                         }

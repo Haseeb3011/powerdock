@@ -36,12 +36,23 @@ AppLauncher::AppLauncher(QObject *parent)
     connect(m_toggle, &QAction::triggered, this, &AppLauncher::toggleRequested);
 
     connect(KSycoca::self(), &KSycoca::databaseChanged, this, &AppLauncher::reload);
-    reload();
 }
 
+// Built when the launcher first asks, not at start-up: most sessions open it
+// rarely, and it is let go of when the launcher is taken down.
 QVariantList AppLauncher::apps() const
 {
+    if (!m_loaded) {
+        load();
+    }
     return m_apps;
+}
+
+void AppLauncher::releaseApps()
+{
+    m_apps.clear();
+    m_apps.squeeze();
+    m_loaded = false;
 }
 
 QString AppLauncher::userName() const
@@ -58,6 +69,15 @@ QString AppLauncher::userPicture() const
 }
 
 void AppLauncher::reload()
+{
+    // Nobody has the list: it is read afresh when somebody asks.
+    if (m_loaded) {
+        load();
+        Q_EMIT appsChanged();
+    }
+}
+
+void AppLauncher::load() const
 {
     KService::List services = KApplicationTrader::query([](const KService::Ptr &service) {
         return !service->noDisplay() && service->showInCurrentDesktop() && service->showOnCurrentPlatform();
@@ -85,7 +105,9 @@ void AppLauncher::reload()
     }
 
     m_apps = apps;
-    Q_EMIT appsChanged();
+    // Last, not first: the first query can rebuild the service cache and
+    // announce it, and that must not look like a change to the list being read.
+    m_loaded = true;
 }
 
 void AppLauncher::launch(const QString &storageId)

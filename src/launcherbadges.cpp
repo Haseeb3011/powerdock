@@ -15,6 +15,16 @@ LauncherBadges::LauncherBadges(QObject *parent)
     m_watcher->setWatchMode(QDBusServiceWatcher::WatchForUnregistration);
     connect(m_watcher, &QDBusServiceWatcher::serviceUnregistered, this, &LauncherBadges::onServiceUnregistered);
 
+    // A download can report its progress dozens of times a second, and every icon
+    // reads the entries again when told. A tenth of a second is as fine as anyone sees.
+    m_notify = new QTimer(this);
+    m_notify->setSingleShot(true);
+    m_notify->setInterval(80);
+    connect(m_notify, &QTimer::timeout, this, [this] {
+        ++m_revision;
+        Q_EMIT changed();
+    });
+
     QDBusConnection::sessionBus().connect(QString(),
                                           QString(),
                                           u"com.canonical.Unity.LauncherEntry"_s,
@@ -77,8 +87,9 @@ void LauncherBadges::onUpdate(const QString &appUri, const QVariantMap &properti
     }
 
     Entry &e = m_entries[key];
+    const Entry before = e;
     e.sender = message.service();
-    if (!e.sender.isEmpty()) {
+    if (!e.sender.isEmpty() && e.sender != before.sender) {
         m_watcher->addWatchedService(e.sender);
     }
 
@@ -97,8 +108,17 @@ void LauncherBadges::onUpdate(const QString &appUri, const QVariantMap &properti
         }
     }
 
-    ++m_revision;
-    Q_EMIT changed();
+    // Apps repeat what they said before; nothing to redraw then.
+    if (!e.sameAs(before)) {
+        changedSoon();
+    }
+}
+
+void LauncherBadges::changedSoon()
+{
+    if (!m_notify->isActive()) {
+        m_notify->start();
+    }
 }
 
 void LauncherBadges::onServiceUnregistered(const QString &service)
@@ -115,7 +135,6 @@ void LauncherBadges::onServiceUnregistered(const QString &service)
     }
     m_watcher->removeWatchedService(service);
     if (removed) {
-        ++m_revision;
-        Q_EMIT changed();
+        changedSoon();
     }
 }

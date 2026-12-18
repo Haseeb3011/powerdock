@@ -12,7 +12,7 @@ import io.github.haseeb3011.powerdock
 ListView {
     id: list
 
-    required property var search // SearchModel
+    property var search: null // SearchModel: made with the first letter typed
 
     signal done
 
@@ -35,7 +35,7 @@ ListView {
     }
 
     function activate() {
-        if (currentIndex >= 0 && currentIndex < count && search.run(search.index(currentIndex, 0))) {
+        if (search && currentIndex >= 0 && currentIndex < count && search.run(search.index(currentIndex, 0))) {
             done();
         }
     }
@@ -139,7 +139,7 @@ ListView {
 
     LauncherLabel {
         anchors.centerIn: parent
-        visible: list.count === 0 && !list.search.querying
+        visible: list.count === 0 && !(list.search?.querying ?? false)
         text: i18nc("@info", "Nothing found")
         opacity: 0.6
     }

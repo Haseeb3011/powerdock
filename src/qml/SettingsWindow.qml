@@ -404,6 +404,7 @@ Kirigami.ApplicationWindow {
         // Switched off, there is nothing left to run.
         if (DockSettings.dockEnabled) {
             Qt.callLater(destroy);
+            DockApp.trimMemorySoon();
         } else {
             Qt.quit();
         }

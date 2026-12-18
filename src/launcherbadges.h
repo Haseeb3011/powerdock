@@ -5,6 +5,7 @@
 #include <QDBusMessage>
 #include <QHash>
 #include <QObject>
+#include <QTimer>
 #include <QUrl>
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
@@ -49,11 +50,20 @@ private:
         bool progressVisible = false;
         bool urgent = false;
         QString sender;
+
+        bool sameAs(const Entry &o) const
+        {
+            return count == o.count && countVisible == o.countVisible && progress == o.progress && progressVisible == o.progressVisible
+                && urgent == o.urgent;
+        }
     };
+
+    void changedSoon();
 
     static QString normalize(const QString &id);
 
     QHash<QString, Entry> m_entries;
     QDBusServiceWatcher *m_watcher = nullptr;
+    QTimer *m_notify = nullptr;
     int m_revision = 0;
 };

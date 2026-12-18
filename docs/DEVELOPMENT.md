@@ -94,6 +94,8 @@ scripts/nest/nest dock                   # restart the dock after another build
 scripts/nest/nest shot now               # screenshot; prints the PNG's path
 scripts/nest/nest log                    # the dock's warnings, counted
 scripts/nest/nest audit                  # themed frames drawn too small for their corners
+scripts/nest/nest mem "label"             # the dock's memory: PSS is the figure to watch
+scripts/nest/nest cpu 5                  # its CPU use per thread over 5 s (run it while something happens)
 scripts/nest/nest stop
 ```
 
@@ -129,6 +131,7 @@ scripts/nest/nest film open 900 sh '$HOME/../prefix/bin/powerdock --launcher'   
 | Badges, urgency | copy `scripts/test-badges.py` into the nest folder and run it with `nest sh` |
 | Instant animations | `nest sh 'kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 0'`, then `nest dock` |
 | Unplug a screen (two screens) | `nest sh 'kscreen-doctor output.Virtual-1.disable'` (`.enable`, `.primary`) |
+| Frame times | `POWERDOCK_NEST_ENV='QSG_RENDER_TIMING=1 QT_LOGGING_RULES=qt.scenegraph.time.renderloop=true' scripts/nest/nest dock`, then `nest log` shows the lines |
 | Start over | `nest stop`, then delete `~/.cache/powerdock-nest/home`. Settings, favorites and screen scaling persist until you do |
 
 The repository's path has a space in it: quote it when a command inside `sh` names a file there.

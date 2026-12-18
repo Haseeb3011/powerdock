@@ -247,3 +247,17 @@ Then installed on the development PC at the user's request.
 
 **Left:** nothing pushed or released. Optional polish, each a new effect needing a yes, is in [ROADMAP.md](ROADMAP.md). What only real hardware can show is listed in [TESTING.md](TESTING.md).
 
+
+## 2026-12-18: Progress bar and performance review
+
+**Request:** the progress bar on a dock icon looked bad and should match the theme; then a very extensive performance review: as little memory, as fast and as light as possible, with nothing lost.
+
+- Progress bar: now the Plasma Style's own `bar_meter_horizontal` track and fill, under the icon, sized by the style's `hint-bar-size` (BUG-069, ADR-064). First try drew no fill: inside a `Loader` the name `progress` is the loader's own property (always 1). In MacTahoe-Dark the style's bar is subtle (a bright rim and a dark tinted fill, as Plasma's own bars); an accent-coloured fill was left as an option for the owner.
+- Measured first, with new `nest mem` and `nest cpu` (`scripts/nest/usage.py`), then changed only what the numbers showed (ADR-065).
+- Memory: launcher, its search and the app list are built when used and let go after 20 s idle; settings window memory returns after a trim; trim of the QML cache, JS heap, pixmap cache and C library heap (BUG-070, ADR-063). Fresh 62 MB, launcher used and closed 82–88 MB, where it stayed at 105–133 MB.
+- Wakeups: icons no longer poll 4 times a second while the dock is hidden or zoomed (BUG-071); the dodge window list exists only in the dodge modes and ignores title changes (BUG-073); badge updates that change nothing are dropped and the rest merged over 80 ms (BUG-073).
+- Found on the way: Magic Lamp aimed at an old place after icons shifted (BUG-072).
+- Tried and not adopted: render loop, malloc arenas, Mesa settings, software renderer: too little gained (ADR-065).
+- Debian 13 check found a binding loop on a fresh service cache from the lazy app list (BUG-074); fixed, passes. Its images were removed again.
+
+**Left:** nothing committed to the remote; the installed copy on the development PC is still the sweep's build; no real-hardware measurement of this one. Ask before installing.

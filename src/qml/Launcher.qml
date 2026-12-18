@@ -71,7 +71,21 @@ LauncherWindow {
     title: "PowerDock Launcher"
     blurItems: view.item && shown > 0 ? view.item.blurItems : []
 
-    property SearchModel search: SearchModel {}
+    // KRunner starts a thread for each of its thirty or so runners when its model is
+    // made, so it is made with the first letter typed, and goes with the window.
+    property SearchModel search: null
+    property Component searchComponent: Component {
+        SearchModel {}
+    }
+    function searchFor(text) {
+        if (!search) {
+            if (text === "") {
+                return;
+            }
+            search = searchComponent.createObject(launcherWindow);
+        }
+        search.queryString = text;
+    }
 
     // ---- Favorites -----------------------------------------------------------
 
@@ -149,7 +163,7 @@ LauncherWindow {
         shrink.stop();
         hide();
         shown = 0;
-        search.queryString = "";
+        searchFor("");
     }
 
     function launch(appId) {

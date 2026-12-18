@@ -2,6 +2,13 @@
 
 #include "dockapp.h"
 
+#include <QPixmapCache>
+#include <QQmlEngine>
+#include <QTimer>
+#ifdef __GLIBC__
+#include <malloc.h>
+#endif
+
 #include "powerdocksettings.h"
 #include "savenow.h"
 
@@ -106,4 +113,26 @@ void DockApp::resetToDefaults()
     settings->setDockEnabled(enabled);
     settings->setFavoriteLayout(favoriteLayout);
     settings->save();
+}
+
+void DockApp::trimMemorySoon()
+{
+    // A window's memory is freed when its render thread has finished, a moment
+    // after it is deleted. Freed memory stays with the program unless asked back.
+    if (!m_trim) {
+        m_trim = new QTimer(this);
+        m_trim->setSingleShot(true);
+        m_trim->setInterval(1500);
+        connect(m_trim, &QTimer::timeout, this, [this] {
+            if (QQmlEngine *engine = qmlEngine(this)) {
+                engine->trimComponentCache();
+                engine->collectGarbage();
+            }
+            QPixmapCache::clear();
+#ifdef __GLIBC__
+            malloc_trim(0);
+#endif
+        });
+    }
+    m_trim->start();
 }

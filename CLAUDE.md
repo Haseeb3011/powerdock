@@ -41,3 +41,4 @@ Templates are in MAINTAINING.md §6. Don't record something as verified unless i
 - Disabled items draw icons grey; block input with a cover instead.
 - Blur can't fade and lags or leads if sent at the wrong point in the frame.
 - Film animations opening **and** closing; still screenshots hide most faults.
+- Memory and idle CPU matter as much as looks: nothing runs at rest, things are built when used and let go when idle (`nest mem`, `nest cpu`).

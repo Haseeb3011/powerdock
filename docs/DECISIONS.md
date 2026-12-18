@@ -70,6 +70,9 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [060](#adr-060-fading-things-keep-their-contents-and-lose-their-blur-early) | Fading things keep their contents and lose their blur early | Accepted |
 | [061](#adr-061-the-trash-also-looks-in-the-home-folders-trash) | The Trash also looks in the home folder's trash | Accepted |
 | [062](#adr-062-a-short-guide-for-maintenance-read-first) | A short guide for maintenance, read first | Accepted |
+| [063](#adr-063-the-launcher-is-built-on-demand-and-taken-down-when-idle) | The launcher is built on demand and taken down when idle | Accepted |
+| [064](#adr-064-the-progress-bar-is-the-plasma-styles) | The progress bar is the Plasma Style's | Accepted |
+| [065](#adr-065-performance-is-measured-and-what-did-not-help-is-left-alone) | Performance is measured, and what did not help is left alone | Accepted |
 
 ---
 
@@ -596,4 +599,25 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Decision:** `CLAUDE.md` stays short (it is read every session): rules, commands, the gotchas that cost the most, and a pointer. [MAINTAINING.md](MAINTAINING.md) is read when a change starts: which files and which documentation section belong to each feature, how much checking each kind of change needs, and the release steps. The long documents are read by section, not whole.
 - **Not chosen:** putting everything in `CLAUDE.md` (paid for in every session); cutting the documentation down (the user asked for detail).
 - **Consequence:** the map in `MAINTAINING.md` must be updated when files move.
+
+## ADR-063: The launcher is built on demand and taken down when idle
+
+- **Status:** Accepted, 2026-12-18. The user asked for as little memory as possible without losing any function.
+- **Context:** the launcher with its search, the application list and the settings window were 70 MB of the dock's 133 MB after one use of each (BUG-070).
+- **Decision:** the launcher window is built when first wanted and destroyed 20 s after it closes; KRunner's model is made with the first letter typed; the application list is built when first asked for and let go with the launcher. After the launcher or the settings window goes, caches are trimmed and freed memory is handed back (`DockApp.trimMemorySoon`).
+- **Not chosen:** keeping everything and trimming only (the thirty runner threads and the plug-ins stay); a separate process for the launcher (a second Qt and Mesa, about 40 MB of its own, and a second thing to keep running); a longer or shorter delay (20 s keeps repeated use fast and frees memory soon after the last).
+- **Consequences:** the first opening after a pause builds the launcher again, about 50 ms before the animation starts. The libraries it loaded stay mapped; they are shared file pages the system can reclaim.
+
+## ADR-064: The progress bar is the Plasma Style's
+
+- **Status:** Accepted, 2026-12-18, from the user's request that it match the theme (BUG-069). Follows [ADR-004](#adr-004-native-theming-through-plasmas-own-assets) and [ADR-052](#adr-052-no-effects-outside-plasmas-theming-system).
+- **Decision:** `widgets/bar_meter_horizontal`, `bar-inactive` and `bar-active`, at the style's `hint-bar-size`, as Plasma's `ProgressBar` draws it.
+- **Not chosen:** the accent colour in a plain rounded rectangle over the style's track. It would be brighter in `MacTahoe-Dark`, whose own fill is a dark tint, but the fill would then be PowerDock's drawing, not the style's.
+- **Consequence:** it looks as the style makes it look. In `MacTahoe-Dark` that is subtle.
+
+## ADR-065: Performance is measured, and what did not help is left alone
+
+- **Status:** Accepted, 2026-12-18.
+- **Decision:** every performance change is measured in the test desktop first (`nest mem`, `nest cpu`, frame timing with `QSG_RENDER_TIMING`) and its result written to [TESTING.md](TESTING.md). Tried and not adopted, because the gain was under 5 MB or the risk was not worth it: Qt's single-threaded render loop (`QSG_RENDER_LOOP=basic`, 2.5 MB), `MALLOC_ARENA_MAX=2` (2 MB), turning off Mesa's GL thread or shader cache (under 1 MB), Qt's software renderer (no GL driver, but zoom would be drawn on the CPU).
+- **Consequence:** the dock's own start-up size, about 60 MB, is within 25 MB of an empty Qt Quick window (36 MB) and is not worth fighting for.
 

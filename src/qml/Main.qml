@@ -98,6 +98,32 @@ QtObject {
     property var launcherWindow: null
     readonly property bool launcherOpen: launcherWindow !== null && launcherWindow.opened
 
+    // The launcher (its window, search and app list) takes some fifty megabytes
+    // while it exists. It is built when first wanted and taken down again once it
+    // has been shut for a while; building it again takes about 50 ms.
+    function releaseLauncher() {
+        if (launcherWindow && !launcherWindow.opened && !launcherWindow.visible) {
+            launcherWindow.destroy();
+            launcherWindow = null;
+            AppLauncher.releaseApps();
+            DockApp.trimMemorySoon();
+        }
+    }
+    property Timer launcherIdle: Timer {
+        interval: 20000
+        onTriggered: application.releaseLauncher()
+    }
+    property Connections launcherVisibility: Connections {
+        target: application.launcherWindow
+        function onVisibleChanged() {
+            if (application.launcherWindow.visible) {
+                application.launcherIdle.stop();
+            } else {
+                application.launcherIdle.restart();
+            }
+        }
+    }
+
     // From a dock's button: on that dock's screen. From the Super key or the
     // command line (no dock): on the screen the user is working on.
     function toggleLauncher(dock) {
@@ -190,6 +216,13 @@ QtObject {
         function onToggleRequested() {
             application.toggleLauncher(null);
         }
+    }
+
+    // Start-up leaves freed memory behind (parsing, first layouts).
+    property Timer startupTrim: Timer {
+        interval: 8000
+        running: true
+        onTriggered: DockApp.trimMemorySoon()
     }
 
     Component.onCompleted: {

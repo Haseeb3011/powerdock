@@ -72,7 +72,7 @@ PowerDock/
 ├── data/                       The desktop file
 ├── packaging/                  AUR recipe; the Debian 13 check
 ├── scripts/
-│   ├── nest/                   The test desktop: a nested KWin to drive and film the dock (DEVELOPMENT.md §6)
+│   ├── nest/                   The test desktop: a nested KWin to drive, film and measure the dock (DEVELOPMENT.md §6)
 │   ├── test-badges.py          Publishes fake badges
 │   └── test-old-kde.sh         Builds and starts on an older KDE, in Docker
 ├── tests/                      Unit tests: magnifier, preview timing, favorites arrangement
@@ -250,10 +250,10 @@ The result: one re-rasterisation per icon when the pointer enters, smooth GPU sc
 | Animations off | If Plasma's animation speed is "instant", no bounces, gaps or slides run. Kirigami reports `longDuration` as **1** then, never 0, so the check is `longDuration > 1` (`Dock.animationsEnabled`, BUG-065). A near-zero infinite loop would spin the CPU. |
 | Running dots | One circle per window, at most 3, each `max(4, iconSize/12)` px wide, centred in `indicatorSpace`. The count is `ChildCount` for a group, otherwise 1. Accent colour for the active app, text colour at 75% otherwise. |
 | Badge | A pill at the top right of the icon, in the Plasma Style's negative (red) text colour with white bold text; "99+" above 99. It is a child of the icon, so it zooms with it. |
-| Progress | A bar at the bottom of the icon: dark track with a light border, filled in the accent colour. |
+| Progress | The Plasma Style's progress bar (`widgets/bar_meter_horizontal`: `bar-inactive` track, `bar-active` fill, height from `hint-bar-size`), 80% of the icon's width at its foot, as Plasma's own `ProgressBar` draws it. In a `Loader`, made only while there is progress, and not scaled with the icon. It follows the bounce. ([ADR-064](DECISIONS.md#adr-064-the-progress-bar-is-the-plasma-styles)) |
 | Appear | `appear` animates 0→1 on creation (OutCubic, `longDuration`); the slot width and icon scale multiply by it. A new item that takes over from another starts at 1 (§5.2). |
 | Slide | `Behavior on x` runs only while `dock.animateLayout` is on (a short while after rows **move**), and only for an item that has had its first place (`placed`) and is fully there. So reordering animates, a new icon grows where it belongs (BUG-058), and zoom tracking doesn't lag. |
-| Magic Lamp target | An invisible `minimizeTarget` item at the rest icon's position and size. Its geometry is published with `requestPublishDelegateGeometry` 250 ms after the layout settles, and only when the dock is at rest (no zoom, not hidden). libtaskmanager's Wayland backend reads the **delegate item's own** geometry and ignores the rectangle argument; that is why a correctly sized stand-in item is passed. |
+| Magic Lamp target | An invisible `minimizeTarget` item at the rest icon's position and size. Its geometry is published with `requestPublishDelegateGeometry` 250 ms after the layout settles or the row's start moves (it is centred, BUG-072), and only when the dock is at rest (`Dock.restingShown`: no zoom, not hidden). When it is not, nothing polls: the timer starts when the dock becomes resting (BUG-071). libtaskmanager's Wayland backend reads the **delegate item's own** geometry and ignores the rectangle argument; that is why a correctly sized stand-in item is passed. |
 | Clicks | Left: `dock.activate(row)` (§9). Middle: `requestNewInstance`. Right: `DockMenus.showTaskMenu`. |
 | Drag start | Left press, then movement beyond `Qt.styleHints.startDragDistance`, calls `dock.beginDrag()`; later moves call `dock.moveDrag()` and release calls `dock.endDrag()`. A click that turned into a drag is not treated as a click. |
 
@@ -285,7 +285,7 @@ Decision: [ADR-010](DECISIONS.md#adr-010-visibility-modes-and-how-dodging-works)
 
 ### 8.3 Overlap detection
 
-A second `TasksModel` (`windowsModel`) lists individual windows (`GroupDisabled`) on this screen, desktop and activity, without minimised ones. Any change to it (data, inserts, removes, reset, layout) restarts a 50 ms timer that runs `updateOverlap()`. That function walks the rows, skips minimised and hidden windows, and tests each window's `Geometry` role (global coordinates) against `dockRect()`. `dockRect()` is the **resting** dock plus the gap below it, in global coordinates, computed from `screenGeometry` and the window height (the surface is anchored to the bottom). The function sets `windowsOverlap` and `activeWindowOverlap`.
+A second `TasksModel` (`windowsModel`) lists individual windows (`GroupDisabled`) on this screen, desktop and activity, without minimised ones. It exists only in the two dodging modes (`Dock.dodging`, an `Instantiator`). A change to it (inserts, removes, reset, layout, or data in a window's geometry, minimised, hidden or active state; not a changed title) restarts a 50 ms timer that runs `updateOverlap()`. That function walks the rows, skips minimised and hidden windows, and tests each window's `Geometry` role (global coordinates) against `dockRect()`. `dockRect()` is the **resting** dock plus the gap below it, in global coordinates, computed from `screenGeometry` and the window height (the surface is anchored to the bottom). The function sets `windowsOverlap` and `activeWindowOverlap`.
 
 ## 9. What a left click does (`Dock.activate`)
 
@@ -329,7 +329,7 @@ Decision: [ADR-013](DECISIONS.md#adr-013-badges-from-unity-launcherentry-only).
 
 - On construction it connects to the session-bus signal `com.canonical.Unity.LauncherEntry.Update(s app_uri, a{sv} properties)` from **any** sender and path. The slot takes a trailing `QDBusMessage` so it knows the sender.
 - Keys are normalised: `application://org.foo.Bar.desktop`, `applications:org.foo.Bar.desktop`, `file:///…/org.foo.Bar.desktop` and `org.foo.Bar` all become `org.foo.bar`.
-- Updates are **partial merges** of `count`, `count-visible`, `progress` (clamped to 0…1), `progress-visible` and `urgent`.
+- Updates are **partial merges** of `count`, `count-visible`, `progress` (clamped to 0…1), `progress-visible` and `urgent`. An update that changes nothing is dropped, and `changed()` is sent at most every 80 ms, so an app reporting progress many times a second costs the icons one re-read per tenth of a second (BUG-073).
 - A `QDBusServiceWatcher` watches each sender's unique bus name. When it disappears (the app quit), that app's entries are dropped.
 - QML calls `entry(launcherUrl, appId)` inside a binding that also reads `revision`, which increments on every change, so badges update live.
 - **Limitation:** the protocol has no query method, so badges sent before PowerDock started appear only after the app's next update.
@@ -432,6 +432,7 @@ See [ADR-044](DECISIONS.md#adr-044-two-launcher-layouts-chosen-in-the-settings) 
 | `AppLauncher` (C++) | Application list (refreshed when KDE's service database changes), launching, the user's name and picture, session actions over D-Bus, the Super key |
 
 - **Animation:** `Launcher.shown` (0 to 1) grows the panel from `originX`, the dock button's position (`Dock.launcherButtonX`), or zooms the full-screen grid; `Launcher.clock` counts milliseconds for `arrival(order, count)`, which each tile uses. `opened` turns false when closing starts, the window hides when it ends. Timings are in [§19](#19-animations). `ShellWindow` maps the blur shape through the transform, and QML asks for an update as `shown` changes.
+- **Lifetime** ([ADR-063](DECISIONS.md#adr-063-the-launcher-is-built-on-demand-and-taken-down-when-idle)): `Main.toggleLauncher` builds the `Launcher` on first use. It is destroyed 20 s after it hides (`launcherIdle`; the timer stops when it shows), the application list is released (`AppLauncher.releaseApps`) and `DockApp.trimMemorySoon()` gives memory back. The search (`SearchModel`, whose KRunner starts a thread per runner) is made by `Launcher.searchFor` with the first letter typed, and goes with the window. `AppLauncher.apps` is built when first read.
 - **Text while scaling:** what is scaled is drawn once into a layer (`layer.enabled` while `shown < 1`) and the layer is scaled, or the letters break up (BUG-052).
 - **Full-screen grid:** a page of 7 by 5 (5 by 7 upright) spread over the screen, icon size from the row height, fewer on small screens (ADR-053). Empty until the view has a size.
 - **Full-screen backdrop:** the style's `dialogs/background` with no borders, so its opacity is the style's. The blur shape is the whole view (`ShellWindow` draws its own frame from `imagePath` and ignores `enabledBorders`).
@@ -487,3 +488,39 @@ Rules that hold for all of them:
 - One value drives one movement; nothing animates a second time on top of it.
 - Infinite animations check `animationsEnabled`.
 - To look at one, film it ([DEVELOPMENT.md §6](DEVELOPMENT.md#6-the-test-desktop-scriptsnest)); frame by frame is how every one of BUG-051 to 064 was found or confirmed.
+
+## 20. Performance and memory
+
+Measured in the test desktop (`nest mem`, `nest cpu`), one 1280x720 screen, `MacTahoe-Dark`, Intel graphics. PSS is memory counting shared libraries in part; "private" is the dock's own heap. The measuring itself costs about 0.7% of a core (the test hook reads a file every 50 ms).
+
+| State | PSS | Private |
+|---|---|---|
+| An empty Qt Quick window, for scale | 36 MB | 30 MB |
+| PowerDock, just started, a few apps | 58 to 62 MB | 42 to 46 MB |
+| The compact launcher open, nothing typed | 84 MB (was 97) | 64 MB |
+| After a search | 102 MB (was 105) | 78 MB |
+| 20 s after the launcher closed, released | 82 to 88 MB (was 105, kept) | 57 to 62 MB |
+| The settings window open | +10 to +16 MB, partly returned after it closes | |
+| After 30 app launches, launcher uses and zooms | 83 to 88 MB, flat from round to round: no leak | 64 to 68 MB |
+
+| Work | Cost |
+|---|---|
+| Idle (installed dock, 15 s, no apps changing) | 0.0% of a core |
+| Zooming continuously, 2 apps | GUI thread 3.8%, render thread 2.8% |
+| Zooming continuously, 10 apps running | GUI thread 6.7%, render thread 3.5% |
+| Frame: polish at the moment the pointer enters | 9 ms once (icons drawn at the zoom size), then under 1 ms; render 0 ms |
+| Blur region per frame | 0.25 ms on average, 2 ms at worst |
+| Opening and closing the launcher repeatedly | 1.2% (compact), 1.7% (full screen) |
+| 150 badge updates a second | about 3% of a core, none left over afterwards |
+| Start-up | the QML is loaded 220 ms after the process starts, the event loop runs at 290 ms |
+
+What the dock does to stay this small:
+
+- **Nothing runs at rest.** No polling timers (BUG-071); animations stop at "instant" speed; a hidden or idle dock draws no frames.
+- **Things exist while they are used:** the launcher and its search (§17), the settings window, the progress bar (`Loader`), the dodge window list (§8.3), the preview streams (§16), the Poof.
+- **Caches are bounded:** icons are drawn at two sizes only (§5.5); Qt's pixmap cache is emptied when a window goes.
+- **Freed memory is handed back** after a window is taken down (`DockApp.trimMemorySoon`: QML component cache, garbage collection, pixmap cache, `malloc_trim`), and once 8 s after start.
+- **Changes arrive in bursts:** blur is computed once per frame (§3.3), badge updates are joined (§11), window changes are filtered by role (§8.3).
+
+How to find the next saving: `nest mem` after each step of a use (open it, use it, close it, wait), and look at what does not come back; `nest cpu 5` while doing it; `POWERDOCK_NEST_ENV=QSG_RENDER_TIMING=1 QT_LOGGING_RULES=qt.scenegraph.time.renderloop=true nest dock` for frame times. Tried and left alone: [ADR-065](DECISIONS.md#adr-065-performance-is-measured-and-what-did-not-help-is-left-alone).
+

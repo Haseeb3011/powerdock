@@ -58,6 +58,12 @@ Every bug found while building KDock, including ones caught in review before the
 | [066](#bug-066-the-first-launcher-from-a-second-screens-button-opened-on-the-first-screen) | First launcher from the second screen opened on the first | Fixed |
 | [067](#bug-067-unplugging-a-screen-left-its-launcher-open-but-invisible) | Unplugging left an invisible "open" launcher | Fixed |
 | [068](#bug-068-a-hidden-dock-stayed-hidden-for-an-app-that-said-it-was-urgent) | Hidden dock ignored urgent apps | Fixed |
+| [069](#bug-069-the-progress-bar-did-not-match-the-plasma-style) | Progress bar did not match the Plasma Style | Fixed |
+| [070](#bug-070-using-the-launcher-or-settings-once-kept-up-to-70-mb-for-the-rest-of-the-session) | Launcher or settings kept up to 70 MB after one use | Fixed |
+| [071](#bug-071-every-icon-woke-the-program-four-times-a-second-while-the-dock-was-hidden-or-zoomed) | Icons woke the program four times a second | Fixed |
+| [072](#bug-072-the-magic-lamp-aimed-at-the-old-place-after-an-app-came-or-went) | Magic Lamp aimed at the old place | Fixed |
+| [073](#bug-073-title-changes-and-repeated-badge-updates-kept-the-dock-busy) | Title changes and repeated badge updates kept the dock busy | Fixed |
+| [074](#bug-074-the-app-list-read-itself-twice-on-a-fresh-service-cache) | The app list read itself twice on a fresh service cache | Fixed |
 
 ---
 
@@ -592,6 +598,53 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** only the task model's window attention revealed it.
 - **Fix:** any icon asking for attention reveals the dock.
 - **Status:** Fixed; checked with auto-hide.
+
+## BUG-069: The progress bar did not match the Plasma Style
+
+- **Found:** 2026-12-18, the user's report: while an app downloads, the bar "looks so bad".
+- **Symptom:** a black pill with a white outline and an accent-coloured fill, drawn by PowerDock itself, on the icon.
+- **Cause:** it was a plain rectangle, not the Plasma Style's progress bar.
+- **Fix:** it is the style's own `widgets/bar_meter_horizontal` (the track `bar-inactive`, the fill `bar-active`, the height from `hint-bar-size`), drawn the way Plasma's own progress bars draw it. It is not scaled with the icon, so the style's frames keep their size; it follows the icon's bounce and size. It is only built while there is progress to show ([ADR-064](DECISIONS.md#adr-064-the-progress-bar-is-the-plasma-styles)). The first version showed no fill because QML's `progress` inside a `Loader` is the loader's own property (always 1): the value is now `progressValue`.
+- **Status:** Fixed; checked at rest and zoomed with 40% and 80% in the test desktop. With `MacTahoe-Dark` the style draws the filled part as a dark tint of the accent colour with a bright 1 px edge, which is also how Plasma's own bars look in that style (compared in a plain window).
+
+## BUG-070: Using the launcher or settings once kept up to 70 MB for the rest of the session
+
+- **Found:** 2026-12-18, the performance review, by measuring the test desktop's dock after each feature.
+- **Symptom:** 62 MB (PSS) at start; 97 MB after opening the compact launcher once; 105 MB after a search; 117 MB after the full-screen launcher; 133 MB after the settings window. None came back. The installed dock, after 16 minutes of use, was at 157 MB with 47 threads.
+- **Cause:** the launcher was built on first use and kept; KRunner's model, made with it, starts about thirty runner threads and loads their plug-ins; the application list was built at start-up and kept; memory freed by a deleted window stays with the program unless asked back.
+- **Fix:** [ADR-063](DECISIONS.md#adr-063-the-launcher-is-built-on-demand-and-taken-down-when-idle): the launcher is taken down 20 s after it closes; its KRunner model is made with the first letter typed; the application list is built when first asked for and released with the launcher; the settings window already destroyed itself. After either goes, the QML component cache is trimmed, the garbage collector runs, Qt's pixmap cache is emptied and `malloc_trim` hands the freed memory back. One trim also runs 8 s after start.
+- **Status:** Fixed; the same sequence now ends at 82 to 88 MB after the launcher has gone (see [§20](ARCHITECTURE.md#20-performance-and-memory)). The rest is code that stays loaded (runner and Kirigami libraries) and cannot be unloaded. Reopening the launcher after it was taken down takes about 50 ms longer; typing the first letter shows results as fast as a second search (checked frame by frame).
+
+## BUG-071: Every icon woke the program four times a second while the dock was hidden or zoomed
+
+- **Found:** 2026-12-18, reading the code for the performance review.
+- **Symptom:** none visible. Cause for concern: with the dock slid away (always the case in "Dodge windows" under a maximised window) every icon's timer fired every 250 ms and started itself again, for as long as the dock stayed hidden.
+- **Cause:** the timer that publishes the Magic Lamp target only does so for a resting, shown dock, and polled until that was true.
+- **Fix:** the icon waits for the dock to say it is resting and shown (`Dock.restingShown`), and the timer starts then.
+- **Status:** Fixed; the geometry still publishes at start-up, after an app arrives and after the dock returns from hiding (counted in the test desktop).
+
+## BUG-072: The Magic Lamp aimed at the old place after an app came or went
+
+- **Found:** 2026-12-18, while checking BUG-071: the other icons were not published again when an app arrived.
+- **Symptom:** after an app was added or removed, minimising another window flew to where its icon used to be, about half an icon off, because the row is centred and shifts.
+- **Cause:** the target is published when the icon's own slot changes; the shift moves the whole row.
+- **Fix:** it is published again when the start of the row moves (`Dock.contentX`).
+- **Status:** Fixed; the other icons publish again after an app arrives. The flight itself was not filmed (the test desktop has no Magic Lamp).
+
+## BUG-073: Title changes and repeated badge updates kept the dock busy
+
+- **Found:** 2026-12-18, the performance review.
+- **Symptom:** none visible. An app whose window title changes all the time (a browser, a player, a terminal) restarted the overlap check, which reads every window's geometry, after every change; an app reporting the same progress again and again made every icon read its badge again; a dock in "Always visible" or "Auto-hide" kept a second copy of the window list for nothing.
+- **Fix:** the overlap check only runs for changes of a window's geometry, minimised, hidden or active state; that second window list exists only in the two dodging modes; badge updates that change nothing are dropped and the rest are passed on at most every 80 ms.
+- **Status:** Fixed; dodging checked in all four modes with a window moved over the dock; a burst of 150 badge updates a second costs the dock about 3% of one core.
+
+## BUG-074: The app list read itself twice on a fresh service cache
+
+- **Found:** 2026-12-18, the Debian 13 check after the performance changes. Not seen in the test desktop, where the cache already exists.
+- **Symptom:** "Binding loop detected for property apps" in the launcher's app list, in the container only.
+- **Cause:** the list is built when first read (ADR-063). The first service query can rebuild the cache and announce it, `reload()` took the list as already built (the flag was set at the start) and announced a change while the binding was still reading it.
+- **Fix:** the flag is set after the list is built, so an announcement during the read is ignored.
+- **Status:** Fixed; the Debian 13 check passes without the warning.
 
 ## Known limitation: a dark Plasma Style with light application colours
 

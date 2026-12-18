@@ -2,6 +2,7 @@
 
 import QtQuick
 import org.kde.kirigami as Kirigami
+import org.kde.ksvg as KSvg
 import org.kde.taskmanager as TaskManager
 import io.github.haseeb3011.powerdock
 
@@ -34,7 +35,7 @@ Item {
     }
     readonly property int badgeCount: badge.countVisible ? badge.count : 0
     readonly property bool progressVisible: badge.progressVisible === true
-    readonly property real progress: badge.progress ?? 0
+    readonly property real progressValue: Math.max(0, Math.min(1, badge.progress ?? 0))
 
     readonly property bool demandsAttention: model.IsDemandingAttention === true || badge.urgent === true
     readonly property bool isPinned: model.IsLauncher === true || model.HasLauncher === true
@@ -226,27 +227,36 @@ Item {
                 font.bold: true
             }
         }
+    }
 
-        // Progress, e.g. a download.
-        Rectangle {
-            visible: item.progressVisible
-            width: Math.round(icon.renderSize * 0.8)
-            height: Math.max(4, Math.round(icon.renderSize * 0.1))
-            radius: height / 2
-            anchors {
-                horizontalCenter: parent.horizontalCenter
-                bottom: parent.bottom
-                bottomMargin: Math.round(icon.renderSize * 0.04)
+    // Progress, e.g. a download: the Plasma Style's own bar, as Plasma's progress
+    // bars draw it, at the foot of the zoomed icon. Made only while there is one.
+    Loader {
+        active: item.progressVisible && !item.dragged
+        visible: active
+        // Not scaled with the icon: the style's frames are drawn at their own size.
+        x: Math.round((item.width - width) / 2)
+        y: Math.round(dock.iconSize * item.zoom * item.appear - height - dock.iconSize * 0.06 * item.zoom)
+        width: Math.round(dock.iconSize * item.zoom * item.appear * 0.8)
+        height: dock.progressBarHeight
+        transform: Translate {
+            y: -item.bounce * dock.bounceHeight
+        }
+
+        sourceComponent: Item {
+            KSvg.FrameSvgItem {
+                anchors.fill: parent
+                imagePath: "widgets/bar_meter_horizontal"
+                prefix: "bar-inactive"
             }
-            color: Qt.rgba(0, 0, 0, 0.55)
-            border.color: Qt.rgba(1, 1, 1, 0.5)
-            border.width: 1
-
-            Rectangle {
-                width: Math.max(height, parent.width * item.progress)
+            KSvg.FrameSvgItem {
+                id: fill
+                imagePath: "widgets/bar_meter_horizontal"
+                prefix: "bar-active"
+                width: Math.round(parent.width * progressValue) // not `progress`: a Loader has one too
                 height: parent.height
-                radius: parent.radius
-                color: DockTheme.highlightColor
+                // Like Plasma's: too short to draw its ends, it is not drawn.
+                visible: width >= fixedMargins.left + fixedMargins.right
             }
         }
     }
@@ -375,16 +385,16 @@ Item {
     Timer {
         id: publishTimer
         interval: 250
-        onTriggered: {
-            // Only publish the resting, shown position: never mid-zoom or hidden.
-            if (item.dock.zoomAmount === 0 && item.dock.hideOffset === 0) {
-                item.publishGeometry();
-            } else {
-                restart();
-            }
-        }
+        // Only the resting, shown position is published: never mid-zoom or hidden.
+        // When it is not that, the timer starts again once it is (not by polling).
+        onTriggered: if (item.dock.restingShown) item.publishGeometry()
     }
 
+    readonly property bool restingShown: dock.restingShown
+    onRestingShownChanged: if (restingShown) publishTimer.restart()
+    // The row is centred: an icon's place on the screen moves when others come or go.
+    readonly property real rowStart: dock.contentX
+    onRowStartChanged: publishTimer.restart()
     onSlotXChanged: publishTimer.restart()
     onIsRunningChanged: {
         if (isRunning) {

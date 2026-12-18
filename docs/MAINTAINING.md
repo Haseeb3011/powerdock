@@ -42,6 +42,7 @@ QML is in `src/qml/`, C++ in `src/`. § is the section of [ARCHITECTURE.md](ARCH
 | Settings | `powerdocksettings.kcfg`, `SettingsWindow.qml`, `dockapp.cpp` | 15, [CONFIGURATION.md](CONFIGURATION.md) | change it with the dock running |
 | Colours and theme | `docktheme.cpp`, the `KSvg.FrameSvgItem`s | 14 | a light and a dark style; `nest audit` |
 | Timings | see the table | 19 | film opening **and** closing |
+| Memory and CPU | `nest mem`, `nest cpu`; what is kept and when it is let go | 20 | before and after, same steps |
 | Install and uninstall | `get.sh`, `install.sh`, `uninstall.sh`, `packaging/`, `main.cpp` (`--cleanup`) | 15, 17 | temporary `HOME` ([DEVELOPMENT.md §10](DEVELOPMENT.md#10-releasing)) |
 
 ## 4. How much checking
@@ -55,6 +56,7 @@ Do the row that matches, and every row above it.
 | Behaviour | `ctest`; then `nest build`, `nest start`, do the thing; `nest log` shows no new warnings |
 | Anything that moves or appears | Film it opening **and** closing and look at the frames; `nest audit`; show the owner before switching a new look on |
 | Surfaces, blur, screens, hiding | Also two screens, and auto-hide |
+| Anything that keeps something alive, or adds a timer, binding or window | `nest mem` after a use and after waiting 25 s; `nest cpu 5` at rest. Nothing may run at rest, and nothing may grow from one use to the next |
 | Before a release | [DEVELOPMENT.md §10](DEVELOPMENT.md#10-releasing), including the Debian 13 check |
 
 Test recipes: [DEVELOPMENT.md §6](DEVELOPMENT.md#6-the-test-desktop-scriptsnest).
@@ -79,6 +81,10 @@ Test recipes: [DEVELOPMENT.md §6](DEVELOPMENT.md#6-the-test-desktop-scriptsnest
 | A new QML file must be listed in `src/CMakeLists.txt` | |
 | Older KDE lacks some newer API; guard it and run the Debian check | BUG-031 |
 | Keep `TasksModel` use in `Dock.qml`, `DockItem.qml` and `dockmenus.cpp` | |
+| A `Loader` has a `progress` property: an unqualified `progress` inside one is the loader's (always 1) | BUG-069 |
+| A timer that starts itself again while a condition is false is polling: start it when the condition becomes true | BUG-071 |
+| Make things when used and let them go when idle (launcher, search, settings, dodge list); freed memory only returns after `DockApp.trimMemorySoon()` | BUG-070 |
+| Every `dataChanged` restarts work: look at which roles changed first | BUG-073 |
 
 ## 6. Records to write
 

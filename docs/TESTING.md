@@ -340,3 +340,33 @@ Seen and left as they are:
 
 **Not tried:** two real monitors, scaling on real hardware, touch, the Super key in this sweep, what the power buttons do, live window thumbnails in this sweep (no PipeWire in the test desktop), how smooth it looks on real hardware. Afterwards, at the user's request, `./install.sh` put this build on the development PC: it built, started, left `powerdockrc` unchanged and logged no warnings in the first minutes. Its behaviour on screen there was not checked.
 
+
+## Performance review and progress bar (2026-12-18)
+
+Measured in the test desktop (`scripts/nest`, 1280x720, `MacTahoe-Dark`) with `nest mem` and `nest cpu`; the memory figure is PSS (what this process really costs, shared libraries split between their users). The method and the numbers are in [ARCHITECTURE.md §20](ARCHITECTURE.md#20-performance-and-memory); fixes are [BUG-069](BUGS.md#bug-069-the-progress-bar-did-not-match-the-plasma-style) to BUG-073.
+
+| Check | Result |
+|---|---|
+| Fresh dock | 58–63 MB PSS. A bare Qt Quick window is 36 MB, so about 25 MB is PowerDock's own |
+| Compact launcher opened | +22 MB (was +34); with a search typed about +8 more |
+| Launcher closed, waited 25 s | Back to 82–88 MB (it was kept at 105–133 MB before); the window and its app list are destroyed and recreated correctly on the next opening |
+| Settings window closed | Memory returns after the trim (it stayed up to 16 MB before) |
+| Soak: 6 rounds of 5 launches and quits of an app, hover glides, launcher open, type, close | PSS rose 118 → 123 MB and was flat in the last rounds (+0.2 MB per round); after idle 88 MB; three more cycles 86, 83, 88 MB. File descriptors 40–45, not growing. No leak seen |
+| CPU at rest | 0.7% in the test desktop, all of it the test hook's timer; 0.0% over 15 s on the development PC with the sweep's build |
+| CPU, zoom continuously | 10 apps: about 6.7% GUI thread + 3.5% render thread of one core; 2 apps: 3.8% + 2.8% |
+| CPU, launcher open and close in a loop | 1.2% compact, 1.7% full screen |
+| Badge storm, 150 updates a second | About 3% of one core during it, 0.5% afterwards |
+| Blur region work | 0.25 ms a frame on average, 2 ms at worst |
+| Start-up | QML loaded after about 220 ms, event loop running at 290 ms |
+| Search after the launcher is rebuilt | First results about 300 ms after typing, no slower than a warm search; Enter launches and closes the launcher in both styles |
+| Dodge modes after the window-list change | Mode 2 hides when a window overlaps, mode 3 on the active window, mode 0 builds no window list; a quitting app shows the dock again |
+| Magic Lamp targets | Published once on arrival, again after hide and show and when icons shift; checked by counting publishes with a temporary log line, since removed |
+| Progress bar | Drawn from the Plasma Style's `bar_meter_horizontal`, 40% and 80% fills seen beside the count badge; before and after compared |
+| Tests | `ctest` 4/4 |
+| Older KDE | `scripts/test-old-kde.sh` (Debian 13): builds, 3/3 tests, dock starts, both launcher styles load. The first run showed a binding loop on the app list (BUG-074); gone after the fix |
+
+Tried and not adopted (each under a dock measured against the same steps): `QSG_RENDER_LOOP=basic` saved 2.5 MB, `MALLOC_ARENA_MAX=2` 2 MB, Mesa shader cache off or `mesa_glthread=false` under 1 to 4 MB, the software renderer was worse. See ADR-065.
+
+**Seen and left:** on switching the launcher style while a launcher exists, Qt logs "QQmlContext: Cannot set property on internal context." once; the original code did the same, checked by stashing the changes.
+
+**Not tried:** memory and CPU on real hardware with the new build (the installed dock still runs the sweep's build, which was 157 MB PSS after 16 minutes before these changes); a long soak of hours; a real download's progress on screen (progress was driven with test signals); the bar in light themes other than Breeze.

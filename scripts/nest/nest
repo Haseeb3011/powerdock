@@ -5,7 +5,8 @@
 #
 #   nest build                      build the sources with a test hook, into the nest
 #   nest start [WxH] [SCREENS]      start the desktop (1280x720, one screen) and the dock
-#   nest dock                       (re)start the dock in it
+#   nest dock                       (re)start the dock in it; POWERDOCK_NEST_ENV='A=1 B=2' adds
+#                                   environment variables to it (QSG_RENDER_TIMING=1, say)
 #   nest stop
 #   nest quit-apps [NAME]           close the apps opened in it (never use pkill: it reaches yours)
 #   nest js 'CODE'                  run QML/JavaScript inside the dock, print the result
@@ -18,6 +19,8 @@
 #                                   shots/NAME/ the frames
 #   nest log                        the dock's warnings, counted
 #   nest audit                      frames drawn smaller than their corners
+#   nest mem [LABEL]                the dock's memory now (PSS is the figure to watch)
+#   nest cpu SECONDS                the dock's CPU use per thread over SECONDS
 #   nest sh 'COMMANDS'              run a shell command inside the desktop
 #
 # Everything it writes is under $POWERDOCK_NEST (~/.cache/powerdock-nest). Its home
@@ -158,7 +161,7 @@ sleep 1"
 dock() {
     inside "pkill -f '^$N/prefix/bin/powerdock' && sleep 0.5
 : > $N/dock.log
-$N/prefix/bin/powerdock > $N/dock.log 2>&1 &
+env ${POWERDOCK_NEST_ENV:-} $N/prefix/bin/powerdock > $N/dock.log 2>&1 &
 sleep 3"
 }
 
@@ -281,5 +284,7 @@ case $command in
     film) film "$@" ;;
     log) grep -a -v 'CMD ' "$N/dock.log" | sort | uniq -c | sort -rn ;;
     audit) js "$(cat "$here/audit.js")" ;;
+    mem) python3 -I "$here/usage.py" mem "${1:-now}" ;;
+    cpu) python3 -I "$here/usage.py" cpu "${1:-5}" ;;
     *) sed -n '3,30p' "$0" ;;
 esac

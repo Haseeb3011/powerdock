@@ -189,6 +189,13 @@ DockWindow {
 
     // ---- Magnification state ----------------------------------------------
 
+    // The Plasma Style's progress bar height, as Plasma's own progress bars take it.
+    KSvg.Svg {
+        id: barSvg
+        imagePath: "widgets/bar_meter_horizontal"
+    }
+    readonly property real progressBarHeight: Math.max(4, barSvg.hasElement("hint-bar-size") ? barSvg.elementSize("hint-bar-size").height : 0)
+
     // Pointer position along the dock in rest coordinates (0 = left edge of the first slot).
     property real pointerX: 0
     readonly property bool previewHovered: windowPreview.hovered || bridgeHover.hovered
@@ -197,6 +204,10 @@ DockWindow {
     readonly property bool pointerInside: !dragOutside && (hoverHandler.hovered || previewHovered
                                                            || dropArea.containsDrag || dragActive)
     property real zoomAmount: pointerInside ? 1 : 0
+    // Where the resting row starts: it is centred, so it moves as apps come and go.
+    readonly property real contentX: content.x
+    // Neither zoomed nor slid away: where the Magic Lamp target is the icon's place.
+    readonly property bool restingShown: zoomAmount === 0 && hideOffset === 0
     Behavior on zoomAmount {
         NumberAnimation {
             duration: Kirigami.Units.longDuration
@@ -327,22 +338,40 @@ DockWindow {
     }
 
     // Windows on this screen, desktop and activity: used to decide whether to dodge.
-    TaskManager.TasksModel {
-        id: windowsModel
-        groupMode: TaskManager.TasksModel.GroupDisabled
-        virtualDesktop: virtualDesktopInfo.currentDesktop
-        activity: activityInfo.currentActivity
-        screenGeometry: root.screenGeometry
-        filterByVirtualDesktop: true
-        filterByActivity: true
-        filterByScreen: true
-        filterMinimized: true
+    // Only kept while a dodging mode is chosen: the other modes have no use for it.
+    readonly property bool dodging: DockSettings.hideMode === hideModeDodgeWindows
+                                    || DockSettings.hideMode === hideModeDodgeActive
+    onDodgingChanged: overlapTimer.restart()
+    readonly property var windowsModel: windowsHolder.object
+    Instantiator {
+        id: windowsHolder
+        active: root.dodging
+        delegate: TaskManager.TasksModel {
+            groupMode: TaskManager.TasksModel.GroupDisabled
+            virtualDesktop: virtualDesktopInfo.currentDesktop
+            activity: activityInfo.currentActivity
+            screenGeometry: root.screenGeometry
+            filterByVirtualDesktop: true
+            filterByActivity: true
+            filterByScreen: true
+            filterMinimized: true
 
-        onDataChanged: overlapTimer.restart()
-        onRowsInserted: overlapTimer.restart()
-        onRowsRemoved: overlapTimer.restart()
-        onModelReset: overlapTimer.restart()
-        onLayoutChanged: overlapTimer.restart()
+            // A title changing, as a browser's or a player's does all the time, says
+            // nothing about where a window is.
+            onDataChanged: (topLeft, bottomRight, roles) => {
+                const r = TaskManager.AbstractTasksModel;
+                if (!roles || roles.length === 0 || roles.some(role => role === r.Geometry || role === r.IsMinimized
+                                                                || role === r.IsHidden || role === r.IsActive
+                                                                || role === r.IsWindow)) {
+                    overlapTimer.restart();
+                }
+            }
+            onRowsInserted: overlapTimer.restart()
+            onRowsRemoved: overlapTimer.restart()
+            onModelReset: overlapTimer.restart()
+            onLayoutChanged: overlapTimer.restart()
+            Component.onCompleted: overlapTimer.restart()
+        }
     }
 
     Timer {
@@ -362,6 +391,11 @@ DockWindow {
     }
 
     function updateOverlap() {
+        if (!windowsModel) {
+            windowsOverlap = false;
+            activeWindowOverlap = false;
+            return;
+        }
         const roles = TaskManager.AbstractTasksModel;
         const d = dockRect();
         let any = false;

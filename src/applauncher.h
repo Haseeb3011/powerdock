@@ -32,6 +32,9 @@ public:
     QString userName() const;
     QString userPicture() const;
 
+    /// Let go of the list (a few hundred entries) until it is asked for again.
+    Q_INVOKABLE void releaseApps();
+
     Q_INVOKABLE void launch(const QString &storageId);
 
     Q_INVOKABLE void lockScreen();
@@ -52,7 +55,9 @@ Q_SIGNALS:
 
 private:
     void reload();
+    void load() const;
 
-    QVariantList m_apps;
+    mutable QVariantList m_apps;
+    mutable bool m_loaded = false;
     QAction *m_toggle = nullptr;
 };

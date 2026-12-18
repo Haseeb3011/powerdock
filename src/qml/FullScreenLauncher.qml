@@ -110,7 +110,7 @@ Item {
             height: implicitHeight
             anchors.horizontalCenter: parent.horizontalCenter
             y: Kirigami.Units.gridUnit * 3
-            onTextChanged: view.launcher.search.queryString = text
+            onTextChanged: view.launcher.searchFor(text)
             onNavigate: (columns, rows) => {
                 if (view.searching) {
                     results.step(rows || columns);
