@@ -6,7 +6,7 @@ PowerDock adds the dock behaviours Plasma's panels lack: parabolic zoom, bounce 
 
 ![PowerDock on the MacTahoe-Dark Plasma Style](docs/images/dock.png)
 
-> **Status:** v0.2.3, working prototype. Every v1 feature is implemented and the dock runs on Plasma 6.8 / Wayland. Most interactive behaviour has been checked in a test desktop with virtual screens; **much has not been tried on real hardware**, including two real monitors and touch. See [docs/TESTING.md](docs/TESTING.md) for exactly what has and hasn't been checked.
+> **Status:** v0.2.4, working prototype. Every v1 feature is implemented and the dock runs on Plasma 6.8 / Wayland. Most interactive behaviour has been checked in a test desktop with virtual screens; **much has not been tried on real hardware**, including two real monitors and touch. See [docs/TESTING.md](docs/TESTING.md) for exactly what has and hasn't been checked.
 
 ## Features
 
