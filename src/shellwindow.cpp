@@ -55,14 +55,13 @@ ShellWindow::ShellWindow(QWindow *parent, bool layerShell)
     connect(this, &QWindow::widthChanged, this, &ShellWindow::scheduleEffectsUpdate);
     connect(this, &QWindow::heightChanged, this, &ShellWindow::scheduleEffectsUpdate);
     // Effects belong to the platform surface, which is recreated on every show.
-    // KWindowSystem remembers the last blur region of a window and puts it on the
-    // new surface the moment it appears, before this class has measured a new one:
-    // a blurred box the size of the last opening, for a frame (BUG-077). So a
-    // window that goes forgets its effects.
+    // KWindowSystem puts the last region it was given on the new surface as it
+    // appears, a frame before one can be measured here. So it is given "nothing"
+    // ahead of the first show and on every hide (BUG-077).
+    blurNothing();
     connect(this, &QWindow::visibleChanged, this, [this](bool visible) {
         if (!visible) {
-            KWindowEffects::enableBlurBehind(this, false);
-            KWindowEffects::enableBackgroundContrast(this, false);
+            blurNothing();
             m_sentRegion = QRegion();
             m_regionReady = false;
         }
@@ -210,6 +209,16 @@ QRegion ShellWindow::blurRegion()
     return region;
 }
 
+// Not the same as asking for no blur: blur effects that also blur windows which
+// didn't ask (Better Blur's "force blur") would then take the whole window, for
+// the launcher the whole screen. A region just outside the window is an answer,
+// and blurs nothing.
+void ShellWindow::blurNothing()
+{
+    KWindowEffects::enableBlurBehind(this, true, QRegion(-2, -2, 1, 1));
+    KWindowEffects::enableBackgroundContrast(this, false);
+}
+
 void ShellWindow::sendEffects()
 {
     if (!m_regionReady) {
@@ -226,14 +235,14 @@ void ShellWindow::sendEffects()
         update();
     }
 
-    if (region.isEmpty()) {
-        // A null region would mean "whole window": disable instead.
-        KWindowEffects::enableBlurBehind(this, false);
-        KWindowEffects::enableBackgroundContrast(this, false);
-        return;
+    if (region.isEmpty() || !m_theme->blurBehindEnabled()) {
+        blurNothing();
+    } else {
+        KWindowEffects::enableBlurBehind(this, true, region);
     }
-
-    KWindowEffects::enableBlurBehind(this, m_theme->blurBehindEnabled(), region);
+    if (region.isEmpty()) {
+        return; // a null region would mean "whole window"
+    }
     KWindowEffects::enableBackgroundContrast(this,
                                              m_theme->backgroundContrastEnabled(),
                                              m_theme->backgroundContrast(),

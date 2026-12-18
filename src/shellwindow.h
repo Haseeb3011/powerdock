@@ -75,6 +75,7 @@ protected:
 private:
     QRegion blurRegion();
     void sendEffects();
+    void blurNothing();
 
     LayerShellQt::Window *m_layerWindow = nullptr;
     std::unique_ptr<Plasma::Theme> m_theme;
