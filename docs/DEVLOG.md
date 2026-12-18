@@ -302,3 +302,9 @@ Then installed on the development PC at the user's request.
 - Built, measured (cost is a fraction of a megabyte and nothing at rest), shown, then changed by the owner's choices (ADR-068). Shortcuts are chosen with checkboxes in the settings. The expanding button was dropped, so names are labels beside the row.
 - Right-click on an empty place in either launcher style opens "Dock Settings…".
 - Not pushed or released; the Debian 13 check is still to be run again on the final code for v0.2.2.
+
+## 2026-12-18: Release 0.2.2
+
+- Debian 13 check passed on the final code (3/3 tests, dock starts, both launcher styles); its images were removed. Version set in `CMakeLists.txt` and the package recipe, tag `v0.2.2` pushed, checksum pinned, GitHub release created. The AUR was not updated (needs the owner's AUR account and key).
+- Contents: the BUG-079 crash fix (0.2.1 has it), the profile-and-power session buttons on by default, footer shortcuts, right-click Dock Settings in the launcher, the profile highlight.
+- Not changed: the double frame on native menus with the owner's Kvantum theme (it appears in other Qt apps too); noted in the release text.
