@@ -393,6 +393,7 @@ Item {
                     PowerButtons {
                         id: power
                         anchors.right: parent.right
+                        nameBeside: grouped
                         onChosen: view.launcher.close()
                     }
                 }

@@ -87,6 +87,7 @@ Test recipes: [DEVELOPMENT.md §6](DEVELOPMENT.md#6-the-test-desktop-scriptsnest
 | A timer that starts itself again while a condition is false is polling: start it when the condition becomes true | BUG-071 |
 | Make things when used and let them go when idle (launcher, search, settings, dodge list); freed memory only returns after `DockApp.trimMemorySoon()` | BUG-070 |
 | Every `dataChanged` restarts work: look at which roles changed first | BUG-073 |
+| A window's `visibleChanged(false)` also fires while it is being deleted, after the derived class's members are gone. Disconnect such handlers in the destructor | BUG-079 |
 
 ## 6. Records to write
 

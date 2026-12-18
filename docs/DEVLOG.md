@@ -281,3 +281,14 @@ Then installed on the development PC at the user's request.
 - Checked in the test desktop in both launcher styles (TESTING.md). Sleep and the confirmation screens are not exercised there.
 
 **Then:** the owner approved it, wanted no menu on the profile button, and asked for it on by default: `SessionButtons` now defaults to `ProfileAndPower` (the four buttons remain a choice). Installed on the owner's PC at their request; checking the real session's D-Bus showed `canSuspend` does not exist on the power service, so Sleep would never have appeared: now `isActionSupported("SuspendSession")` (true there). Nothing pushed or released.
+
+## 2026-12-18: A crash on switching the dock off, and two menu reports
+
+**Reports:** the Power menu and the app right-click menu show a double border; the "Power" label looks unblurred; and switching the dock off in the settings closed the settings window too.
+
+- The double border is the user's Kvantum theme (GoldenGate, rewritten at 17:24 that day): with its files in the test desktop, Dolphin and a plain Qt program show the same frame. Nothing changed in PowerDock; the user is to choose (leave it, force PowerDock's menus to another style, or change the theme).
+- The settings window closing was the program crashing (BUG-079), introduced by my own blur change in 0.2.1: a handler ran while a window was being deleted. Found by backtrace and by building each commit since 0.2.0. Fixed.
+- The "Power" label now sits beside the button in the compact panel, over the panel's blurred background, because a label in the same window as the app list cannot blur it (ADR-068).
+- The Debian 13 check had passed for 5f68986; it is to be run again before the release, as the code changed.
+
+**Left:** v0.2.2 not yet made; nothing pushed or installed from this session's fixes.

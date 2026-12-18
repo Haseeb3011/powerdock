@@ -11,6 +11,10 @@ Row {
 
     // Where the names appear: under the buttons if they are at the top.
     property bool namesBelow: false
+    // The Power button's name goes beside it, to its left, where only the
+    // panel's own background is behind it (a label over the app list would
+    // show the list through it: nothing in the same window can blur it).
+    property bool nameBeside: false
 
     // One button and a menu, as in Windows 11, instead of four buttons.
     readonly property bool grouped: DockSettings.sessionButtons === 1
@@ -81,8 +85,9 @@ Row {
         }
         HoverLabel {
             visible: power.hovered && !DockMenus.open
-            x: power.width - width
-            y: buttons.namesBelow ? power.height + Kirigami.Units.smallSpacing : -height - Kirigami.Units.smallSpacing
+            x: buttons.nameBeside ? -width - Kirigami.Units.smallSpacing : power.width - width
+            y: buttons.nameBeside ? Math.round((power.height - height) / 2)
+                                  : buttons.namesBelow ? power.height + Kirigami.Units.smallSpacing : -height - Kirigami.Units.smallSpacing
             text: i18nc("@info:tooltip", "Power")
         }
     }

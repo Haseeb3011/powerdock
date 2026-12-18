@@ -68,6 +68,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [076](#bug-076-the-launcher-flickered-on-its-first-opening-after-a-pause) | The launcher was late on its first opening after a pause | Fixed |
 | [077](#bug-077-the-whole-desktop-flashed-blurred-when-the-launcher-opened) | The whole desktop flashed blurred when the launcher opened | Fixed |
 | [078](#bug-078-the-launcher-button-looked-smaller-than-the-apps) | The launcher button looked smaller than the apps | Fixed |
+| [079](#bug-079-switching-the-dock-off-crashed-the-program) | Switching the dock off crashed the program | Fixed |
 
 ---
 
@@ -680,6 +681,13 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** icon themes draw symbolic icons with a wide empty margin: the app grid fills 62% of its square in the user's theme and 80% in Breeze, where app icons fill about 85 to 95%.
 - **Fix:** the button measures how much of its square its icon fills (`DockApp.iconFill`) and draws it larger, up to 78%, at most 1.8 times. It was 90% at first, as wide as the app icons; the user found that too big, because a square out to its corners looks larger than a circle, shield or diamond of the same width. 78% was picked from 90, 82, 78 and 74% side by side with the user's pinned apps. Also for an icon the user chose; one that fills its square stays as it is. Measured again when the icon theme changes.
 - **Status:** Fixed; seen at rest and zoomed with the user's icon theme. Switching the icon theme while running was not tried.
+
+## BUG-079: Switching the dock off crashed the program
+
+- **Found:** 2026-12-18, by the user: turning the dock off in the settings also closed the settings window. Reproduced in the test desktop (the log ends with `malloc(): unaligned tcache chunk detected`); found with a backtrace and by trying each commit since 0.2.0.
+- **Cause:** from BUG-077's first fix (`5d6bc2f`). `ShellWindow` cleared a window's blur whenever it became hidden, and wrote to its own members as it did. Deleting a window hides it, and that signal is sent from the base class's destructor, after `ShellWindow`'s members are gone: the handler wrote to freed memory. Every dock window taken down (the on/off switch, a screen unplugged) and the launcher window let go after five minutes idle ran it. It only broke when the freed memory was reused, so it crashed one time in two to every time; 0.2.1 had it.
+- **Fix:** the handler is disconnected in `~ShellWindow()`.
+- **Status:** Fixed; the dock switched off and on again 5 times, and the launcher window destroyed 3 times, without a crash; the settings window stays open. An AddressSanitizer build did not flag it (the memory was released by code it does not cover), so the commit search was what found it. Released versions with it: 0.2.1 (and nothing else).
 
 ## Known limitation: a dark Plasma Style with light application colours
 

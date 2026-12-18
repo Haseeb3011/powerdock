@@ -59,7 +59,7 @@ ShellWindow::ShellWindow(QWindow *parent, bool layerShell)
     // appears, a frame before one can be measured here. So it is given "nothing"
     // ahead of the first show and on every hide (BUG-077).
     blurNothing();
-    connect(this, &QWindow::visibleChanged, this, [this](bool visible) {
+    m_visibleConnection = connect(this, &QWindow::visibleChanged, this, [this](bool visible) {
         if (!visible) {
             blurNothing();
             m_sentRegion = QRegion();
@@ -69,7 +69,12 @@ ShellWindow::ShellWindow(QWindow *parent, bool layerShell)
     });
 }
 
-ShellWindow::~ShellWindow() = default;
+ShellWindow::~ShellWindow()
+{
+    // Deleting a window hides it, which signals after this class's members are
+    // gone: the handler must not run then (BUG-079).
+    disconnect(m_visibleConnection);
+}
 
 LayerShellQt::Window *ShellWindow::layerWindow() const
 {

@@ -86,4 +86,5 @@ private:
     QRegion m_region;
     QRegion m_sentRegion;
     bool m_regionReady = false;
+    QMetaObject::Connection m_visibleConnection;
 };
