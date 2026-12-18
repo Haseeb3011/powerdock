@@ -323,6 +323,8 @@ Item {
                     interactive: contentHeight > height && !popup.owner.drag
                     QQC2.ScrollBar.vertical: PlasmaComponents.ScrollBar {
                         id: bar
+                        leftInset: 0
+                        rightInset: 0
                     }
 
                     Grid {

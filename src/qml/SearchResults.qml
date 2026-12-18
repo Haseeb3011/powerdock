@@ -56,6 +56,8 @@ ListView {
     boundsBehavior: Flickable.StopAtBounds
     QQC2.ScrollBar.vertical: PlasmaComponents.ScrollBar {
         id: scrollBar
+        leftInset: 0
+        rightInset: 0
     }
     model: search
     // The selection jumps, in position and in size: the list grows it from

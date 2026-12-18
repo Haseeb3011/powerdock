@@ -333,3 +333,13 @@ Then installed on the development PC at the user's request.
 - `CLAUDE.md`: current state, ask-before rules, commit scan.
 
 **Left:** nothing was run for this pass; only the text changed. The AUR package can be revisited when registration reopens.
+
+## 2026-12-18: No hairline beside the scroll bars
+
+**Request:** remove the vertical line next to the scroll bar.
+
+**Cause:** Plasma's `ScrollBar` draws a 1 px separator (10 % text colour) when the Plasma Style asks for one (`private-hint-show-separator`) and the bar has a side inset. The line belongs to the theme (MacTahoe has it), not to the launcher.
+
+**Done:** `leftInset: 0` and `rightInset: 0` on the four scroll bars (`AppList`, `SearchResults`, `CompactLauncher` favorites, `FolderPopup`). The separator is hidden and the handle is unchanged. First try, `background: null`, did nothing: the line is not the background.
+
+**Checked:** the All apps list in the test desktop, before and after: line gone, handle still there. The search list, favorites and folder popup were not looked at; they use the same two lines.

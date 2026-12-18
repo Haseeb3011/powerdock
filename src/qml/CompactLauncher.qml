@@ -238,7 +238,10 @@ Item {
                             clip: true
                             contentHeight: tiles.implicitHeight
                             boundsBehavior: Flickable.StopAtBounds
-                            QQC2.ScrollBar.vertical: PlasmaComponents.ScrollBar {}
+                            QQC2.ScrollBar.vertical: PlasmaComponents.ScrollBar {
+                                leftInset: 0
+                                rightInset: 0
+                            }
                             // Dragging a tile must not scroll the view.
                             interactive: contentHeight > height && !tiles.drag
 
