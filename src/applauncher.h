@@ -42,6 +42,11 @@ public:
     Q_INVOKABLE void logOut();
     Q_INVOKABLE void restart();
     Q_INVOKABLE void shutDown();
+    /// Suspend to RAM through Plasma's power management. False when it cannot.
+    Q_INVOKABLE bool canSleep() const;
+    Q_INVOKABLE void sleep();
+    /// Open the Users page of System Settings.
+    Q_INVOKABLE void accountSettings();
 
     /// Make the Super key open the launcher, or give the key back to whoever had it.
     Q_INVOKABLE void setSuperKeyEnabled(bool enabled);

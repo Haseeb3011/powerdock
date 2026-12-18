@@ -236,7 +236,27 @@ LauncherWindow {
         DockMenus.showLauncherMenu(appId, actions, item, position);
     }
 
+    // The Power button's menu: close the launcher, then do it.
+    function runSessionAction(id) {
+        const actions = {
+            sleep: () => AppLauncher.sleep(),
+            restart: () => AppLauncher.restart(),
+            shutdown: () => AppLauncher.shutDown(),
+            lock: () => AppLauncher.lockScreen(),
+            logout: () => AppLauncher.logOut(),
+        };
+        if (!actions[id]) {
+            return false;
+        }
+        close();
+        actions[id]();
+        return true;
+    }
+
     function runMenuAction(id) {
+        if (runSessionAction(id)) {
+            return;
+        }
         const target = menuTarget;
         if (!target) {
             return;

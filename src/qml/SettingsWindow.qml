@@ -287,6 +287,20 @@ Kirigami.ApplicationWindow {
                 }
             }
 
+            QQC2.ComboBox {
+                Kirigami.FormData.label: i18nc("@label:listbox", "Session buttons:")
+                // Same order as SessionButtons in powerdocksettings.kcfg.
+                model: [
+                    i18nc("@item:inlistbox", "Lock, log out, restart, shut down"),
+                    i18nc("@item:inlistbox", "Profile and power menu"),
+                ]
+                currentIndex: DockSettings.sessionButtons
+                onActivated: index => {
+                    DockSettings.sessionButtons = index;
+                    settingsWindow.save();
+                }
+            }
+
             QQC2.CheckBox {
                 Kirigami.FormData.label: i18nc("@label:checkbox", "Launcher:")
                 text: i18nc("@option:check", "Show its button in the dock")

@@ -348,6 +348,7 @@ Item {
 
                     Item {
                         id: avatar
+                        visible: !power.grouped
                         x: Kirigami.Units.smallSpacing
                         anchors.verticalCenter: parent.verticalCenter
                         width: Kirigami.Units.iconSizes.medium
@@ -366,6 +367,7 @@ Item {
                         }
                     }
                     LauncherLabel {
+                        visible: !power.grouped
                         anchors {
                             left: avatar.right
                             right: power.left
@@ -373,6 +375,20 @@ Item {
                             verticalCenter: parent.verticalCenter
                         }
                         text: AppLauncher.userName
+                    }
+                    // Windows 11 style: the name is a button for the account settings.
+                    ProfileButton {
+                        visible: power.grouped
+                        anchors {
+                            left: parent.left
+                            right: power.left
+                            rightMargin: Kirigami.Units.largeSpacing
+                            verticalCenter: parent.verticalCenter
+                        }
+                        onClicked: {
+                            view.launcher.close();
+                            AppLauncher.accountSettings();
+                        }
                     }
                     PowerButtons {
                         id: power

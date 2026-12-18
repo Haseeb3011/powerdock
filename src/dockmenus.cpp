@@ -251,6 +251,13 @@ void DockMenus::showLauncherMenu(const QString &appId, const QVariantList &actio
         }
     }
 
+    addActions(menu, actions);
+
+    popup(menu, item, position);
+}
+
+void DockMenus::addActions(QMenu *menu, const QVariantList &actions)
+{
     for (const QVariant &entry : actions) {
         const QVariantMap map = entry.toMap();
         const QString id = map.value(u"id"_s).toString();
@@ -263,8 +270,16 @@ void DockMenus::showLauncherMenu(const QString &appId, const QVariantList &actio
             Q_EMIT launcherActionTriggered(id);
         });
     }
+}
 
-    popup(menu, item, position);
+void DockMenus::showActionsMenu(const QVariantList &actions, QQuickItem *anchor, bool below)
+{
+    auto *menu = new QMenu;
+    addActions(menu, actions);
+    // The menu's size is known once it has been built; the popup is placed from its corner.
+    const QSize size = menu->sizeHint();
+    const QPointF position(anchor->width() - size.width(), below ? anchor->height() : -size.height());
+    popup(menu, anchor, position);
 }
 
 void DockMenus::addSettingsAction(QMenu *menu)

@@ -90,6 +90,14 @@
       </choices>
       <default>CompactPanel</default>
     </entry>
+    <entry name="SessionButtons" type="Enum">
+      <label>How the launcher offers lock, log out, restart, shut down and sleep.</label>
+      <choices>
+        <choice name="Buttons"/>
+        <choice name="ProfileAndPower"/>
+      </choices>
+      <default>ProfileAndPower</default>
+    </entry>
     <entry name="FavoriteLayout" type="String">
       <label>How the favorites are arranged: their order and folders, as JSON. Which apps are favorites is KDE's own list.</label>
     </entry>

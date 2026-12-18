@@ -4,19 +4,23 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 import io.github.haseeb3011.powerdock
 
-// Lock, Log Out, Restart and Shut Down, named on hover.
+// Lock, Log Out, Restart and Shut Down, named on hover; or, with `grouped`, one
+// Power button that opens them as a menu (with Sleep).
 Row {
     id: buttons
 
     // Where the names appear: under the buttons if they are at the top.
     property bool namesBelow: false
 
+    // One button and a menu, as in Windows 11, instead of four buttons.
+    readonly property bool grouped: DockSettings.sessionButtons === 1
+
     signal chosen
 
     spacing: Kirigami.Units.smallSpacing
 
     Repeater {
-        model: [
+        model: buttons.grouped ? [] : [
             { icon: "system-lock-screen", text: i18nc("@action:button", "Lock"), run: () => AppLauncher.lockScreen() },
             { icon: "system-log-out", text: i18nc("@action:button", "Log Out"), run: () => AppLauncher.logOut() },
             { icon: "system-reboot", text: i18nc("@action:button", "Restart"), run: () => AppLauncher.restart() },
@@ -47,6 +51,39 @@ Row {
                 y: buttons.namesBelow ? action.height + Kirigami.Units.smallSpacing : -height - Kirigami.Units.smallSpacing
                 text: action.modelData.text
             }
+        }
+    }
+
+    FlatButton {
+        id: power
+        visible: buttons.grouped
+        width: Kirigami.Units.gridUnit * 2.2
+        height: width
+        onClicked: {
+            const actions = [];
+            const add = (id, text, icon) => actions.push({ id: id, text: text, icon: icon });
+            if (AppLauncher.canSleep()) {
+                add("sleep", i18nc("@action:inmenu", "Sleep"), "system-suspend");
+            }
+            add("restart", i18nc("@action:inmenu", "Restart…"), "system-reboot");
+            add("shutdown", i18nc("@action:inmenu", "Shut Down…"), "system-shutdown");
+            actions.push({});
+            add("lock", i18nc("@action:inmenu", "Lock Screen"), "system-lock-screen");
+            add("logout", i18nc("@action:inmenu", "Log Out…"), "system-log-out");
+            DockMenus.showActionsMenu(actions, power, buttons.namesBelow);
+        }
+
+        Kirigami.Icon {
+            anchors.centerIn: parent
+            width: Kirigami.Units.iconSizes.smallMedium
+            height: width
+            source: "system-shutdown"
+        }
+        HoverLabel {
+            visible: power.hovered && !DockMenus.open
+            x: power.width - width
+            y: buttons.namesBelow ? power.height + Kirigami.Units.smallSpacing : -height - Kirigami.Units.smallSpacing
+            text: i18nc("@info:tooltip", "Power")
         }
     }
 }

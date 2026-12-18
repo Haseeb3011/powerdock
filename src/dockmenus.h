@@ -51,6 +51,10 @@ public:
     /// of { id, text, icon }. An entry without an id is a separator.
     Q_INVOKABLE void showLauncherMenu(const QString &appId, const QVariantList &actions, QQuickItem *item, const QPointF &position);
 
+    /// A menu of `actions` (as above) opened from a button: its right edge
+    /// lines up with the anchor's, above it or, with `below`, under it.
+    Q_INVOKABLE void showActionsMenu(const QVariantList &actions, QQuickItem *anchor, bool below);
+
 Q_SIGNALS:
     void openChanged();
     void settingsRequested();
@@ -61,6 +65,7 @@ private:
     void addSettingsAction(QMenu *menu);
     /// Centred above `anchor`, or at `position` within it.
     void popup(QMenu *menu, QQuickItem *anchor, const std::optional<QPointF> &position = {});
+    void addActions(QMenu *menu, const QVariantList &actions);
 
     QPointer<QMenu> m_menu;
     QPointer<QWindow> m_window;

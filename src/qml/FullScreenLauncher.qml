@@ -138,11 +138,22 @@ Item {
         }
 
         PowerButtons {
+            id: power
             anchors.right: parent.right
             anchors.rightMargin: Kirigami.Units.gridUnit
             y: Kirigami.Units.gridUnit
             namesBelow: true
             onChosen: view.launcher.close()
+        }
+        ProfileButton {
+            visible: power.grouped
+            anchors.right: power.left
+            anchors.rightMargin: Kirigami.Units.smallSpacing
+            y: power.y
+            onClicked: {
+                view.launcher.close();
+                AppLauncher.accountSettings();
+            }
         }
 
         SearchResults {

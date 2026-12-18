@@ -38,6 +38,7 @@ Editing the file by hand: quit PowerDock first, because it doesn't watch the fil
 | Key | Type | Default | UI | Meaning |
 |---|---|---|---|---|
 | `LauncherStyle` | enum | `CompactPanel` | ✅ | `CompactPanel` or `FullScreen` |
+| `SessionButtons` | enum | `ProfileAndPower` | ✅ | `Buttons` (four icon buttons) or `ProfileAndPower` (your name opens the account settings; one Power button opens a menu with Sleep, Restart, Shut Down, Lock Screen, Log Out). [ADR-068](DECISIONS.md#adr-068-session-buttons-a-profile-button-and-one-power-menu-as-a-setting) |
 | `FavoriteLayout` | string (JSON) | empty | by dragging | Order and folders of the favorites. Which apps are favorites is KDE's list, not stored here. Kept by Reset to Defaults |
 | `ShowLauncher` | bool | true | ✅ | App launcher button in the dock |
 | `LauncherOnSuperKey` | bool | true | ✅ | The Super key opens the launcher |

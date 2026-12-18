@@ -636,3 +636,12 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Status:** Accepted, 2026-12-18, at the user's request.
 - **Decision:** `IconSpacing` is stored as a percentage of the icon size (default 12, what it always was) and chosen in pixels, 0 to three quarters of an icon. The separator line keeps its own room and does not widen with it.
 - **Why:** the dock keeps its proportions when the icon size changes, and nobody's dock changes with the update.
+
+## ADR-068: Session buttons: a profile button and one Power menu, as a setting
+
+- **Status:** Accepted, 2026-12-18, from the user's pick of option B (Windows 11 layout) with option E's grouped menu (mock-ups shown in an artifact first). The user saw it and asked for it to be the default; the four buttons stay as the other choice. The profile button has no menu of its own, by their wish.
+- **Decision:** `SessionButtons` chooses between the four buttons (Lock, Log Out, Restart, Shut Down) and **Profile and power menu**: the user's picture and name is a button that opens the Users page of System Settings; one Power button opens a menu of Sleep, Restart…, Shut Down…, a separator, Lock Screen, Log Out…. In the compact panel the menu opens above the button, in the full screen below it, its right edge on the button's.
+- **Why:** it is the Windows 11 start-menu layout, with every session action in one place and nothing to learn by hovering. The menu is the same native `QMenu` the dock's own menus use ([ADR-014](#adr-014-native-qmenu-context-menus-built-in-c)), so it follows the Plasma Style and colours and is a real popup window.
+- **Sleep:** Plasma's power management (`org.kde.Solid.PowerManagement`, `SuspendSession.suspendToRam`), shown only if `isActionSupported("SuspendSession")` says it works (the call Plasma's own Leave menu uses; there is no `canSuspend` on that service). Hibernate is left out: many machines cannot.
+- **Kept:** Restart, Shut Down and Log Out still go through KDE's own confirmation screen; Lock needs none. The three words with an ellipsis say so.
+- **Profile button:** no menu of its own (the Power menu already holds Lock and Log Out, and the user asked for none for now); it goes straight to the account settings.

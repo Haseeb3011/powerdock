@@ -272,3 +272,12 @@ Then installed on the development PC at the user's request.
 - That fix made it worse on the PC: the flash now came every time. The user asked to look at their own machine. It runs Better Blur DX with force blur, which blurs a window whole when it names no region; loading that effect into the test desktop showed the flash at once. Windows now always name a region (BUG-077 rewritten, ADR-066). Lesson: the user's effects should have been compared first.
 - Also asked for: the launcher button as large as the apps (BUG-078; first as wide as them, which looked too big, then 78% of its square), and a slider for the space between icons (ADR-067).
 - A mistake on the way: a key name the test input did not know (`escape`, it is `esc`) ended its helper and made later `nest input` calls hang; the nest was restarted.
+
+## 2026-12-18: Session buttons overhaul (option chosen)
+
+**Request:** overhaul the session/power buttons, with a few options and a Windows 11 one. Five mock-ups went to the owner in an artifact; they chose B (Windows 11 layout) with E's grouped menu as the popup.
+
+- Built as the `SessionButtons` setting (ADR-068), off by default: a profile button (account settings) and one Power button with the native menu. Added `AppLauncher.sleep/canSleep/accountSettings` and `DockMenus.showActionsMenu` (right-aligned above or below the anchor).
+- Checked in the test desktop in both launcher styles (TESTING.md). Sleep and the confirmation screens are not exercised there.
+
+**Then:** the owner approved it, wanted no menu on the profile button, and asked for it on by default: `SessionButtons` now defaults to `ProfileAndPower` (the four buttons remain a choice). Installed on the owner's PC at their request; checking the real session's D-Bus showed `canSuspend` does not exist on the power service, so Sleep would never have appeared: now `isActionSupported("SuspendSession")` (true there). Nothing pushed or released.

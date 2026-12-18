@@ -9,7 +9,9 @@
 #include <QDBusMessage>
 #include <QDBusPendingCall>
 #include <QDebug>
+#include <QDBusReply>
 #include <QFileInfo>
+#include <QProcess>
 #include <QSet>
 #include <QUrl>
 
@@ -190,6 +192,30 @@ void AppLauncher::restart()
 void AppLauncher::shutDown()
 {
     promptLogout(u"promptShutDown"_s);
+}
+
+bool AppLauncher::canSleep() const
+{
+    QDBusMessage call = QDBusMessage::createMethodCall(u"org.kde.Solid.PowerManagement"_s,
+                                                       u"/org/kde/Solid/PowerManagement"_s,
+                                                       u"org.kde.Solid.PowerManagement"_s,
+                                                       u"isActionSupported"_s);
+    call << u"SuspendSession"_s;
+    const QDBusReply<bool> reply = QDBusConnection::sessionBus().call(call, QDBus::Block, 300);
+    return reply.isValid() && reply.value();
+}
+
+void AppLauncher::sleep()
+{
+    callSessionBus(u"org.kde.Solid.PowerManagement"_s,
+                   u"/org/kde/Solid/PowerManagement/Actions/SuspendSession"_s,
+                   u"org.kde.Solid.PowerManagement.Actions.SuspendSession"_s,
+                   u"suspendToRam"_s);
+}
+
+void AppLauncher::accountSettings()
+{
+    QProcess::startDetached(u"kcmshell6"_s, {u"kcm_users"_s});
 }
 
 void AppLauncher::setSuperKeyEnabled(bool enabled)
