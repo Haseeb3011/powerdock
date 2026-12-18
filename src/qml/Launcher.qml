@@ -115,8 +115,20 @@ LauncherWindow {
     // Set once the window has had focus, so losing it can close the launcher.
     property bool wasActive: false
 
+    function releaseContent() {
+        if (opened || visible) {
+            return;
+        }
+        if (search) {
+            search.destroy();
+            search = null;
+        }
+        view.active = false;
+    }
+
     function open() {
         shrink.stop();
+        view.active = true;
         view.item.reset();
         RecentFiles.refresh();
         if (!visible) {
@@ -182,7 +194,7 @@ LauncherWindow {
     onActiveChanged: {
         if (active) {
             wasActive = true;
-        } else if (wasActive && opened && !DockMenus.open && !view.item.folderOpen) {
+        } else if (wasActive && opened && !DockMenus.open && !view.item?.folderOpen) {
             close();
         }
     }
@@ -290,9 +302,12 @@ LauncherWindow {
         onClicked: launcherWindow.close()
     }
 
+    // Built when the launcher opens and let go of when it has been shut for a
+    // while (releaseContent): the window stays, see Main.qml.
     Loader {
         id: view
         anchors.fill: parent
+        active: false
         sourceComponent: launcherWindow.fullScreen ? fullScreenView : compactView
 
         // Symbolic icons and Plasma's own controls in here take the Plasma

@@ -261,3 +261,11 @@ Then installed on the development PC at the user's request.
 - Debian 13 check found a binding loop on a fresh service cache from the lazy app list (BUG-074); fixed, passes. Its images were removed again.
 
 **Left:** nothing committed to the remote; the installed copy on the development PC is still the sweep's build; no real-hardware measurement of this one. Ask before installing.
+
+## 2026-12-18: Two things the user saw after installing
+
+**Report:** a slight flicker on the first opening of the compact launcher after 20 to 30 s idle (not on a quick reopening), and a very slow slide of the highlight when searching.
+
+- The slide was a resize animation of the search highlight that was never turned off (BUG-075); filmed before and after.
+- The flicker was not visible in the test desktop. What differs is the first frame: 240 ms after the click when the window is rebuilt, 130 ms when it exists (BUG-076). The window now stays five minutes, the contents go after 20 s (ADR-063, amended), at about 14 MB for those five minutes.
+- A mistake on the way: a key name the test input did not know (`escape`, it is `esc`) ended its helper and made later `nest input` calls hang; the nest was restarted.

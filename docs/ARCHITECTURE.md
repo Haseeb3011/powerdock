@@ -432,7 +432,7 @@ See [ADR-044](DECISIONS.md#adr-044-two-launcher-layouts-chosen-in-the-settings) 
 | `AppLauncher` (C++) | Application list (refreshed when KDE's service database changes), launching, the user's name and picture, session actions over D-Bus, the Super key |
 
 - **Animation:** `Launcher.shown` (0 to 1) grows the panel from `originX`, the dock button's position (`Dock.launcherButtonX`), or zooms the full-screen grid; `Launcher.clock` counts milliseconds for `arrival(order, count)`, which each tile uses. `opened` turns false when closing starts, the window hides when it ends. Timings are in [§19](#19-animations). `ShellWindow` maps the blur shape through the transform, and QML asks for an update as `shown` changes.
-- **Lifetime** ([ADR-063](DECISIONS.md#adr-063-the-launcher-is-built-on-demand-and-taken-down-when-idle)): `Main.toggleLauncher` builds the `Launcher` on first use. It is destroyed 20 s after it hides (`launcherIdle`; the timer stops when it shows), the application list is released (`AppLauncher.releaseApps`) and `DockApp.trimMemorySoon()` gives memory back. The search (`SearchModel`, whose KRunner starts a thread per runner) is made by `Launcher.searchFor` with the first letter typed, and goes with the window. `AppLauncher.apps` is built when first read.
+- **Lifetime** ([ADR-063](DECISIONS.md#adr-063-the-launcher-is-built-on-demand-and-taken-down-when-idle)): `Main.toggleLauncher` builds the `Launcher` on first use. 20 s after it hides (`launcherIdle`; the timers stop when it shows) its contents are let go (`Launcher.releaseContent`: the `view` loader is made inactive and the search destroyed), the application list is released (`AppLauncher.releaseApps`) and `DockApp.trimMemorySoon()` gives memory back. The window itself is destroyed after five minutes (`launcherLongIdle`): creating a window is what shows as a hitch (about 100 ms) on the next opening, so it is kept for a while. The search (`SearchModel`, whose KRunner starts a thread per runner) is made by `Launcher.searchFor` with the first letter typed, and goes with the window. `AppLauncher.apps` is built when first read.
 - **Text while scaling:** what is scaled is drawn once into a layer (`layer.enabled` while `shown < 1`) and the layer is scaled, or the letters break up (BUG-052).
 - **Full-screen grid:** a page of 7 by 5 (5 by 7 upright) spread over the screen, icon size from the row height, fewer on small screens (ADR-053). Empty until the view has a size.
 - **Full-screen backdrop:** the style's `dialogs/background` with no borders, so its opacity is the style's. The blur shape is the whole view (`ShellWindow` draws its own frame from `imagePath` and ignores `enabledBorders`).
@@ -499,7 +499,8 @@ Measured in the test desktop (`nest mem`, `nest cpu`), one 1280x720 screen, `Mac
 | PowerDock, just started, a few apps | 58 to 62 MB | 42 to 46 MB |
 | The compact launcher open, nothing typed | 84 MB (was 97) | 64 MB |
 | After a search | 102 MB (was 105) | 78 MB |
-| 20 s after the launcher closed, released | 82 to 88 MB (was 105, kept) | 57 to 62 MB |
+| 20 s after the launcher closed, contents released, window kept | about 14 MB more than the row below | 73 MB |
+| 5 minutes after, window destroyed too | 82 to 88 MB (was 105, kept) | 57 to 62 MB |
 | The settings window open | +10 to +16 MB, partly returned after it closes | |
 | After 30 app launches, launcher uses and zooms | 83 to 88 MB, flat from round to round: no leak | 64 to 68 MB |
 

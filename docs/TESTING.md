@@ -367,6 +367,8 @@ Measured in the test desktop (`scripts/nest`, 1280x720, `MacTahoe-Dark`) with `n
 
 Tried and not adopted (each under a dock measured against the same steps): `QSG_RENDER_LOOP=basic` saved 2.5 MB, `MALLOC_ARENA_MAX=2` 2 MB, Mesa shader cache off or `mesa_glthread=false` under 1 to 4 MB, the software renderer was worse. See ADR-065.
 
+**After the user used it on the PC (BUG-075, BUG-076):** the search highlight was filmed before (grows in over about 0.7 s) and after (in place at once). Opening the launcher after 20 s idle: first frame at 128 ms with the window kept, 240 ms when it was rebuilt (film and `qt.scenegraph.time.renderloop`); search, Enter-to-launch and reopening checked after the contents were released and after the window was destroyed (`destroyLauncher()` from `nest js`); `ctest` 4/4. Not observed: the flicker itself, which the test desktop does not show.
+
 **Seen and left:** on switching the launcher style while a launcher exists, Qt logs "QQmlContext: Cannot set property on internal context." once; the original code did the same, checked by stashing the changes.
 
 **Not tried:** memory and CPU on real hardware with the new build (the installed dock still runs the sweep's build, which was 157 MB PSS after 16 minutes before these changes); a long soak of hours; a real download's progress on screen (progress was driven with test signals); the bar in light themes other than Breeze.

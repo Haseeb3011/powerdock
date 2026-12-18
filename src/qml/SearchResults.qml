@@ -49,7 +49,10 @@ ListView {
         id: scrollBar
     }
     model: search
+    // The selection jumps, in position and in size: the list grows it from
+    // nothing over ~0.7 s unless told not to.
     highlightMoveDuration: 0
+    highlightResizeDuration: 0
     highlight: KSvg.FrameSvgItem {
         imagePath: "widgets/viewitem"
         prefix: "hover"

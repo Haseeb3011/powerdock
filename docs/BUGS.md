@@ -64,6 +64,8 @@ Every bug found while building KDock, including ones caught in review before the
 | [072](#bug-072-the-magic-lamp-aimed-at-the-old-place-after-an-app-came-or-went) | Magic Lamp aimed at the old place | Fixed |
 | [073](#bug-073-title-changes-and-repeated-badge-updates-kept-the-dock-busy) | Title changes and repeated badge updates kept the dock busy | Fixed |
 | [074](#bug-074-the-app-list-read-itself-twice-on-a-fresh-service-cache) | The app list read itself twice on a fresh service cache | Fixed |
+| [075](#bug-075-the-search-selection-grew-in-slowly) | The search selection grew in slowly | Fixed |
+| [076](#bug-076-the-launcher-flickered-on-its-first-opening-after-a-pause) | The launcher flickered on its first opening after a pause | Fixed, to be confirmed on the PC |
 
 ---
 
@@ -645,6 +647,21 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** the list is built when first read (ADR-063). The first service query can rebuild the cache and announce it, `reload()` took the list as already built (the flag was set at the start) and announced a change while the binding was still reading it.
 - **Fix:** the flag is set after the list is built, so an announcement during the read is ignored.
 - **Status:** Fixed; the Debian 13 check passes without the warning.
+
+## BUG-075: The search selection grew in slowly
+
+- **Found:** 2026-12-18, by the user, in the compact launcher: when searching, the highlighted result slid in very slowly.
+- **Symptom:** the highlight bar grew from the left edge to the full width over about 0.7 s when the first results arrived.
+- **Cause:** `SearchResults` turned off the highlight's move animation (`highlightMoveDuration: 0`) but not its resize animation, and a new highlight starts at no width. Older than the performance work.
+- **Fix:** `highlightResizeDuration: 0`.
+- **Status:** Fixed; filmed before and after (the bar grew over about 14 frames, now it is there at once).
+
+## BUG-076: The launcher flickered on its first opening after a pause
+
+- **Found:** 2026-12-18, by the user on the PC: a slight flicker the first time the compact launcher opens after 20 to 30 seconds, not when it is opened again straight away. Caused by the performance work (ADR-063), which destroyed the window after 20 s.
+- **Cause (as far as the test desktop shows):** building a window costs 100 ms or more on the GUI thread (surface, render thread, graphics context, first sync): the first frame appeared 240 ms after the click against 130 ms with a window that already existed. The opening animation runs from the click, so the card popped in part-way through. The flicker itself was not seen in the test desktop; this is the difference that could be measured.
+- **Fix:** the window stays for five minutes; only its contents are let go after 20 s (ADR-063, amended).
+- **Status:** Fixed as far as measured: the first frame after the pause comes at 128 ms, as when the launcher was just used. Whether the flicker on the PC is gone is for the user to say. The first opening after the dock starts, and after five minutes, still builds the window.
 
 ## Known limitation: a dark Plasma Style with light application colours
 

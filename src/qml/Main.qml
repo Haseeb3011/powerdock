@@ -98,14 +98,22 @@ QtObject {
     property var launcherWindow: null
     readonly property bool launcherOpen: launcherWindow !== null && launcherWindow.opened
 
-    // The launcher (its window, search and app list) takes some fifty megabytes
-    // while it exists. It is built when first wanted and taken down again once it
-    // has been shut for a while; building it again takes about 50 ms.
+    // The launcher takes some fifty megabytes while it is open. Shut for 20 seconds,
+    // it lets go of its contents (view, search, app list: most of that). The window
+    // itself stays for five minutes more: making a window is what costs a visible
+    // hitch on the next opening (about 100 ms, and the card pops in), making the
+    // contents is not. After five minutes the window goes too.
     function releaseLauncher() {
+        if (launcherWindow && !launcherWindow.opened && !launcherWindow.visible) {
+            launcherWindow.releaseContent();
+            AppLauncher.releaseApps();
+            DockApp.trimMemorySoon();
+        }
+    }
+    function destroyLauncher() {
         if (launcherWindow && !launcherWindow.opened && !launcherWindow.visible) {
             launcherWindow.destroy();
             launcherWindow = null;
-            AppLauncher.releaseApps();
             DockApp.trimMemorySoon();
         }
     }
@@ -113,13 +121,19 @@ QtObject {
         interval: 20000
         onTriggered: application.releaseLauncher()
     }
+    property Timer launcherLongIdle: Timer {
+        interval: 300000
+        onTriggered: application.destroyLauncher()
+    }
     property Connections launcherVisibility: Connections {
         target: application.launcherWindow
         function onVisibleChanged() {
             if (application.launcherWindow.visible) {
                 application.launcherIdle.stop();
+                application.launcherLongIdle.stop();
             } else {
                 application.launcherIdle.restart();
+                application.launcherLongIdle.restart();
             }
         }
     }
