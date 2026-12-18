@@ -371,6 +371,8 @@ Tried and not adopted (each under a dock measured against the same steps): `QSG_
 
 **Launcher button and icon spacing (BUG-078, ADR-067):** button icon beside app icons at rest and zoomed, with the user's icon theme; spacing at 0, 12 and 40%; the slider dragged with the pointer, applied at once and saved. Not tried: switching the icon theme while running, a dock wider than the screen.
 
+**Before v0.2.1:** `./scripts/test-old-kde.sh` (Debian 13) after all the changes above: builds, 3/3 tests, the dock starts, both launcher styles load; its images were removed again. `ctest` 4/4 here.
+
 **Seen and left:** on switching the launcher style while a launcher exists, Qt logs "QQmlContext: Cannot set property on internal context." once; the original code did the same, checked by stashing the changes.
 
 **Not tried:** memory and CPU on real hardware with the new build (the installed dock still runs the sweep's build, which was 157 MB PSS after 16 minutes before these changes); a long soak of hours; a real download's progress on screen (progress was driven with test signals); the bar in light themes other than Breeze.
