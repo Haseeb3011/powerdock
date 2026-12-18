@@ -73,6 +73,8 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [063](#adr-063-the-launcher-is-built-on-demand-and-taken-down-when-idle) | The launcher is built on demand and taken down when idle | Accepted |
 | [064](#adr-064-the-progress-bar-is-the-plasma-styles) | The progress bar is the Plasma Style's | Accepted |
 | [065](#adr-065-performance-is-measured-and-what-did-not-help-is-left-alone) | Performance is measured, and what did not help is left alone | Accepted |
+| [066](#adr-066-a-window-always-names-a-blur-region) | A window always names a blur region | Accepted |
+| [067](#adr-067-icon-spacing-is-a-share-of-the-icon-size) | Icon spacing is a share of the icon size | Accepted |
 
 ---
 
@@ -622,3 +624,15 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Decision:** every performance change is measured in the test desktop first (`nest mem`, `nest cpu`, frame timing with `QSG_RENDER_TIMING`) and its result written to [TESTING.md](TESTING.md). Tried and not adopted, because the gain was under 5 MB or the risk was not worth it: Qt's single-threaded render loop (`QSG_RENDER_LOOP=basic`, 2.5 MB), `MALLOC_ARENA_MAX=2` (2 MB), turning off Mesa's GL thread or shader cache (under 1 MB), Qt's software renderer (no GL driver, but zoom would be drawn on the CPU).
 - **Consequence:** the dock's own start-up size, about 60 MB, is within 25 MB of an empty Qt Quick window (36 MB) and is not worth fighting for.
 
+## ADR-066: A window always names a blur region
+
+- **Status:** Accepted, 2026-12-18 (BUG-077).
+- **Decision:** when nothing is to be blurred, a window names one pixel just outside itself instead of asking for no blur.
+- **Why:** PowerDock's windows are larger than what they show. Blur effects with a "force blur" option (Better Blur and its forks, popular with the same users) blur the whole of a window that names no region. KWin's own blur treats both the same.
+- **Not chosen:** telling users to exclude PowerDock in their blur effect's settings (it would also lose the rest of the effect's handling, and everyone would have to find out); a smaller launcher window (it covers the screen to notice clicks beside the card).
+
+## ADR-067: Icon spacing is a share of the icon size
+
+- **Status:** Accepted, 2026-12-18, at the user's request.
+- **Decision:** `IconSpacing` is stored as a percentage of the icon size (default 12, what it always was) and chosen in pixels, 0 to three quarters of an icon. The separator line keeps its own room and does not widen with it.
+- **Why:** the dock keeps its proportions when the icon size changes, and nobody's dock changes with the update.

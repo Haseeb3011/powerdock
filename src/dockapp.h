@@ -16,6 +16,8 @@ class DockApp : public QObject
     /// Whether PowerDock starts when the user logs in (~/.config/autostart).
     Q_PROPERTY(bool startAtLogin READ startAtLogin WRITE setStartAtLogin NOTIFY startAtLoginChanged)
     Q_PROPERTY(QString version READ version CONSTANT)
+    /// Goes up when the icon theme changes: read it where iconFill() is used.
+    Q_PROPERTY(int iconThemeRevision READ iconThemeRevision NOTIFY iconThemeChanged)
 
 public:
     explicit DockApp(QObject *parent = nullptr);
@@ -24,6 +26,11 @@ public:
     void setStartAtLogin(bool enable);
 
     QString version() const;
+    int iconThemeRevision() const;
+
+    /// How much of its square an icon (theme name or image file) fills, 0 to 1,
+    /// by its longer side. 1 if it can't be loaded.
+    Q_INVOKABLE qreal iconFill(const QString &icon, const QString &fallback = {}) const;
 
     /// Delete the login entry, whatever it contains.
     static void removeAutostart();
@@ -39,7 +46,12 @@ public:
 
 Q_SIGNALS:
     void startAtLoginChanged();
+    void iconThemeChanged();
+
+private Q_SLOTS:
+    void iconThemeSwitched();
 
 private:
     QTimer *m_trim = nullptr;
+    int m_iconThemeRevision = 0;
 };

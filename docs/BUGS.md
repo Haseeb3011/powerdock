@@ -66,7 +66,8 @@ Every bug found while building KDock, including ones caught in review before the
 | [074](#bug-074-the-app-list-read-itself-twice-on-a-fresh-service-cache) | The app list read itself twice on a fresh service cache | Fixed |
 | [075](#bug-075-the-search-selection-grew-in-slowly) | The search selection grew in slowly | Fixed |
 | [076](#bug-076-the-launcher-flickered-on-its-first-opening-after-a-pause) | The launcher was late on its first opening after a pause | Fixed |
-| [077](#bug-077-a-blurred-box-flashed-when-the-launcher-opened) | A blurred box flashed when the launcher opened | Fixed |
+| [077](#bug-077-the-whole-desktop-flashed-blurred-when-the-launcher-opened) | The whole desktop flashed blurred when the launcher opened | Fixed |
+| [078](#bug-078-the-launcher-button-looked-smaller-than-the-apps) | The launcher button looked smaller than the apps | Fixed |
 
 ---
 
@@ -664,13 +665,21 @@ Every bug found while building KDock, including ones caught in review before the
 - **Fix:** the window stays for five minutes; only its contents are let go after 20 s (ADR-063, amended).
 - **Status:** The delay is fixed (first frame at 128 ms, as when just used; the first opening after the dock starts, and after five minutes, still builds the window). It was not the flicker the user saw: that was BUG-077, found when the user reported it again, also with quick presses of the Super key.
 
-## BUG-077: A blurred box flashed when the launcher opened
+## BUG-077: The whole desktop flashed blurred when the launcher opened
 
-- **Found:** 2026-12-18, by the user on the PC: on opening the launcher, "the whole screen is blurred for a very short time". Sometimes after a pause, also with quick presses of the Super key. It was not seen in the first films of the test desktop, whose frames showed an unblurred first frame; it appeared when the launcher was opened after an instant hide.
-- **Symptom:** in the first frame of an opening, a smooth blurred rectangle the size of the fully open card (most of a 1080p screen's height), while the card itself was still small at its button.
-- **Cause:** KWindowSystem's Wayland blur keeps the last region it was given for a window and puts it on the window's new surface as soon as it appears. `ShellWindow` measures a new region only after the first frame is drawn, so the first frame carried the region of the previous opening. It is worst after a hide that skips the closing animation (an app started, focus lost, a quick toggle), when the last region was the full card.
-- **Fix:** a window that hides disables its blur and contrast (`ShellWindow`, `visibleChanged`), so there is nothing to remember. The region is measured and sent as before.
-- **Status:** Fixed in the test desktop: filmed after an instant hide, first frame before (a big blurred box) and after (none); quick Super presses filmed, the card's blur still works. Not checked on the PC.
+- **Found:** 2026-12-18, by the user on the PC: on opening the launcher, the whole desktop is blurred for an instant. First after a pause, then also with quick presses of the Super key, and after the first fix below every time.
+- **Cause:** the PC runs Better Blur DX instead of KWin's blur, set to "force blur" (it also blurs windows that ask for none). A window without a blur region is then blurred whole, and the launcher's window is invisible but covers the screen. In its first frame it had no region yet: `ShellWindow` measures one only once a frame is being drawn, and "nothing to blur" was sent as "no blur".
+- **Why it came and went:** KWindowSystem remembers a window's last region and puts it on the next surface as it appears. After most closings that stale region hid the fault (and showed as a blurred box the size of the open card instead, also with KWin's own blur). A rebuilt window, or a closing that ended faded out, had none.
+- **First fix, wrong:** clearing the blur on hide. It removed the stale box, and with it the only region the first frame had: the flash then came every time. The test desktop had KWin's own blur, so it did not show there.
+- **Fix:** a window always has a region. `ShellWindow::blurNothing()` names one pixel just outside the window, before the first show, on every hide and whenever nothing is to be blurred ([ADR-066](DECISIONS.md#adr-066-a-window-always-names-a-blur-region)).
+- **Status:** Fixed. With the user's effect and settings loaded in the test desktop: one blurred frame in each of 3 openings before; none in 137 frames after (first opening, normal, quick Super presses, after an instant hide). The same with KWin's own blur.
+
+## BUG-078: The launcher button looked smaller than the apps
+
+- **Found:** 2026-12-18, by the user.
+- **Cause:** icon themes draw symbolic icons with a wide empty margin: the app grid fills 62% of its square in the user's theme and 80% in Breeze, where app icons fill about 85 to 95%.
+- **Fix:** the button measures how much of its square its icon fills (`DockApp.iconFill`) and draws it larger, up to 90%, at most 1.8 times. Also for an icon the user chose; one that fills its square stays as it is. Measured again when the icon theme changes.
+- **Status:** Fixed; seen at rest and zoomed with the user's icon theme. Switching the icon theme while running was not tried.
 
 ## Known limitation: a dark Plasma Style with light application colours
 

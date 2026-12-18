@@ -18,7 +18,10 @@
 #include <QDBusPendingCall>
 #include <QDir>
 #include <QFile>
+#include <QIcon>
+#include <QImage>
 #include <QStandardPaths>
+#include <QUrl>
 
 #include <KDesktopFile>
 #include <KConfigGroup>
@@ -45,6 +48,42 @@ static QString quoteExec(QString path)
 DockApp::DockApp(QObject *parent)
     : QObject(parent)
 {
+    // What KDE's own icon loaders listen to. Queued behind them, so that the new
+    // theme is in use when the icons are measured again.
+    QDBusConnection::sessionBus().connect(QString(), u"/KIconLoader"_s, u"org.kde.KIconLoader"_s, u"iconChanged"_s, this, SLOT(iconThemeSwitched()));
+}
+
+void DockApp::iconThemeSwitched()
+{
+    QTimer::singleShot(500, this, [this] {
+        ++m_iconThemeRevision;
+        Q_EMIT iconThemeChanged();
+    });
+}
+
+int DockApp::iconThemeRevision() const
+{
+    return m_iconThemeRevision;
+}
+
+qreal DockApp::iconFill(const QString &icon, const QString &fallback) const
+{
+    const QString path = icon.startsWith("file:"_L1) ? QUrl(icon).toLocalFile() : icon;
+    const QIcon loaded = path.startsWith(u'/') ? QIcon(path) : QIcon::fromTheme(path, QIcon::fromTheme(fallback));
+    const QImage image = loaded.pixmap(QSize(96, 96), 1.0).toImage().convertToFormat(QImage::Format_ARGB32);
+    if (image.isNull()) {
+        return 1;
+    }
+    QRect drawn;
+    for (int y = 0; y < image.height(); ++y) {
+        const auto *line = reinterpret_cast<const QRgb *>(image.constScanLine(y));
+        for (int x = 0; x < image.width(); ++x) {
+            if (qAlpha(line[x]) > 40) { // a soft shadow is not the icon
+                drawn |= QRect(x, y, 1, 1);
+            }
+        }
+    }
+    return drawn.isEmpty() ? 1 : qreal(qMax(drawn.width(), drawn.height())) / qMax(image.width(), image.height());
 }
 
 bool DockApp::startAtLogin() const

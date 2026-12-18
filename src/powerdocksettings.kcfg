@@ -19,6 +19,12 @@
       <min>24</min>
       <max>128</max>
     </entry>
+    <entry name="IconSpacing" type="Double">
+      <label>Space between two icons, as a percentage of the icon size.</label>
+      <default>12</default>
+      <min>0</min>
+      <max>100</max>
+    </entry>
     <entry name="FloatingGap" type="Int">
       <label>Distance between the dock and the screen edge.</label>
       <default>6</default>

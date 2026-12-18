@@ -130,7 +130,7 @@ The region goes to `KWindowEffects::enableBlurBehind` and `KWindowEffects::enabl
 2. `afterAnimating` (GUI thread, this frame's animation values are in place) computes the region.
 3. `afterSynchronizing` (the render thread has taken over the scene; the previous frame is certainly gone) sends it: directly with the single-threaded renderer, otherwise queued to the GUI thread.
 
-Sending earlier put the blur one frame ahead of everything that moves (BUG-063); sending it unqueued-late put it a frame behind (BUG-051). A window that hides tells KWindowSystem to forget its blur and contrast (`visibleChanged` in `ShellWindow`): KWindowSystem keeps the last region of a window and puts it on the new surface the moment it appears, before a new one is measured (BUG-077). QML also calls `scheduleEffectsUpdate()` when something moves only its parent (the dock sliding, a popup growing), because the child's own geometry doesn't change.
+Sending earlier put the blur one frame ahead of everything that moves (BUG-063); sending it unqueued-late put it a frame behind (BUG-051). A window always has a region: `blurNothing()` names a pixel outside it before the first show, on every hide and when nothing is to be blurred. KWindowSystem puts the last region it was given on a new surface as it appears, and blur effects that force blur take the whole window when there is none (BUG-077, ADR-066). QML also calls `scheduleEffectsUpdate()` when something moves only its parent (the dock sliding, a popup growing), because the child's own geometry doesn't change.
 
 ### 3.4 Screen geometry
 
@@ -168,9 +168,9 @@ All are derived from `DockSettings.iconSize` (default 48) and zoom settings:
 
 | Name | Formula | At 48 px |
 |---|---|---|
-| `spacing` | max(2, round(iconSize × 0.12)) | 6 |
+| `spacing` | round(iconSize × `IconSpacing` / 100), 12% by default | 6 |
 | `slotSize` | iconSize + spacing | 54 |
-| `separatorSlotSize` | spacing × 2 + 1 | 13 |
+| `separatorSlotSize` | max(2, min(spacing, 12% of iconSize)) × 2 + 1 | 13 |
 | `indicatorSpace` (strip below icons for dots) | max(5, round(iconSize / 8)) | 6 |
 | `bounceHeight` | round(iconSize × 0.5) | 24 |
 | background height | svg top margin + iconSize + indicatorSpace + svg bottom margin | depends on the Plasma Style |

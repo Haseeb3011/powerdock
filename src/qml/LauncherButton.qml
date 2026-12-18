@@ -31,12 +31,21 @@ Item {
     }
 
     Kirigami.Icon {
-        readonly property int renderSize: dock.hiResIcons ? Math.ceil(dock.iconSize * dock.maxZoom) : dock.iconSize
+        // Icon themes draw symbolic icons with a wide empty margin (the grid fills 60 to
+        // 80% of its square, apps about 90%): drawn larger, it looks the apps' size.
+        readonly property real enlarge: {
+            DockApp.iconThemeRevision;
+            return Math.max(1, Math.min(1.8, 0.9 / DockApp.iconFill(source, fallback)));
+        }
+        // As even or odd as the icon size, so that it is centred on whole pixels.
+        readonly property int restSize: dock.iconSize + 2 * Math.round(dock.iconSize * (enlarge - 1) / 2)
+        readonly property int renderSize: dock.hiResIcons ? Math.ceil(restSize * dock.maxZoom) : restSize
 
         width: renderSize
         height: renderSize
         anchors.horizontalCenter: parent.horizontalCenter
-        y: dock.iconSize * button.zoom - renderSize
+        // Its middle where an app icon's is.
+        y: (dock.iconSize + restSize) / 2 * button.zoom - renderSize
 
         // The user's choice, or a plain app grid: not a distribution or vendor
         // logo (icon themes turn "start-here" into one).
@@ -49,7 +58,7 @@ Item {
         roundToIconSize: false
         smooth: true
         transformOrigin: Item.Bottom
-        scale: dock.iconSize * button.zoom / renderSize
+        scale: restSize * button.zoom / renderSize
         opacity: mouseArea.pressed ? 0.7 : 1
     }
 

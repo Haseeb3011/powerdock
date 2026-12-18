@@ -19,9 +19,10 @@ DockWindow {
 
     readonly property int iconSize: DockSettings.iconSize
     readonly property real maxZoom: DockSettings.magnification ? Math.max(1, DockSettings.maxZoom) : 1
-    readonly property int spacing: Math.max(2, Math.round(iconSize * 0.12))
+    readonly property int spacing: Math.round(iconSize * DockSettings.iconSpacing / 100)
     readonly property int slotSize: iconSize + spacing
-    readonly property int separatorSlotSize: spacing * 2 + 1
+    // The line's own room on top of the icons' spacing: it doesn't widen with it.
+    readonly property int separatorSlotSize: Math.max(2, Math.min(spacing, Math.round(iconSize * 0.12))) * 2 + 1
     readonly property int indicatorSpace: Math.max(5, Math.round(iconSize / 8))
     readonly property int floatingGap: DockSettings.floatingGap
     readonly property int bounceHeight: Math.round(iconSize * 0.5)

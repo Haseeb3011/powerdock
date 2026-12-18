@@ -127,6 +127,26 @@ Kirigami.ApplicationWindow {
                 }
             }
 
+            // Chosen in pixels, kept as a share of the icon size, so it grows with the icons.
+            RowLayout {
+                Kirigami.FormData.label: i18nc("@label:slider", "Icon spacing:")
+                QQC2.Slider {
+                    id: spacingSlider
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 12
+                    from: 0
+                    to: Math.round(DockSettings.iconSize * 0.75)
+                    stepSize: 1
+                    value: Math.round(DockSettings.iconSize * DockSettings.iconSpacing / 100)
+                    onMoved: {
+                        DockSettings.iconSpacing = value / DockSettings.iconSize * 100;
+                        settingsWindow.save();
+                    }
+                }
+                QQC2.Label {
+                    text: i18nc("@label size in pixels", "%1 px", Math.round(spacingSlider.value))
+                }
+            }
+
             QQC2.CheckBox {
                 Kirigami.FormData.label: i18nc("@label:checkbox", "Magnification:")
                 text: i18nc("@option:check", "Enlarge icons under the pointer")

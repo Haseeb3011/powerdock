@@ -11,6 +11,7 @@ Editing the file by hand: quit PowerDock first, because it doesn't watch the fil
 | `DockEnabled` | bool | true | | ✅ | Off: no dock, the Super key goes back, and PowerDock quits when the settings close |
 | `Launchers` | string list | file manager, browser, Konsole, System Settings (or imported from Plasma on first run) | | by dragging or menus | Pinned apps, in order, as launcher URLs (`applications:x.desktop`, `preferred://browser`, …) |
 | `IconSize` | int | 48 | 24–128 | ✅ | Resting icon size in pixels |
+| `IconSpacing` | double | 12 | 0–100 | ✅ | Space between two icons, in percent of the icon size. The settings window shows it in pixels |
 | `FloatingGap` | int | 6 | 0–64 | ✅ | Space between the dock and the screen edge |
 | `HideMode` | enum | `DodgeWindows` | `AlwaysVisible`, `AutoHide`, `DodgeWindows`, `DodgeActiveWindow` | ✅ | When the dock gets out of the way |
 | `ShowTrash` | bool | true | | ✅ | Trash item at the end |
