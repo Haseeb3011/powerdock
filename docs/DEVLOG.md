@@ -291,4 +291,6 @@ Then installed on the development PC at the user's request.
 - The "Power" label now sits beside the button in the compact panel, over the panel's blurred background, because a label in the same window as the app list cannot blur it (ADR-068).
 - The Debian 13 check had passed for 5f68986; it is to be run again before the release, as the code changed.
 
-**Left:** v0.2.2 not yet made; nothing pushed or installed from this session's fixes.
+**Then:** the user asked for the profile highlight to cover only its own area, and for the Power button to open to its name on hover if that cost nothing. Measured first (ADR-068), filmed, approved, kept. The fix for BUG-079 was installed on the user's PC before this.
+
+**Left:** v0.2.2 not yet made; the Debian check is to be run again on the final code.

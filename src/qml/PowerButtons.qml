@@ -15,6 +15,8 @@ Row {
     // panel's own background is behind it (a label over the app list would
     // show the list through it: nothing in the same window can blur it).
     property bool nameBeside: false
+    // Open the Power button to its name when pointed at (instead of a label).
+    property bool expandOnHover: false
 
     // One button and a menu, as in Windows 11, instead of four buttons.
     readonly property bool grouped: DockSettings.sessionButtons === 1
@@ -58,37 +60,70 @@ Row {
         }
     }
 
-    FlatButton {
-        id: power
+    // The Power button's room in the row; it may grow to the left from there.
+    Item {
+        id: slot
         visible: buttons.grouped
         width: Kirigami.Units.gridUnit * 2.2
         height: width
-        onClicked: {
-            const actions = [];
-            const add = (id, text, icon) => actions.push({ id: id, text: text, icon: icon });
-            if (AppLauncher.canSleep()) {
-                add("sleep", i18nc("@action:inmenu", "Sleep"), "system-suspend");
-            }
-            add("restart", i18nc("@action:inmenu", "Restart…"), "system-reboot");
-            add("shutdown", i18nc("@action:inmenu", "Shut Down…"), "system-shutdown");
-            actions.push({});
-            add("lock", i18nc("@action:inmenu", "Lock Screen"), "system-lock-screen");
-            add("logout", i18nc("@action:inmenu", "Log Out…"), "system-log-out");
-            DockMenus.showActionsMenu(actions, power, buttons.namesBelow);
-        }
 
-        Kirigami.Icon {
-            anchors.centerIn: parent
-            width: Kirigami.Units.iconSizes.smallMedium
-            height: width
-            source: "system-shutdown"
-        }
-        HoverLabel {
-            visible: power.hovered && !DockMenus.open
-            x: buttons.nameBeside ? -width - Kirigami.Units.smallSpacing : power.width - width
-            y: buttons.nameBeside ? Math.round((power.height - height) / 2)
-                                  : buttons.namesBelow ? power.height + Kirigami.Units.smallSpacing : -height - Kirigami.Units.smallSpacing
-            text: i18nc("@info:tooltip", "Power")
+        FlatButton {
+            id: power
+            // Open to its name while pointed at; nothing runs but the short slide.
+            readonly property bool expanded: buttons.expandOnHover && hovered
+            anchors.right: parent.right
+            height: parent.height
+            width: expanded ? slot.width + Kirigami.Units.largeSpacing + Math.ceil(nameLabel.implicitWidth) : slot.width
+            clip: true
+            onClicked: {
+                const actions = [];
+                const add = (id, text, icon) => actions.push({ id: id, text: text, icon: icon });
+                if (AppLauncher.canSleep()) {
+                    add("sleep", i18nc("@action:inmenu", "Sleep"), "system-suspend");
+                }
+                add("restart", i18nc("@action:inmenu", "Restart…"), "system-reboot");
+                add("shutdown", i18nc("@action:inmenu", "Shut Down…"), "system-shutdown");
+                actions.push({});
+                add("lock", i18nc("@action:inmenu", "Lock Screen"), "system-lock-screen");
+                add("logout", i18nc("@action:inmenu", "Log Out…"), "system-log-out");
+                DockMenus.showActionsMenu(actions, power, buttons.namesBelow);
+            }
+
+            Behavior on width {
+                NumberAnimation {
+                    duration: Kirigami.Units.longDuration
+                    easing.type: Easing.OutCubic
+                }
+            }
+
+            Kirigami.Icon {
+                id: powerIcon
+                anchors.right: parent.right
+                anchors.rightMargin: Math.round((slot.width - width) / 2)
+                anchors.verticalCenter: parent.verticalCenter
+                width: Kirigami.Units.iconSizes.smallMedium
+                height: width
+                source: "system-shutdown"
+            }
+            LauncherLabel {
+                id: nameLabel
+                anchors.right: powerIcon.left
+                anchors.rightMargin: Kirigami.Units.smallSpacing
+                anchors.verticalCenter: parent.verticalCenter
+                text: i18nc("@action:button", "Power")
+                visible: opacity > 0
+                opacity: power.expanded ? 1 : 0
+                Behavior on opacity {
+                    NumberAnimation { duration: Kirigami.Units.longDuration }
+                }
+            }
+            HoverLabel {
+                visible: power.hovered && !DockMenus.open && !buttons.expandOnHover
+                x: buttons.nameBeside ? -width - Kirigami.Units.smallSpacing : power.width - width
+                y: buttons.nameBeside ? Math.round((power.height - height) / 2)
+                                      : buttons.namesBelow ? power.height + Kirigami.Units.smallSpacing : -height - Kirigami.Units.smallSpacing
+                text: i18nc("@info:tooltip", "Power")
+            }
         }
     }
 }

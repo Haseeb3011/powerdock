@@ -381,10 +381,11 @@ Item {
                         visible: power.grouped
                         anchors {
                             left: parent.left
-                            right: power.left
-                            rightMargin: Kirigami.Units.largeSpacing
                             verticalCenter: parent.verticalCenter
                         }
+                        // Only as wide as the name needs (a long one is cut short
+                        // before the Power button), so the highlight hugs it.
+                        width: Math.min(implicitWidth, parent.width - power.width - Kirigami.Units.largeSpacing)
                         onClicked: {
                             view.launcher.close();
                             AppLauncher.accountSettings();
@@ -394,6 +395,7 @@ Item {
                         id: power
                         anchors.right: parent.right
                         nameBeside: grouped
+                        expandOnHover: grouped
                         onChosen: view.launcher.close()
                     }
                 }
