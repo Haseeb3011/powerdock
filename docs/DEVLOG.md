@@ -355,3 +355,7 @@ Then installed on the development PC at the user's request.
 **Checked** in the test desktop: Favorites, All apps and a search for "kate" (Applications, Kate Sessions, Command Line). Not looked at: "Recent" (needs recent files) and the full-screen launcher's headings (it uses the same `AppList` and `SearchResults`).
 
 **Follow-up:** the owner compared three looks side by side and chose a stronger page title: "All apps" and "Favorites" are level 4 at full opacity (`SectionHeader` got `level` and `textOpacity`); letters, "Recent" and search categories stay level 5, 75 %. Checked in the test desktop.
+
+## 2026-12-18: Release 0.2.4
+
+- Debian 13 check passed; tag `v0.2.4`, checksum pinned, GitHub release made. Contents: no hairline beside the launcher scroll bars, no line after list headings (`SectionHeader.qml`), a stronger "All apps"/"Favorites" title. The AUR was not updated (on hold).

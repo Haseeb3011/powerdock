@@ -394,3 +394,5 @@ Tried and not adopted (each under a dock measured against the same steps): `QSG_
 **Right-click on a search result (BUG-080):** typed "dolphin" in the compact launcher; right-click on the app result gave Open, Add to Favorites, Pin to Dock; Pin to Dock added `applications:org.kde.dolphin.desktop` to the launchers. A System Settings result gave the same menu. Not tried: a file result, the full-screen style, an app with its own actions in a result.
 
 **Before v0.2.3:** `./scripts/test-old-kde.sh` (Debian 13) on the final code (search-result right-click, BUG-080): builds, 3/3 tests, the dock starts; images removed again. `ctest` 4/4 here.
+
+**Before v0.2.4:** `./scripts/test-old-kde.sh` (Debian 13) on the final code (no lines beside the scroll bars and after list headings, stronger page title): builds, tests pass, the dock starts; images removed again. `ctest` 4/4 here. The look was checked in the test desktop and then on the owner's PC.
