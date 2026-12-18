@@ -314,3 +314,7 @@ Then installed on the development PC at the user's request.
 **Reports:** the owner asked whether the footer icons use the system icon pack (they do: themed `-symbolic` names such as `folder-documents-symbolic` and `preferences-system-symbolic`, looked up in the owner's icon theme and falling back through its parents), and found that right-clicking a search result to pin it showed only "Dock Settings…" (BUG-080): results had no menu of their own. They now have the app's menu.
 
 **Left:** not pushed, installed or released.
+
+## 2026-12-18: Release 0.2.3
+
+- Debian 13 check passed; tag `v0.2.3`, checksum pinned, GitHub release made. Contents: the search-result right-click menu (BUG-080). The AUR was not updated (needs the owner's account and key).

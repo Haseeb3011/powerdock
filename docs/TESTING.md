@@ -390,3 +390,5 @@ Tried and not adopted (each under a dock measured against the same steps): `QSG_
 **Before v0.2.2:** `./scripts/test-old-kde.sh` (Debian 13) on the final code (session buttons, footer shortcuts, the BUG-079 fix): builds, 3/3 tests, the dock starts, both launcher styles load; its images were removed again. `ctest` 4/4 here.
 
 **Right-click on a search result (BUG-080):** typed "dolphin" in the compact launcher; right-click on the app result gave Open, Add to Favorites, Pin to Dock; Pin to Dock added `applications:org.kde.dolphin.desktop` to the launchers. A System Settings result gave the same menu. Not tried: a file result, the full-screen style, an app with its own actions in a result.
+
+**Before v0.2.3:** `./scripts/test-old-kde.sh` (Debian 13) on the final code (search-result right-click, BUG-080): builds, 3/3 tests, the dock starts; images removed again. `ctest` 4/4 here.
