@@ -5,7 +5,6 @@ import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import org.kde.ksvg as KSvg
 import org.kde.plasma.components as PlasmaComponents
-import org.kde.plasma.extras as PlasmaExtras
 import io.github.haseeb3011.powerdock
 
 // What the search found, grouped as KRunner groups it.
@@ -90,12 +89,10 @@ ListView {
     }
 
     section.property: "category"
-    section.delegate: PlasmaExtras.ListSectionHeader {
+    section.delegate: SectionHeader {
         required property string section
         width: list.rowWidth
         text: section
-        // The search field keeps the keyboard.
-        focusPolicy: Qt.NoFocus
     }
 
     delegate: Item {

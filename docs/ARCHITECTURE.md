@@ -375,7 +375,7 @@ Decision: [ADR-004](DECISIONS.md#adr-004-native-theming-through-plasmas-own-asse
 | Hover label | `widgets/tooltip` frame, text in the Plasma Style's *Tooltip* text colour |
 | Launcher panel and folder popup | `dialogs/background` and its shadow; blur behind the panel as above |
 | Launcher buttons, folder tiles, hover and drop highlight | `widgets/button` and `widgets/viewitem` |
-| Launcher search and name fields, scroll bars | Plasma's own controls (`PlasmaExtras`, `PlasmaComponents`) |
+| Launcher search and name fields, scroll bars | Plasma's own controls (`PlasmaExtras`, `PlasmaComponents`); scroll bars without the theme's side hairline (inset 0); list headings are `SectionHeader.qml` (Plasma's header minus its line) |
 | Dots, separators, smoke, badge, progress | `DockTheme` (Plasma Style colours: text, highlight/accent, negative) |
 | Icons | Your icon theme through `Kirigami.Icon` |
 | Animation durations | `Kirigami.Units.longDuration` / `shortDuration`, which follow Plasma's animation speed |

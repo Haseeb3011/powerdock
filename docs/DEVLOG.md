@@ -343,3 +343,14 @@ Then installed on the development PC at the user's request.
 **Done:** `leftInset: 0` and `rightInset: 0` on the four scroll bars (`AppList`, `SearchResults`, `CompactLauncher` favorites, `FolderPopup`). The separator is hidden and the handle is unchanged. First try, `background: null`, did nothing: the line is not the background.
 
 **Checked:** the All apps list in the test desktop, before and after: line gone, handle still there. The search list, favorites and folder popup were not looked at; they use the same two lines.
+
+## 2026-12-18: No lines after the list headings
+
+**Request:** remove the horizontal line after titles such as "All apps".
+
+**Cause:** `PlasmaExtras.ListSectionHeader` always draws the theme's `widgets/line` after the text; it has no switch for it.
+
+**Done:** new `SectionHeader.qml` (Kirigami heading, level 5, bold, 75 % opacity, same top padding as Plasma's; no line; items placed inside sit at the trailing side). Used for "All apps"/"Favorites" with its button, the letters, "Recent" and the search categories. Registered in `src/CMakeLists.txt`.
+
+**Checked** in the test desktop: Favorites, All apps and a search for "kate" (Applications, Kate Sessions, Command Line). Not looked at: "Recent" (needs recent files) and the full-screen launcher's headings (it uses the same `AppList` and `SearchResults`).
+

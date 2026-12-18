@@ -6,7 +6,6 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.ksvg as KSvg
 import org.kde.plasma.components as PlasmaComponents
-import org.kde.plasma.extras as PlasmaExtras
 import io.github.haseeb3011.powerdock
 
 // The compact panel above the dock: search, favorites with folders, recent
@@ -156,15 +155,13 @@ Item {
                     onEscaped: view.back()
                 }
 
-                PlasmaExtras.ListSectionHeader {
+                SectionHeader {
                     id: header
                     anchors.top: search.bottom
                     width: parent.width
                     height: visible ? implicitHeight : 0
                     visible: !view.searching
                     text: view.allApps ? i18nc("@title", "All apps") : i18nc("@title", "Favorites")
-                    // The search field keeps the keyboard.
-                    focusPolicy: Qt.NoFocus
 
                     FlatButton {
                         Layout.preferredWidth: toggleLabel.implicitWidth + Kirigami.Units.largeSpacing * 2
@@ -286,10 +283,9 @@ Item {
                             visible: RecentFiles.items.length > 0
                             height: visible ? implicitHeight : 0
 
-                            PlasmaExtras.ListSectionHeader {
+                            SectionHeader {
                                 width: parent.width
                                 text: i18nc("@title", "Recent")
-                                focusPolicy: Qt.NoFocus
                             }
                             Grid {
                                 columns: 2

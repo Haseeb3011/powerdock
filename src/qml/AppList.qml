@@ -5,7 +5,6 @@ import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import org.kde.ksvg as KSvg
 import org.kde.plasma.components as PlasmaComponents
-import org.kde.plasma.extras as PlasmaExtras
 import io.github.haseeb3011.powerdock
 
 // Every installed app under its first letter.
@@ -64,12 +63,10 @@ ListView {
 
         width: list.rowWidth
 
-        PlasmaExtras.ListSectionHeader {
+        SectionHeader {
             visible: row.index === 0 || list.letterOf(row.index - 1) !== row.letter
             width: parent.width
             text: row.letter
-            // The search field keeps the keyboard.
-            focusPolicy: Qt.NoFocus
         }
         Item {
             width: parent.width
