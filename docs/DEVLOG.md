@@ -354,3 +354,4 @@ Then installed on the development PC at the user's request.
 
 **Checked** in the test desktop: Favorites, All apps and a search for "kate" (Applications, Kate Sessions, Command Line). Not looked at: "Recent" (needs recent files) and the full-screen launcher's headings (it uses the same `AppList` and `SearchResults`).
 
+**Follow-up:** the owner compared three looks side by side and chose a stronger page title: "All apps" and "Favorites" are level 4 at full opacity (`SectionHeader` got `level` and `textOpacity`); letters, "Recent" and search categories stay level 5, 75 %. Checked in the test desktop.

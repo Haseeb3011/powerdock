@@ -157,6 +157,9 @@ Item {
 
                 SectionHeader {
                     id: header
+                    // The page title, a step above the list headings.
+                    level: 4
+                    textOpacity: 1
                     anchors.top: search.bottom
                     width: parent.width
                     height: visible ? implicitHeight : 0

@@ -11,6 +11,8 @@ Item {
     id: header
 
     property string text
+    property int level: 5
+    property real textOpacity: 0.75
     default property alias contents: row.data
 
     implicitHeight: row.implicitHeight + row.anchors.topMargin
@@ -29,8 +31,8 @@ Item {
         Kirigami.Heading {
             Layout.maximumWidth: row.width
             Layout.alignment: Qt.AlignVCenter
-            opacity: 0.75
-            level: 5
+            opacity: header.textOpacity
+            level: header.level
             type: Kirigami.Heading.Primary
             text: header.text
             elide: Text.ElideRight
