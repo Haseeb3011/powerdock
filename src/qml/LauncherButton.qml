@@ -32,10 +32,11 @@ Item {
 
     Kirigami.Icon {
         // Icon themes draw symbolic icons with a wide empty margin (the grid fills 60 to
-        // 80% of its square, apps about 90%): drawn larger, it looks the apps' size.
+        // 80% of its square): drawn larger, it looks the apps' size. Not their full 90%: a
+        // square out to its corners looks bigger than a circle or shield as wide.
         readonly property real enlarge: {
             DockApp.iconThemeRevision;
-            return Math.max(1, Math.min(1.8, 0.9 / DockApp.iconFill(source, fallback)));
+            return Math.max(1, Math.min(1.8, 0.78 / DockApp.iconFill(source, fallback)));
         }
         // As even or odd as the icon size, so that it is centred on whole pixels.
         readonly property int restSize: dock.iconSize + 2 * Math.round(dock.iconSize * (enlarge - 1) / 2)

@@ -678,7 +678,7 @@ Every bug found while building KDock, including ones caught in review before the
 
 - **Found:** 2026-12-18, by the user.
 - **Cause:** icon themes draw symbolic icons with a wide empty margin: the app grid fills 62% of its square in the user's theme and 80% in Breeze, where app icons fill about 85 to 95%.
-- **Fix:** the button measures how much of its square its icon fills (`DockApp.iconFill`) and draws it larger, up to 90%, at most 1.8 times. Also for an icon the user chose; one that fills its square stays as it is. Measured again when the icon theme changes.
+- **Fix:** the button measures how much of its square its icon fills (`DockApp.iconFill`) and draws it larger, up to 78%, at most 1.8 times. It was 90% at first, as wide as the app icons; the user found that too big, because a square out to its corners looks larger than a circle, shield or diamond of the same width. 78% was picked from 90, 82, 78 and 74% side by side with the user's pinned apps. Also for an icon the user chose; one that fills its square stays as it is. Measured again when the icon theme changes.
 - **Status:** Fixed; seen at rest and zoomed with the user's icon theme. Switching the icon theme while running was not tried.
 
 ## Known limitation: a dark Plasma Style with light application colours
