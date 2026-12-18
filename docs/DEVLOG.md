@@ -308,3 +308,9 @@ Then installed on the development PC at the user's request.
 - Debian 13 check passed on the final code (3/3 tests, dock starts, both launcher styles); its images were removed. Version set in `CMakeLists.txt` and the package recipe, tag `v0.2.2` pushed, checksum pinned, GitHub release created. The AUR was not updated (needs the owner's AUR account and key).
 - Contents: the BUG-079 crash fix (0.2.1 has it), the profile-and-power session buttons on by default, footer shortcuts, right-click Dock Settings in the launcher, the profile highlight.
 - Not changed: the double frame on native menus with the owner's Kvantum theme (it appears in other Qt apps too); noted in the release text.
+
+## 2026-12-18: After 0.2.2
+
+**Reports:** the owner asked whether the footer icons use the system icon pack (they do: themed `-symbolic` names such as `folder-documents-symbolic` and `preferences-system-symbolic`, looked up in the owner's icon theme and falling back through its parents), and found that right-clicking a search result to pin it showed only "Dock Settings…" (BUG-080): results had no menu of their own. They now have the app's menu.
+
+**Left:** not pushed, installed or released.

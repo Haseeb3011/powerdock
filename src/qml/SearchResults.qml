@@ -15,6 +15,15 @@ ListView {
     property var search: null // SearchModel: made with the first letter typed
 
     signal done
+    // Right-click on a result: the app's storage id ("" if it is not an app).
+    signal menuRequested(string appId, Item item, point position)
+
+    // The id of the app a result starts, from its desktop file ("" for files,
+    // settings and the like).
+    function appIdOf(result) {
+        const url = result.urls?.length > 0 ? result.urls[0].toString() : "";
+        return url.endsWith(".desktop") && url.includes("/applications/") ? url.substring(url.lastIndexOf("/") + 1) : "";
+    }
 
     // Until the user picks one, the best result stays selected, however results
     // arrive and reorder.
@@ -127,15 +136,21 @@ ListView {
         MouseArea {
             anchors.fill: parent
             hoverEnabled: true
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
             onPositionChanged: mouse => {
                 if (list.pointer.moved(this, mouse.x, mouse.y)) {
                     list.picked = true;
                     list.currentIndex = row.index;
                 }
             }
-            onClicked: {
+            onClicked: mouse => {
                 list.currentIndex = row.index;
-                list.activate();
+                if (mouse.button === Qt.RightButton) {
+                    list.picked = true;
+                    list.menuRequested(list.appIdOf(row.model), this, Qt.point(mouse.x, mouse.y));
+                } else {
+                    list.activate();
+                }
             }
         }
     }

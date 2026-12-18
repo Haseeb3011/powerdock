@@ -171,6 +171,13 @@ Item {
             height: view.gridSpace
             search: view.launcher.search
             onDone: view.launcher.close()
+            onMenuRequested: (appId, item, position) => {
+                if (appId !== "") {
+                    view.launcher.showMenu(appId, null, item, position);
+                } else {
+                    view.launcher.showBackgroundMenu(item, position);
+                }
+            }
         }
 
         ListView {

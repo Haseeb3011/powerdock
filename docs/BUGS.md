@@ -69,6 +69,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [077](#bug-077-the-whole-desktop-flashed-blurred-when-the-launcher-opened) | The whole desktop flashed blurred when the launcher opened | Fixed |
 | [078](#bug-078-the-launcher-button-looked-smaller-than-the-apps) | The launcher button looked smaller than the apps | Fixed |
 | [079](#bug-079-switching-the-dock-off-crashed-the-program) | Switching the dock off crashed the program | Fixed |
+| [080](#bug-080-no-menu-on-a-search-result-and-then-the-wrong-one) | No menu on a search result, and then the wrong one | Fixed |
 
 ---
 
@@ -688,6 +689,13 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** from BUG-077's first fix (`5d6bc2f`). `ShellWindow` cleared a window's blur whenever it became hidden, and wrote to its own members as it did. Deleting a window hides it, and that signal is sent from the base class's destructor, after `ShellWindow`'s members are gone: the handler wrote to freed memory. Every dock window taken down (the on/off switch, a screen unplugged) and the launcher window let go after five minutes idle ran it. It only broke when the freed memory was reused, so it crashed one time in two to every time; 0.2.1 had it.
 - **Fix:** the handler is disconnected in `~ShellWindow()`.
 - **Status:** Fixed; the dock switched off and on again 5 times, and the launcher window destroyed 3 times, without a crash; the settings window stays open. An AddressSanitizer build did not flag it (the memory was released by code it does not cover), so the commit search was what found it. Released versions with it: 0.2.1 (and nothing else).
+
+## BUG-080: No menu on a search result, and then the wrong one
+
+- **Found:** 2026-12-18, by the user: right-clicking an app in the search results (to pin it) showed only "Dock Settings…".
+- **Cause:** search results never had a right-click menu; the click fell to the panel behind, which did nothing. Release 0.2.2 gave empty places of the launcher the "Dock Settings…" menu, so the results then showed that.
+- **Fix:** a result is a button for left and right: right-click gives the app's menu (Open, Add to Favorites, Pin to Dock, plus the app's own actions) for a result that starts an app (its desktop file is in the results' `urls` role); other results (files, calculator) get the "Dock Settings…" menu. Both launcher styles.
+- **Status:** Fixed; in the test desktop a result's menu opened, Pin to Dock added the app to the dock's launchers, and a System Settings result also offers the app menu (its page is a desktop file, so it can be pinned). A file result and the full-screen style were not tried.
 
 ## Known limitation: a dark Plasma Style with light application colours
 
