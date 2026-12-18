@@ -1,6 +1,6 @@
 # PowerDock
 
-A macOS-style dock for KDE Plasma 6 (Qt 6/QML + C++, Wayland layer-shell).
+A macOS-style dock for KDE Plasma 6 (Qt 6/QML + C++, Wayland layer-shell). Public on GitHub; current release v0.2.3. The AUR package is on hold (AUR registration is closed): don't prepare or upload one unless the owner says so.
 
 ## Start here
 
@@ -28,6 +28,10 @@ Templates are in MAINTAINING.md §6. Don't record something as verified unless i
 
 ## Rules
 
+- Ask before every push, install on the owner's PC, and release (tag, GitHub release, Debian 13 check: docs/DEVELOPMENT.md §10). Approval for one doesn't cover the next.
+- Before a commit, scan the staged diff (`git diff --cached`) for the owner's username, email, home paths and temporary paths; none may appear. Commit messages carry no attribution lines.
+- A fault only the owner sees may come from their theme or effects (a Kvantum theme draws double borders on every native menu, ADR-069): compare with a plain Qt program before changing the code.
+- Keep new records complete: each BUG and ADR also gets a row in the index table at the top of its file.
 - Show visual changes to the owner (screenshot or Claude artifact) and keep new visual features off until they approve them. Approval covers only what was clearly approved.
 - Keep PowerDock natively themed: Plasma Style assets and colours, no custom skin, no effects outside Plasma's theming.
 - Don't modify the owner's Plasma panels or config without asking first.

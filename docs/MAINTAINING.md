@@ -35,7 +35,8 @@ QML is in `src/qml/`, C++ in `src/`. § is the section of [ARCHITECTURE.md](ARCH
 | Drag and drop | `Dock.qml` (`beginDrag`…, `dropArea`), `Poof.qml` | 10 | drag by hand or with `nest input` |
 | Blur, surfaces, screens | `shellwindow.cpp`, `dockwindow.cpp`, `launcherwindow.cpp`, `popupwindow.cpp`, `screens.cpp`, `Main.qml` | 3, 18 | film over the wallpaper; `nest start 1280x720 2` |
 | Window previews | `PreviewController.qml`, `WindowPreview.qml`, `Dock.qml` | 16 | `tst_previewcontroller`; thumbnails only on a real desktop |
-| Launcher | `Launcher.qml`, `CompactLauncher.qml`, `FullScreenLauncher.qml`, `AppList.qml`, `SearchResults.qml`, `applauncher.cpp`, `searchmodel.h` | 17 | both styles |
+| Launcher | `Launcher.qml`, `CompactLauncher.qml`, `FullScreenLauncher.qml`, `AppList.qml`, `SearchResults.qml` (right-click menu), `applauncher.cpp`, `searchmodel.h` | 17 | both styles; right-click an app, a search result and an empty place |
+| Launcher footer: profile, shortcuts, Power menu | `PowerButtons.qml`, `FooterButton.qml`, `ProfileButton.qml`, `Launcher.qml` (`runSessionAction`), `dockmenus.cpp` (`showActionsMenu`); settings `SessionButtons`, `FooterShortcuts` | 17, 12, [ADR-068](DECISIONS.md) | both styles; Power menu above and below; Sleep only where supported |
 | Favorites and folders | `FavoritesGrid.qml`, `FavoriteTile.qml`, `FolderPopup.qml`, `FavoriteLayout.js`, `favorites.cpp` | 17 | `tst_favoritelayout`; open, close, click while closing |
 | Menus | `dockmenus.cpp` | 12 | right-click each kind |
 | Trash | `trash.cpp`, `TrashItem.qml` | 13 | `kioclient move` and `gio trash`, then empty |
@@ -87,6 +88,9 @@ Test recipes: [DEVELOPMENT.md §6](DEVELOPMENT.md#6-the-test-desktop-scriptsnest
 | A timer that starts itself again while a condition is false is polling: start it when the condition becomes true | BUG-071 |
 | Make things when used and let them go when idle (launcher, search, settings, dodge list); freed memory only returns after `DockApp.trimMemorySoon()` | BUG-070 |
 | Every `dataChanged` restarts work: look at which roles changed first | BUG-073 |
+| Native menus look doubled (ring plus inner box) under a translucent Kvantum theme. Test a plain Qt program or Dolphin before blaming the dock | ADR-069 |
+| A crash that appeared "somewhere in the last releases": ASan may stay silent; run under `gdb` and bisect the commits, building each in a worktree (copy the current `scripts/nest` in) | BUG-079, [DEVELOPMENT.md §6](DEVELOPMENT.md#6-the-test-desktop-scriptsnest) |
+| A KRunner result's app is the `.desktop` file in `urls[0]`, not its id | BUG-080 |
 | A window's `visibleChanged(false)` also fires while it is being deleted, after the derived class's members are gone. Disconnect such handlers in the destructor | BUG-079 |
 
 ## 6. Records to write
@@ -127,4 +131,6 @@ Also: behaviour → `ARCHITECTURE.md`; a new setting → `CONFIGURATION.md`; a r
 - Film cropped areas, look at the contact sheet, open single frames only where something looks wrong.
 - Don't start subagents for a small change: each begins knowing nothing.
 - One commit per fix, with a message saying what the user would notice. Later, `git log --oneline` and `git show` answer "why" without reading code.
+- Docs: `grep -n "^## "` a long file, then read only that section. The index tables in `BUGS.md` and `DECISIONS.md` list every record; add a row with each new one.
+- Releases: tag, GitHub release and the Debian check are in [DEVELOPMENT.md §10](DEVELOPMENT.md#10-releasing). The AUR is on hold, so skip that step.
 - Reproduce a bug before fixing it, and repeat the same steps after. This is not the place to save.

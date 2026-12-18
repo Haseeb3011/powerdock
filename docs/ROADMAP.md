@@ -17,14 +17,15 @@
 ## Next
 
 1. **Window previews:** done, on by default ([ADR-027](DECISIONS.md#adr-027-window-previews-and-multi-window-indicator)). The other options in the [proposal](proposals/window-previews-and-indicators.md) stay as ideas.
-2. **Manual testing** by the user; fix what turns up. A full sweep in the test desktop was done on 2026-12-18 (BUG-051 to 068, not yet released); [TESTING.md](TESTING.md) says what only real hardware can show.
-3. **App launcher:** overhaul released in v0.2.0. The user has more feedback on the compact panel and additions for "All apps" to come. Possible later: categories, recent apps.
+2. **Manual testing** by the user; fix what turns up. A sweep in the test desktop was done on 2026-12-18; [TESTING.md](TESTING.md) says what only real hardware can show.
+3. **App launcher:** overhaul in v0.2.0; v0.2.2 and 0.2.3 added the Windows 11-style footer (profile, footer shortcuts, one Power menu) and the right-click menus on search results and empty places. More feedback on the compact panel and "All apps" may come. Possible later: categories, recent apps.
+4. **Native menus with Kvantum:** translucent Kvantum themes draw a frame round PowerDock's menus (as in Dolphin). Left alone ([ADR-069](DECISIONS.md#adr-069-native-menus-follow-the-widget-style)); a Plasma-styled menu of our own is the way out if it matters.
 
-- **AUR:** blocked. New account registration was closed on 2026-12-17 (the user saw the notice). The recipe is ready; once an account can be made: add an SSH key, push `PKGBUILD` and `.SRCINFO`, then change the README to `paru -S powerdock`. Reopening is announced on the aur-general list and the Arch news feed.
+- **AUR: on hold, the owner has decided not to pursue it for now.** New account registration was closed on 2026-12-17 and is still closed. Releases keep the recipe (`packaging/aur/PKGBUILD`) current; nothing is uploaded. When an account can be made: add an SSH key, push `PKGBUILD` and `.SRCINFO` (DEVELOPMENT.md §10), then change the README to `paru -S powerdock`.
 
 Done since v0.1: installed to `~/.local`; old task panel removed by the user.
 
-Released in v0.2.0 (2026-12-18): a dock per screen, an on/off switch, a choosable launcher icon and the rebuilt app launcher. More than one real monitor is still untested.
+Released: **v0.2.0** a dock per screen, an on/off switch, a choosable launcher icon and the rebuilt app launcher. **v0.2.1** Plasma Style progress bar, much lighter memory and idle use, no blur flash, icon spacing. **v0.2.2** the crash fix (BUG-079), the profile-and-power footer with footer shortcuts, right-click "Dock Settings…". **v0.2.3** the search-result right-click menu with Pin to Dock (BUG-080). More than one real monitor is still untested.
 
 ## Possible polish, noticed in the sweep (not asked for)
 

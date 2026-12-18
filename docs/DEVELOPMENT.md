@@ -177,10 +177,14 @@ Short forms for each are in [MAINTAINING.md](MAINTAINING.md#6-records-to-write).
 
 1. Set the version in `CMakeLists.txt` (`project(... VERSION x.y.z)`) and `pkgver` in `packaging/aur/PKGBUILD` (reset `pkgrel` to 1).
 2. Set the recipe's `sha256sums` to `('SKIP')` (a tag can't contain its own checksum), commit, `git tag vx.y.z` and `git push origin main vx.y.z`. Both `get.sh` and the recipe install the tag. Then put the real checksum in the recipe (`makepkg -g` on a copy), commit and push. Create the GitHub release with `gh api repos/Haseeb3011/powerdock/releases`: `gh release create` asks for a permission the sign-in lacks.
-3. For the AUR, copy `PKGBUILD` into the AUR repository, run `makepkg --printsrcinfo > .SRCINFO` there, commit both and push. This needs the owner's AUR account and SSH key.
+3. **The AUR is on hold:** registration of new accounts is closed (since 2026-12-17), so nothing is uploaded; keep `packaging/aur/PKGBUILD` current and see ROADMAP.md. When an account exists: copy `PKGBUILD` into the AUR repository, run `makepkg --printsrcinfo > .SRCINFO` there, commit both and push. This needs the owner's AUR account and SSH key.
 
 To test `get.sh` without touching the running dock, give it a temporary `HOME`, point `POWERDOCK_REPO` at a local clone, and put stand-ins for `pkill`, `kstart` and `kbuildsycoca6` first in `PATH`.
 
 ## 11. Git
 
 The remote is `origin` → `github.com/Haseeb3011/powerdock`. The main branch is `main`. Commits use the GitHub no-reply address, configured in this repository's local git config.
+
+**Bisecting a regression in the test desktop.** `git worktree add <dir> <commit>`, copy the current `scripts/nest` into it (older commits lack it), run its `nest build` and the same steps, repeat per commit. Found BUG-079 this way. A crash that an AddressSanitizer build does not show can still be real (memory freed by code it does not cover): use `gdb -batch -ex run -ex bt` on the nest's binary, with its output sent to `dock.log` (`nest js` reads that file).
+
+**Test input gotchas.** Key names are `esc`, not `escape` (an unknown name kills the input helper and later `nest input` hangs: restart the nest). `scroll N` takes one number and moves a slider if the pointer is over one. A right click is `down right` then `up right`; press for ~120 ms or Qt ignores it. `nest js` needs the test hook: only the binary `nest build` makes has it. Set `POWERDOCK_NEST_ENV` on the same line as `nest dock`/`start`: it does not persist between calls.

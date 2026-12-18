@@ -54,7 +54,7 @@ PowerDock/
 │   ├── trash.{h,cpp}           Trash: empty/full state, open, empty, move to trash
 │   ├── dockapp.{h,cpp}         DockApp: start at login, reset to defaults, window highlight, version
 │   ├── screens.{h,cpp}         Screens: connected screens and which one is the main one
-│   ├── applauncher.{h,cpp}     AppLauncher: application list, launching, session actions, Super key
+│   ├── applauncher.{h,cpp}     AppLauncher: application list, launching, session actions (lock, log out, restart, shut down, sleep), account settings, user folders, Super key
 │   ├── favorites.{h,cpp}       Favorites: KDE's favorites
 │   ├── recentfiles.{h,cpp}     RecentFiles: Plasma's recent files
 │   ├── searchmodel.h           SearchModel: KRunner's search
@@ -64,13 +64,14 @@ PowerDock/
 │       ├── Main.qml            Root: one Dock per screen, launcher, settings window, Super key
 │       ├── Dock.qml            One screen's dock: metrics, slots, zoom, visibility, drag & drop, tasks model
 │       ├── DockItem.qml        One app: icon, dots, badge, progress, bounce, clicks, drag start
-│       ├── LauncherButton.qml, TrashItem.qml, HoverLabel.qml, Poof.qml
+│       ├── LauncherButton.qml, TrashItem.qml, HoverLabel.qml, Poof.qml, FlatButton.qml
 │       ├── Magnifier.js        Pure zoom/layout maths (unit-tested)
 │       ├── PreviewController.qml, WindowPreview.qml    Window previews (§16)
-│       ├── Launcher.qml …      The app launcher (§17)
+│       ├── Launcher.qml …      The app launcher (§17): Compact/FullScreenLauncher, AppList, SearchResults,
+│       │                       Favorites*, FolderPopup; footer: PowerButtons, FooterButton, ProfileButton
 │       └── SettingsWindow.qml  Kirigami settings window
 ├── data/                       The desktop file
-├── packaging/                  AUR recipe; the Debian 13 check
+├── packaging/                  Arch recipe (not on the AUR yet); the Debian 13 check
 ├── scripts/
 │   ├── nest/                   The test desktop: a nested KWin to drive, film and measure the dock (DEVELOPMENT.md §6)
 │   ├── test-badges.py          Publishes fake badges
@@ -347,6 +348,8 @@ Decision: [ADR-014](DECISIONS.md#adr-014-native-qmenu-context-menus-built-in-c).
 - The service is resolved from the launcher URL. `applications:` URLs use `serviceByStorageId`. `preferred://filemanager|browser|mailer` use the user's default app for `inode/directory`, `x-scheme-handler/https` or `mailto`. `.desktop` file URLs are read directly. Otherwise the app id is looked up by desktop name.
 - `showTrashMenu`: Open Trash, Empty Trash… (disabled when the Trash is empty).
 - `showDockMenu`: Dock Settings…, which emits `settingsRequested`.
+- `showLauncherMenu(appId, actions, item, position)` (an app's or result's menu in the launcher, and the empty-place "Dock Settings…" menu) and `showActionsMenu(actions, anchor, below)` (the Power menu: its right edge on the anchor's, above it or below). Both report the choice as `launcherActionTriggered(id)`.
+- **Style:** menus are drawn by the user's widget style (ADR-069); a translucent Kvantum theme may add a frame that other Qt apps show too.
 - **Popup:** the menu's window gets the dock as its transient parent (Wayland needs an `xdg_popup` parent), and it is placed centred above the anchor item. `open` is true while a menu exists and keeps the dock from hiding. When the menu hides, `openChanged` is queued so the click that closed it lands before the dock can hide.
 
 ## 13. Trash (`Trash`)

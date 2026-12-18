@@ -2,6 +2,8 @@
 
 What has been verified, how, and what still needs a human.
 
+**Not yet verified (as of v0.2.3):** Sleep in the Power menu on a real session; right-click on a file result and in the full-screen search; clicking the Downloads and System Settings footer shortcuts; real multi-monitor; display scaling above 100%; touch input; an AUR build (on hold).
+
 ## Automated tests
 
 ```sh

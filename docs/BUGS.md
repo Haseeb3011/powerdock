@@ -40,6 +40,24 @@ Every bug found while building KDock, including ones caught in review before the
 | [030](#bug-030-removing-powerdock-could-leave-the-super-key-dead) | Removing PowerDock could leave the Super key dead | Fixed |
 | [031](#bug-031-v010-does-not-build-on-kde-frameworks-older-than-633) | v0.1.0 does not build on KDE Frameworks older than 6.33 | Fixed in v0.1.1 |
 | [032](#bug-032-the-dock-exits-at-once-on-qt-68) | The dock exits at once on Qt 6.8 | Fixed in v0.1.1 |
+| [033](#bug-033-a-docks-app-property-refers-to-itself) | A dock's `app` property refers to itself | Fixed |
+| [034](#bug-034-every-dock-lands-on-the-first-screen) | Every dock lands on the first screen | Fixed |
+| [035](#bug-035-a-dock-created-later-draws-running-pinned-apps-at-the-end) | A dock created later draws running pinned apps at the end | Fixed |
+| [036](#bug-036-pinning-on-one-dock-shuffles-the-other) | Pinning on one dock shuffles the other | Fixed |
+| [037](#bug-037-unpinned-apps-can-be-in-a-different-order-on-each-dock) | Unpinned apps can be in a different order on each dock | Fixed |
+| [038](#bug-038-search-listed-shortcuts-above-the-app) | Search listed shortcuts above the app | Fixed |
+| [039](#bug-039-the-full-screen-launcher-covers-the-dock) | The full-screen launcher covers the dock | Fixed |
+| [040](#bug-040-a-resting-pointer-takes-the-search-selection) | A resting pointer takes the search selection | Fixed |
+| [041](#bug-041-list-functions-named-move-hid-a-built-in-property) | List functions named `move` hid a built-in property | Fixed |
+| [042](#bug-042-blur-ignored-a-scaled-item) | Blur ignored a scaled item | Fixed |
+| [043](#bug-043-the-blur-behind-a-folder-cut-off-the-search-fields-edge) | The blur behind a folder cut off the search field's edge | Fixed |
+| [044](#bug-044-the-launcher-did-not-load-with-plasma-63) | The launcher did not load with Plasma 6.3 | Fixed |
+| [045](#bug-045-a-scrolling-folders-scroll-bar-crowded-the-last-column) | A scrolling folder's scroll bar crowded the last column | Fixed |
+| [046](#bug-046-over-a-hundred-log-warnings-on-opening-the-full-screen) | Over a hundred log warnings on opening the full screen | Fixed |
+| [047](#bug-047-turning-a-page-with-the-arrow-keys-let-a-resting-pointer-take-the-selection) | Turning a page with the arrow keys let a resting pointer take the selection | Fixed |
+| [048](#bug-048-a-dark-line-across-the-name-label-over-the-dock) | A dark line across the name label over the dock | Fixed |
+| [049](#bug-049-heading-lines-and-highlights-ran-across-the-scroll-bar) | Heading lines and highlights ran across the scroll bar | Fixed |
+| [050](#bug-050-arrow-keys-lost-their-place-in-a-scrolling-folder-or-favorites) | Arrow keys lost their place in a scrolling folder or favorites | Fixed |
 | [051](#bug-051-the-blur-ran-a-frame-ahead-of-the-zooming-dock) | Blur ran a frame ahead of the zooming dock | Fixed |
 | [052](#bug-052-text-broke-up-while-the-launcher-grew-or-shrank) | Text broke up while the launcher scaled | Fixed |
 | [053](#bug-053-a-closed-folder-left-a-blurred-patch-over-its-tile) | Blurred patch left after closing a folder | Fixed |
@@ -696,6 +714,10 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** search results never had a right-click menu; the click fell to the panel behind, which did nothing. Release 0.2.2 gave empty places of the launcher the "Dock Settings…" menu, so the results then showed that.
 - **Fix:** a result is a button for left and right: right-click gives the app's menu (Open, Add to Favorites, Pin to Dock, plus the app's own actions) for a result that starts an app (its desktop file is in the results' `urls` role); other results (files, calculator) get the "Dock Settings…" menu. Both launcher styles.
 - **Status:** Fixed; in the test desktop a result's menu opened, Pin to Dock added the app to the dock's launchers, and a System Settings result also offers the app menu (its page is a desktop file, so it can be pinned). A file result and the full-screen style were not tried.
+
+## Known limitation: a translucent Kvantum theme frames the native menus
+
+- With a translucent Kvantum theme (GoldenGate in the user's case) PowerDock's right-click and Power menus show an outer frame and an inner panel ("two borders"). The same appears in Dolphin and in a plain Qt test program with that theme: the theme's design for translucent menus (ADR-069). Nothing in PowerDock changes it.
 
 ## Known limitation: a dark Plasma Style with light application colours
 

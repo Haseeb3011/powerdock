@@ -6,7 +6,7 @@ PowerDock adds the dock behaviours Plasma's panels lack: parabolic zoom, bounce 
 
 ![PowerDock on the MacTahoe-Dark Plasma Style](docs/images/dock.png)
 
-> **Status:** v0.2, working prototype. Every v1 feature is implemented and the dock runs on Plasma 6.8 / Wayland. Most interactive behaviour has been checked in a test desktop with virtual screens; **much has not been tried on real hardware**, including two real monitors and touch. See [docs/TESTING.md](docs/TESTING.md) for exactly what has and hasn't been checked.
+> **Status:** v0.2.3, working prototype. Every v1 feature is implemented and the dock runs on Plasma 6.8 / Wayland. Most interactive behaviour has been checked in a test desktop with virtual screens; **much has not been tried on real hardware**, including two real monitors and touch. See [docs/TESTING.md](docs/TESTING.md) for exactly what has and hasn't been checked.
 
 ## Features
 
@@ -21,7 +21,7 @@ PowerDock adds the dock behaviours Plasma's panels lack: parabolic zoom, bounce 
 | **Smart clicks** | Click to launch or focus an app. Click the active app to minimise it. Click an app with several windows to bring them all forward, or to cycle through them if it's already in front. Middle-click opens a new window. |
 | **Badges** | Unread counts, progress bars and urgency from apps that publish them, such as Thunderbird, Telegram, Discord and Firefox downloads. |
 | **Right-click menus** | Native menus listing the app's windows, its own actions (for example "New Private Window"), New Window, Keep in Dock, and Close. |
-| **App launcher** | A button on the dock and the **Super** key open a compact panel (your KDE favorites, with pop-up folders, recent files, all apps) or a full-screen grid laid out like Launchpad. Search apps, files and settings. Lock, Log Out, Restart and Shut Down. |
+| **App launcher** | A button on the dock and the **Super** key open a compact panel (your KDE favorites, with pop-up folders, recent files, all apps) or a full-screen grid laid out like Launchpad. Search apps, files and settings; right-click a result to pin it. A footer like Windows 11's: your name (account settings), shortcuts (System Settings, and folders if you choose) and one Power menu (Sleep, Restart, Shut Down, Lock Screen, Log Out), or four plain buttons. Right-click an empty place for **Dock Settings…**. |
 | **Trash** | An empty or full icon, click to open, right-click to empty, drop files to delete them. |
 | **Visibility** | Always visible (maximised windows stop above the dock), auto-hide, dodge windows, or dodge the active window. Push the pointer against the bottom edge to reveal it. |
 | **Magic Lamp** | Minimised windows fly into their own icon. |
@@ -72,7 +72,7 @@ While you try PowerDock, set your existing bottom task panel to auto-hide or rem
 
 Every option builds PowerDock from source against your own Qt and Plasma, so it looks and behaves the same however you install it.
 
-**As a package (Arch, CachyOS).** Pacman then knows about it and can remove it cleanly.
+**As a package (Arch, CachyOS).** Pacman then knows about it and can remove it cleanly. (It is built from the recipe in this repository; it is not on the AUR, which is not taking new accounts.)
 
 ```sh
 git clone https://github.com/Haseeb3011/powerdock.git

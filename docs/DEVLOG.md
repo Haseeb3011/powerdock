@@ -318,3 +318,18 @@ Then installed on the development PC at the user's request.
 ## 2026-12-18: Release 0.2.3
 
 - Debian 13 check passed; tag `v0.2.3`, checksum pinned, GitHub release made. Contents: the search-result right-click menu (BUG-080). The AUR was not updated (needs the owner's account and key).
+
+## 2026-12-18: Documentation pass and the AUR put on hold
+
+**Request:** the AUR no longer accepts registrations, so drop it for now; bring `CLAUDE.md` and all the docs up to date; make them leaner to use.
+
+**Done:**
+
+- AUR marked "on hold" in `ROADMAP.md`, `DEVELOPMENT.md` §10, `ARCHITECTURE.md` and `README.md`; `CLAUDE.md` tells future sessions not to prepare a package.
+- ADR-068 rewritten as one record of the session buttons (profile, footer shortcuts, one Power menu); new ADR-069 for the Kvantum menu borders (left as they are).
+- `BUGS.md`: a "known limitation" entry for the Kvantum frame; 18 missing rows (BUG-033 to 050) added to the index table. Statuses in those rows were copied from each entry and not re-checked.
+- `MAINTAINING.md`: feature map has the launcher footer; traps for Kvantum menus, bisecting a crash and KRunner result urls; notes on indexes and releases.
+- `DEVELOPMENT.md`: how to bisect a regression in the test desktop, and input quirks of the test tools.
+- `CLAUDE.md`: current state, ask-before rules, commit scan.
+
+**Left:** nothing was run for this pass; only the text changed. The AUR package can be revisited when registration reopens.

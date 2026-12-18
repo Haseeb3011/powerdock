@@ -75,6 +75,8 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [065](#adr-065-performance-is-measured-and-what-did-not-help-is-left-alone) | Performance is measured, and what did not help is left alone | Accepted |
 | [066](#adr-066-a-window-always-names-a-blur-region) | A window always names a blur region | Accepted |
 | [067](#adr-067-icon-spacing-is-a-share-of-the-icon-size) | Icon spacing is a share of the icon size | Accepted |
+| [068](#adr-068-session-buttons-a-profile-button-footer-shortcuts-and-one-power-menu) | Session buttons: a profile button, footer shortcuts and one Power menu | Accepted |
+| [069](#adr-069-native-menus-follow-the-widget-style) | Native menus follow the widget style | Accepted |
 
 ---
 
@@ -637,15 +639,24 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Decision:** `IconSpacing` is stored as a percentage of the icon size (default 12, what it always was) and chosen in pixels, 0 to three quarters of an icon. The separator line keeps its own room and does not widen with it.
 - **Why:** the dock keeps its proportions when the icon size changes, and nobody's dock changes with the update.
 
-## ADR-068: Session buttons: a profile button and one Power menu, as a setting
+## ADR-068: Session buttons: a profile button, footer shortcuts and one Power menu
 
-- **Status:** Accepted, 2026-12-18, from the user's pick of option B (Windows 11 layout) with option E's grouped menu (mock-ups shown in an artifact first). The user saw it and asked for it to be the default; the four buttons stay as the other choice. The profile button has no menu of its own, by their wish.
-- **Decision:** `SessionButtons` chooses between the four buttons (Lock, Log Out, Restart, Shut Down) and **Profile and power menu**: the user's picture and name is a button that opens the Users page of System Settings; one Power button opens a menu of Sleep, Restart…, Shut Down…, a separator, Lock Screen, Log Out…. In the compact panel the menu opens above the button, in the full screen below it, its right edge on the button's.
-- **Why:** it is the Windows 11 start-menu layout, with every session action in one place and nothing to learn by hovering. The menu is the same native `QMenu` the dock's own menus use ([ADR-014](#adr-014-native-qmenu-context-menus-built-in-c)), so it follows the Plasma Style and colours and is a real popup window.
-- **Sleep:** Plasma's power management (`org.kde.Solid.PowerManagement`, `SuspendSession.suspendToRam`), shown only if `isActionSupported("SuspendSession")` says it works (the call Plasma's own Leave menu uses; there is no `canSuspend` on that service). Hibernate is left out: many machines cannot.
-- **Kept:** Restart, Shut Down and Log Out still go through KDE's own confirmation screen; Lock needs none. The three words with an ellipsis say so.
-- **Footer shortcuts:** beside the Power button, icons for System Settings (the only one on by default) and, if chosen under **Beside the Power button** in the settings, Documents, Downloads, Pictures, Music, Videos and the Home folder (`FooterShortcuts`, shown in that order). They open the folder in the user's file manager or start System Settings, and close the launcher. They are modelled on Windows 11's start menu, at the user's request.
-- **Names:** a button's name is a label to the left of the footer row in the compact panel, where only the panel's blurred background is behind it (a label over the app list would show the list through it: only a window of its own can blur it). In the full-screen style it is below the button.
-- **Tried and dropped:** a Power button that opened to its name on hover (about 0.12 s, 15 ms of CPU per hover, no cost at rest; approved when filmed), then the same for every footer button. The user dropped it once the shortcuts existed: plain buttons.
-- **Right-click on an empty place** in either launcher style (the panel, or the screen around it) opens a menu with **Dock Settings…**; on an app or folder it is still that item's menu.
-- **Profile button:** no menu of its own (the Power menu already holds Lock and Log Out, and the user asked for none for now); it goes straight to the account settings. Its highlight covers only its own picture and name, not the row.
+- **Status:** Accepted, 2026-12-18, from the user's pick of option B (Windows 11 layout) with option E's grouped menu (mock-ups shown in an artifact first); on by default at their request. The four buttons (Lock, Log Out, Restart, Shut Down) stay as the other choice of `SessionButtons`.
+- **Decision:** the footer of both launcher styles shows, in the profile-and-power style:
+  - **Profile button:** the user's picture and name, opening the Users page of System Settings. No menu of its own (the Power menu holds Lock and Log Out; the user wanted none). Its highlight covers only its picture and name.
+  - **Footer shortcuts** (`FooterShortcuts`): System Settings by default; Documents, Downloads, Pictures, Music, Videos and the Home folder by choice in the settings (checkboxes under "Beside the Power button"). They open the folder in the file manager or start System Settings, and close the launcher.
+  - **One Power button** whose menu is Sleep, Restart…, Shut Down…, a separator, Lock Screen, Log Out…. Compact panel: above the button; full screen: below; its right edge on the button's.
+- **Why:** the Windows 11 start-menu layout puts every session action in one place and needs no hovering. The menu is the same native `QMenu` as the dock's ([ADR-014](#adr-014-native-qmenu-context-menus-built-in-c)): a real popup window in the user's style.
+- **Sleep:** `org.kde.Solid.PowerManagement` `SuspendSession.suspendToRam`, shown only if `isActionSupported("SuspendSession")` is true (what Plasma's own Leave menu asks; there is no `canSuspend`). Hibernate is left out: many machines cannot.
+- **Confirmation:** Restart, Shut Down and Log Out still go through KDE's own confirmation screen; Lock needs none. The ellipsis says so.
+- **Names:** a button's name is a label to the left of the footer row in the compact panel, over the panel's blurred background (a label over the app list would show the list through it: only a window of its own can blur it). Full screen: below the button.
+- **Tried and dropped:** a Power button (then every footer button) that opened to its name on hover: about 0.12 s, 15 ms of CPU per hover, nothing at rest, approved when filmed; dropped by the user once the shortcuts existed.
+- **Right-click** on an empty place of either launcher style gives **Dock Settings…**; on an app, a search result that starts an app, or a favorite it gives that item's menu (Open, Add to Favorites, Pin to Dock, the app's actions). A result that is not an app (a file, a sum) gets "Dock Settings…" (BUG-080).
+
+## ADR-069: Native menus follow the widget style
+
+- **Status:** Accepted, 2026-12-18, after the user reported two borders on the Power and app menus.
+- **Context:** a plain Qt test program and Dolphin draw the same extra frame under the user's translucent Kvantum theme (menus 9 px of frame plus an inner panel); Kate does not, because the theme lists it as opaque. Neither Better Blur DX, the blur regions, the menu's parent, nor the theme's `opaque=` list changed PowerDock's menus. The frame is the theme's design for translucent menus.
+- **Decision:** leave PowerDock's menus to the user's widget style, as every Qt app's. Not chosen: forcing Breeze on our menus (they would stop following the user's style), or editing the user's theme.
+- **Consequences:** with such a theme the menus show the frame. A menu of our own drawn with the Plasma Style would avoid it, at the cost of a lot of code (ROADMAP.md).
+
