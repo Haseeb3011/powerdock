@@ -98,6 +98,10 @@
       </choices>
       <default>ProfileAndPower</default>
     </entry>
+    <entry name="FooterShortcuts" type="StringList">
+      <label>Folders and Settings shown beside the Power button (documents, downloads, pictures, music, videos, home, settings).</label>
+      <default>settings</default>
+    </entry>
     <entry name="FavoriteLayout" type="String">
       <label>How the favorites are arranged: their order and folders, as JSON. Which apps are favorites is KDE's own list.</label>
     </entry>

@@ -11,7 +11,9 @@
 #include <QDebug>
 #include <QDBusReply>
 #include <QFileInfo>
+#include <QDesktopServices>
 #include <QProcess>
+#include <QStandardPaths>
 #include <QSet>
 #include <QUrl>
 
@@ -216,6 +218,21 @@ void AppLauncher::sleep()
 void AppLauncher::accountSettings()
 {
     QProcess::startDetached(u"kcmshell6"_s, {u"kcm_users"_s});
+}
+
+void AppLauncher::openFolder(const QString &name)
+{
+    static const QHash<QString, QStandardPaths::StandardLocation> places{
+        {u"documents"_s, QStandardPaths::DocumentsLocation},
+        {u"downloads"_s, QStandardPaths::DownloadLocation},
+        {u"pictures"_s, QStandardPaths::PicturesLocation},
+        {u"music"_s, QStandardPaths::MusicLocation},
+        {u"videos"_s, QStandardPaths::MoviesLocation},
+        {u"home"_s, QStandardPaths::HomeLocation},
+    };
+    if (places.contains(name)) {
+        QDesktopServices::openUrl(QUrl::fromLocalFile(QStandardPaths::writableLocation(places.value(name))));
+    }
 }
 
 void AppLauncher::setSuperKeyEnabled(bool enabled)

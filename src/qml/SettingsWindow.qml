@@ -301,6 +301,40 @@ Kirigami.ApplicationWindow {
                 }
             }
 
+            ColumnLayout {
+                Kirigami.FormData.label: i18nc("@label", "Beside the Power button:")
+                Kirigami.FormData.labelAlignment: Qt.AlignTop
+                visible: DockSettings.sessionButtons === 1
+
+                Repeater {
+                    // The order they appear in.
+                    readonly property var all: [
+                        { id: "documents", text: i18nc("@option:check", "Documents") },
+                        { id: "downloads", text: i18nc("@option:check", "Downloads") },
+                        { id: "pictures", text: i18nc("@option:check", "Pictures") },
+                        { id: "music", text: i18nc("@option:check", "Music") },
+                        { id: "videos", text: i18nc("@option:check", "Videos") },
+                        { id: "home", text: i18nc("@option:check", "Home folder") },
+                        { id: "settings", text: i18nc("@option:check", "System Settings") }
+                    ]
+                    id: shortcuts
+                    model: all
+                    delegate: QQC2.CheckBox {
+                        required property var modelData
+                        text: modelData.text
+                        checked: DockSettings.footerShortcuts.includes(modelData.id)
+                        onToggled: {
+                            const wanted = DockSettings.footerShortcuts.filter(id => id !== modelData.id);
+                            if (checked) {
+                                wanted.push(modelData.id);
+                            }
+                            DockSettings.footerShortcuts = shortcuts.all.map(entry => entry.id).filter(id => wanted.includes(id));
+                            settingsWindow.save();
+                        }
+                    }
+                }
+            }
+
             QQC2.CheckBox {
                 Kirigami.FormData.label: i18nc("@label:checkbox", "Launcher:")
                 text: i18nc("@option:check", "Show its button in the dock")

@@ -80,7 +80,13 @@ Item {
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons
-        onClicked: view.launcher.close()
+        onClicked: mouse => {
+            if (mouse.button === Qt.RightButton) {
+                view.launcher.showBackgroundMenu(this, Qt.point(mouse.x, mouse.y));
+            } else {
+                view.launcher.close();
+            }
+        }
         onWheel: wheel => {
             // One page per notch, or per swipe on a touchpad.
             const delta = Math.abs(wheel.angleDelta.x) > Math.abs(wheel.angleDelta.y) ? wheel.angleDelta.x : wheel.angleDelta.y;
@@ -201,7 +207,13 @@ Item {
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.AllButtons
-                    onClicked: view.launcher.close()
+                    onClicked: mouse => {
+                        if (mouse.button === Qt.RightButton) {
+                            view.launcher.showBackgroundMenu(this, Qt.point(mouse.x, mouse.y));
+                        } else {
+                            view.launcher.close();
+                        }
+                    }
                 }
 
                 Grid {

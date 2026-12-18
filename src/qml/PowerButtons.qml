@@ -11,17 +11,25 @@ Row {
 
     // Where the names appear: under the buttons if they are at the top.
     property bool namesBelow: false
-    // The Power button's name goes beside it, to its left, where only the
-    // panel's own background is behind it (a label over the app list would
-    // show the list through it: nothing in the same window can blur it).
+    // The footer buttons' names go to the left of the row, where only the panel's
+    // blurred background is behind them (a label over the app list would show the
+    // list through it: nothing in the same window can blur it).
     property bool nameBeside: false
-    // Open the Power button to its name when pointed at (instead of a label).
-    property bool expandOnHover: false
 
     // One button and a menu, as in Windows 11, instead of four buttons.
     readonly property bool grouped: DockSettings.sessionButtons === 1
 
     signal chosen
+
+    readonly property var shortcutInfo: ({
+                documents: { icon: "folder-documents-symbolic", text: i18nc("@action:button", "Documents") },
+                downloads: { icon: "folder-download-symbolic", text: i18nc("@action:button", "Downloads") },
+                pictures: { icon: "folder-pictures-symbolic", text: i18nc("@action:button", "Pictures") },
+                music: { icon: "folder-music-symbolic", text: i18nc("@action:button", "Music") },
+                videos: { icon: "folder-videos-symbolic", text: i18nc("@action:button", "Videos") },
+                home: { icon: "user-home-symbolic", text: i18nc("@action:button", "Home folder") },
+                settings: { icon: "preferences-system-symbolic", text: i18nc("@action:button", "System Settings") }
+    })
 
     spacing: Kirigami.Units.smallSpacing
 
@@ -60,70 +68,48 @@ Row {
         }
     }
 
-    // The Power button's room in the row; it may grow to the left from there.
-    Item {
-        id: slot
-        visible: buttons.grouped
-        width: Kirigami.Units.gridUnit * 2.2
-        height: width
-
-        FlatButton {
-            id: power
-            // Open to its name while pointed at; nothing runs but the short slide.
-            readonly property bool expanded: buttons.expandOnHover && hovered
-            anchors.right: parent.right
-            height: parent.height
-            width: expanded ? slot.width + Kirigami.Units.largeSpacing + Math.ceil(nameLabel.implicitWidth) : slot.width
-            clip: true
+    // Folders and Settings, as chosen in the settings (grouped style only).
+    Repeater {
+        model: buttons.grouped ? DockSettings.footerShortcuts : []
+        delegate: FooterButton {
+            id: shortcut
+            required property string modelData
+            readonly property var entry: buttons.shortcutInfo[modelData]
+            visible: entry !== undefined
+            icon: entry?.icon ?? ""
+            text: entry?.text ?? ""
+            nameBeside: buttons.nameBeside
+            nameBelow: buttons.namesBelow
             onClicked: {
-                const actions = [];
-                const add = (id, text, icon) => actions.push({ id: id, text: text, icon: icon });
-                if (AppLauncher.canSleep()) {
-                    add("sleep", i18nc("@action:inmenu", "Sleep"), "system-suspend");
+                buttons.chosen();
+                if (modelData === "settings") {
+                    AppLauncher.launch("systemsettings.desktop");
+                } else {
+                    AppLauncher.openFolder(modelData);
                 }
-                add("restart", i18nc("@action:inmenu", "Restart…"), "system-reboot");
-                add("shutdown", i18nc("@action:inmenu", "Shut Down…"), "system-shutdown");
-                actions.push({});
-                add("lock", i18nc("@action:inmenu", "Lock Screen"), "system-lock-screen");
-                add("logout", i18nc("@action:inmenu", "Log Out…"), "system-log-out");
-                DockMenus.showActionsMenu(actions, power, buttons.namesBelow);
             }
+        }
+    }
 
-            Behavior on width {
-                NumberAnimation {
-                    duration: Kirigami.Units.longDuration
-                    easing.type: Easing.OutCubic
-                }
+    FooterButton {
+        id: power
+        visible: buttons.grouped
+        icon: "system-shutdown"
+        text: i18nc("@action:button", "Power")
+        nameBeside: buttons.nameBeside
+        nameBelow: buttons.namesBelow
+        onClicked: {
+            const actions = [];
+            const add = (id, text, icon) => actions.push({ id: id, text: text, icon: icon });
+            if (AppLauncher.canSleep()) {
+                add("sleep", i18nc("@action:inmenu", "Sleep"), "system-suspend");
             }
-
-            Kirigami.Icon {
-                id: powerIcon
-                anchors.right: parent.right
-                anchors.rightMargin: Math.round((slot.width - width) / 2)
-                anchors.verticalCenter: parent.verticalCenter
-                width: Kirigami.Units.iconSizes.smallMedium
-                height: width
-                source: "system-shutdown"
-            }
-            LauncherLabel {
-                id: nameLabel
-                anchors.right: powerIcon.left
-                anchors.rightMargin: Kirigami.Units.smallSpacing
-                anchors.verticalCenter: parent.verticalCenter
-                text: i18nc("@action:button", "Power")
-                visible: opacity > 0
-                opacity: power.expanded ? 1 : 0
-                Behavior on opacity {
-                    NumberAnimation { duration: Kirigami.Units.longDuration }
-                }
-            }
-            HoverLabel {
-                visible: power.hovered && !DockMenus.open && !buttons.expandOnHover
-                x: buttons.nameBeside ? -width - Kirigami.Units.smallSpacing : power.width - width
-                y: buttons.nameBeside ? Math.round((power.height - height) / 2)
-                                      : buttons.namesBelow ? power.height + Kirigami.Units.smallSpacing : -height - Kirigami.Units.smallSpacing
-                text: i18nc("@info:tooltip", "Power")
-            }
+            add("restart", i18nc("@action:inmenu", "Restart…"), "system-reboot");
+            add("shutdown", i18nc("@action:inmenu", "Shut Down…"), "system-shutdown");
+            actions.push({});
+            add("lock", i18nc("@action:inmenu", "Lock Screen"), "system-lock-screen");
+            add("logout", i18nc("@action:inmenu", "Log Out…"), "system-log-out");
+            DockMenus.showActionsMenu(actions, power, buttons.namesBelow);
         }
     }
 }

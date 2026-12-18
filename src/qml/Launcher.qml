@@ -236,6 +236,12 @@ LauncherWindow {
         DockMenus.showLauncherMenu(appId, actions, item, position);
     }
 
+    // Right-click on an empty place: the dock's settings.
+    function showBackgroundMenu(item, position) {
+        menuTarget = null;
+        DockMenus.showLauncherMenu("", [{ id: "dock-settings", text: i18nc("@action:inmenu", "Dock Settings…"), icon: "configure" }], item, position);
+    }
+
     // The Power button's menu: close the launcher, then do it.
     function runSessionAction(id) {
         const actions = {
@@ -255,6 +261,11 @@ LauncherWindow {
 
     function runMenuAction(id) {
         if (runSessionAction(id)) {
+            return;
+        }
+        if (id === "dock-settings") {
+            close();
+            DockMenus.settingsRequested();
             return;
         }
         const target = menuTarget;
@@ -319,7 +330,13 @@ LauncherWindow {
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons
-        onClicked: launcherWindow.close()
+        onClicked: mouse => {
+            if (mouse.button === Qt.RightButton) {
+                launcherWindow.showBackgroundMenu(this, Qt.point(mouse.x, mouse.y));
+            } else {
+                launcherWindow.close();
+            }
+        }
     }
 
     // Built when the launcher opens and let go of when it has been shut for a

@@ -39,6 +39,7 @@ qt_add_qml_module(powerdock
         qml/PowerButtons.qml
         qml/ProfileButton.qml
         qml/FlatButton.qml
+        qml/FooterButton.qml
         qml/FolderPopup.qml
         qml/FavoriteTile.qml
         qml/LauncherLabel.qml

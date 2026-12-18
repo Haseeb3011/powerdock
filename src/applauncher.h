@@ -47,6 +47,8 @@ public:
     Q_INVOKABLE void sleep();
     /// Open the Users page of System Settings.
     Q_INVOKABLE void accountSettings();
+    /// Open one of the user's folders ("documents", "downloads", "pictures", "music", "videos", "home") in the file manager.
+    Q_INVOKABLE void openFolder(const QString &name);
 
     /// Make the Super key open the launcher, or give the key back to whoever had it.
     Q_INVOKABLE void setSuperKeyEnabled(bool enabled);

@@ -98,8 +98,10 @@ Item {
             MouseArea {
                 anchors.fill: parent
                 acceptedButtons: Qt.AllButtons
-                onClicked: {
-                    if (tiles.openFolder >= 0) {
+                onClicked: mouse => {
+                    if (mouse.button === Qt.RightButton) {
+                        view.launcher.showBackgroundMenu(this, Qt.point(mouse.x, mouse.y));
+                    } else if (tiles.openFolder >= 0) {
                         tiles.openFolder = -1;
                     } else {
                         view.focusSearch();
@@ -395,7 +397,6 @@ Item {
                         id: power
                         anchors.right: parent.right
                         nameBeside: grouped
-                        expandOnHover: grouped
                         onChosen: view.launcher.close()
                     }
                 }

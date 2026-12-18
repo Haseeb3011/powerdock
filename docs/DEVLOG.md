@@ -294,3 +294,11 @@ Then installed on the development PC at the user's request.
 **Then:** the user asked for the profile highlight to cover only its own area, and for the Power button to open to its name on hover if that cost nothing. Measured first (ADR-068), filmed, approved, kept. The fix for BUG-079 was installed on the user's PC before this.
 
 **Left:** v0.2.2 not yet made; the Debian check is to be run again on the final code.
+
+## 2026-12-18: Footer shortcuts
+
+**Request:** Windows-style icons beside the Power button (Documents, Downloads, Settings); only System Settings on by default, the rest a choice; a right-click on the launcher's empty space with Dock Settings; and the Power button's hover animation removed.
+
+- Built, measured (cost is a fraction of a megabyte and nothing at rest), shown, then changed by the owner's choices (ADR-068). Shortcuts are chosen with checkboxes in the settings. The expanding button was dropped, so names are labels beside the row.
+- Right-click on an empty place in either launcher style opens "Dock Settings…".
+- Not pushed or released; the Debian 13 check is still to be run again on the final code for v0.2.2.
