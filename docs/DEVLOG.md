@@ -268,4 +268,5 @@ Then installed on the development PC at the user's request.
 
 - The slide was a resize animation of the search highlight that was never turned off (BUG-075); filmed before and after.
 - The flicker was not visible in the test desktop. What differs is the first frame: 240 ms after the click when the window is rebuilt, 130 ms when it exists (BUG-076). The window now stays five minutes, the contents go after 20 s (ADR-063, amended), at about 14 MB for those five minutes.
+- The user then said the flicker was still there, also with quick Super presses, and looked like the whole screen blurred for an instant. Reading KWindowSystem's blur code showed it reapplies a window's last blur region on the next show; filming the launcher after an instant hide showed a blurred box the size of the open card in the first frame (BUG-077). A hiding window now clears its effects. The 100 ms first-frame delay (BUG-076) was real but a different thing.
 - A mistake on the way: a key name the test input did not know (`escape`, it is `esc`) ended its helper and made later `nest input` calls hang; the nest was restarted.

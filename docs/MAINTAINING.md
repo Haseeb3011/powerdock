@@ -68,6 +68,7 @@ Test recipes: [DEVELOPMENT.md §6](DEVELOPMENT.md#6-the-test-desktop-scriptsnest
 | The task model gives an app a **new row** when it starts, opens a window and quits. Delegates are recreated; don't hold on to them | BUG-060 |
 | A blur region takes effect with the next frame handed to KWin; Qt's GUI thread runs ahead of rendering. Keep the `afterAnimating` / `afterSynchronizing` split | BUG-051, 063 |
 | Blur cannot fade: skip it under a quarter opacity | BUG-056 |
+| KWindowSystem reapplies a window's last blur region on its next show: a hiding window must clear its effects | BUG-077 |
 | Disabled items draw Kirigami icons grey. Block input with a cover, not `enabled: false` | BUG-064 |
 | At "instant" animation speed `longDuration` is **1**, never 0 | BUG-065 |
 | Qt picks a new window's screen from the middle of its rectangle; never place an empty one at a screen's corner | BUG-066 |

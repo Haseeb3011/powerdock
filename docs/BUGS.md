@@ -65,7 +65,8 @@ Every bug found while building KDock, including ones caught in review before the
 | [073](#bug-073-title-changes-and-repeated-badge-updates-kept-the-dock-busy) | Title changes and repeated badge updates kept the dock busy | Fixed |
 | [074](#bug-074-the-app-list-read-itself-twice-on-a-fresh-service-cache) | The app list read itself twice on a fresh service cache | Fixed |
 | [075](#bug-075-the-search-selection-grew-in-slowly) | The search selection grew in slowly | Fixed |
-| [076](#bug-076-the-launcher-flickered-on-its-first-opening-after-a-pause) | The launcher flickered on its first opening after a pause | Fixed, to be confirmed on the PC |
+| [076](#bug-076-the-launcher-flickered-on-its-first-opening-after-a-pause) | The launcher was late on its first opening after a pause | Fixed |
+| [077](#bug-077-a-blurred-box-flashed-when-the-launcher-opened) | A blurred box flashed when the launcher opened | Fixed |
 
 ---
 
@@ -661,7 +662,15 @@ Every bug found while building KDock, including ones caught in review before the
 - **Found:** 2026-12-18, by the user on the PC: a slight flicker the first time the compact launcher opens after 20 to 30 seconds, not when it is opened again straight away. Caused by the performance work (ADR-063), which destroyed the window after 20 s.
 - **Cause (as far as the test desktop shows):** building a window costs 100 ms or more on the GUI thread (surface, render thread, graphics context, first sync): the first frame appeared 240 ms after the click against 130 ms with a window that already existed. The opening animation runs from the click, so the card popped in part-way through. The flicker itself was not seen in the test desktop; this is the difference that could be measured.
 - **Fix:** the window stays for five minutes; only its contents are let go after 20 s (ADR-063, amended).
-- **Status:** Fixed as far as measured: the first frame after the pause comes at 128 ms, as when the launcher was just used. Whether the flicker on the PC is gone is for the user to say. The first opening after the dock starts, and after five minutes, still builds the window.
+- **Status:** The delay is fixed (first frame at 128 ms, as when just used; the first opening after the dock starts, and after five minutes, still builds the window). It was not the flicker the user saw: that was BUG-077, found when the user reported it again, also with quick presses of the Super key.
+
+## BUG-077: A blurred box flashed when the launcher opened
+
+- **Found:** 2026-12-18, by the user on the PC: on opening the launcher, "the whole screen is blurred for a very short time". Sometimes after a pause, also with quick presses of the Super key. It was not seen in the first films of the test desktop, whose frames showed an unblurred first frame; it appeared when the launcher was opened after an instant hide.
+- **Symptom:** in the first frame of an opening, a smooth blurred rectangle the size of the fully open card (most of a 1080p screen's height), while the card itself was still small at its button.
+- **Cause:** KWindowSystem's Wayland blur keeps the last region it was given for a window and puts it on the window's new surface as soon as it appears. `ShellWindow` measures a new region only after the first frame is drawn, so the first frame carried the region of the previous opening. It is worst after a hide that skips the closing animation (an app started, focus lost, a quick toggle), when the last region was the full card.
+- **Fix:** a window that hides disables its blur and contrast (`ShellWindow`, `visibleChanged`), so there is nothing to remember. The region is measured and sent as before.
+- **Status:** Fixed in the test desktop: filmed after an instant hide, first frame before (a big blurred box) and after (none); quick Super presses filmed, the card's blur still works. Not checked on the PC.
 
 ## Known limitation: a dark Plasma Style with light application colours
 

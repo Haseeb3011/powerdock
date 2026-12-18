@@ -55,7 +55,19 @@ ShellWindow::ShellWindow(QWindow *parent, bool layerShell)
     connect(this, &QWindow::widthChanged, this, &ShellWindow::scheduleEffectsUpdate);
     connect(this, &QWindow::heightChanged, this, &ShellWindow::scheduleEffectsUpdate);
     // Effects belong to the platform surface, which is recreated on every show.
-    connect(this, &QWindow::visibleChanged, this, &ShellWindow::scheduleEffectsUpdate);
+    // KWindowSystem remembers the last blur region of a window and puts it on the
+    // new surface the moment it appears, before this class has measured a new one:
+    // a blurred box the size of the last opening, for a frame (BUG-077). So a
+    // window that goes forgets its effects.
+    connect(this, &QWindow::visibleChanged, this, [this](bool visible) {
+        if (!visible) {
+            KWindowEffects::enableBlurBehind(this, false);
+            KWindowEffects::enableBackgroundContrast(this, false);
+            m_sentRegion = QRegion();
+            m_regionReady = false;
+        }
+        scheduleEffectsUpdate();
+    });
 }
 
 ShellWindow::~ShellWindow() = default;
