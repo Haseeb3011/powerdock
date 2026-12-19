@@ -58,6 +58,8 @@ public:
 Q_SIGNALS:
     void openChanged();
     void settingsRequested();
+    /// An entry of the open menu was chosen; `window` still says whose menu.
+    void actionTriggered();
     /// One of `actions` was chosen; "app-action" for one of the app's own.
     void launcherActionTriggered(const QString &id);
 

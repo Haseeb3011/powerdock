@@ -297,6 +297,8 @@ void DockMenus::popup(QMenu *menu, QQuickItem *anchor, const std::optional<QPoin
     m_menu = menu;
 
     menu->setAttribute(Qt::WA_DeleteOnClose);
+    // Fires for entries of submenus too.
+    connect(menu, &QMenu::triggered, this, &DockMenus::actionTriggered);
     connect(menu, &QMenu::aboutToHide, this, [this, menu] {
         menu->deleteLater();
         // Let the click that closed the menu land before the dock may hide.

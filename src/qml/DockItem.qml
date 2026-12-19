@@ -350,6 +350,7 @@ Item {
                 DockMenus.showTaskMenu(item.tasks, item.index, item);
                 return;
             }
+            item.dock.closeLauncher();
             if (mouse.button === Qt.MiddleButton) {
                 item.tasks.requestNewInstance(idx);
                 item.startLaunching();

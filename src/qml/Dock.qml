@@ -263,8 +263,26 @@ DockWindow {
     // Something on screen keeps the dock out (its menu, the launcher).
     property int visibilityLocks: (DockMenus.open && DockMenus.window === root) || launcherOpen ? 1 : 0
 
-    // The full-screen launcher leaves the dock in view, until it is gone.
+    // The launcher leaves the dock in view and in reach, until it is gone.
     overlay: app.launcherWindow !== null && app.launcherWindow.dockOnTop && app.launcherWindow.screenName === screenName
+
+    // Something was opened from the dock: the launcher, on whichever screen, is
+    // in its way. A click here does not take the focus from it, so say so.
+    function closeLauncher() {
+        if (app.launcherOpen) {
+            app.launcherWindow.close();
+        }
+    }
+
+    Connections {
+        target: DockMenus
+        // An entry of this dock's own menus (the launcher's menus are its own).
+        function onActionTriggered() {
+            if (DockMenus.window === root) {
+                root.closeLauncher();
+            }
+        }
+    }
 
     // The middle of the launcher button on the screen, or -1 without one.
     function launcherButtonX() {

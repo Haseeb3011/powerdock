@@ -359,3 +359,12 @@ Then installed on the development PC at the user's request.
 ## 2026-12-18: Release 0.2.4
 
 - Debian 13 check passed; tag `v0.2.4`, checksum pinned, GitHub release made. Contents: no hairline beside the launcher scroll bars, no line after list headings (`SectionHeader.qml`), a stronger "All apps"/"Favorites" title. The AUR was not updated (on hold).
+
+## 2026-12-19: The dock stays clickable beside the start menu
+
+**Request:** over a full-screen app, the dock brought up by the start menu could not be clicked. The owner asked how, then said to build it.
+
+**Done:** BUG-081, ADR-070. The compact launcher now sits under its dock as the full-screen one did; `Dock.closeLauncher()` is called from icon clicks, the Trash and the dock's menu entries (new `DockMenus::actionTriggered`); `LauncherWindow::underDock` removed. Checked in the test desktop ([TESTING.md](TESTING.md)).
+
+**Left:** try it with the Super key on the real desktop.
+

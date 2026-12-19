@@ -428,7 +428,7 @@ See [ADR-044](DECISIONS.md#adr-044-two-launcher-layouts-chosen-in-the-settings) 
 | `FavoriteTile.qml` | A tile that can be clicked, right-clicked and dragged, in the grid or the popup |
 | `FavoriteLayout.js` | Order and folders: merging the stored layout with KDE's list, and every drag result (unit-tested) |
 | `AppList.qml`, `SearchResults.qml`, `SearchField.qml`, `AppTile.qml`, `PowerButtons.qml`, `FlatButton.qml`, `LauncherLabel.qml` | The pieces |
-| `LauncherWindow` | Full-screen layer surface with exclusive keyboard, scope `dock`; overlay layer, or top layer for the full-screen style |
+| `LauncherWindow` | Full-screen layer surface with exclusive keyboard, scope `dock`; top layer, with its screen's dock on the overlay layer while it is open, so the dock stays clickable; `Dock.closeLauncher()` shuts it when the dock is used ([ADR-070](DECISIONS.md#adr-070-an-open-launcher-leaves-the-dock-clickable)) |
 | `Favorites` (C++) | KDE's favorites through `PlasmaActivitiesStats`: read, watch, add, remove, open |
 | `RecentFiles` (C++) | The four newest files in Plasma's history, read at each opening |
 | `SearchModel` (C++) | `KRunner::ResultsModel` with Kickoff's order of result kinds |

@@ -62,11 +62,10 @@ LauncherWindow {
         onFinished: launcherWindow.hideNow()
     }
 
-    // The full-screen grid covers the screen: it goes a layer down, and its dock
-    // a layer up, so the dock stays in view. (Fullscreen windows still end up
-    // behind it: they are only raised while they have the focus.)
-    underDock: fullScreen
-    readonly property bool dockOnTop: fullScreen && visible
+    // This window covers the screen, so its dock goes a layer above it to stay
+    // clickable. (Fullscreen windows still end up behind both: they are only
+    // raised while they have the focus.)
+    readonly property bool dockOnTop: visible
 
     title: "PowerDock Launcher"
     blurItems: view.item && shown > 0 ? view.item.blurItems : []

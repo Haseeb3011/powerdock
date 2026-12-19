@@ -56,6 +56,7 @@ Item {
             if (mouse.button === Qt.RightButton) {
                 DockMenus.showTrashMenu(trashItem);
             } else {
+                trashItem.dock.closeLauncher();
                 Trash.open();
             }
         }

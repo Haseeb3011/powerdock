@@ -55,7 +55,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [045](#adr-045-the-favorites-are-kdes-own) | The favorites are KDE's own | Accepted |
 | [046](#adr-046-folders-are-powerdocks-own-arrangement) | Folders are PowerDock's own arrangement | Accepted |
 | [047](#adr-047-search-with-krunner) | Search with KRunner | Accepted |
-| [048](#adr-048-the-full-screen-launcher-sits-under-the-dock) | The full-screen launcher sits under the dock | Accepted |
+| [048](#adr-048-the-full-screen-launcher-sits-under-the-dock) | The full-screen launcher sits under the dock | Accepted, extended by 070 |
 | [049](#adr-049-the-launcher-grows-from-its-button-and-the-icons-arrive-one-by-one) | The launcher grows from its button, and the icons arrive one by one | Accepted |
 | [050](#adr-050-a-folder-opens-as-a-popup-that-grows-out-of-its-tile) | A folder opens as a popup that grows out of its tile | Accepted |
 | [051](#adr-051-the-launcher-is-built-from-the-plasma-styles-parts) | The launcher is built from the Plasma Style's parts | Accepted |
@@ -77,6 +77,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [067](#adr-067-icon-spacing-is-a-share-of-the-icon-size) | Icon spacing is a share of the icon size | Accepted |
 | [068](#adr-068-session-buttons-a-profile-button-footer-shortcuts-and-one-power-menu) | Session buttons: a profile button, footer shortcuts and one Power menu | Accepted |
 | [069](#adr-069-native-menus-follow-the-widget-style) | Native menus follow the widget style | Accepted |
+| [070](#adr-070-an-open-launcher-leaves-the-dock-clickable) | An open launcher leaves the dock clickable | Accepted |
 
 ---
 
@@ -659,4 +660,12 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Context:** a plain Qt test program and Dolphin draw the same extra frame under the user's translucent Kvantum theme (menus 9 px of frame plus an inner panel); Kate does not, because the theme lists it as opaque. Neither Better Blur DX, the blur regions, the menu's parent, nor the theme's `opaque=` list changed PowerDock's menus. The frame is the theme's design for translucent menus.
 - **Decision:** leave PowerDock's menus to the user's widget style, as every Qt app's. Not chosen: forcing Breeze on our menus (they would stop following the user's style), or editing the user's theme.
 - **Consequences:** with such a theme the menus show the frame. A menu of our own drawn with the Plasma Style would avoid it, at the cost of a lot of code (ROADMAP.md).
+
+## ADR-070: An open launcher leaves the dock clickable
+
+- **Status:** Accepted, 2026-12-19, from the user's request.
+- **Context:** the launcher's window covers the whole screen, to close on a click outside its panel. In the compact style it was on the overlay layer, above the dock, so a click on a dock icon only closed the launcher (BUG-081).
+- **Decision:** in both styles the launcher is on the top layer and its screen's dock on the overlay layer while it is open (ADR-048, now for both). Using the dock closes the launcher: a left or middle click on an icon, a click on the Trash, or choosing an entry in one of the dock's menus. Opening a dock menu leaves the launcher open. `LauncherWindow::underDock` is gone, as it was always true.
+- **Not chosen:** a hole in the launcher's input region where the dock is. It would have to follow the dock as icons zoom and apps come and go.
+- **Consequences:** a click on the dock does not take the keyboard from the launcher (the dock takes none), so each way of opening something from the dock has to call `closeLauncher()`. A new one must too.
 

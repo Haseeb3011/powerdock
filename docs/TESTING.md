@@ -396,3 +396,12 @@ Tried and not adopted (each under a dock measured against the same steps): `QSG_
 **Before v0.2.3:** `./scripts/test-old-kde.sh` (Debian 13) on the final code (search-result right-click, BUG-080): builds, 3/3 tests, the dock starts; images removed again. `ctest` 4/4 here.
 
 **Before v0.2.4:** `./scripts/test-old-kde.sh` (Debian 13) on the final code (no lines beside the scroll bars and after list headings, stronger page title): builds, tests pass, the dock starts; images removed again. `ctest` 4/4 here. The look was checked in the test desktop and then on the owner's PC.
+
+## Clicking the dock while the launcher is open (2026-12-19)
+
+In the test desktop, BUG-081, compact style unless said. Before the fix a click on Dolphin's icon closed the launcher and started nothing.
+
+After it: an icon click starts the app and closes the launcher, also over a full-screen Konsole and from the second of two screens (launcher on the first); right-click opens the dock's menu with the launcher still open, and typing after dismissing it searches; choosing "Open" there, clicking the Trash, the launcher button or elsewhere closes the launcher. The full-screen style and auto-hide work as before. Opening and closing were filmed: the dock is steady in every frame. `ctest` 4/4.
+
+Not tried: the Super key, middle click, a window preview or a file drop onto the dock while the launcher is open.
+

@@ -88,6 +88,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [078](#bug-078-the-launcher-button-looked-smaller-than-the-apps) | The launcher button looked smaller than the apps | Fixed |
 | [079](#bug-079-switching-the-dock-off-crashed-the-program) | Switching the dock off crashed the program | Fixed |
 | [080](#bug-080-no-menu-on-a-search-result-and-then-the-wrong-one) | No menu on a search result, and then the wrong one | Fixed |
+| [081](#bug-081-the-dock-could-not-be-clicked-while-the-compact-launcher-was-open) | The dock could not be clicked while the compact launcher was open | Fixed |
 
 ---
 
@@ -722,3 +723,12 @@ Every bug found while building KDock, including ones caught in review before the
 ## Known limitation: a dark Plasma Style with light application colours
 
 - A style that ships no colour file (MacTahoe-Dark is one) takes its text colour from the application colour scheme. With a light scheme the dock's button and the launcher's text are dark on its dark background. This is the style and scheme combination, so PowerDock does not override it. Not compared with Plasma's own panel.
+
+## BUG-081: The dock could not be clicked while the compact launcher was open
+
+- **Found:** 2026-12-19, reported by the user over a full-screen app; it happened with or without one.
+- **Symptom:** the dock was in view beside the open launcher, but a click on an icon only closed the launcher.
+- **Cause:** the launcher's window covers the screen and was on the overlay layer, above the dock. Its click-outside area took the click.
+- **Fix:** the dock is raised above the launcher in both styles ([ADR-070](DECISIONS.md#adr-070-an-open-launcher-leaves-the-dock-clickable)), and closes it when used.
+- **Status:** Fixed; reproduced in the test desktop first, then checked there (see [TESTING.md](TESTING.md)). Not yet tried with the real Super key on the owner's desktop.
+
