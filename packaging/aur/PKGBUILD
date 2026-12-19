@@ -18,7 +18,7 @@ depends=(
 )
 makedepends=(cmake extra-cmake-modules git ninja)
 source=("$pkgname::git+$url.git#tag=v$pkgver")
-sha256sums=('SKIP')
+sha256sums=('765de8a578393261ec1628aea07ad4369c3f3ba33800e228556a123364b06680')
 
 build() {
   cmake -B build -S "$pkgname" -G Ninja \
