@@ -25,7 +25,7 @@
 
 Done since v0.1: installed to `~/.local`; old task panel removed by the user.
 
-Released: **v0.2.0** a dock per screen, an on/off switch, a choosable launcher icon and the rebuilt app launcher. **v0.2.1** Plasma Style progress bar, much lighter memory and idle use, no blur flash, icon spacing. **v0.2.2** the crash fix (BUG-079), the profile-and-power footer with footer shortcuts, right-click "Dock Settings…". **v0.2.3** the search-result right-click menu with Pin to Dock (BUG-080). **v0.2.4** no lines beside scroll bars or after list headings, a stronger page title. More than one real monitor is still untested.
+Released: **v0.2.0** a dock per screen, an on/off switch, a choosable launcher icon and the rebuilt app launcher. **v0.2.1** Plasma Style progress bar, much lighter memory and idle use, no blur flash, icon spacing. **v0.2.2** the crash fix (BUG-079), the profile-and-power footer with footer shortcuts, right-click "Dock Settings…". **v0.2.3** the search-result right-click menu with Pin to Dock (BUG-080). **v0.2.4** no lines beside scroll bars or after list headings, a stronger page title. **v0.2.5** the dock stays clickable while the launcher is open (BUG-081). More than one real monitor is still untested.
 
 ## Possible polish, noticed in the sweep (not asked for)
 

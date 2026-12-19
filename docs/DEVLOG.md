@@ -368,3 +368,6 @@ Then installed on the development PC at the user's request.
 
 **Left:** try it with the Super key on the real desktop.
 
+## 2026-12-19: Release 0.2.5
+
+- Debian 13 check passed; tag `v0.2.5`, checksum pinned, GitHub release made. Contents: the dock stays clickable while the launcher is open (BUG-081, ADR-070). The AUR was not updated (on hold).

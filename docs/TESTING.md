@@ -405,3 +405,4 @@ After it: an icon click starts the app and closes the launcher, also over a full
 
 Not tried: the Super key, middle click, a window preview or a file drop onto the dock while the launcher is open.
 
+**Before v0.2.5:** `./scripts/test-old-kde.sh` (Debian 13) on the final code (BUG-081): builds, 3/3 tests, the dock starts; images removed again. `ctest` 4/4 here. The owner had it installed before the release.
