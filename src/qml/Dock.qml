@@ -462,7 +462,13 @@ DockWindow {
             return;
         }
         minimizedItem = item;
-        dropCheck.restart();
+        if (DockSettings.hideMode === hideModeAutoHide) {
+            // Nothing can bring the dock back for this window: no check, no wait.
+            dropCheck.stop();
+            dropCheck.triggered();
+        } else {
+            dropCheck.restart();
+        }
     }
 
     // A moment later: did the dock come back for it (the window was the only one in the way)?
@@ -516,7 +522,7 @@ DockWindow {
                 running: true
                 // It is there before the window gets to this place, waits for it, and falls
                 // with it as the lamp closes.
-                NumberAnimation { target: dropIcon; property: "opacity"; to: 1; duration: Kirigami.Units.shortDuration / 2 }
+                NumberAnimation { target: dropIcon; property: "opacity"; to: 1; duration: Kirigami.Units.shortDuration / 3 }
                 PauseAnimation { duration: Math.round(Kirigami.Units.longDuration * 0.3) }
                 ParallelAnimation {
                     NumberAnimation {
