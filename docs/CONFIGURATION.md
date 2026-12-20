@@ -52,7 +52,7 @@ Editing the file by hand: quit PowerDock first, because it doesn't watch the fil
 | Key | Type | Default | Range | UI | Meaning |
 |---|---|---|---|---|---|
 | `ShowPreviews` | bool | true | | ✅ | Live window thumbnails on hover |
-| `ShowMediaControls` | bool | **false** | | ✅ | Previous, play/pause and next, and the track, in the preview card of an app that has an MPRIS player. Off until the owner approves it ([ADR-077](DECISIONS.md#adr-077-music-controls-in-the-window-preview)) |
+| `ShowMediaControls` | bool | **false** | | ✅ | Previous, play/pause and next in the preview card of an app that has an MPRIS player. Off until the owner approves it ([ADR-077](DECISIONS.md#adr-077-music-controls-in-the-window-preview)) |
 | `PreviewDelay` | int | 400 | 0–2000 ms | ✅ | How long to rest on an app before its windows show |
 
 ## [Indicators]

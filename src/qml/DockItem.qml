@@ -24,6 +24,7 @@ Item {
     readonly property bool isLauncher: model.IsLauncher === true
     readonly property bool isRunning: model.IsWindow === true
     readonly property string appId: model.AppId ?? ""
+    readonly property int appPid: model.AppPid ?? 0
     readonly property int windowCount: model.IsGroupParent === true ? (model.ChildCount ?? 0) : (isRunning ? 1 : 0)
     readonly property bool canPreview: isRunning && windowCount > 0
     readonly property bool isActive: model.IsActive === true

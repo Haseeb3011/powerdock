@@ -9,6 +9,7 @@
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 #include <QDBusServiceWatcher>
+#include <QFile>
 #include <memory>
 
 using namespace Qt::StringLiterals;
@@ -37,6 +38,17 @@ QString lastPart(const QString &id)
     return id.mid(id.lastIndexOf(u'.') + 1);
 }
 
+// The process behind a bus connection, or 0 when it says nothing about the app: a sandboxed
+// app's calls come through a proxy, whose process is not the app's.
+int playerProcess(int pid)
+{
+    QFile comm(u"/proc/%1/comm"_s.arg(pid));
+    if (comm.open(QIODevice::ReadOnly) && QString::fromUtf8(comm.readAll()).trimmed() == u"xdg-dbus-proxy"_s) {
+        return 0;
+    }
+    return pid;
+}
+
 QDBusMessage getAll(const QString &service, const QString &interface)
 {
     auto message = QDBusMessage::createMethodCall(service, objectPath, u"org.freedesktop.DBus.Properties"_s, u"GetAll"_s);
@@ -47,16 +59,37 @@ QDBusMessage getAll(const QString &service, const QString &interface)
 
 MediaPlayer::MediaPlayer(QObject *parent)
     : QObject(parent)
+    , m_searchTimer(new QTimer(this))
 {
+    m_searchTimer->setSingleShot(true);
+    m_searchTimer->setInterval(0);
+    connect(m_searchTimer, &QTimer::timeout, this, &MediaPlayer::search);
 }
 
-bool MediaPlayer::matches(const QString &appId, const QString &desktopEntry, const QString &busName)
+void MediaPlayer::setPid(int pid)
+{
+    if (pid == m_pid) {
+        return;
+    }
+    m_pid = pid;
+    if (!m_desktopId.isEmpty()) {
+        letGo();
+        m_searchTimer->start();
+    }
+    Q_EMIT pidChanged();
+}
+
+bool MediaPlayer::matches(const QString &appId, const QString &desktopEntry, const QString &busName, int appPid, int playerPid)
 {
     const QString app = normalised(appId);
     if (app.isEmpty()) {
         return false;
     }
-    const QString entry = normalised(desktopEntry);
+    // A browser started from another program can carry that program's desktop entry
+    // (Brave reporting "code-oss"), so when both processes are known they decide.
+    if (appPid > 0 && playerPid > 0) {
+        return appPid == playerPid;
+    }
     // The bus name is "org.mpris.MediaPlayer2.NAME" or "….NAME.instance1234".
     QString name = busName;
     name.remove(mprisPrefix);
@@ -64,12 +97,20 @@ bool MediaPlayer::matches(const QString &appId, const QString &desktopEntry, con
     if (instance > 0) {
         name.truncate(instance);
     }
-    name = name.toLower();
 
-    if (!entry.isEmpty()) {
-        return entry == app || lastPart(entry) == lastPart(app);
+    // Players are not careful with either name: Spotify's launcher is "spotify-launcher"
+    // while its player says "spotify", and a browser may report a desktop entry that is
+    // not its own. So either name may match, and "spotify" matches "spotify-launcher".
+    for (const QString &candidate : {normalised(desktopEntry), name.toLower()}) {
+        if (candidate.isEmpty()) {
+            continue;
+        }
+        if (candidate == app || lastPart(candidate) == lastPart(app) || app.startsWith(candidate + u'-') || app.startsWith(candidate + u'.')
+            || candidate.startsWith(app + u'-')) {
+            return true;
+        }
     }
-    return !name.isEmpty() && (name == app || name == lastPart(app));
+    return false;
 }
 
 void MediaPlayer::setDesktopId(const QString &id)
@@ -80,7 +121,7 @@ void MediaPlayer::setDesktopId(const QString &id)
     m_desktopId = id;
     letGo();
     if (!id.isEmpty()) {
-        search();
+        m_searchTimer->start();
     }
     Q_EMIT desktopIdChanged();
 }
@@ -130,17 +171,19 @@ void MediaPlayer::search()
         struct Pending {
             QStringList entries;
             QStringList statuses;
+            QList<int> pids;
             int left;
         };
         auto pending = std::make_shared<Pending>();
         pending->entries = QStringList(players.size());
         pending->statuses = QStringList(players.size());
-        pending->left = players.size() * 2;
+        pending->pids = QList<int>(players.size(), 0);
+        pending->left = players.size() * 3;
         for (int i = 0; i < players.size(); ++i) {
             const QString service = players.at(i);
             auto done = [this, generation, players, pending]() {
                 if (--pending->left == 0 && generation == m_generation) {
-                    choose(players, pending->entries, pending->statuses);
+                    choose(players, pending->entries, pending->statuses, pending->pids);
                 }
             };
             auto *root = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(getAll(service, rootInterface)), this);
@@ -149,6 +192,18 @@ void MediaPlayer::search()
                 QDBusPendingReply<QVariantMap> r = *w;
                 if (!r.isError()) {
                     pending->entries[i] = r.value().value(u"DesktopEntry"_s).toString();
+                }
+                done();
+            });
+            auto processMessage = QDBusMessage::createMethodCall(u"org.freedesktop.DBus"_s, u"/org/freedesktop/DBus"_s, u"org.freedesktop.DBus"_s,
+                                                                 u"GetConnectionUnixProcessID"_s);
+            processMessage << service;
+            auto *process = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(processMessage), this);
+            connect(process, &QDBusPendingCallWatcher::finished, this, [i, pending, done](QDBusPendingCallWatcher *w) {
+                w->deleteLater();
+                QDBusPendingReply<uint> r = *w;
+                if (!r.isError()) {
+                    pending->pids[i] = playerProcess(static_cast<int>(r.value()));
                 }
                 done();
             });
@@ -165,11 +220,11 @@ void MediaPlayer::search()
     });
 }
 
-void MediaPlayer::choose(const QStringList &services, const QStringList &entries, const QStringList &statuses)
+void MediaPlayer::choose(const QStringList &services, const QStringList &entries, const QStringList &statuses, const QList<int> &pids)
 {
     QString chosen;
     for (int i = 0; i < services.size(); ++i) {
-        if (!matches(m_desktopId, entries.at(i), services.at(i))) {
+        if (!matches(m_desktopId, entries.at(i), services.at(i), m_pid, pids.at(i))) {
             continue;
         }
         if (statuses.at(i) == u"Playing"_s) {

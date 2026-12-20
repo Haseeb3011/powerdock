@@ -46,15 +46,14 @@ KSvg.FrameSvgItem {
     // The music row (ADR-077): reserved by the dock window whenever the setting is on,
     // shown only for an app that has a player.
     readonly property bool mediaOn: DockSettings.showMediaControls
-    readonly property int mediaRowHeight: mediaOn ? titleHeight + gap : 0
+    readonly property int mediaButtonSize: Kirigami.Units.iconSizes.smallMedium + gap * 3
+    readonly property int mediaRowHeight: mediaOn ? gap + Math.max(titleHeight, mediaButtonSize) : 0
     readonly property bool hasMedia: mediaOn && player.available && player.canPlayPause
 
     // Constant for a given font, theme and setting: the dock window reserves this height.
     implicitHeight: margins.top + Math.ceil(fontMetrics.height) + gap + cellHeight + mediaRowHeight + margins.bottom
     height: implicitHeight - (hasMedia ? 0 : mediaRowHeight)
-    // Wide enough for the music row's text when there is one.
-    readonly property int mediaMinimumWidth: Kirigami.Units.gridUnit * 16
-    width: Math.min(maximumWidth, Math.max(windowList.contentWidth + margins.left + margins.right, hasMedia ? mediaMinimumWidth : 0))
+    width: Math.min(maximumWidth, windowList.contentWidth + margins.left + margins.right)
 
     visible: shownItem !== null && windowIds.length > 0
     // On its way out it takes no pointer: it is closed already.
@@ -139,6 +138,7 @@ KSvg.FrameSvgItem {
     MediaPlayer {
         id: player
         desktopId: preview.mediaOn ? (preview.shownItem ?? preview.candidate)?.appId ?? "" : ""
+        pid: preview.mediaOn ? (preview.shownItem ?? preview.candidate)?.appPid ?? 0 : 0
     }
 
     FontMetrics {
@@ -178,11 +178,9 @@ KSvg.FrameSvgItem {
 
     ListView {
         id: windowList
-        readonly property real room: preview.width - preview.margins.left - preview.margins.right
-        // Centred when the card is wider than the thumbnails (a music row makes it so).
-        x: preview.margins.left + Math.max(0, (room - width) / 2)
+        x: preview.margins.left
         y: header.y + Math.ceil(fontMetrics.height) + preview.gap
-        width: Math.min(contentWidth, room)
+        width: preview.width - preview.margins.left - preview.margins.right
         height: preview.cellHeight
         orientation: ListView.Horizontal
         spacing: preview.gap
@@ -317,19 +315,18 @@ KSvg.FrameSvgItem {
         }
     }
 
-    // Play/pause, previous and next, and what is playing, under the windows.
+    // Previous, play/pause and next, centred under the windows.
     Item {
         id: mediaRow
         visible: preview.hasMedia
-        x: preview.margins.left + preview.gap
+        x: preview.margins.left
         y: windowList.y + preview.cellHeight + preview.gap
-        width: preview.width - x - preview.margins.right - preview.gap
-        height: preview.titleHeight
+        width: preview.width - preview.margins.left - preview.margins.right
+        height: preview.mediaRowHeight - preview.gap
 
         Row {
-            id: mediaButtons
-            spacing: preview.gap * 2
-            anchors.verticalCenter: parent.verticalCenter
+            anchors.centerIn: parent
+            spacing: preview.gap
 
             Repeater {
                 model: [
@@ -337,37 +334,40 @@ KSvg.FrameSvgItem {
                     { icon: player.playing ? "media-playback-pause" : "media-playback-start", enabled: player.canPlayPause, action: "playPause" },
                     { icon: "media-skip-forward", enabled: player.canNext, action: "next" }
                 ]
-                delegate: Kirigami.Icon {
+                delegate: Item {
+                    id: button
                     required property var modelData
-                    width: Kirigami.Units.iconSizes.smallMedium
-                    height: width
-                    source: modelData.icon
-                    opacity: modelData.enabled ? 1 : 0.4
-                    active: buttonArea.containsMouse && modelData.enabled
+                    required property int index
+                    readonly property bool main: index === 1
 
+                    width: preview.mediaButtonSize
+                    height: width
+                    opacity: modelData.enabled ? 1 : 0.4
+
+                    // The Style's own item frame, as on the window thumbnails: solid on
+                    // play/pause, and under the pointer on the others.
+                    KSvg.FrameSvgItem {
+                        anchors.fill: parent
+                        imagePath: "widgets/viewitem"
+                        prefix: button.main ? "selected" : "hover"
+                        visible: button.main || (buttonArea.containsMouse && button.modelData.enabled)
+                    }
+                    Kirigami.Icon {
+                        anchors.centerIn: parent
+                        width: Kirigami.Units.iconSizes.smallMedium
+                        height: width
+                        source: button.modelData.icon
+                        active: buttonArea.containsMouse && button.modelData.enabled
+                    }
                     MouseArea {
                         id: buttonArea
                         anchors.fill: parent
-                        anchors.margins: -preview.gap
                         hoverEnabled: true
-                        enabled: modelData.enabled
-                        onClicked: player[modelData.action]()
+                        enabled: button.modelData.enabled
+                        onClicked: player[button.modelData.action]()
                     }
                 }
             }
-        }
-
-        Text {
-            anchors.left: mediaButtons.right
-            anchors.leftMargin: preview.gap * 2
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            elide: Text.ElideRight
-            text: player.artist ? player.title + " — " + player.artist : player.title
-            color: DockTheme.tooltipTextColor
-            font: Kirigami.Theme.smallFont
-            opacity: 0.8
-            renderType: Text.NativeRendering
         }
     }
 }

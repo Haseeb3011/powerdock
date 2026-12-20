@@ -451,3 +451,11 @@ Then installed on the development PC at the user's request.
 **Slip:** the first row cut the track off ("Shape Reality — …") in the narrow card of a single window; the card is now wider when it has a row.
 
 **Left:** the owner looks at it on the real dock with Spotify or a browser, and turns it on if it should be on. Not tried: a real player.
+
+## 2026-12-21: Music row, after the owner tried it
+
+**Request:** the owner installed it: Spotify showed nothing; VS Code's card and Brave's card showed the same controls though the music was in Brave. They preferred controls without the title, centred, and asked for a few looks; they chose C.
+
+**Done:** (1) Matching by names alone failed both ways: Spotify's launcher is `spotify-launcher` and its player `spotify`; Brave reports the desktop entry `code-oss`. It now compares processes when both are known and is more tolerant with names ([ADR-077](DECISIONS.md#adr-077-music-controls-in-the-window-preview)); new C++ test `tst_mediaplayer`. (2) The row is centred, with no text, in look C; the other three looks were removed.
+
+**Left:** the owner tries Spotify and Brave again (needs an install, which they must ask for). Not tried: their real Spotify and Brave, a Flatpak player.

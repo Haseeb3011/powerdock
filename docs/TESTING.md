@@ -464,9 +464,16 @@ Filmed in the test desktop (1920 × 1080), dragging by `nest input`:
 ## Music controls in the preview (2026-12-21)
 
 In the test desktop, with Dolphin running and a made-up MPRIS player (a small Python program on the nest's own bus, with Dolphin's desktop entry); the setting turned on with `nest js`:
-- Hovering Dolphin opens the card with a row: previous, pause, next and "Shape Reality — Ash Electric". The card is wider than a lone thumbnail needs, and the thumbnail is centred.
+- Hovering Dolphin opened the card with a row: previous, pause, next and, in the first version, the track "Shape Reality — Ash Electric" (the text was removed later; see below).
 - **Next** changed the track (the made-up player logged "next", and a long title appeared, elided at the right edge); **play/pause** logged "playpause" and the icon changed between pause and play.
 - With the player gone, the same card has no row and is not taller; with the setting off, no row.
 - `nest mem` with the row shown: 86 MB PSS; CPU 0.3% of a core over 3 s while the card was open (no idle figure was taken for comparison).
 - `ctest` 4/4; no QML warnings (the "PipeWire" error is the test desktop's, as before).
 - Not tried: Spotify, a browser or any real player, two players for one app, a player quitting while the card is open, the Debian 13 build, a light theme.
+
+**After the owner's first try (2026-12-21):**
+- New C++ test `tst_mediaplayer` (`ctest`, 5/5): the owner's own cases (Spotify's launcher and player, Brave reporting `code-oss`, Firefox, Dolphin) and cases that must not match, with and without process numbers.
+- Four looks of the row were drawn in the test desktop; look C was kept. Centred, no text.
+- **Another program's player:** with a made-up player (another process) carrying Dolphin's desktop entry, Dolphin's card has **no** row, which is the VS Code/Brave case.
+- **A real player:** Haruna (a KDE media player) playing a tone: hovering its icon shows the row (play/pause in the solid frame; previous and next dimmed, as there is one track). Pressing the buttons on it was not tried.
+- Not tried: the owner's Spotify and Brave, a Flatpak player (the proxy-process rule is untested), several windows of one player.

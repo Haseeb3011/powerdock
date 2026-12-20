@@ -2,8 +2,10 @@
 
 #pragma once
 
+#include <QList>
 #include <QObject>
 #include <QStringList>
+#include <QTimer>
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
@@ -18,6 +20,8 @@ class MediaPlayer : public QObject
 
     /// The app's desktop file id, as the task list gives it ("spotify", "org.kde.dolphin.desktop").
     Q_PROPERTY(QString desktopId READ desktopId WRITE setDesktopId NOTIFY desktopIdChanged)
+    /// The process that shows the app's windows (0 when not known). A player of another process is not the app's.
+    Q_PROPERTY(int pid READ pid WRITE setPid NOTIFY pidChanged)
     Q_PROPERTY(bool available READ available NOTIFY stateChanged)
     Q_PROPERTY(bool playing READ playing NOTIFY stateChanged)
     Q_PROPERTY(QString title READ title NOTIFY stateChanged)
@@ -31,6 +35,8 @@ public:
 
     QString desktopId() const { return m_desktopId; }
     void setDesktopId(const QString &id);
+    int pid() const { return m_pid; }
+    void setPid(int pid);
     bool available() const { return !m_service.isEmpty(); }
     bool playing() const { return m_playing; }
     QString title() const { return m_title; }
@@ -44,11 +50,13 @@ public:
     Q_INVOKABLE void next();
 
     /// Whether a player with this MPRIS desktop entry and bus name belongs to the app.
+    /// When the app's process and the player's are both known, they decide; otherwise the names do.
     /// (Public so that it can be tried without a bus.)
-    static bool matches(const QString &appId, const QString &desktopEntry, const QString &busName);
+    static bool matches(const QString &appId, const QString &desktopEntry, const QString &busName, int appPid = 0, int playerPid = 0);
 
 Q_SIGNALS:
     void desktopIdChanged();
+    void pidChanged();
     void stateChanged();
 
 private Q_SLOTS:
@@ -57,13 +65,15 @@ private Q_SLOTS:
 
 private:
     void search();
-    void choose(const QStringList &services, const QStringList &entries, const QStringList &statuses);
+    void choose(const QStringList &services, const QStringList &entries, const QStringList &statuses, const QList<int> &pids);
     void use(const QString &service);
     void letGo();
     void read(const QVariantMap &properties);
     void call(const QString &method);
 
     QString m_desktopId;
+    int m_pid = 0;
+    QTimer *m_searchTimer = nullptr; // one search for a change of both properties
     QString m_service;
     bool m_playing = false;
     QString m_title;
