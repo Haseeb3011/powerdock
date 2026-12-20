@@ -33,7 +33,7 @@ Sizes: S small, M medium, L large. To decide, name the numbers; they stay fixed.
 | # | What | Size | Decision |
 |---|---|---|---|
 | 13 | Recent apps section after the pinned ones | M | |
-| 14 | Smoother drag: the icon settles into place; the gap closes while dragging off | S | Approved |
+| 14 | Smoother drag: the icon settles into place; the gap closes while dragging off | S | Approved; built ([ADR-076](../DECISIONS.md#adr-076-the-dragged-icon-lands-and-its-room-closes-when-dragged-off)) |
 | 15 | Settings for the show and hide delays | S | |
 | 16 | Dock on the left or right edge | L | |
 | 17 | Different size or hide mode per screen | M | |

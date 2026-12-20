@@ -451,3 +451,12 @@ Built in the test desktop (1920 × 1080, one screen), ADR-074. Observed:
 - Rendered at 16, 22, 32, 48, 64 and 128 px on light and dark backgrounds: every size reads as a dock with a zoomed middle icon; the 16 px one is the weakest.
 - The build and `ctest` (4/4) pass after the change.
 - Not tried: Kickoff, System Settings, the task manager, a light desktop, the login entry (checked in the code only).
+
+## Smoother drag (2026-12-21)
+
+Filmed in the test desktop (1920 × 1080), dragging by `nest input`:
+- **Landing:** an icon let go inside the dock glides from the pointer to its slot in about 150–200 ms and shows only when it arrives (frame differences fell steadily over about nine frames, then none). The first version showed the icon twice for a moment; fixed (see the dev log).
+- **Dragged off, then back:** the room closes within about 200 ms, the dock narrows with it, the label says "Remove"; on the way back the room opens again and the icon lands; the trash and the line before it stay with the background.
+- **Dragged off and let go (pinned):** the dock stays closed up, the icon puffs away, the gap does not reopen. The app was removed from the test desktop's dock only.
+- `nest log` shows no QML warnings; `ctest` 4/4.
+- Not tried: an unpinned running app dragged off and let go, two screens, instant animation speed, a long drag across the whole dock, memory (nothing new runs at rest).

@@ -83,6 +83,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [073](#adr-073-a-short-readme) | A short README | Accepted |
 | [074](#adr-074-the-settings-window-in-four-pages) | The settings window in four pages | Accepted |
 | [075](#adr-075-powerdocks-own-icon) | PowerDock's own icon | Accepted |
+| [076](#adr-076-the-dragged-icon-lands-and-its-room-closes-when-dragged-off) | The dragged icon lands, and its room closes when dragged off | Accepted |
 
 ---
 
@@ -711,3 +712,11 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Context:** the desktop file, the window and the login entry used `latte-dock`, an icon some themes draw and others lack, and which belongs to another program.
 - **Decision:** the icon is a blue tile with a dock whose middle icon is zoomed (a generic symbol, [ADR-032](DECISIONS.md#adr-032-a-generic-launcher-icon)). It is installed under the app's id, `io.github.haseeb3011.powerdock`, in three files in [data/icons](../data/icons): one scalable drawing, and two drawn separately on the pixel grid for 16 and 22 px (a shelf under three bolder shapes), because the scaled-down large drawing turned into a cloud. `ecm_install_icons` puts them in the hicolor theme. The desktop file, the window icon (`main.cpp`) and both login entries (`install.sh`, `DockApp::setStartAtLogin`) use the new name.
 - **Consequences:** a theme can still override it by providing an icon of that name. An existing login entry keeps `latte-dock` until it is rewritten (the installer does that; so does turning "Start when I log in" off and on). Colours are fixed, like the icons of most apps.
+
+## ADR-076: The dragged icon lands, and its room closes when dragged off
+
+- **Status:** Accepted, 2026-12-21, from the owner's approval of item 14 of the feature review.
+- **Context:** letting go of an icon inside the dock made it jump from under the pointer into its slot. Dragging a pinned app off the dock left its empty slot in place, and the dock closed up only after the release.
+- **Decision:** (1) On release inside the dock the ghost icon glides to the slot (`longDuration`, so it follows Plasma's animation speed; skipped when animations are off) and the real icon shows when it arrives. The target is read live, because the zoom can still be changing, and the icon is found again by its launcher, because the model can replace its row while the order is saved. (2) While a **pinned** app is dragged off, its slot closes (`dragClose`, same duration) and opens again if it comes back; an unpinned app keeps its room, since letting go returns it. (3) Coming back from outside does not reorder until the room has opened: otherwise the icon under the pointer was swapped at once while the dock was still widening, and the icons slid (the slide for reordering) while the background did not.
+- **Alternatives:** keep the old slot until release (what the dock did); move the real icon instead of a ghost (the item is clipped to the dock's area, and the ghost already exists).
+- **Consequences:** the room a departed icon leaves on release is now what is left of it, so the gap does not reopen and close again. At instant animation speed there is no landing.

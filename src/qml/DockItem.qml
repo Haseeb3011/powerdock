@@ -42,7 +42,7 @@ Item {
     readonly property url launcherUrl: model.LauncherUrlWithoutIcon ?? ""
     readonly property var icon: model.decoration
     readonly property alias pressed: mouseArea.pressed
-    readonly property bool dragged: dock.dragRow === index
+    readonly property bool dragged: dock.dragRow === index || (dock.settling && String(launcherUrl) === dock.settleUrl)
 
     // 0 -> 1 when the item first appears; the dock opens up a gap for it.
     property real appear: dock.animationsEnabled ? 0 : 1

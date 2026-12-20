@@ -315,7 +315,8 @@ The windows of a group are read as child rows (`makeModelIndex(row, child)`) wit
   - dragged off or dropped on the Trash, and pinned → `requestRemoveLauncher` plus a puff of smoke;
   - an unpinned app dropped left of the separator → `requestAddLauncher` (pins it);
   - then `syncLaunchers()` saves the new order.
-- The **ghost** is a `Kirigami.Icon` at window level following the pointer (zoomed size, or rest size when dragged off), clamped to the window top. The original slot stays as an empty gap.
+- The **ghost** is a `Kirigami.Icon` at window level following the pointer (zoomed size, or rest size when dragged off), clamped to the window top. The original slot stays as an empty gap, except while a *pinned* app is dragged off: then `dragClose` animates the slot's width to 0 and back ([ADR-076](DECISIONS.md#adr-076-the-dragged-icon-lands-and-its-room-closes-when-dragged-off)). `moveDrag` does not reorder while `dragClose > 0`.
+- **Landing:** when released inside the dock, `endDrag` calls `dragGhost.startSettle(url)`. `settleUrl` keeps the icon hidden (`DockItem.dragged`), and the ghost's position and size go from the release point to the item's live place (`landing`, read from `settleItem`, found again by launcher URL) with `settle` 0→1 over `longDuration`; then `finishSettle()` shows the icon.
 - **Poof** (`Poof.qml`): the icon shrinks and fades while 7 translucent circles in the text colour expand outwards and drift up. It lasts `2 × longDuration`, then the item destroys itself. It is skipped when animations are off.
 
 ### 10.2 Drops from other apps

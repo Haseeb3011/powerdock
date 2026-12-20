@@ -431,3 +431,13 @@ Then installed on the development PC at the user's request.
 **Done:** option A in three files (scalable, 16 and 22 px; the first 16/22 px drawings looked like a face, the second ones, with a shelf, like a dock). Installed as `io.github.haseeb3011.powerdock`; desktop file, window icon and login entries changed ([ADR-075](DECISIONS.md#adr-075-powerdocks-own-icon)). Checked in the test desktop ([TESTING.md](TESTING.md#the-app-icon-2026-12-21)).
 
 **Left:** the owner reviews the icon sheet; nothing installed or pushed. Not tried: the icon in a light theme's launcher, Kickoff, System Settings.
+
+## 2026-12-21: Smoother drag
+
+**Request:** item 14, after the icon.
+
+**Done:** the icon lands in its slot after release; a pinned app's room closes while it is dragged off ([ADR-076](DECISIONS.md#adr-076-the-dragged-icon-lands-and-its-room-closes-when-dragged-off)). Films in the test desktop ([TESTING.md](TESTING.md#smoother-drag-2026-12-21)).
+
+**Slips found by filming:** (1) the first version held the dragged *row* and the icon showed twice at release, because the model had replaced the row while the order was saved; the landing now finds the icon again by its launcher. (2) Coming back from outside reordered at once while the dock was widening, and the trash and the line before it lagged behind the background; reordering now waits until the room is open.
+
+**Left:** the owner watches it on the real dock. Not tried: dragging with several screens, at instant animation speed.

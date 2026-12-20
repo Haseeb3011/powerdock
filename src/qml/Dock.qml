@@ -168,7 +168,7 @@ DockWindow {
                 list.push({ type: "gap", width: gapWidth, zoomable: false });
             }
             taskSlot.push(list.length);
-            list.push({ type: "task", row: i, width: slotSize * (it ? it.appear : 1), zoomable: true });
+            list.push({ type: "task", row: i, width: slotSize * (it ? it.appear : 1) * (i === dragRow ? 1 - dragClose : 1), zoomable: true });
             if (i === separatorAfter) {
                 separatorSlots.push(list.length);
                 list.push({ type: "separator", width: separatorSlotSize * separatorGrow, zoomable: false });
@@ -620,6 +620,34 @@ DockWindow {
     readonly property bool dragActive: dragRow >= 0
     // Dragged above the zoomed icons: releasing here removes the app from the dock.
     readonly property bool dragOutside: dragActive && dragScenePos.y < baselineY - iconSize * maxZoom
+    // A pinned app dragged off will go when it is let go: its room closes at
+    // once, and opens again if it comes back (ADR-076).
+    property real dragClose: dragOutside && dragWasPinned ? 1 : 0
+    Behavior on dragClose {
+        enabled: root.animationsEnabled
+        NumberAnimation {
+            duration: Kirigami.Units.longDuration
+            easing.type: Easing.OutCubic
+        }
+    }
+    // An icon let go inside the dock glides into its place before it shows (ADR-076).
+    // The row can be replaced by a new one while the model saves the order, so the
+    // icon is found again by its launcher and not kept as an item.
+    property string settleUrl: ""
+    readonly property bool settling: settleUrl !== ""
+    readonly property Item settleItem: {
+        itemsRevision;
+        for (let i = 0; settling && i < tasksRepeater.count; ++i) {
+            const it = tasksRepeater.itemAt(i);
+            if (it && String(it.launcherUrl) === settleUrl) {
+                return it;
+            }
+        }
+        return null;
+    }
+    function finishSettle() {
+        settleUrl = "";
+    }
 
     // ---- Window previews -----------------------------------------------------
 
@@ -679,7 +707,8 @@ DockWindow {
         }
         dragScenePos = scenePos;
         pointerX = scenePos.x - content.x;
-        if (dragOutside) {
+        // Back from outside: the room opens first, then the icon takes its place.
+        if (dragOutside || dragClose > 0) {
             return;
         }
         const slot = Magnifier.slotAt(dockLayout, pointerX);
@@ -717,6 +746,10 @@ DockWindow {
                 tasksModel.requestAddLauncher(it.launcherUrl);
             }
             tasksModel.syncLaunchers();
+            // The icon stays under the pointer's ghost until the ghost has landed.
+            if (animationsEnabled && it && String(it.launcherUrl) !== "") {
+                dragGhost.startSettle(String(it.launcherUrl));
+            }
         }
         dragRow = -1;
         Qt.callLater(app.shareOrder, root);
@@ -866,7 +899,7 @@ DockWindow {
                         previewControl.close();
                     }
                     if (!item.replaced) {
-                        const width = root.slotSize * item.appear;
+                        const width = root.slotSize * item.appear * (index === root.dragRow ? 1 - root.dragClose : 1);
                         root.departed[String(item.launcherUrl)] = { at: Date.now(), width: width,
                                                                     bounce: item.bounce, launching: item.launching };
                         root.leaveGap(index, width);
@@ -1052,14 +1085,46 @@ DockWindow {
     Kirigami.Icon {
         id: dragGhost
         property real size: root.dragOutside ? root.iconSize : root.iconSize * root.maxZoom
-        visible: root.dragActive
-        width: size
-        height: size
-        x: root.dragScenePos.x - width / 2
-        y: Math.max(0, root.dragScenePos.y - height / 2)
-        source: root.dragIcon ?? ""
+        visible: root.dragActive || root.settleItem !== null
+        // Landing: from where it was let go to where the icon stands now (zoom
+        // may still be changing, so the target is read live).
+        property real settle: 0
+        property real fromSize: size
+        property real fromCentreY: 0
+        readonly property point landing: {
+            const it = root.settleItem;
+            if (!it) {
+                return Qt.point(0, 0);
+            }
+            it.x; it.zoom; it.appear; content.x; content.y;
+            return it.mapToItem(null, it.width / 2, root.baselineY - root.iconSize * it.zoom * it.appear / 2 - it.y);
+        }
+        readonly property real landingSize: root.settleItem ? root.iconSize * root.settleItem.zoom : size
+        function startSettle(url) {
+            fromSize = width;
+            fromCentreY = Math.max(fromSize / 2, root.dragScenePos.y);
+            settle = 0;
+            root.settleUrl = url;
+            settleAnimation.restart();
+        }
+        width: root.settling ? fromSize + (landingSize - fromSize) * settle : size
+        height: width
+        x: (root.settling ? root.dragScenePos.x + (landing.x - root.dragScenePos.x) * settle : root.dragScenePos.x) - width / 2
+        y: root.settling ? fromCentreY + (landing.y - fromCentreY) * settle - height / 2
+                         : Math.max(0, root.dragScenePos.y - height / 2)
+        source: (root.settleItem ? root.settleItem.icon : root.dragIcon) ?? ""
         roundToIconSize: false
-        opacity: root.dragOutside && !root.dragWasPinned ? 0.4 : 0.9
+        opacity: root.settling ? 0.9 + 0.1 * settle : (root.dragOutside && !root.dragWasPinned ? 0.4 : 0.9)
+
+        NumberAnimation {
+            id: settleAnimation
+            target: dragGhost
+            property: "settle"
+            to: 1
+            duration: Kirigami.Units.longDuration
+            easing.type: Easing.OutCubic
+            onFinished: root.finishSettle()
+        }
 
         Behavior on size {
             NumberAnimation {
