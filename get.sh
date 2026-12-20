@@ -187,7 +187,7 @@ main() {
     [[ ! -e /usr/bin/powerdock ]] || die "PowerDock is already installed as a package. Update it with your package manager."
     [[ ${XDG_SESSION_TYPE:-} == wayland ]] || echo "Warning: PowerDock needs a Plasma 6 Wayland session."
     id=$(os_id)
-    [[ $id != nixos ]] || die "on NixOS, install the flake instead: see the README."
+    [[ $id != nixos ]] || die "on NixOS, install the flake instead: see docs/INSTALL.md in the repository."
     [[ $id != steamos ]] || die "SteamOS keeps its system read-only and ships no build headers; it is not supported."
 
     if [[ $manager != unknown ]]; then
@@ -197,7 +197,7 @@ main() {
         ((${#missing[@]} == 0)) || install_missing "$manager" "${missing[@]}"
     else
         echo "Warning: no package list for this distribution. Trying the build anyway; if it fails,"
-        echo "install the development packages of what the error names (see the README)."
+        echo "install the development packages of what the error names (see docs/INSTALL.md in the repository)."
         for arg in git cmake; do
             command -v "$arg" >/dev/null || die "please install $arg first."
         done

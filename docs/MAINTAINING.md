@@ -44,7 +44,7 @@ QML is in `src/qml/`, C++ in `src/`. § is the section of [ARCHITECTURE.md](ARCH
 | Colours and theme | `docktheme.cpp`, the `KSvg.FrameSvgItem`s | 14 | a light and a dark style; `nest audit` |
 | Timings | see the table | 19 | film opening **and** closing |
 | Memory and CPU | `nest mem`, `nest cpu`; what is kept and when it is let go | 20 | before and after, same steps |
-| Install, uninstall, distributions | `get.sh` (`packages()`), `install.sh`, `uninstall.sh`, `flake.nix`, `packaging/`, `scripts/test-distros.sh`, `main.cpp` (`--cleanup`) | 15, 17 | temporary `HOME` ([DEVELOPMENT.md §10](DEVELOPMENT.md#10-releasing)) |
+| Install, uninstall, distributions | `get.sh` (`family_packages()`), `install.sh`, `uninstall.sh`, `flake.nix`, `packaging/`, `scripts/test-distros.sh`, `main.cpp` (`--cleanup`) | 15, 17 | temporary `HOME` ([DEVELOPMENT.md §10](DEVELOPMENT.md#10-releasing)) |
 
 ## 4. How much checking
 
@@ -91,6 +91,8 @@ Test recipes: [DEVELOPMENT.md §6](DEVELOPMENT.md#6-the-test-desktop-scriptsnest
 | Every `dataChanged` restarts work: look at which roles changed first | BUG-073 |
 | Native menus look doubled (ring plus inner box) under a translucent Kvantum theme. Test a plain Qt program or Dolphin before blaming the dock | ADR-069 |
 | A crash that appeared "somewhere in the last releases": ASan may stay silent; run under `gdb` and bisect the commits, building each in a worktree (copy the current `scripts/nest` in) | BUG-079, [DEVELOPMENT.md §6](DEVELOPMENT.md#6-the-test-desktop-scriptsnest) |
+| A new way to open something from the dock must call `Dock.closeLauncher()`, or the open launcher stays over the app | BUG-081, ADR-070 |
+| Plasma's scroll bars and list headings draw the theme's lines. Use `SectionHeader.qml`, and insets of 0 on a `ScrollBar` | ADR-072 |
 | A KRunner result's app is the `.desktop` file in `urls[0]`, not its id | BUG-080 |
 | A window's `visibleChanged(false)` also fires while it is being deleted, after the derived class's members are gone. Disconnect such handlers in the destructor | BUG-079 |
 
@@ -124,7 +126,7 @@ Append; no need to read the old entries to get the form. The last number: `grep 
 
 **Journal** (`DEVLOG.md`): `## date: subject`, the request, what was done, what is left.
 
-Also: behaviour → `ARCHITECTURE.md`; a new setting → `CONFIGURATION.md`; a result → `TESTING.md`. Write as verified only what was seen.
+Also: behaviour → `ARCHITECTURE.md`; a new setting → `CONFIGURATION.md`; a result → `TESTING.md`; another way to install or another distribution → `INSTALL.md`. The README stays short: only what would make someone choose PowerDock goes there ([ADR-073](DECISIONS.md#adr-073-a-short-readme)). Write as verified only what was seen.
 
 ## 7. Saving tokens without saving on care
 

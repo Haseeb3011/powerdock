@@ -39,7 +39,8 @@ PowerDock is one process, `powerdock`, with:
 ```
 PowerDock/
 ├── CMakeLists.txt              Version; ECM and find_package for Qt, KF6, Plasma, LayerShellQt, LibTaskManager
-├── run.sh  install.sh  get.sh  uninstall.sh
+├── run.sh                      Build and restart a debug dock
+├── get.sh, install.sh, uninstall.sh   Install from source on any supported distribution (ADR-071)
 ├── CLAUDE.md                   The short guide to working on this repository
 ├── src/
 │   ├── CMakeLists.txt          The powerdock target, its QML module (io.github.haseeb3011.powerdock), kcfg, install rules
@@ -71,7 +72,6 @@ PowerDock/
 │       │                       Favorites*, FolderPopup; footer: PowerButtons, FooterButton, ProfileButton
 │       └── SettingsWindow.qml  Kirigami settings window
 ├── data/                       The desktop file
-├── get.sh, install.sh, uninstall.sh   Install from source on any supported distribution (ADR-071)
 ├── flake.nix                   The NixOS package (packaging/nix/package.nix)
 ├── packaging/                  Arch recipe (not on the AUR); Nix package; the container checks
 ├── scripts/
@@ -96,13 +96,13 @@ This happens in the constructor, because it must be done before the platform win
 | Setting | Value | Why |
 |---|---|---|
 | Scope | `dock` | Identifies the surface to KWin |
-| Layer | `LayerTop` | Above normal windows. Fullscreen windows still cover it, which is correct. |
+| Layer | `LayerTop` | Above normal windows. Fullscreen windows still cover it, which is correct. `LayerOverlay` while the launcher is open on its screen (§17). |
 | Anchors | Bottom + Left + Right | Full-width strip along the bottom edge. Full width means zoom can widen the dock without resizing the surface. |
 | Exclusive edge | Bottom | Space is reserved at the bottom when the exclusive zone is > 0 |
 | Exclusive zone | from QML | Above 0 only in "Always visible" mode |
 | Keyboard | None | The dock never takes keyboard focus |
 | Activate on show | false | Showing the dock never steals focus |
-| `wantsToBeOnActiveScreen` | false | Stays on the screen Qt assigned (the primary for now) |
+| `wantsToBeOnActiveScreen` | false | Stays on the screen it was made for (§18) |
 
 The window's **width** is set to the screen width (`fitToScreen()`). Its **height** comes from QML and is tall enough for a fully zoomed icon, plus bounce height, plus the hover label (see §5.1). Most of that height is transparent and click-through.
 
@@ -154,7 +154,7 @@ Sending earlier put the blur one frame ahead of everything that moves (BUG-063);
 | `hideActivatedLaunchers` | true | A pinned app that is running shows as its window row, not twice |
 | `filterByVirtualDesktop` | setting `CurrentDesktopOnly` | |
 | `filterByActivity` | true | Only the current activity's windows |
-| `filterByScreen` | false | All screens (multi-monitor support comes later) |
+| `filterByScreen` | setting `ScreenAppsOnly` | Off by default: every dock shows the apps of all screens (§18) |
 
 **Rows are replaced, not updated.** The model gives an app a *new row* when it starts, when its window opens and when it quits: an add and a remove within a millisecond, in either order. Since each row is a delegate, the dock hands over from the old `DockItem` to the new one (§5.2, [ADR-058](DECISIONS.md#adr-058-icons-hand-over-between-rows-and-a-departed-one-leaves-a-closing-gap)). Don't keep a reference to a `DockItem` across model changes.
 
@@ -436,7 +436,7 @@ See [ADR-044](DECISIONS.md#adr-044-two-launcher-layouts-chosen-in-the-settings) 
 | `RecentFiles` (C++) | The four newest files in Plasma's history, read at each opening |
 | `SearchModel` (C++) | `KRunner::ResultsModel` with Kickoff's order of result kinds |
 | `AppLauncher` (C++) | Application list (refreshed when KDE's service database changes), launching, the user's name and picture, session actions over D-Bus (`sleep` through PowerDevil, `accountSettings` runs `kcmshell6 kcm_users`), the Super key |
-| `PowerButtons.qml`, `FooterButton.qml`, `ProfileButton.qml` | Four buttons, or (`SessionButtons=ProfileAndPower`) the footer shortcuts (`FooterShortcuts`: `AppLauncher.openFolder`, System Settings via `launch`) and one Power button whose menu is `DockMenus.showActionsMenu`; the result comes back as `launcherActionTriggered` and `Launcher.runSessionAction` closes the launcher and acts. Right-click on an empty place calls `Launcher.showBackgroundMenu` ("Dock Settings…", `dock-settings` in `runMenuAction`). [ADR-068](DECISIONS.md#adr-068-session-buttons-a-profile-button-and-one-power-menu-as-a-setting) |
+| `PowerButtons.qml`, `FooterButton.qml`, `ProfileButton.qml` | Four buttons, or (`SessionButtons=ProfileAndPower`) the footer shortcuts (`FooterShortcuts`: `AppLauncher.openFolder`, System Settings via `launch`) and one Power button whose menu is `DockMenus.showActionsMenu`; the result comes back as `launcherActionTriggered` and `Launcher.runSessionAction` closes the launcher and acts. Right-click on an empty place calls `Launcher.showBackgroundMenu` ("Dock Settings…", `dock-settings` in `runMenuAction`). [ADR-068](DECISIONS.md#adr-068-session-buttons-a-profile-button-footer-shortcuts-and-one-power-menu) |
 
 - **Animation:** `Launcher.shown` (0 to 1) grows the panel from `originX`, the dock button's position (`Dock.launcherButtonX`), or zooms the full-screen grid; `Launcher.clock` counts milliseconds for `arrival(order, count)`, which each tile uses. `opened` turns false when closing starts, the window hides when it ends. Timings are in [§19](#19-animations). `ShellWindow` maps the blur shape through the transform, and QML asks for an update as `shown` changes.
 - **Lifetime** ([ADR-063](DECISIONS.md#adr-063-the-launcher-is-built-on-demand-and-taken-down-when-idle)): `Main.toggleLauncher` builds the `Launcher` on first use. 20 s after it hides (`launcherIdle`; the timers stop when it shows) its contents are let go (`Launcher.releaseContent`: the `view` loader is made inactive and the search destroyed), the application list is released (`AppLauncher.releaseApps`) and `DockApp.trimMemorySoon()` gives memory back. The window itself is destroyed after five minutes (`launcherLongIdle`): creating a window is what shows as a hitch (about 100 ms) on the next opening, so it is kept for a while. The search (`SearchModel`, whose KRunner starts a thread per runner) is made by `Launcher.searchFor` with the first letter typed, and goes with the window. `AppLauncher.apps` is built when first read.

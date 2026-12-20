@@ -2,7 +2,17 @@
 
 What has been verified, how, and what still needs a human.
 
-**Not yet verified (as of v0.2.3):** Sleep in the Power menu on a real session; right-click on a file result and in the full-screen search; clicking the Downloads and System Settings footer shortcuts; real multi-monitor; display scaling above 100%; touch input; an AUR build (on hold).
+**Where it is used:** on the development PC, with CachyOS, Plasma 6.8 and one 1920x1080 screen. Most results below come from the test desktop (virtual screens).
+
+**Not yet tested (v0.2.6):**
+
+- two or more real monitors, scaling above 100% on a real screen, touch;
+- any other distribution as a desktop: they were only [built and started in containers](#distributions-2026-12-20);
+- the Power menu's Sleep, Restart, Shut Down and Log Out;
+- in the launcher: the menu of a file result, the menus in the full-screen search, and clicking the System Settings and Downloads shortcuts;
+- in the dock while the launcher is open: middle click, window previews and dropping a file.
+
+The sections below are dated records, oldest first. A "Not tried" in one of them was true on its date; later sections may have covered it.
 
 ## Automated tests
 
@@ -30,7 +40,7 @@ Package and install script (2026-12-17), in a scratch copy with a local `v0.1.0`
 | Missing package (stand-in `pacman`); unknown option | Prints the `sudo pacman` command and stops; clear error |
 | Script cut off halfway | Syntax error, nothing run |
 
-Not tried: installing the package with pacman, and distributions other than Arch-based ones.
+Not tried: installing the package with pacman. Other distributions were checked [later](#distributions-2026-12-20).
 
 After the release (2026-12-17), from GitHub with no sign-in and a temporary `HOME`: the README's `curl` line built and installed `v0.1.0`; `makepkg` with the unmodified recipe built it and passed 4/4 tests.
 
@@ -72,25 +82,22 @@ There are no automated UI tests. The interface is driven and filmed by hand-star
 | Unread badge and progress bar (`scripts/test-badges.py`) | ✅ |
 | Settings window opens on a second launch and shows current values | ✅ |
 | Settings change is saved to `powerdockrc` (icon size and max zoom changed by the user) | ✅ file contents |
-
 | `./install.sh` installs and starts from `~/.local` with a clean journal | ✅ |
 | Login entry is parsed correctly by systemd's autostart generator | ✅ (actual re-login not yet tried) |
 | Settings open through the installed launcher entry | ✅ |
 | Live window thumbnails work (throwaway test, not part of PowerDock yet) | ✅ |
-
 | Two dots under an app with two windows (installed dock) | ✅ |
 | Preview card for two windows and for one window, live thumbnails (opened with `--preview`, dev build) | ✅ |
-
 | Launcher panel renders, lists apps, only the panel is blurred | ✅ |
 | Launcher opens and closes through the global shortcut service (not the physical key) | ✅ |
 
 ## Manual checklist
 
-`[x]` means it was seen. Unless a line says otherwise, that was in the test desktop (virtual screens, no PipeWire), **not on real hardware**. An unticked line with a note was only partly seen.
+`[x]` means it was seen. Unless a line says otherwise, that was in the test desktop (virtual screens, no PipeWire), **not on real hardware**. An unticked line with a note was only partly seen. Tick a line with the date and where it was seen; failures go into [BUGS.md](BUGS.md).
 
 ### App launcher
 - [ ] It opens smoothly on real hardware, and the blur behind an open folder does not stutter
-- [ ] The Super key opens and closes it
+- [ ] The Super key opens and closes it — opening reported by the owner on their PC, 12-19
 - [ ] Typing searches at once; arrows, Tab, Enter and Escape work — typing, arrows, Enter, Escape seen (test desktop, 12-18); Tab not tried
 - [x] Clicking an app launches it and the dock shows it bouncing — test desktop, 12-18
 - [x] A click outside closes it — test session, 12-17
@@ -103,8 +110,6 @@ There are no automated UI tests. The interface is driven and filmed by hand-star
 - [ ] Click switches window; ✕ and middle-click close it — ✕ seen (test desktop, 12-18); the other two not
 - [x] Hovering a thumbnail highlights that window, and the highlight always clears — test desktop, 12-18
 - [ ] Many windows: thumbnails shrink, then scroll
-
-Mark each ✅ or ❌ with the date. File failures in [BUGS.md](BUGS.md).
 
 ### Zoom and animation
 - [ ] Zoom is smooth, with no jitter, while moving across the dock
@@ -138,7 +143,7 @@ Mark each ✅ or ❌ with the date. File failures in [BUGS.md](BUGS.md).
 - [x] Auto-hide: hides after leaving, returns when pushing against the edge — test desktop, 12-18 (BUG-063)
 - [x] Dodge windows: hides while a window overlaps, returns when it moves away — test desktop, 12-18; the window was closed, not moved
 - [x] Dodge active window: only the active window matters — test desktop, 12-18
-- [ ] Fullscreen app covers the dock
+- [x] Fullscreen app covers the dock — reported by the owner on their PC, 12-19
 - [x] Attention from an app briefly reveals a hidden dock — test desktop, 12-18 (BUG-068)
 
 ### Menus, Trash, settings
@@ -272,10 +277,10 @@ Same kind of session, after replacing the three parts of ADR-052.
 | Headings in full-screen search, compact All apps and its search | Style's section header |
 | Click a heading, then type | Typing still searches |
 | After the BUG-046 fix: click the third dot, then move on with the arrow keys | Page 3, then page 4; the dots follow both |
-
-**Not tried:** this on real hardware beyond opening and closing, the Debian 13 check (run it before the next release).
 | "Favorites" and "Recent" titles, before and after, on the development PC (compact style, switched for the screenshots and restored) | Style's section header |
 | "All apps ›", type, "‹ Back" | Title and button work; typing searches |
+
+**Not tried:** this on real hardware beyond opening and closing, the Debian 13 check (run it before the next release).
 
 ## Full screen laid out like Launchpad (2026-12-17)
 
@@ -341,7 +346,6 @@ Seen and left as they are:
 - On a small screen the settings window's lists can be covered by the dock, which is a panel above windows.
 
 **Not tried:** two real monitors, scaling on real hardware, touch, the Super key in this sweep, what the power buttons do, live window thumbnails in this sweep (no PipeWire in the test desktop), how smooth it looks on real hardware. Afterwards, at the user's request, `./install.sh` put this build on the development PC: it built, started, left `powerdockrc` unchanged and logged no warnings in the first minutes. Its behaviour on screen there was not checked.
-
 
 ## Performance review and progress bar (2026-12-18)
 

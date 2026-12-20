@@ -19,7 +19,7 @@ That is the only real desktop it has run on. Other distributions are built and s
 
 ## 2. Dependencies
 
-On any supported distribution, `./get.sh --print-deps` lists the packages. The lists live in `packages()` in `get.sh`, one per package manager. A new dependency goes into **every** list there, into `packaging/aur/PKGBUILD`, `packaging/nix/package.nix` and `packaging/test/debian13.Dockerfile`. Then check the lists:
+On any supported distribution, `./get.sh --print-deps` lists the packages. The lists live in `family_packages()` in `get.sh`, one per package manager (`packages()` changes a few names for KDE neon). A new dependency goes into **every** list there, into `packaging/aur/PKGBUILD`, `packaging/nix/package.nix` and `packaging/test/debian13.Dockerfile`. A newly supported distribution also goes into the table in [INSTALL.md](INSTALL.md#distributions) and the README. Then check the lists:
 
 ```sh
 scripts/test-distros.sh                 # all but NixOS, one after another; several GB of downloads
@@ -148,10 +148,14 @@ The repository's path has a space in it: quote it when a command inside `sh` nam
 
 **What it cannot show:** live window thumbnails (no PipeWire), how smooth something feels, real monitors, scaling on real hardware, touch.
 
+**Bisecting a regression in the test desktop.** `git worktree add <dir> <commit>`, copy the current `scripts/nest` into it (older commits lack it), run its `nest build` and the same steps, repeat per commit. Found BUG-079 this way. A crash that an AddressSanitizer build does not show can still be real (memory freed by code it does not cover): use `gdb -batch -ex run -ex bt` on the nest's binary, with its output sent to `dock.log` (`nest js` reads that file).
+
+**Test input gotchas.** Key names are `esc`, not `escape` (an unknown name kills the input helper and later `nest input` hangs: restart the nest). `scroll N` takes one number and moves a slider if the pointer is over one. A right click is `down right` then `up right`; press for ~120 ms or Qt ignores it. `nest js` needs the test hook: only the binary `nest build` makes has it. Set `POWERDOCK_NEST_ENV` on the same line as `nest dock`/`start`: it does not persist between calls.
+
 ## 7. Code conventions
 
 - **C++:** C++20 (libkscreen needs it) with KDE compiler settings. Strings must be explicit: `u"…"_s`, `"…"_L1` or `QStringLiteral`. Signals and slots use `Q_SIGNALS`, `Q_SLOTS` and `Q_EMIT` (no Qt keywords).
-- **QML:** types from the module are used directly (`import io.github.haseeb3011.powerdock`). Colours come from `DockTheme` (Plasma Style), never hard-coded, except the white badge text and the progress track. Sizes derive from `iconSize` or `Kirigami.Units`. Durations come from `Kirigami.Units`, and any infinite animation must be guarded against a zero duration.
+- **QML:** types from the module are used directly (`import io.github.haseeb3011.powerdock`). Colours come from `DockTheme` (Plasma Style), never hard-coded, except the white badge text. Sizes derive from `iconSize` or `Kirigami.Units`. Durations come from `Kirigami.Units`, and any infinite animation must be guarded against a zero duration.
 - **User-visible text:** `i18nc()` with a context, in QML and C++.
 - **Files** carry an SPDX licence header.
 - **TasksModel use** stays in `Dock.qml`, `DockItem.qml` and `dockmenus.cpp`, to limit the damage if Plasma changes the API.
@@ -185,16 +189,12 @@ Short forms for each are in [MAINTAINING.md](MAINTAINING.md#6-records-to-write).
 
 **Before:** `ctest` passes; the manual checks that matter for what changed are done; `./scripts/test-old-kde.sh` passes (it builds, tests and starts the dock on an older KDE; needs Docker); if the dependencies, `get.sh`, `install.sh` or CMake files changed, `./scripts/test-distros.sh` passes too; `TESTING.md` and `DEVLOG.md` are written; `git status` is clean.
 
-1. Set the version in `CMakeLists.txt` (`project(... VERSION x.y.z)`) and `pkgver` in `packaging/aur/PKGBUILD` (reset `pkgrel` to 1).
+1. Set the version in `CMakeLists.txt` (`project(... VERSION x.y.z)`) and `pkgver` in `packaging/aur/PKGBUILD` (reset `pkgrel` to 1). Update the version in the README's status line and in `CLAUDE.md`, and add the release to [ROADMAP.md](ROADMAP.md#released).
 2. Set the recipe's `sha256sums` to `('SKIP')` (a tag can't contain its own checksum), commit, `git tag vx.y.z` and `git push origin main vx.y.z`. Both `get.sh` and the recipe install the tag. Then put the real checksum in the recipe (`makepkg -g` on a copy), commit and push. Create the GitHub release with `gh api repos/Haseeb3011/powerdock/releases`: `gh release create` asks for a permission the sign-in lacks.
-3. **The AUR is on hold:** registration of new accounts is closed (since 2026-12-17), so nothing is uploaded; keep `packaging/aur/PKGBUILD` current and see ROADMAP.md. When an account exists: copy `PKGBUILD` into the AUR repository, run `makepkg --printsrcinfo > .SRCINFO` there, commit both and push. This needs the owner's AUR account and SSH key.
+3. **The AUR is on hold:** registration of new accounts is closed (since 2026-12-17), so nothing is uploaded; keep `packaging/aur/PKGBUILD` current and see [ROADMAP.md](ROADMAP.md#on-hold). When an account exists: copy `PKGBUILD` into the AUR repository, run `makepkg --printsrcinfo > .SRCINFO` there, commit both and push. This needs the owner's AUR account and SSH key.
 
 To test `get.sh` without touching the running dock, give it a temporary `HOME`, point `POWERDOCK_REPO` at a local clone, and put stand-ins for `pkill`, `kstart` and `kbuildsycoca6` first in `PATH`.
 
 ## 11. Git
 
 The remote is `origin` → `github.com/Haseeb3011/powerdock`. The main branch is `main`. Commits use the GitHub no-reply address, configured in this repository's local git config.
-
-**Bisecting a regression in the test desktop.** `git worktree add <dir> <commit>`, copy the current `scripts/nest` into it (older commits lack it), run its `nest build` and the same steps, repeat per commit. Found BUG-079 this way. A crash that an AddressSanitizer build does not show can still be real (memory freed by code it does not cover): use `gdb -batch -ex run -ex bt` on the nest's binary, with its output sent to `dock.log` (`nest js` reads that file).
-
-**Test input gotchas.** Key names are `esc`, not `escape` (an unknown name kills the input helper and later `nest input` hangs: restart the nest). `scroll N` takes one number and moves a slider if the pointer is over one. A right click is `down right` then `up right`; press for ~120 ms or Qt ignores it. `nest js` needs the test hook: only the binary `nest build` makes has it. Set `POWERDOCK_NEST_ENV` on the same line as `nest dock`/`start`: it does not persist between calls.

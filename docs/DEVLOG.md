@@ -391,3 +391,13 @@ Then installed on the development PC at the user's request.
 **Done:** [proposals/feature-review-2026-12.md](proposals/feature-review-2026-12.md): 23 ideas with sizes, findings and a suggested order. Code and the running system were only read; nothing was built.
 
 **Left:** the owner picks later.
+
+## 2026-12-21: Review of every document
+
+**Request:** review all the documents, the README above all, and cut the README down.
+
+**Done:**
+- README from 159 to 59 lines ([ADR-073](DECISIONS.md#adr-073-a-short-readme)). New: [INSTALL.md](INSTALL.md) with every way to install and the distribution table, [docs/README.md](README.md) with the list of documents, and `LICENSE` at the top so GitHub finds it. The outdated settings screenshot was removed.
+- Wrong or outdated statements corrected: ARCHITECTURE (screen placement, the screen filter, the dock's layer), DEVELOPMENT (where the package lists are; test-desktop tips moved to §6), TESTING (a current list of what is untested; tables that GitHub showed as plain text), two dead links to ADR-068, and the statuses of ADR-018, 024, 029 and 054. [ADR-072](DECISIONS.md#adr-072-no-lines-beside-scroll-bars-or-after-headings) records the v0.2.4 look, which had no record.
+- ROADMAP rewritten: released versions in a table, ideas only in the feature review.
+- MAINTAINING: two new traps. `get.sh`: two messages point to INSTALL.md instead of the README.

@@ -25,18 +25,18 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [015](#adr-015-trash-state-from-trashrc) | Trash state from `trashrc` | Accepted; extended in ADR-061 |
 | [016](#adr-016-pinnedrunning-separator-and-pinning-by-dragging) | Pinned/running separator and pinning by dragging | Accepted |
 | [017](#adr-017-live-drag-reordering-and-drag-off-to-remove) | Live drag reordering and drag-off to remove | Accepted |
-| [018](#adr-018-bottom-edge-only-in-v1) | Bottom edge only in v1 | Accepted |
+| [018](#adr-018-bottom-edge-only-in-v1) | Bottom edge only in v1 | Accepted; one screen only until ADR-040 |
 | [019](#adr-019-blur-shape-from-our-own-framesvg) | Blur shape from our own FrameSvg | Accepted |
 | [020](#adr-020-single-instance-second-launch-opens-settings) | Single instance; second launch opens settings | Accepted |
 | [021](#adr-021-leave-the-users-existing-panel-alone-until-they-decide) | Leave the user's existing panel alone until they decide | Accepted |
 | [022](#adr-022-gpl-20-or-later) | GPL-2.0-or-later | Accepted |
 | [023](#adr-023-document-every-decision-and-bug) | Document every decision and bug | Accepted |
-| [024](#adr-024-private-github-repository-and-no-reply-commit-email) | Private GitHub repository, no-reply commit email | Accepted |
+| [024](#adr-024-private-github-repository-and-no-reply-commit-email) | Private GitHub repository, no-reply commit email | Private until ADR-037; the email part stands |
 | [025](#adr-025-no-notification-count-badges-for-now) | No notification-count badges for now | Deferred |
 | [026](#adr-026-per-user-install-in-local) | Per-user install in `~/.local` | Accepted |
 | [027](#adr-027-window-previews-and-multi-window-indicator) | Window previews and multi-window indicator | Accepted |
 | [028](#adr-028-visual-changes-are-reviewed-before-they-are-switched-on) | Visual changes are reviewed before they are switched on | Accepted |
-| [029](#adr-029-a-basic-app-launcher-inside-kdock) | A basic app launcher inside KDock | Accepted |
+| [029](#adr-029-a-basic-app-launcher-inside-kdock) | A basic app launcher inside KDock | Superseded by ADR-044 to 047 |
 | [030](#adr-030-kdock-takes-over-the-super-key) | KDock takes over the Super key | Accepted |
 | [031](#adr-031-the-launcher-surface-uses-the-dock-window-type) | The launcher surface uses the `dock` window type | Accepted |
 | [032](#adr-032-a-generic-launcher-icon) | A generic launcher icon | Accepted |
@@ -61,7 +61,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [051](#adr-051-the-launcher-is-built-from-the-plasma-styles-parts) | The launcher is built from the Plasma Style's parts | Accepted |
 | [052](#adr-052-no-effects-outside-plasmas-theming-system) | No effects outside Plasma's theming system | Accepted |
 | [053](#adr-053-the-full-screen-is-laid-out-like-launchpad) | The full screen is laid out like Launchpad | Accepted |
-| [054](#adr-054-section-headings-keep-the-styles-line) | Section headings keep the style's line | Accepted |
+| [054](#adr-054-section-headings-keep-the-styles-line) | Section headings keep the style's line | Superseded by ADR-072 |
 | [055](#adr-055-a-test-desktop-in-the-repository) | A test desktop in the repository | Accepted |
 | [056](#adr-056-one-highlight-in-the-launchers-lists) | One highlight in the launcher's lists | Accepted |
 | [057](#adr-057-blur-is-measured-after-the-animations-and-sent-after-the-scene-sync) | Blur is measured after the animations, sent after the scene sync | Accepted |
@@ -79,6 +79,8 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [069](#adr-069-native-menus-follow-the-widget-style) | Native menus follow the widget style | Accepted |
 | [070](#adr-070-an-open-launcher-leaves-the-dock-clickable) | An open launcher leaves the dock clickable | Accepted |
 | [071](#adr-071-one-installer-that-builds-from-source-on-every-distribution) | One installer that builds from source on every distribution | Accepted |
+| [072](#adr-072-no-lines-beside-scroll-bars-or-after-headings) | No lines beside scroll bars or after headings | Accepted |
+| [073](#adr-073-a-short-readme) | A short README | Accepted |
 
 ---
 
@@ -269,7 +271,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-018: Bottom edge only in v1
 
-- **Status:** Accepted
+- **Status:** Accepted for the bottom edge. Since [ADR-040](#adr-040-one-dock-per-screen) there is a dock per screen.
 - **Decision:** v1 supports the bottom edge on one (primary) screen. The layout maths works along one axis, so left and right edges mainly need the axis and anchors swapped.
 - **Consequences:** Left and right edges and multiple monitors are on the [roadmap](ROADMAP.md).
 
@@ -310,7 +312,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-024: Private GitHub repository and no-reply commit email
 
-- **Status:** Accepted, 2026-12-17, the user's choice.
+- **Status:** Accepted, 2026-12-17, the user's choice. Public since [ADR-037](#adr-037-release-v010-publicly), as `powerdock`; the no-reply address is still used.
 - **Decision:**
   - The repository is `github.com/Haseeb3011/kdock`, private while the user reviews it.
   - Commits use the user's GitHub no-reply address, configured for this repository only, so their personal email isn't published in the history.
@@ -357,7 +359,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-029: A basic app launcher inside KDock
 
-- **Status:** Accepted, 2026-12-17, requested by the user as a first scaffold to improve later.
+- **Status:** Superseded by [ADR-044](#adr-044-two-launcher-layouts-chosen-in-the-settings) to [ADR-047](#adr-047-search-with-krunner), 2026-12-17. It was requested by the user as a first scaffold to improve later. The layer surface and the session calls remain.
 - **Context:** Removing the old panel also removed Plasma's Application Launcher, so nothing opened applications from the dock and the Super key did nothing.
 - **Decision:**
   - A button at the start of the dock, and a panel with a search field, a five-column grid of applications and Lock, Log Out, Restart and Shut Down.
@@ -535,7 +537,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Cost:** how much shows through a popup is now up to the style and KWin's blur setting; with `MacTahoe-Dark` it is faint.
 - **Then replaced too** (the user's choice, same day): the full-screen launcher's tinted background is the style's `dialogs/background` without borders, its page dots are `PlasmaComponents.PageIndicator`, and the letter and category headings in "All apps" and search results are `PlasmaExtras.ListSectionHeader`. How opaque the full screen is now comes from the style; with `MacTahoe-Dark` it is nearly opaque.
 - **Left as is:** the faint blur, which the user will tune through themes.
-- **The "Favorites", "All apps" and "Recent" titles** followed (the user's choice): `PlasmaExtras.ListSectionHeader`, with the "All apps" / "Back" button after its line.
+- **The "Favorites", "All apps" and "Recent" titles** followed (the user's choice): `PlasmaExtras.ListSectionHeader`, with the "All apps" / "Back" button after its line. (Without the line since [ADR-072](#adr-072-no-lines-beside-scroll-bars-or-after-headings).)
 - **Still PowerDock's own drawing:** the line that marks where a dragged favorite will drop.
 
 ## ADR-053: The full screen is laid out like Launchpad
@@ -548,7 +550,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-054: Section headings keep the style's line
 
-- **Status:** Accepted, 2026-12-17, the user's choice after seeing both.
+- **Status:** Superseded by [ADR-072](#adr-072-no-lines-beside-scroll-bars-or-after-headings), 2026-12-18. It was the user's choice on 2026-12-17 after seeing both.
 - **Context:** the user suggested dropping the horizontal lines on the titles and letters, and asked to discuss it first.
 - **Decision:** keep them, stopping short of the scroll bar (BUG-049). The line is part of Plasma's section header and comes from the theme.
 - **Not chosen:** `PlasmaExtras.Heading` with no line.
@@ -675,6 +677,20 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 - **Status:** Accepted, 2026-12-20, from the user's request that PowerDock be available on all distributions.
 - **Context:** `get.sh` knew only `pacman`. PowerDock links `libtaskmanager` and other Plasma libraries that change with each Plasma release, so a binary built on one distribution does not serve another.
-- **Decision:** `get.sh` has a package list for `pacman`, `apt-get`, `dnf`, `zypper`, `xbps-install` and `apk`, and builds from source into `~/.local`. NixOS gets a flake. Every list is checked in a container of its distribution (`scripts/test-distros.sh`). The README claims no more than that check shows, and names what cannot run it (Plasma 5 releases, SteamOS).
+- **Decision:** `get.sh` has a package list for `pacman`, `apt-get`, `dnf`, `zypper`, `xbps-install` and `apk`, and builds from source into `~/.local`. NixOS gets a flake. Every list is checked in a container of its distribution (`scripts/test-distros.sh`). The README and [INSTALL.md](INSTALL.md) claim no more than that check shows, and names what cannot run it (Plasma 5 releases, SteamOS).
 - **Not chosen:** Flatpak, Snap or AppImage (they cannot use the host's Plasma libraries, and KWin does not hand sandboxed apps the window list); ready-made deb and rpm files (each release of each distribution would need its own, rebuilt after Plasma updates); package lists for Gentoo and Solus (not checked, so not claimed).
 - **Consequences:** a new dependency must be added in several places. Distribution releases move on, so the check should be run before a release that touches dependencies.
+
+## ADR-072: No lines beside scroll bars or after headings
+
+- **Status:** Accepted, 2026-12-18, from the user's request; released in v0.2.4. Recorded on 2026-12-21, when the documents were reviewed. Supersedes [ADR-054](#adr-054-section-headings-keep-the-styles-line).
+- **Context:** after using the launcher, the user wanted the line beside the scroll bars and the one after titles such as "All apps" gone. Both come from the Plasma Style: a separator in its `ScrollBar`, and `widgets/line` in `PlasmaExtras.ListSectionHeader`, which has no switch for it.
+- **Decision:** the launcher's scroll bars have side insets of 0, which hides the separator. Headings are `SectionHeader.qml`: Plasma's heading without its line. Page titles ("All apps", "Favorites") are a step stronger than the letters and categories; the user chose this from three looks side by side.
+- **Consequences:** a style can no longer add those lines to the launcher. Fonts, colours and the scroll bar's handle still come from the theme.
+
+## ADR-073: A short README
+
+- **Status:** Accepted, 2026-12-21, from the user's request to cut the README down.
+- **Context:** the README had grown to 159 lines: sixteen feature rows, every way to install, and a list of every document.
+- **Decision:** the README says what PowerDock is, what it does in six lines, how to install, use and remove it, and what is not tested. The other ways to install and the distribution checks are in [INSTALL.md](INSTALL.md); the list of documents is in [docs/README.md](README.md). The old settings screenshot is gone: it showed the window of v0.1.0. A copy of the licence is at the top of the repository as `LICENSE`, because GitHub does not find it in `LICENSES/`.
+- **Consequences:** a new feature goes into the README only if it changes what someone would choose PowerDock for. Everything else goes into the release notes and [CONFIGURATION.md](CONFIGURATION.md).
