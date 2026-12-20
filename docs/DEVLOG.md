@@ -413,3 +413,13 @@ Then installed on the development PC at the user's request.
 **Later the same day:** the owner chose icon A.
 
 **Settings window:** three designs drawn and rendered as mock-ups ([proposals/settings-window](proposals/settings-window/README.md)); A (pages in a sidebar) recommended. The program is unchanged.
+
+## 2026-12-21: The settings window in four pages
+
+**Request:** build design A of the settings window (item 24).
+
+**Done:** `SettingsWindow.qml` rewritten: sidebar with four pages, same settings and bindings ([ADR-074](DECISIONS.md#adr-074-the-settings-window-in-four-pages)). Checked in the test desktop (see [TESTING.md](TESTING.md#settings-window-in-four-pages-2026-12-21)).
+
+**Left:** the owner reviews the screenshots; nothing is installed or pushed. Not tried: the icon dialog, the off state, a real Plasma desktop.
+
+**Slip:** `nest input key Escape` is not a key name (`esc`); the unknown name stopped the input helper and later input hung until the nest was restarted. Already in DEVELOPMENT.md, section 6.

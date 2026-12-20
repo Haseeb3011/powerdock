@@ -432,3 +432,14 @@ Also: on every one of the first eight, `get.sh`'s own installed-check finds noth
 Not tried: any of these as a real desktop (look, blur, the window list and previews under that KWin, the Super key), the real `sudo` password prompt, image-based systems, Gentoo, Solus, ARM.
 
 **Before v0.2.6:** `./scripts/test-old-kde.sh` (Debian 13): builds, 3/3 tests, installs, both launcher styles start; images removed again. `ctest` 4/4 here. The distribution checks above were run on this code; `get.sh`'s way of picking the family changed after them and was checked against each image's `/etc/os-release`.
+
+## Settings window in four pages (2026-12-21)
+
+Built in the test desktop (1920 × 1080, one screen), ADR-074. Observed:
+- All four pages open from the sidebar and fit in the window with no scrolling; the page title and the form show theme fonts and colours (dark scheme).
+- "Defaults" opens a confirmation ("Every setting goes back to its default. The pinned apps stay."); Cancel closes it and changes nothing. OK was not pressed.
+- The Icon size slider changed the dock at once (40 → 76 px) and the value persisted in the nest's settings.
+- The launcher page shows the shortcut checkboxes in two columns with the "Profile and Power menu" footer.
+- No QML warnings in `nest log` (only the portal registration message of the test desktop). `ctest`: 4/4 pass.
+- Memory (PSS): 102.1 MB with the window open, 95.1 right after closing and 92.7 MB eight seconds later (threads 21 → 12).
+- Not tried: the icon dialog, the off state (PowerDock switch), the shortcuts hiding with another footer, a small screen, real hardware.

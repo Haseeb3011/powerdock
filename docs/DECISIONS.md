@@ -81,6 +81,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [071](#adr-071-one-installer-that-builds-from-source-on-every-distribution) | One installer that builds from source on every distribution | Accepted |
 | [072](#adr-072-no-lines-beside-scroll-bars-or-after-headings) | No lines beside scroll bars or after headings | Accepted |
 | [073](#adr-073-a-short-readme) | A short README | Accepted |
+| [074](#adr-074-the-settings-window-in-four-pages) | The settings window in four pages | Accepted |
 
 ---
 
@@ -694,3 +695,11 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Context:** the README had grown to 159 lines: sixteen feature rows, every way to install, and a list of every document.
 - **Decision:** the README says what PowerDock is, what it does in six lines, how to install, use and remove it, and what is not tested. The other ways to install and the distribution checks are in [INSTALL.md](INSTALL.md); the list of documents is in [docs/README.md](README.md). The old settings screenshot is gone: it showed the window of v0.1.0. A copy of the licence is at the top of the repository as `LICENSE`, because GitHub does not find it in `LICENSES/`.
 - **Consequences:** a new feature goes into the README only if it changes what someone would choose PowerDock for. Everything else goes into the release notes and [CONFIGURATION.md](CONFIGURATION.md).
+
+## ADR-074: The settings window in four pages
+
+- **Status:** Accepted, 2026-12-21, from the user's choice of design A among three mock-ups ([proposals/settings-window](proposals/settings-window/README.md)). Item 24 of the feature review.
+- **Context:** the window was one long form of 25 settings that had to scroll on a small screen. The owner asked for a shorter, better arranged window that stays native to Plasma.
+- **Decision:** `SettingsWindow.qml` has a sidebar with four pages (Dock, Size and Zoom, Apps, App Launcher) and a "Defaults" entry below them. Each page is a `Kirigami.FormLayout` in a `ScrollView`; the sidebar is a `Pane` with the View colour set and plain `ItemDelegate`s, so colours, fonts and icons come from the theme. The window is 40 × 27 grid units, so every page fits without scrolling. The settings and their bindings are the same as before; three things changed: "Distance from edge" is a slider like the others, the launcher shortcuts sit in two columns and show only with the "Profile and Power menu" footer, and **Defaults now asks for confirmation** (a `PromptDialog`) because it is one click away from the pages.
+- **Alternatives:** B, one short page with groups (about 1100 px tall, so it scrolls); C, cards from `kirigami-addons` (a new dependency in every installer list, and the launcher page still scrolls).
+- **Consequences:** a new setting goes on the page that matches its topic. The `.kcfg` file and CONFIGURATION.md did not change.

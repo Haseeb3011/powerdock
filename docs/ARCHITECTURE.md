@@ -70,7 +70,7 @@ PowerDock/
 │       ├── PreviewController.qml, WindowPreview.qml    Window previews (§16)
 │       ├── Launcher.qml …      The app launcher (§17): Compact/FullScreenLauncher, AppList, SearchResults,
 │       │                       Favorites*, FolderPopup; footer: PowerButtons, FooterButton, ProfileButton
-│       └── SettingsWindow.qml  Kirigami settings window
+│       └── SettingsWindow.qml  Kirigami settings window (sidebar, four pages)
 ├── data/                       The desktop file
 ├── flake.nix                   The NixOS package (packaging/nix/package.nix)
 ├── packaging/                  Arch recipe (not on the AUR); Nix package; the container checks
@@ -390,7 +390,7 @@ A `Plasma::Theme` instance is created in `main()`, in `DockWindow` and in `DockT
 ## 15. Settings, the settings window and app plumbing
 
 - `powerdocksettings.kcfg` is compiled by `kconfig_target_kcfg_file` into the `DockSettings` singleton (with mutators, notify signals and properties, registered to QML). C++ (`DockSettings::self()`) and QML share one instance; the generated `create()` returns `self()`. Keys: [CONFIGURATION.md](CONFIGURATION.md).
-- `SettingsWindow.qml` is a `Kirigami.ApplicationWindow` with a `FormLayout`. Every control writes its setting and calls `DockSettings.save()` immediately, and the dock reacts through bindings (live apply). It sets `transientParent: null` so it is a normal top-level window, not a child of the layer surface. It destroys itself when closed, with a deferred `destroy`.
+- `SettingsWindow.qml` is a `Kirigami.ApplicationWindow` with a sidebar of four pages (Dock, Size and Zoom, Apps, App Launcher; a `ListView` in a `Pane`, a `StackLayout` of `ScrollView`s with one `FormLayout` each, [ADR-074](DECISIONS.md#adr-074-the-settings-window-in-four-pages)); "Defaults" asks first. Every control writes its setting and calls `DockSettings.save()` immediately, and the dock reacts through bindings (live apply). It sets `transientParent: null` so it is a normal top-level window, not a child of the layer surface. It destroys itself when closed, with a deferred `destroy`.
 - **Opening it:** from the dock's right-click menu (`DockMenus.settingsRequested` → `Dock.openSettings()`), or by **starting `powerdock` again**. `KDBusService(Unique)` forwards the second launch to the running instance as `activateRequested`, and `main.cpp` invokes `openSettings` on the QML root.
 - `DockApp.startAtLogin` writes or removes `~/.config/autostart/io.github.haseeb3011.powerdock.desktop`, with `Exec=` set to the running binary's absolute path and `X-KDE-AutostartPhase=2`. `resetToDefaults()` restores every setting except the pinned apps.
 - `KCrash::initialize()` turns on KDE crash handling (DrKonqi).
