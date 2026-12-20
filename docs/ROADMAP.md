@@ -1,8 +1,19 @@
 # Roadmap
 
+## Next release
+
+Approved on 2026-12-21, with their numbers in the [feature review](proposals/feature-review-2026-12.md). None is built yet.
+
+- 21: PowerDock's own icon ([four options](proposals/app-icon/README.md), waiting for a choice)
+- 24: a tidier settings window (design to be reviewed)
+- 14: smoother dragging
+- 8: music controls in the hover preview
+- 1: Super+1 to 9
+- 2: restart after a crash
+
 ## Waiting for a choice
 
-[proposals/feature-review-2026-12.md](proposals/feature-review-2026-12.md) lists 23 ideas, with sizes and what each needs: other screen edges, folders on the dock, notification counts, translations and more. None is approved. New ideas go there, so that there is one list.
+[proposals/feature-review-2026-12.md](proposals/feature-review-2026-12.md) lists 24 ideas, with sizes and what each needs: other screen edges, folders on the dock, notification counts, translations and more. Those not named above are not approved. New ideas go there, so that there is one list.
 
 ## Open
 

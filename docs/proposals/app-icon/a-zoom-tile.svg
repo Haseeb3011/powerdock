@@ -1,0 +1,12 @@
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<defs>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3daee9"/><stop offset="1" stop-color="#1d6fa8"/></linearGradient>
+</defs>
+<rect x="4" y="4" width="56" height="56" rx="13" fill="url(#b)"/>
+<rect x="9" y="31" width="46" height="17" rx="6" fill="#ffffff" fill-opacity="0.28"/>
+<rect x="12" y="30.5" width="10.5" height="10.5" rx="3.1" fill="#ffffff"/>
+<rect x="24" y="25" width="16" height="16" rx="4.6" fill="#ffffff"/>
+<rect x="41.5" y="30.5" width="10.5" height="10.5" rx="3.1" fill="#ffffff"/>
+<circle cx="32" cy="44.6" r="1.5" fill="#ffffff"/>
+</svg>

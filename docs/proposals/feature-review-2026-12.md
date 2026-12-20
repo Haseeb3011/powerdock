@@ -1,6 +1,6 @@
 # Proposal: what PowerDock could add next
 
-- **Status:** Waiting for the owner's choices. **Nothing here is approved, built or prototyped.**
+- **Status:** 1, 2, 8, 14, 21 and 24 were approved on 2026-12-21; the rest wait for the owner's choice. **Nothing is built yet.** What an approved item looks like is shown to the owner before it is switched on.
 - **Date:** 2026-12-21, at v0.2.6.
 - **How it was made:** a read through the code and records, a comparison with Plasma's own task manager and the macOS dock, and read-only checks of a running Plasma 6.8.4 for what each idea would need.
 
@@ -10,8 +10,8 @@ Sizes: S small, M medium, L large. To decide, name the numbers; they stay fixed.
 
 | # | What | Why | Size | Decision |
 |---|---|---|---|---|
-| 1 | Super+1…9 opens the first nine apps | Plasma keeps these keys for its own task manager. Without one in a panel they probably do nothing | S | |
-| 2 | Restart after a crash | After a crash the dock stays gone until started by hand | S | |
+| 1 | Super+1…9 opens the first nine apps | Plasma keeps these keys for its own task manager. Without one in a panel they probably do nothing | S | Approved |
+| 2 | Restart after a crash | After a crash the dock stays gone until started by hand | S | Approved |
 | 3 | Screen reader names and keyboard control | Dock icons have no accessible names and can't be reached by keyboard | M | |
 | 4 | Long-press for the menu on touch screens | There is no touch equivalent of right-click | S | |
 
@@ -22,7 +22,7 @@ Sizes: S small, M medium, L large. To decide, name the numbers; they stay fixed.
 | 5 | Unread counts for apps that only send notifications | M | |
 | 6 | Folders on the dock: drop one on it, click to see its files | L | |
 | 7 | Recent files in an app's right-click menu | S | |
-| 8 | Music controls in the hover preview | M | |
+| 8 | Music controls in the hover preview | M | Approved |
 | 9 | Speaker icon on apps playing sound, click to mute | M | |
 | 10 | More window actions in the menu: maximise, keep above, move to another desktop | S | |
 | 11 | Show All Windows of an app | S | |
@@ -33,7 +33,7 @@ Sizes: S small, M medium, L large. To decide, name the numbers; they stay fixed.
 | # | What | Size | Decision |
 |---|---|---|---|
 | 13 | Recent apps section after the pinned ones | M | |
-| 14 | Smoother drag: the icon settles into place; the gap closes while dragging off | S | |
+| 14 | Smoother drag: the icon settles into place; the gap closes while dragging off | S | Approved |
 | 15 | Settings for the show and hide delays | S | |
 | 16 | Dock on the left or right edge | L | |
 | 17 | Different size or hide mode per screen | M | |
@@ -45,9 +45,15 @@ Sizes: S small, M medium, L large. To decide, name the numbers; they stay fixed.
 
 | # | What | Size | Decision |
 |---|---|---|---|
-| 21 | Its own app icon | S | |
+| 21 | Its own app icon | S | Approved |
 | 22 | Translations | M | |
 | 23 | Automatic build checks on GitHub | S | |
+
+**Added by the owner on 2026-12-21:**
+
+| # | What | Size | Decision |
+|---|---|---|---|
+| 24 | A tidier settings window: shorter and better arranged, still native to Plasma | M | Approved; the design is reviewed before it is built |
 
 ## 5. Suggested order
 
@@ -82,12 +88,13 @@ Items 5, 8 and 9 listen for changes while the dock runs: measure memory and idle
 | 11 | KWin has `org.kde.KWin.Effect.WindowView1.activate` (a list of windows). Offered once before and not taken up ([ADR-027](../DECISIONS.md#adr-027-window-previews-and-multi-window-indicator)) | That it accepts the window ids we have; hide the entry when the effect is off |
 | 12 | No wheel handler on the dock; `requestActivate` is enough | Touchpads send many small steps: one switch per notch |
 | 13 | | Which list to use, and how it sits beside running apps |
-| 14 | The icon snaps today, see [ROADMAP.md](../ROADMAP.md) | |
+| 14 | The icon jumps into its slot on release; the gap closes only then | |
 | 15 | Fixed at 600 ms and 120 ms | |
 | 16 | The surface is anchored to the bottom edge ([ADR-018](../DECISIONS.md#adr-018-bottom-edge-only-in-v1)) | Zoom, labels, previews, menus and Magic Lamp all assume the bottom |
 | 17 | Settings are global apart from which screens have a dock | |
 | 18 | `org.kde.kuiserver` has `registerService`, which might hand over running jobs | Whether it does; the least certain item here |
 | 19, 20 | | |
-| 21 | The desktop file uses `Icon=latte-dock`, which Breeze and several themes have | Generic symbol only, no brand logo |
+| 21 | Four options in [app-icon](app-icon/README.md). The desktop file uses `Icon=latte-dock`, which Breeze and several themes have | Generic symbol only, no brand logo |
 | 22 | 126 translatable strings and a text domain; no `po/` folder, nothing installs catalogues | |
 | 23 | No `.github/` folder. `scripts/test-distros.sh` could be reused | |
+| 24 | One long page with seven groups and over 25 controls (`SettingsWindow.qml`) | How to divide it: pages in a sidebar as in System Settings, or fewer controls on one page |

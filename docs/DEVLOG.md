@@ -401,3 +401,11 @@ Then installed on the development PC at the user's request.
 - Wrong or outdated statements corrected: ARCHITECTURE (screen placement, the screen filter, the dock's layer), DEVELOPMENT (where the package lists are; test-desktop tips moved to §6), TESTING (a current list of what is untested; tables that GitHub showed as plain text), two dead links to ADR-068, and the statuses of ADR-018, 024, 029 and 054. [ADR-072](DECISIONS.md#adr-072-no-lines-beside-scroll-bars-or-after-headings) records the v0.2.4 look, which had no record.
 - ROADMAP rewritten: released versions in a table, ideas only in the feature review.
 - MAINTAINING: two new traps. `get.sh`: two messages point to INSTALL.md instead of the README.
+
+## 2026-12-21: Six features approved
+
+**Request:** build items 1, 2, 8, 14 and 21 of the feature review, and tidy up the settings window (added as 24).
+
+**Done:** recorded in the review and the roadmap; four icon options drawn ([proposals/app-icon](proposals/app-icon/README.md)).
+
+**Left:** the owner picks an icon and reviews a settings design; everything still has to be built.
