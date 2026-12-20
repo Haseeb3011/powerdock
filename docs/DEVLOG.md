@@ -459,3 +459,13 @@ Then installed on the development PC at the user's request.
 **Done:** (1) Matching by names alone failed both ways: Spotify's launcher is `spotify-launcher` and its player `spotify`; Brave reports the desktop entry `code-oss`. It now compares processes when both are known and is more tolerant with names ([ADR-077](DECISIONS.md#adr-077-music-controls-in-the-window-preview)); new C++ test `tst_mediaplayer`. (2) The row is centred, with no text, in look C; the other three looks were removed.
 
 **Left:** the owner tries Spotify and Brave again (needs an install, which they must ask for). Not tried: their real Spotify and Brave, a Flatpak player.
+
+## 2026-12-21: Super+1 to 9
+
+**Request:** item 1, after the music row.
+
+**Done:** `AppKeys` (nine global shortcuts, taken from and given back to Plasma), `Dock.openAppNumber`, the setting `AppsOnSuperNumber` (off) with a checkbox on the Dock page, and `--cleanup` ([ADR-078](DECISIONS.md#adr-078-super1-to-9-open-the-first-nine-apps)). Tried in the test desktop ([TESTING.md](TESTING.md#super1-to-9-2026-12-21)).
+
+**Note:** my first test of taking the keys from a made-up Plasma holder did nothing, because I had written the holder into the test desktop's shortcut file after PowerDock had already stored the same keys there, a state that cannot happen on a real desktop. With a clean sequence it worked.
+
+**Left:** the owner turns it on and tries it on the real desktop, where the holder is the real plasmashell. Not tried: several screens.

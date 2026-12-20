@@ -58,6 +58,7 @@ qt_add_qml_module(powerdock
         launcherbadges.cpp launcherbadges.h
         trash.cpp trash.h
         mediaplayer.cpp mediaplayer.h
+        appkeys.cpp appkeys.h
         dockapp.cpp dockapp.h
         screens.cpp screens.h
         favorites.cpp favorites.h

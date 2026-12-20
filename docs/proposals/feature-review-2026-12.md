@@ -10,7 +10,7 @@ Sizes: S small, M medium, L large. To decide, name the numbers; they stay fixed.
 
 | # | What | Why | Size | Decision |
 |---|---|---|---|---|
-| 1 | Super+1…9 opens the first nine apps | Plasma keeps these keys for its own task manager. Without one in a panel they probably do nothing | S | Approved |
+| 1 | Super+1…9 opens the first nine apps | Plasma keeps these keys for its own task manager. Without one in a panel they probably do nothing | S | Approved; built, off by default ([ADR-078](../DECISIONS.md#adr-078-super1-to-9-open-the-first-nine-apps)) |
 | 2 | Restart after a crash | After a crash the dock stays gone until started by hand | S | Approved |
 | 3 | Screen reader names and keyboard control | Dock icons have no accessible names and can't be reached by keyboard | M | |
 | 4 | Long-press for the menu on touch screens | There is no touch equivalent of right-click | S | |

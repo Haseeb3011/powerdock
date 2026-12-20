@@ -17,6 +17,7 @@
 
 #include <Plasma/Theme>
 
+#include "appkeys.h"
 #include "applauncher.h"
 #include "dockapp.h"
 #include "powerdocksettings.h"
@@ -86,7 +87,7 @@ int main(int argc, char **argv)
     parser.addOption(settingsOption);
     const QCommandLineOption cleanupOption(
         QStringLiteral("cleanup"),
-        i18n("Give back the Super key and remove the login entry, before uninstalling. Quit the dock first."));
+        i18n("Give back the Super key and Super+1 to 9 and remove the login entry, before uninstalling. Quit the dock first."));
     parser.addOption(cleanupOption);
     about.setupCommandLine(&parser);
     parser.process(app);
@@ -96,6 +97,7 @@ int main(int argc, char **argv)
     // Handled before the single-instance check, which would pass it to a running dock.
     if (parser.isSet(cleanupOption)) {
         AppLauncher::releaseSuperKey();
+        AppKeys::releaseKeys();
         DockApp::removeAutostart();
         return 0;
     }

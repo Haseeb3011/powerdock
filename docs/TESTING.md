@@ -477,3 +477,13 @@ In the test desktop, with Dolphin running and a made-up MPRIS player (a small Py
 - **Another program's player:** with a made-up player (another process) carrying Dolphin's desktop entry, Dolphin's card has **no** row, which is the VS Code/Brave case.
 - **A real player:** Haruna (a KDE media player) playing a tone: hovering its icon shows the row (play/pause in the solid frame; previous and next dimmed, as there is one track). Pressing the buttons on it was not tried.
 - Not tried: the owner's Spotify and Brave, a Flatpak player (the proxy-process rule is untested), several windows of one player.
+
+## Super+1 to 9 (2026-12-21)
+
+In the test desktop, which has its own shortcut service. A made-up `plasmashell` entry holding Meta+1 to 9 was written to the test desktop's shortcut file (the keys and names as on the owner's PC).
+- Turning the option on: PowerDock holds Meta+1 to 9 and the made-up plasmashell holds none; `[AppKeys]` records the nine previous owners.
+- Super+4 (Dolphin, the fourth app, in front): Dolphin was minimised; pressed again, it came back. The launcher did not open.
+- Turning the option off: plasmashell had its keys back, PowerDock's shortcuts were empty, the records were gone.
+- `powerdock --cleanup` with the option on: the same restore.
+- The settings window shows the checkbox on the Dock page; `ctest` 5/5.
+- Not tried: the real plasmashell, pressing a number with fewer apps than the number (the code returns without doing anything), several screens, Super+N while the launcher is open, starting an app that is not running (the code is the click's).

@@ -212,6 +212,20 @@ QtObject {
     readonly property bool wantsSuperKey: enabled && DockSettings.launcherOnSuperKey
     onWantsSuperKeyChanged: AppLauncher.setSuperKeyEnabled(wantsSuperKey)
 
+    // Super+1 to 9: the same as clicking the first nine apps of the main screen's dock.
+    readonly property bool wantsAppKeys: enabled && DockSettings.appsOnSuperNumber
+    onWantsAppKeysChanged: AppKeys.setEnabled(wantsAppKeys)
+
+    property Connections appKeyConnections: Connections {
+        target: AppKeys
+        function onPressed(number) {
+            const dock = application.dockList()[0];
+            if (dock) {
+                dock.openAppNumber(number);
+            }
+        }
+    }
+
     onEnabledChanged: {
         if (!enabled && launcherOpen) {
             launcherWindow.close();
@@ -241,6 +255,7 @@ QtObject {
 
     Component.onCompleted: {
         AppLauncher.setSuperKeyEnabled(wantsSuperKey);
+        AppKeys.setEnabled(wantsAppKeys);
         syncDocks();
     }
 }

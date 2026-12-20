@@ -55,6 +55,7 @@ PowerDock/
 │   ├── trash.{h,cpp}           Trash: empty/full state, open, empty, move to trash
 │   ├── dockapp.{h,cpp}         DockApp: start at login, reset to defaults, window highlight, version
 │   ├── screens.{h,cpp}         Screens: connected screens and which one is the main one
+│   ├── appkeys.{h,cpp}         AppKeys: Super+1 to 9 as global shortcuts, taken from and given back to Plasma (ADR-078)
 │   ├── applauncher.{h,cpp}     AppLauncher: application list, launching, session actions (lock, log out, restart, shut down, sleep), account settings, user folders, Super key
 │   ├── favorites.{h,cpp}       Favorites: KDE's favorites
 │   ├── recentfiles.{h,cpp}     RecentFiles: Plasma's recent files
@@ -392,6 +393,7 @@ A `Plasma::Theme` instance is created in `main()`, in `DockWindow` and in `DockT
 
 - `powerdocksettings.kcfg` is compiled by `kconfig_target_kcfg_file` into the `DockSettings` singleton (with mutators, notify signals and properties, registered to QML). C++ (`DockSettings::self()`) and QML share one instance; the generated `create()` returns `self()`. Keys: [CONFIGURATION.md](CONFIGURATION.md).
 - `SettingsWindow.qml` is a `Kirigami.ApplicationWindow` with a sidebar of four pages (Dock, Size and Zoom, Apps, App Launcher; a `ListView` in a `Pane`, a `StackLayout` of `ScrollView`s with one `FormLayout` each, [ADR-074](DECISIONS.md#adr-074-the-settings-window-in-four-pages)); "Defaults" asks first. Every control writes its setting and calls `DockSettings.save()` immediately, and the dock reacts through bindings (live apply). It sets `transientParent: null` so it is a normal top-level window, not a child of the layer surface. It destroys itself when closed, with a deferred `destroy`.
+- **Super+1 to 9** (`AppKeys`, [ADR-078](DECISIONS.md#adr-078-super1-to-9-open-the-first-nine-apps)): nine `QAction`s registered with KGlobalAccel in the `powerdock` component (`activate-app-1`…`9`), the same take-and-give-back as the Super key (`globalShortcutsByKey`, `stealShortcutSystemwide`, `setForeignShortcutKeys`), one `[AppKeys]` record per key. `Main.qml` turns them on when the dock is on and `AppsOnSuperNumber` is set, and calls `Dock.openAppNumber(n)` on the main screen's dock when one is pressed. `--cleanup` gives them back.
 - **Opening it:** from the dock's right-click menu (`DockMenus.settingsRequested` → `Dock.openSettings()`), or by **starting `powerdock` again**. `KDBusService(Unique)` forwards the second launch to the running instance as `activateRequested`, and `main.cpp` invokes `openSettings` on the QML root.
 - `DockApp.startAtLogin` writes or removes `~/.config/autostart/io.github.haseeb3011.powerdock.desktop`, with `Exec=` set to the running binary's absolute path and `X-KDE-AutostartPhase=2`. `resetToDefaults()` restores every setting except the pinned apps.
 - `KCrash::initialize()` turns on KDE crash handling (DrKonqi).

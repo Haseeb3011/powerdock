@@ -188,6 +188,16 @@ Kirigami.ApplicationWindow {
                                 onToggled: DockApp.startAtLogin = checked
                             }
 
+                            QQC2.CheckBox {
+                                Kirigami.FormData.label: i18nc("@label:checkbox", "Keyboard:")
+                                text: i18nc("@option:check", "Super+1 to 9 open the first nine apps")
+                                checked: DockSettings.appsOnSuperNumber
+                                onToggled: {
+                                    DockSettings.appsOnSuperNumber = checked;
+                                    settingsWindow.save();
+                                }
+                            }
+
                             QQC2.ComboBox {
                                 Kirigami.FormData.label: i18nc("@label:listbox", "Visibility:")
                                 // Same order as HideMode in powerdocksettings.kcfg.

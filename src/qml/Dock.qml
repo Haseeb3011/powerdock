@@ -556,6 +556,19 @@ DockWindow {
         return tasksModel.makeModelIndex(row);
     }
 
+    // Super+N: the same as a click on the Nth app (1 to 9), whatever is open.
+    function openAppNumber(number) {
+        const row = number - 1;
+        const item = tasksRepeater.itemAt(row);
+        if (!item) {
+            return;
+        }
+        closeLauncher();
+        if (activate(row)) {
+            item.startLaunching();
+        }
+    }
+
     // Click on an icon: launch, focus, cycle or minimise, macOS/Plasma style.
     // Returns true if an app is being launched.
     function activate(row) {

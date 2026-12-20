@@ -34,6 +34,7 @@ QML is in `src/qml/`, C++ in `src/`. § is the section of [ARCHITECTURE.md](ARCH
 | Hiding | `Dock.qml` (`wantsHidden`, `hideOffset`), `dockwindow.cpp` | 8 | each hide mode; a window over the dock |
 | Drag and drop | `Dock.qml` (`beginDrag`…, `dropArea`), `Poof.qml` | 10 | drag by hand or with `nest input` |
 | Blur, surfaces, screens | `shellwindow.cpp`, `dockwindow.cpp`, `launcherwindow.cpp`, `popupwindow.cpp`, `screens.cpp`, `Main.qml` | 3, 18 | film over the wallpaper; `nest start 1280x720 2` |
+| Super+1 to 9, the Super key | `appkeys.cpp`, `applauncher.cpp` (`setSuperKeyEnabled`), `Main.qml`, `Dock.qml` (`openAppNumber`) | 15 | the test desktop has its own shortcut service: check take, press, give back, `--cleanup` |
 | Window previews, music row | `PreviewController.qml`, `WindowPreview.qml`, `mediaplayer.cpp`, `Dock.qml` | 16 | `tst_previewcontroller`; thumbnails only on a real desktop |
 | Launcher | `Launcher.qml`, `CompactLauncher.qml`, `FullScreenLauncher.qml`, `AppList.qml`, `SearchResults.qml` (right-click menu), `applauncher.cpp`, `searchmodel.h` | 17 | both styles; right-click an app, a search result and an empty place |
 | Launcher footer: profile, shortcuts, Power menu | `PowerButtons.qml`, `FooterButton.qml`, `ProfileButton.qml`, `Launcher.qml` (`runSessionAction`), `dockmenus.cpp` (`showActionsMenu`); settings `SessionButtons`, `FooterShortcuts` | 17, 12, [ADR-068](DECISIONS.md) | both styles; Power menu above and below; Sleep only where supported |
