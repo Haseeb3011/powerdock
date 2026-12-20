@@ -43,7 +43,9 @@ Each is a new effect, so it needs a yes and a look first:
 - Minimised windows as separate tiles
 - A System Settings module (KCM)
 - Notification-count badges ([ADR-025](DECISIONS.md#adr-025-no-notification-count-badges-for-now))
-- AppStream metadata, translations, packages for other distributions
+- AppStream metadata, translations
+- Ready-made packages (deb, rpm, the AUR, nixpkgs). Every distribution builds from source today ([ADR-071](DECISIONS.md#adr-071-one-installer-that-builds-from-source-on-every-distribution))
+- Try the dock on real desktops other than CachyOS; a package list for Gentoo and Solus
 - A GitHub Actions build
 
 ## Risks to watch

@@ -15,9 +15,19 @@ PowerDock was built and tested on this setup:
 | GPU / screen | Intel UHD 630, one 1920×1080 output at 100% scale |
 | Theming in use | Plasma Style MacTahoe-Dark, widget style Kvantum, custom accent colour |
 
-Other combinations should work but are untested.
+That is the only real desktop it has run on. Other distributions are built and started in containers (below).
 
 ## 2. Dependencies
+
+On any supported distribution, `./get.sh --print-deps` lists the packages. The lists live in `packages()` in `get.sh`, one per package manager. A new dependency goes into **every** list there, into `packaging/aur/PKGBUILD`, `packaging/nix/package.nix` and `packaging/test/debian13.Dockerfile`. Then check the lists:
+
+```sh
+scripts/test-distros.sh                 # all but NixOS, one after another; several GB of downloads
+scripts/test-distros.sh fedora alpine   # or some of them
+scripts/test-distros.sh nixos           # the flake; can take an hour
+```
+
+Each run takes a fresh image, installs exactly the list without recommended or weak extras, builds, runs the tests, runs `install.sh` into an empty home and starts the installed dock in both launcher styles without a screen (`packaging/test/distro.sh`, `check.sh`). KDE neon is Ubuntu 24.04 with neon's own archive added. NixOS builds the flake and starts the result (`packaging/test/nix.sh`).
 
 On Arch or CachyOS with a Plasma desktop, the Qt, KF6, libplasma, plasma-workspace (LibTaskManager), libkscreen, KRunner, plasma-activities, plasma-activities-stats and layer-shell-qt libraries **and their headers** are already installed. Only these are needed on top:
 
@@ -173,7 +183,7 @@ Short forms for each are in [MAINTAINING.md](MAINTAINING.md#6-records-to-write).
 
 ## 10. Releasing
 
-**Before:** `ctest` passes; the manual checks that matter for what changed are done; `./scripts/test-old-kde.sh` passes (it builds, tests and starts the dock on an older KDE; needs Docker); `TESTING.md` and `DEVLOG.md` are written; `git status` is clean.
+**Before:** `ctest` passes; the manual checks that matter for what changed are done; `./scripts/test-old-kde.sh` passes (it builds, tests and starts the dock on an older KDE; needs Docker); if the dependencies, `get.sh`, `install.sh` or CMake files changed, `./scripts/test-distros.sh` passes too; `TESTING.md` and `DEVLOG.md` are written; `git status` is clean.
 
 1. Set the version in `CMakeLists.txt` (`project(... VERSION x.y.z)`) and `pkgver` in `packaging/aur/PKGBUILD` (reset `pkgrel` to 1).
 2. Set the recipe's `sha256sums` to `('SKIP')` (a tag can't contain its own checksum), commit, `git tag vx.y.z` and `git push origin main vx.y.z`. Both `get.sh` and the recipe install the tag. Then put the real checksum in the recipe (`makepkg -g` on a copy), commit and push. Create the GitHub release with `gh api repos/Haseeb3011/powerdock/releases`: `gh release create` asks for a permission the sign-in lacks.

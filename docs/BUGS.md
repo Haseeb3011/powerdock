@@ -89,6 +89,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [079](#bug-079-switching-the-dock-off-crashed-the-program) | Switching the dock off crashed the program | Fixed |
 | [080](#bug-080-no-menu-on-a-search-result-and-then-the-wrong-one) | No menu on a search result, and then the wrong one | Fixed |
 | [081](#bug-081-the-dock-could-not-be-clicked-while-the-compact-launcher-was-open) | The dock could not be clicked while the compact launcher was open | Fixed |
+| [082](#bug-082-the-installer-only-worked-properly-on-arch) | The installer only worked properly on Arch | Fixed |
 
 ---
 
@@ -732,3 +733,10 @@ Every bug found while building KDock, including ones caught in review before the
 - **Fix:** the dock is raised above the launcher in both styles ([ADR-070](DECISIONS.md#adr-070-an-open-launcher-leaves-the-dock-clickable)), and closes it when used.
 - **Status:** Fixed; reproduced in the test desktop first, then checked there (see [TESTING.md](TESTING.md)). Not yet tried with the real Super key on the owner's desktop.
 
+## BUG-082: The installer only worked properly on Arch
+
+- **Found:** 2026-12-20, preparing support for other distributions; the last three points by running each distribution's list in a container.
+- **Symptom:** elsewhere `get.sh` installed no dependencies. `install.sh` would have stopped at the end without `kstart`, and with Makefiles built every file at once. In the first version of the new lists: Void had no `libkscreen-devel` and no `msgfmt`, and Fedora's configure step could not find `KF6ItemModels`. The new code also chose the package manager by which command existed, which would take Debian's `pacman` game for Arch's package manager (seen on reading it through; the family now comes from `/etc/os-release`, checked against each image's file).
+- **Cause:** only `pacman` was handled; `kstart` was assumed; a bare `cmake --build --parallel` has no job limit under Make; distributions name and split their packages differently.
+- **Fix:** a list per package manager; a fallback that starts the dock directly; `--parallel "$(nproc)"`; `libkf6screen-devel`, `gettext` and `kf6-kitemmodels-devel` ([ADR-071](DECISIONS.md#adr-071-one-installer-that-builds-from-source-on-every-distribution)).
+- **Status:** Fixed; all lists pass in containers ([TESTING.md](TESTING.md)).

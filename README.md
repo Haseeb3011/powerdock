@@ -35,19 +35,30 @@ PowerDock adds the dock behaviours Plasma's panels lack: parabolic zoom, bounce 
 
 A Plasma panel can't let icons grow past its own height, and it can't let clicks pass through its empty space. Real zoom needs both. PowerDock is therefore its own Wayland layer-shell surface, like a panel, but it still uses Plasma's own libraries for tasks, theming and blur. The full reasoning is in [docs/DECISIONS.md](docs/DECISIONS.md#adr-001-standalone-dock-instead-of-a-panel-widget).
 
-## Requirements
+## Supported distributions
 
-- KDE Plasma 6 on **Wayland**. It was developed on Plasma 6.8.4, KF6 6.33 and Qt 6.12.1. X11 is not supported.
-- Build tools: CMake ≥ 3.22, a C++20 compiler, `extra-cmake-modules`, and Ninja (optional).
-- Libraries, all shipped with a normal Plasma install: Qt 6 (Quick, Widgets, DBus), KF6 (CoreAddons, Config, I18n, WindowSystem, DBusAddons, Crash, Service, KIO, Svg, Kirigami, Runner), libkscreen, libplasma, plasma-activities and plasma-activities-stats, plasma-workspace's `LibTaskManager`, and `layer-shell-qt`.
+PowerDock needs **KDE Plasma 6 on Wayland** (KDE Frameworks 6.10 and Qt 6.8 or newer). X11 is not supported. It was developed on CachyOS with Plasma 6.8, and that is the only place it has been used on a real desktop.
 
-On Arch or CachyOS, a Plasma desktop only needs the build tools:
+For the others, "checked" means a script did this in a container of the distribution: installed exactly the packages `get.sh` asks for, built, ran the unit tests, installed, and started the dock in both launcher styles without a screen ([`scripts/test-distros.sh`](scripts/test-distros.sh)). It does not show how the dock looks or behaves on that desktop: reports are welcome.
 
-```sh
-sudo pacman -S --needed base-devel cmake extra-cmake-modules ninja
-```
+| Distribution | Also covers | Checked with | Install with |
+|---|---|---|---|
+| Arch | CachyOS, EndeavourOS, Manjaro, Garuda | Plasma 6.8 | `get.sh`, or the package recipe |
+| Fedora KDE | Nobara | Fedora 45, Plasma 6.8 | `get.sh` |
+| openSUSE Tumbleweed | | Plasma 6.8 | `get.sh` |
+| Ubuntu / Kubuntu 26.04 or newer | | Ubuntu 26.04, Plasma 6.6 | `get.sh` |
+| KDE neon (24.04 base) | | Plasma 6.8 | `get.sh` |
+| Debian 13 or newer | | Plasma 6.3 | `get.sh` |
+| Alpine edge | postmarketOS | Plasma 6.8, musl | `get.sh` (first `apk add bash curl`) |
+| Void | | Plasma 6.8 | `get.sh` |
+| NixOS | | nixos-unstable, Plasma 6.8 (flake built and started) | the flake |
 
-PowerDock is developed on CachyOS with Plasma 6.8. It also builds, and starts without errors, on Debian 13 (Plasma 6.3, KDE Frameworks 6.13), though it hasn't been used on a desktop there. Package names on other distributions will differ.
+"Also covers" lists relatives that use the same packages; they have not been checked themselves.
+
+- **Other distributions with Plasma 6** (Gentoo, Solus and more): `get.sh` has no package list for them. It warns and tries the build; install the development packages of whatever CMake says is missing.
+- **Image-based systems** (Fedora Kinoite, Bazzite, openSUSE Aeon): `get.sh` prints the `rpm-ostree` or `transactional-update` command to add the packages, then you restart and run it again. Not tried.
+- **Not possible:** releases that ship Plasma 5 (Ubuntu 24.04, Debian 12) and SteamOS. Linux Mint and other desktops without Plasma can't run it either.
+- **No Flatpak, Snap or AppImage.** The dock is built against your Plasma's own libraries, and KWin does not give sandboxed apps the window list it needs.
 
 ## Build and run
 
@@ -70,9 +81,25 @@ While you try PowerDock, set your existing bottom task panel to auto-hide or rem
 
 ## Install
 
-Every option builds PowerDock from source against your own Qt and Plasma, so it looks and behaves the same however you install it.
+Every option builds PowerDock from source against your own Qt and Plasma, so it looks and behaves the same however you install it, and keeps working with your distribution's library versions. After a major Plasma upgrade, run it again.
 
-**As a package (Arch, CachyOS).** Pacman then knows about it and can remove it cleanly. (It is built from the recipe in this repository; it is not on the AUR, which is not taking new accounts.)
+**With one command** (every distribution above except NixOS). This installs the newest release into `~/.local`. Run it again to update. If packages are missing, it shows your package manager's command and asks before running it with `sudo` (or `doas`); answer no and nothing is installed. [Read the script](get.sh) first if you like.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Haseeb3011/powerdock/main/get.sh | bash
+```
+
+To also start PowerDock at login, end the line with `| bash -s -- --autostart`. To only see which packages it needs, end it with `| bash -s -- --print-deps`.
+
+**NixOS.** With flakes enabled:
+
+```sh
+nix profile install github:Haseeb3011/powerdock
+```
+
+or add the flake to your configuration and put `inputs.powerdock.packages.${pkgs.system}.default` in `environment.systemPackages`. Use a nixpkgs close to the one your Plasma comes from (`inputs.powerdock.inputs.nixpkgs.follows = "nixpkgs"`).
+
+**As a package (Arch and relatives).** Pacman then knows about it and can remove it cleanly. (It is built from the recipe in this repository; it is not on the AUR, which is not taking new accounts.)
 
 ```sh
 git clone https://github.com/Haseeb3011/powerdock.git
@@ -82,23 +109,15 @@ makepkg -si
 
 Then open **PowerDock**, and tick **Start PowerDock when I log in** in its settings. To update, run `git pull` and `makepkg -si` again.
 
-**With one command.** This installs the newest release into `~/.local`. Run it again to update, or to rebuild after a Plasma upgrade. If packages are missing, it shows the `pacman` command and asks before running it with `sudo`; answer no and nothing is installed. [Read the script](get.sh) first if you like.
+**From a clone.** Install the packages (`./get.sh --print-deps` lists them), then `./install.sh --autostart` installs what you have checked out into `~/.local`.
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/Haseeb3011/powerdock/main/get.sh | bash
-```
-
-To also start PowerDock at login, end the line with `| bash -s -- --autostart`.
-
-**From a clone.** `./install.sh --autostart` installs what you have checked out into `~/.local`.
-
-Use either the package or `~/.local`, not both: the copy in `~/.local` takes priority over the packaged one.
+Use either a package or `~/.local`, not both: the copy in `~/.local` takes priority over the packaged one.
 
 **PowerDock takes the Super key** from Plasma's application launcher while it is set to. Untick **Open it with the Super key** in the settings to give it back.
 
 ## Uninstall
 
-One command, however you installed it:
+One command, however you installed it (on NixOS too, to give the Super key back):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Haseeb3011/powerdock/main/uninstall.sh | bash
@@ -106,7 +125,7 @@ curl -fsSL https://raw.githubusercontent.com/Haseeb3011/powerdock/main/uninstall
 
 From a clone, `./uninstall.sh` does the same. It quits PowerDock, gives the Super key back to whatever had it, removes the login entry, and deletes what was installed into `~/.local`. Your settings are kept; add `--purge` (`| bash -s -- --purge`) to delete them too.
 
-If you installed the package, it finishes by showing the command that removes it (`sudo pacman -R powerdock`). Run the script **before** that, so PowerDock can still give the Super key back.
+If you installed a package, remove it with your package manager afterwards (`sudo pacman -R powerdock`, `nix profile remove powerdock`). Run the script **before** that, so PowerDock can still give the Super key back.
 
 ## Using it
 

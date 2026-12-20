@@ -11,6 +11,7 @@ For any change, read [docs/MAINTAINING.md](docs/MAINTAINING.md): it maps each fe
 - `./run.sh` builds and restarts the dock (logs to stderr). It replaces the owner's running dock.
 - `./install.sh` updates the installed copy in ~/.local
 - `ctest --test-dir build --output-on-failure` runs the tests
+- `scripts/test-distros.sh [name…]` checks the installer's package lists and the build on each distribution, in Docker (several GB)
 - `scripts/nest/nest build|start|input|js|film|shot|log|stop` drives and films the dock in a test desktop, without touching the owner's (docs/DEVELOPMENT.md §6). Never `pkill` apps from it.
 
 ## Documentation is part of every change

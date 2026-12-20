@@ -71,11 +71,14 @@ PowerDock/
 │       │                       Favorites*, FolderPopup; footer: PowerButtons, FooterButton, ProfileButton
 │       └── SettingsWindow.qml  Kirigami settings window
 ├── data/                       The desktop file
-├── packaging/                  Arch recipe (not on the AUR yet); the Debian 13 check
+├── get.sh, install.sh, uninstall.sh   Install from source on any supported distribution (ADR-071)
+├── flake.nix                   The NixOS package (packaging/nix/package.nix)
+├── packaging/                  Arch recipe (not on the AUR); Nix package; the container checks
 ├── scripts/
 │   ├── nest/                   The test desktop: a nested KWin to drive, film and measure the dock (DEVELOPMENT.md §6)
 │   ├── test-badges.py          Publishes fake badges
-│   └── test-old-kde.sh         Builds and starts on an older KDE, in Docker
+│   ├── test-old-kde.sh         Builds and starts on an older KDE, in Docker
+│   └── test-distros.sh         The same, plus the install, on each supported distribution
 ├── tests/                      Unit tests: magnifier, preview timing, favorites arrangement
 └── docs/                       This documentation
 ```

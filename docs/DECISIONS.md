@@ -78,6 +78,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [068](#adr-068-session-buttons-a-profile-button-footer-shortcuts-and-one-power-menu) | Session buttons: a profile button, footer shortcuts and one Power menu | Accepted |
 | [069](#adr-069-native-menus-follow-the-widget-style) | Native menus follow the widget style | Accepted |
 | [070](#adr-070-an-open-launcher-leaves-the-dock-clickable) | An open launcher leaves the dock clickable | Accepted |
+| [071](#adr-071-one-installer-that-builds-from-source-on-every-distribution) | One installer that builds from source on every distribution | Accepted |
 
 ---
 
@@ -669,3 +670,10 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Not chosen:** a hole in the launcher's input region where the dock is. It would have to follow the dock as icons zoom and apps come and go.
 - **Consequences:** a click on the dock does not take the keyboard from the launcher (the dock takes none), so each way of opening something from the dock has to call `closeLauncher()`. A new one must too.
 
+## ADR-071: One installer that builds from source on every distribution
+
+- **Status:** Accepted, 2026-12-20, from the user's request that PowerDock be available on all distributions.
+- **Context:** `get.sh` knew only `pacman`. PowerDock links `libtaskmanager` and other Plasma libraries that change with each Plasma release, so a binary built on one distribution does not serve another.
+- **Decision:** `get.sh` has a package list for `pacman`, `apt-get`, `dnf`, `zypper`, `xbps-install` and `apk`, and builds from source into `~/.local`. NixOS gets a flake. Every list is checked in a container of its distribution (`scripts/test-distros.sh`). The README claims no more than that check shows, and names what cannot run it (Plasma 5 releases, SteamOS).
+- **Not chosen:** Flatpak, Snap or AppImage (they cannot use the host's Plasma libraries, and KWin does not hand sandboxed apps the window list); ready-made deb and rpm files (each release of each distribution would need its own, rebuilt after Plasma updates); package lists for Gentoo and Solus (not checked, so not claimed).
+- **Consequences:** a new dependency must be added in several places. Distribution releases move on, so the check should be run before a release that touches dependencies.

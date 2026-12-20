@@ -13,6 +13,8 @@ Please include:
 
 Check the log and screenshots for window titles, file names or anything else you don't want to publish.
 
+Reports from distributions other than CachyOS are especially useful: elsewhere PowerDock has only been built and started in containers, never used on a desktop.
+
 Much has only been tried in a test desktop, not on real hardware. [docs/TESTING.md](docs/TESTING.md) lists what has and hasn't been checked, and working through that list is a good first contribution.
 
 ## Changing code

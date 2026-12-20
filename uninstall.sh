@@ -29,7 +29,8 @@ main() {
 
     pkill -x powerdock 2>/dev/null && sleep 1 || true
 
-    for candidate in "$HOME/.local/bin/powerdock" /usr/bin/powerdock; do
+    # The last one is wherever else a package put it (Nix profiles, for instance).
+    for candidate in "$HOME/.local/bin/powerdock" /usr/bin/powerdock "$(command -v powerdock || true)"; do
         if [[ -x $candidate ]]; then
             program=$candidate
             break
@@ -55,7 +56,8 @@ main() {
     fi
 
     if [[ -e /usr/bin/powerdock ]]; then
-        echo "PowerDock is also installed as a package. To finish, run: sudo pacman -R powerdock"
+        echo "PowerDock is also installed as a package. Remove it with your package manager"
+        echo "(on Arch: sudo pacman -R powerdock) to finish."
     else
         echo "PowerDock is uninstalled."
     fi

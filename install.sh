@@ -13,7 +13,8 @@ autostart="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/io.github.haseeb3011.powe
 gen=()
 [[ ! -f build-release/CMakeCache.txt && -x /usr/bin/ninja ]] && gen=(-G Ninja)
 cmake -B build-release "${gen[@]}" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$prefix" -DBUILD_TESTING=OFF
-cmake --build build-release --parallel
+# A number: with Makefiles a bare --parallel starts every job at once.
+cmake --build build-release --parallel "$(nproc)"
 cmake --install build-release
 kbuildsycoca6 >/dev/null 2>&1 || true
 
@@ -34,5 +35,12 @@ fi
 
 # Replace whatever PowerDock is running with the installed one.
 pkill -x powerdock 2>/dev/null && sleep 0.6 || true
-kstart --application io.github.haseeb3011.powerdock >/dev/null 2>&1
-echo "PowerDock installed to $prefix and started."
+# Not every distribution installs kstart, and there may be no session to start in.
+if kstart --application io.github.haseeb3011.powerdock >/dev/null 2>&1; then
+    echo "PowerDock installed to $prefix and started."
+elif [[ -n ${WAYLAND_DISPLAY:-} ]]; then
+    setsid "$prefix/bin/powerdock" >/dev/null 2>&1 </dev/null &
+    echo "PowerDock installed to $prefix and started."
+else
+    echo "PowerDock installed to $prefix. Open PowerDock from your app launcher to start it."
+fi

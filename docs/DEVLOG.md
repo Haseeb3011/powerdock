@@ -371,3 +371,11 @@ Then installed on the development PC at the user's request.
 ## 2026-12-19: Release 0.2.5
 
 - Debian 13 check passed; tag `v0.2.5`, checksum pinned, GitHub release made. Contents: the dock stays clickable while the launcher is open (BUG-081, ADR-070). The AUR was not updated (on hold).
+
+## 2026-12-20: Every distribution with Plasma 6
+
+**Request:** make sure PowerDock is available to all distributions; update the README and the documentation.
+
+**Done:** ADR-071, BUG-082. `get.sh` got package lists for `pacman`, `apt-get` (with KDE neon's names), `dnf`, `zypper`, `xbps-install` and `apk`, `--print-deps`, `doas`, and messages for image-based systems, NixOS and SteamOS. `install.sh` no longer needs `kstart`. A flake for NixOS. `scripts/test-distros.sh` checks each in a container ([TESTING.md](TESTING.md)).
+
+**Left:** nobody has used it on a real desktop other than CachyOS. `get.sh` is read from `main`, but it builds the newest release, so the `install.sh` changes reach users with the next release; the flake reaches them when `main` is pushed.

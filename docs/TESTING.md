@@ -406,3 +406,23 @@ After it: an icon click starts the app and closes the launcher, also over a full
 Not tried: the Super key, middle click, a window preview or a file drop onto the dock while the launcher is open.
 
 **Before v0.2.5:** `./scripts/test-old-kde.sh` (Debian 13) on the final code (BUG-081): builds, 3/3 tests, the dock starts; images removed again. `ctest` 4/4 here. The owner had it installed before the release.
+
+## Distributions (2026-12-20)
+
+In Docker containers, with the package lists of `get.sh` installed without recommended or weak extras. Each row: build, unit tests, `install.sh` into an empty home, the installed dock started without a screen in both launcher styles with no QML errors. Code: `main` after v0.2.5 (the program is the same as v0.2.5).
+
+| Distribution | Plasma | Result | Found on the way |
+|---|---|---|---|
+| Arch | 6.8.4 | Passed, 4/4 tests | |
+| Fedora 45 | 6.8.4 | Passed, 4/4 tests | `kf6-kitemmodels-devel` was missing (BUG-082) |
+| openSUSE Tumbleweed | 6.8.4 | Passed, 3/3 tests | |
+| Ubuntu 26.04 | 6.6 | Passed, 3/3 tests | |
+| Debian 13 | 6.3 | Passed, 3/3 tests | |
+| KDE neon (24.04 base) | 6.8.4 | Passed, 3/3 tests | five packages have other names than on Ubuntu |
+| Alpine edge (musl) | 6.8.4 | Passed, 4/4 tests | |
+| Void | 6.8.4 | Passed, 4/4 tests | `libkf6screen-devel`, `gettext` (BUG-082) |
+| NixOS (nixos-unstable, flake) | 6.8.4 | Built; reports 0.2.5; dock and compact launcher start with no QML errors | full-screen style not started |
+
+Also: on every one of the first eight, `get.sh`'s own installed-check finds nothing missing once its list is installed. On Ubuntu 26.04, as an ordinary user with `ninja-build` removed, `get.sh` showed the `apt-get` command, installed it after `y`, downloaded v0.2.5, built it and installed it into `~/.local`.
+
+Not tried: any of these as a real desktop (look, blur, the window list and previews under that KWin, the Super key), the real `sudo` password prompt, image-based systems, Gentoo, Solus, ARM.

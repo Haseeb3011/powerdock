@@ -44,7 +44,7 @@ QML is in `src/qml/`, C++ in `src/`. § is the section of [ARCHITECTURE.md](ARCH
 | Colours and theme | `docktheme.cpp`, the `KSvg.FrameSvgItem`s | 14 | a light and a dark style; `nest audit` |
 | Timings | see the table | 19 | film opening **and** closing |
 | Memory and CPU | `nest mem`, `nest cpu`; what is kept and when it is let go | 20 | before and after, same steps |
-| Install and uninstall | `get.sh`, `install.sh`, `uninstall.sh`, `packaging/`, `main.cpp` (`--cleanup`) | 15, 17 | temporary `HOME` ([DEVELOPMENT.md §10](DEVELOPMENT.md#10-releasing)) |
+| Install, uninstall, distributions | `get.sh` (`packages()`), `install.sh`, `uninstall.sh`, `flake.nix`, `packaging/`, `scripts/test-distros.sh`, `main.cpp` (`--cleanup`) | 15, 17 | temporary `HOME` ([DEVELOPMENT.md §10](DEVELOPMENT.md#10-releasing)) |
 
 ## 4. How much checking
 
@@ -82,6 +82,7 @@ Test recipes: [DEVELOPMENT.md §6](DEVELOPMENT.md#6-the-test-desktop-scriptsnest
 | A themed frame smaller than its corners draws dark lines | BUG-048 |
 | Qt logs to the journal, and `/usr/bin/qmltestrunner` may be Qt 5's | BUG-003, 006 |
 | A new QML file must be listed in `src/CMakeLists.txt` | |
+| A new library goes into every list in `get.sh`, the PKGBUILD, `package.nix` and the Debian Dockerfile. Distributions split packages differently: only a container shows what a list misses | BUG-082, [DEVELOPMENT.md §2](DEVELOPMENT.md#2-dependencies) |
 | Older KDE lacks some newer API; guard it and run the Debian check | BUG-031 |
 | Keep `TasksModel` use in `Dock.qml`, `DockItem.qml` and `dockmenus.cpp` | |
 | A `Loader` has a `progress` property: an unqualified `progress` inside one is the loader's (always 1) | BUG-069 |
