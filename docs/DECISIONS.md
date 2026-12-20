@@ -84,6 +84,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [074](#adr-074-the-settings-window-in-four-pages) | The settings window in four pages | Accepted |
 | [075](#adr-075-powerdocks-own-icon) | PowerDock's own icon | Accepted |
 | [076](#adr-076-the-dragged-icon-lands-and-its-room-closes-when-dragged-off) | The dragged icon lands, and its room closes when dragged off | Accepted |
+| [077](#adr-077-music-controls-in-the-window-preview) | Music controls in the window preview | Accepted (off by default until approved) |
 
 ---
 
@@ -720,3 +721,11 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Decision:** (1) On release inside the dock the ghost icon glides to the slot (`longDuration`, so it follows Plasma's animation speed; skipped when animations are off) and the real icon shows when it arrives. The target is read live, because the zoom can still be changing, and the icon is found again by its launcher, because the model can replace its row while the order is saved. (2) While a **pinned** app is dragged off, its slot closes (`dragClose`, same duration) and opens again if it comes back; an unpinned app keeps its room, since letting go returns it. (3) Coming back from outside does not reorder until the room has opened: otherwise the icon under the pointer was swapped at once while the dock was still widening, and the icons slid (the slide for reordering) while the background did not.
 - **Alternatives:** keep the old slot until release (what the dock did); move the real icon instead of a ghost (the item is clipped to the dock's area, and the ghost already exists).
 - **Consequences:** the room a departed icon leaves on release is now what is left of it, so the gap does not reopen and close again. At instant animation speed there is no landing.
+
+## ADR-077: Music controls in the window preview
+
+- **Status:** Accepted, 2026-12-21, from the owner's approval of item 8 of the feature review. **Off by default** until the owner has seen it on the real dock (CLAUDE.md: new visual features stay off).
+- **Context:** the owner wanted to pause, skip and see the track from the dock without opening the player.
+- **Decision:** a row under the thumbnails in the preview card: previous, play/pause, next, and "title — artist". The player is found by **MPRIS over D-Bus** with a small class of our own (`MediaPlayer`, C++, QtDBus), not the private `org.kde.plasma.private.mpris` module of plasma-workspace. A player belongs to the app when its `DesktopEntry` equals the app's desktop file id (or their last dotted parts do), or, with no desktop entry, when the bus name does. A playing player is preferred. The lookup starts when the pointer rests on an app (so the row is there when the card opens) and stops when it leaves: nothing is watched at rest. The row is reserved in the card's height whenever the setting is on (the dock window's room for the card is constant), but drawn only when the app has a player; the card is widened to fit the track when it has one. The buttons are Kirigami icons from the icon theme, in the tooltip's text colour, like the close button.
+- **Alternatives:** the private `Mpris2Model` (less code, but a private interface that can change between Plasma versions, which the project avoids where it can; ADR-001 and the risks in the roadmap); album art and a progress bar (more to build and keep up to date for little gain here).
+- **Consequences:** a browser with several media tabs shows what its MPRIS player says (usually the last one). Apps that do not tell MPRIS their desktop entry are not matched.

@@ -123,6 +123,10 @@
       <label>Show live window thumbnails when the pointer rests on an app.</label>
       <default>true</default>
     </entry>
+    <entry name="ShowMediaControls" type="Bool">
+      <label>Show play, previous and next buttons in the window preview of an app that is playing music.</label>
+      <default>false</default>
+    </entry>
     <entry name="PreviewDelay" type="Int">
       <label>How long the pointer rests on an app before its windows are shown (ms).</label>
       <default>400</default>

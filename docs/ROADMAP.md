@@ -2,12 +2,12 @@
 
 ## Next release
 
-Approved on 2026-12-21, with their numbers in the [feature review](proposals/feature-review-2026-12.md). Built so far: 21, 24 and 14.
+Approved on 2026-12-21, with their numbers in the [feature review](proposals/feature-review-2026-12.md). Built so far: 21, 24, 14 and 8.
 
 - 21: PowerDock's own icon (built, [ADR-075](DECISIONS.md#adr-075-powerdocks-own-icon); not released yet)
 - 24: a tidier settings window (design A chosen and built, [ADR-074](DECISIONS.md#adr-074-the-settings-window-in-four-pages); not released yet)
 - 14: smoother dragging (built, [ADR-076](DECISIONS.md#adr-076-the-dragged-icon-lands-and-its-room-closes-when-dragged-off); not released yet)
-- 8: music controls in the hover preview
+- 8: music controls in the hover preview (built, off by default, [ADR-077](DECISIONS.md#adr-077-music-controls-in-the-window-preview); not released yet)
 - 1: Super+1 to 9
 - 2: restart after a crash
 

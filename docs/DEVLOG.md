@@ -441,3 +441,13 @@ Then installed on the development PC at the user's request.
 **Slips found by filming:** (1) the first version held the dragged *row* and the icon showed twice at release, because the model had replaced the row while the order was saved; the landing now finds the icon again by its launcher. (2) Coming back from outside reordered at once while the dock was widening, and the trash and the line before it lagged behind the background; reordering now waits until the room is open.
 
 **Left:** the owner watches it on the real dock. Not tried: dragging with several screens, at instant animation speed.
+
+## 2026-12-21: Music controls in the preview
+
+**Request:** item 8, after the smoother drag.
+
+**Done:** `MediaPlayer` (MPRIS by D-Bus), a row in `WindowPreview.qml`, the setting `ShowMediaControls` (off) and its checkbox on the Apps page ([ADR-077](DECISIONS.md#adr-077-music-controls-in-the-window-preview)). Tried in the test desktop with a made-up player ([TESTING.md](TESTING.md#music-controls-in-the-preview-2026-12-21)).
+
+**Slip:** the first row cut the track off ("Shape Reality — …") in the narrow card of a single window; the card is now wider when it has a row.
+
+**Left:** the owner looks at it on the real dock with Spotify or a browser, and turns it on if it should be on. Not tried: a real player.

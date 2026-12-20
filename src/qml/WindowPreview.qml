@@ -18,6 +18,8 @@ KSvg.FrameSvgItem {
     // What the card shows: kept after appItem goes, while it fades out.
     property Item shownItem: null
     property real maximumWidth: 800
+    // The app the pointer is on, before its card opens: its player is looked up by then.
+    property Item candidate: null
     readonly property alias hovered: cardHover.hovered
 
     imagePath: "widgets/tooltip"
@@ -41,10 +43,18 @@ KSvg.FrameSvgItem {
         return Math.max(minimumThumbWidth, Math.min(naturalThumbWidth, fit));
     }
 
-    // Constant for a given font and theme: the dock window reserves this height.
-    implicitHeight: margins.top + Math.ceil(fontMetrics.height) + gap + cellHeight + margins.bottom
-    height: implicitHeight
-    width: Math.min(maximumWidth, windowList.contentWidth + margins.left + margins.right)
+    // The music row (ADR-077): reserved by the dock window whenever the setting is on,
+    // shown only for an app that has a player.
+    readonly property bool mediaOn: DockSettings.showMediaControls
+    readonly property int mediaRowHeight: mediaOn ? titleHeight + gap : 0
+    readonly property bool hasMedia: mediaOn && player.available && player.canPlayPause
+
+    // Constant for a given font, theme and setting: the dock window reserves this height.
+    implicitHeight: margins.top + Math.ceil(fontMetrics.height) + gap + cellHeight + mediaRowHeight + margins.bottom
+    height: implicitHeight - (hasMedia ? 0 : mediaRowHeight)
+    // Wide enough for the music row's text when there is one.
+    readonly property int mediaMinimumWidth: Kirigami.Units.gridUnit * 16
+    width: Math.min(maximumWidth, Math.max(windowList.contentWidth + margins.left + margins.right, hasMedia ? mediaMinimumWidth : 0))
 
     visible: shownItem !== null && windowIds.length > 0
     // On its way out it takes no pointer: it is closed already.
@@ -126,6 +136,11 @@ KSvg.FrameSvgItem {
         function onModelReset() { Qt.callLater(preview.refresh); }
     }
 
+    MediaPlayer {
+        id: player
+        desktopId: preview.mediaOn ? (preview.shownItem ?? preview.candidate)?.appId ?? "" : ""
+    }
+
     FontMetrics {
         id: fontMetrics
         font: Kirigami.Theme.defaultFont
@@ -163,9 +178,11 @@ KSvg.FrameSvgItem {
 
     ListView {
         id: windowList
-        x: preview.margins.left
+        readonly property real room: preview.width - preview.margins.left - preview.margins.right
+        // Centred when the card is wider than the thumbnails (a music row makes it so).
+        x: preview.margins.left + Math.max(0, (room - width) / 2)
         y: header.y + Math.ceil(fontMetrics.height) + preview.gap
-        width: preview.width - preview.margins.left - preview.margins.right
+        width: Math.min(contentWidth, room)
         height: preview.cellHeight
         orientation: ListView.Horizontal
         spacing: preview.gap
@@ -297,6 +314,60 @@ KSvg.FrameSvgItem {
                     source: cell.info.icon
                 }
             }
+        }
+    }
+
+    // Play/pause, previous and next, and what is playing, under the windows.
+    Item {
+        id: mediaRow
+        visible: preview.hasMedia
+        x: preview.margins.left + preview.gap
+        y: windowList.y + preview.cellHeight + preview.gap
+        width: preview.width - x - preview.margins.right - preview.gap
+        height: preview.titleHeight
+
+        Row {
+            id: mediaButtons
+            spacing: preview.gap * 2
+            anchors.verticalCenter: parent.verticalCenter
+
+            Repeater {
+                model: [
+                    { icon: "media-skip-backward", enabled: player.canPrevious, action: "previous" },
+                    { icon: player.playing ? "media-playback-pause" : "media-playback-start", enabled: player.canPlayPause, action: "playPause" },
+                    { icon: "media-skip-forward", enabled: player.canNext, action: "next" }
+                ]
+                delegate: Kirigami.Icon {
+                    required property var modelData
+                    width: Kirigami.Units.iconSizes.smallMedium
+                    height: width
+                    source: modelData.icon
+                    opacity: modelData.enabled ? 1 : 0.4
+                    active: buttonArea.containsMouse && modelData.enabled
+
+                    MouseArea {
+                        id: buttonArea
+                        anchors.fill: parent
+                        anchors.margins: -preview.gap
+                        hoverEnabled: true
+                        enabled: modelData.enabled
+                        onClicked: player[modelData.action]()
+                    }
+                }
+            }
+        }
+
+        Text {
+            anchors.left: mediaButtons.right
+            anchors.leftMargin: preview.gap * 2
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            elide: Text.ElideRight
+            text: player.artist ? player.title + " — " + player.artist : player.title
+            color: DockTheme.tooltipTextColor
+            font: Kirigami.Theme.smallFont
+            opacity: 0.8
+            renderType: Text.NativeRendering
         }
     }
 }

@@ -404,6 +404,7 @@ See [ADR-027](DECISIONS.md#adr-027-window-previews-and-multi-window-indicator).
 |---|---|
 | `PreviewController.qml` | Which app's card is open, and when: open, switch and close delays; hold while the card is hovered; `dismiss()` after a click until the pointer leaves; `pin()` for `--preview` |
 | `WindowPreview.qml` | The card: app name, then a horizontal list with each window's title, close button and live thumbnail |
+| `MediaPlayer` (`mediaplayer.cpp`) | MPRIS lookup and control for the music row ([ADR-077](DECISIONS.md#adr-077-music-controls-in-the-window-preview)): `desktopId` in; `available`, `playing`, `title`, `artist` and `can…` out; `playPause()`, `previous()`, `next()`. Asks the bus (`ListNames`, then `GetAll` of each player) only while `desktopId` is set, listens to `PropertiesChanged` of the chosen one and to `NameOwnerChanged`, and drops both when cleared. The card sets `desktopId` from the app it shows, or the one the pointer is on (`candidate`) |
 | `Dock.qml` | Places the card above fully zoomed icons, centred on the icon's **resting** position so it doesn't drift with the zoom; adds a "bridge" hover area between icons and card |
 | `DockWindow.popupRect` | Second input rectangle (card plus bridge), merged with `inputRect` into the input mask |
 | `DockApp.highlightWindows` | Calls `org.kde.KWin.HighlightWindow.highlightWindows` over D-Bus |
@@ -412,7 +413,7 @@ See [ADR-027](DECISIONS.md#adr-027-window-previews-and-multi-window-indicator).
 - **Streams:** `TaskManager.ScreencastingRequest { uuid }` gives a PipeWire node, drawn by `PipeWireSourceItem`. They exist only while the card is open. Until a frame arrives, the app icon is shown.
 - **Stable delegates:** the list model is just the window ids, reassigned only when the set changes, so title changes don't restart streams.
 - **Sizing:** thumbnails shrink to fit the screen down to a minimum width, then the list scrolls (mouse wheel included).
-- **Window height:** when previews are on, the surface reserves the card's height above the icons (transparent and click-through).
+- **Window height:** when previews are on, the surface reserves the card's height above the icons (transparent and click-through). With music controls on, that includes one more row, kept even for an app without a player (the card is then shorter and sits on the same line).
 - **While the card is open:** the dock won't hide, icons stay as zoomed as they were, and no name label is drawn. It closes on click, drag, menu, or when the app's last window goes.
 - **Fading** (`shortDuration`): `appItem` is the app the controller wants, `shownItem` what the card draws. Closing clears only `appItem`, so the contents stay while they fade, and the card takes no pointer then. Changing from one app's card to another keeps it solid. Its blur goes once it is under a quarter visible (§3.3).
 

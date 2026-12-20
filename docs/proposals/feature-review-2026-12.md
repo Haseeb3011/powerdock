@@ -22,7 +22,7 @@ Sizes: S small, M medium, L large. To decide, name the numbers; they stay fixed.
 | 5 | Unread counts for apps that only send notifications | M | |
 | 6 | Folders on the dock: drop one on it, click to see its files | L | |
 | 7 | Recent files in an app's right-click menu | S | |
-| 8 | Music controls in the hover preview | M | Approved |
+| 8 | Music controls in the hover preview | M | Approved; built, off by default ([ADR-077](../DECISIONS.md#adr-077-music-controls-in-the-window-preview)) |
 | 9 | Speaker icon on apps playing sound, click to mute | M | |
 | 10 | More window actions in the menu: maximise, keep above, move to another desktop | S | |
 | 11 | Show All Windows of an app | S | |

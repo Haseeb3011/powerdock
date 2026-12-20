@@ -997,6 +997,7 @@ DockWindow {
             id: windowPreview
             tasks: tasksModel
             appItem: previewControl.current
+            candidate: previewControl.target
             maximumWidth: root.width - Kirigami.Units.largeSpacing * 2
             // Centred on the icon's resting position, so it doesn't move with the zoom.
             x: {

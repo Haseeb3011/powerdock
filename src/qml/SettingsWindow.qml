@@ -436,6 +436,16 @@ Kirigami.ApplicationWindow {
                                 }
                             }
 
+                            QQC2.CheckBox {
+                                text: i18nc("@option:check", "Music controls in the previews of players")
+                                enabled: DockSettings.showPreviews
+                                checked: DockSettings.showMediaControls
+                                onToggled: {
+                                    DockSettings.showMediaControls = checked;
+                                    settingsWindow.save();
+                                }
+                            }
+
                             QQC2.Label {
                                 Layout.maximumWidth: Kirigami.Units.gridUnit * 20
                                 wrapMode: Text.Wrap

@@ -460,3 +460,13 @@ Filmed in the test desktop (1920 × 1080), dragging by `nest input`:
 - **Dragged off and let go (pinned):** the dock stays closed up, the icon puffs away, the gap does not reopen. The app was removed from the test desktop's dock only.
 - `nest log` shows no QML warnings; `ctest` 4/4.
 - Not tried: an unpinned running app dragged off and let go, two screens, instant animation speed, a long drag across the whole dock, memory (nothing new runs at rest).
+
+## Music controls in the preview (2026-12-21)
+
+In the test desktop, with Dolphin running and a made-up MPRIS player (a small Python program on the nest's own bus, with Dolphin's desktop entry); the setting turned on with `nest js`:
+- Hovering Dolphin opens the card with a row: previous, pause, next and "Shape Reality — Ash Electric". The card is wider than a lone thumbnail needs, and the thumbnail is centred.
+- **Next** changed the track (the made-up player logged "next", and a long title appeared, elided at the right edge); **play/pause** logged "playpause" and the icon changed between pause and play.
+- With the player gone, the same card has no row and is not taller; with the setting off, no row.
+- `nest mem` with the row shown: 86 MB PSS; CPU 0.3% of a core over 3 s while the card was open (no idle figure was taken for comparison).
+- `ctest` 4/4; no QML warnings (the "PipeWire" error is the test desktop's, as before).
+- Not tried: Spotify, a browser or any real player, two players for one app, a player quitting while the card is open, the Debian 13 build, a light theme.
