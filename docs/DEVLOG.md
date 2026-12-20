@@ -523,3 +523,15 @@ Then installed on the development PC at the user's request.
 **Several screens (same day):** the owner asked for the check because PowerDock supports several screens. Each dock now compares the minimised window's screen with its own and only that screen's dock drops the icon; filmed with two screens in the test desktop, both directions ([TESTING.md](TESTING.md#icon-drop-with-two-screens-2026-12-21)). The owner also asked whether the timing already shortened can cause trouble and said no further shortening is wanted: I had started to shorten it again and put it back before testing. Not installed yet.
 
 **Earlier icon (same day):** the owner asked for the icon a bit earlier still. Auto-hide skips the check and the fade is shorter; the gain is about 25 to 40 ms and close to the floor set by when the dock is told of the minimise.
+
+## 2026-12-21: Ripple when the dock comes back (trial)
+
+**Request:** the owner suggested the icons ripple when the dock becomes visible, in auto-hide and when it returns from a dodged window, and asked to have it checked, with the resources it takes, before deciding.
+
+**Done:** [ADR-082](DECISIONS.md#adr-082-the-icons-ripple-when-the-dock-comes-back): the setting `RippleWhenShown` (off), a clock in `Dock.qml` and a lift in each icon's `Translate`; a checkbox on the Dock page. Filmed and measured ([TESTING.md](TESTING.md#ripple-when-the-dock-comes-back-2026-12-21)): the same memory within noise, about 20 ms of CPU per wave at most, nothing running at rest.
+
+**First version:** the wave started with the slide and the icons were 35 ms apart: it read as one bounce. Now it starts when the dock is nearly up and the icons are 75 ms apart.
+
+**Same day, screens and timing:** I started to shorten the icon drop's timing again by mistake and put it back before testing (the owner had only asked whether the shortened timing is safe).
+
+**Left:** the owner turns it on and judges it. Not installed. Not tried: the owner's desktop, several screens.

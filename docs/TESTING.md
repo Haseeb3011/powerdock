@@ -537,3 +537,13 @@ Test desktop with two screens of 1280x720 (`nest start 1280x720 2`), auto-hide, 
 - KWrite (screen 1) minimised: the icon dropped on screen 1 only.
 - Not run: the same without the screen check (that every dock would drop an icon is read from the code, not observed); a window moved between screens while minimised; dodge modes with two screens; a minimise on a screen whose dock is visible. `ctest` passes; no new warnings in the log (only the known portal message).
 - On the owner's own desktop: not tried.
+
+## Ripple when the dock comes back (2026-12-21)
+
+Test desktop, one screen, `RippleWhenShown` on, five icons (apps, launcher button, Trash). The top edge of icons found in each film frame (frames about 17 ms apart).
+- **First version** (wave starts with the slide, 0.14 × `longDuration` between icons): the icons rose about 16 px above their place as the dock arrived and settled; all peaked in the same frame, so it read as one bounce, not a wave.
+- **Second version** (starts 0.8 × `longDuration` after the return, 0.3 × `longDuration` between icons), reveal by an attention reveal with the pointer away, origin the middle: the middle icon peaked at about 575 ms, the outer ones (Spotify, Brave) at about 630 ms; each rose 15 to 17 px and was back at rest by about 790 ms. The wave is outward from the middle, the whole thing about half a second after the dock is up.
+- **Dodge mode, a real minimise** (Konsole maximised, minimise button): the dock came back at once, the lamp landed in the Konsole icon at about 480 ms, and the wave ran from the middle about 80 ms later (peaks between 560 and 690 ms). While the lamp ends, the icon it lands in is already starting to rise; not noticeable in the frames.
+- **From the pointer** (auto-hide, pointer at the dock's left side): the dock came back and the icons rose; the zoom on the icon under the pointer hides most of it, so the wave is hard to see in that case. Not measured.
+- **Resources**, test desktop, six reveals over 32 s each, the dock restarted for each: memory (PSS) on 55.4 → 56.6 MB, off 55.4 → 57.3 MB (the same within noise); CPU 1.3% on, 1.1% off, of one core (the figures include the test commands; an earlier run of three reveals gave 1.3% against 0.9%). That is about 20 ms of CPU per wave at most. At rest `rippleClock` is -1 and nothing runs. No warnings in the log; `ctest` passes.
+- Not tried: the owner's desktop; several screens (each dock has its own wave); a wave while the pointer enters and zooms in the middle of it; another icon size; animations set to instant (the code skips it; not run); dodge active window.

@@ -209,6 +209,17 @@ Kirigami.ApplicationWindow {
                                 }
                             }
 
+                            QQC2.CheckBox {
+                                Kirigami.FormData.label: i18nc("@label:checkbox", "Showing:")
+                                text: i18nc("@option:check", "The icons ripple when the dock comes back")
+                                enabled: DockSettings.hideMode !== 0
+                                checked: DockSettings.rippleWhenShown
+                                onToggled: {
+                                    DockSettings.rippleWhenShown = checked;
+                                    settingsWindow.save();
+                                }
+                            }
+
                             QQC2.ComboBox {
                                 Kirigami.FormData.label: i18nc("@label:listbox", "Visibility:")
                                 // Same order as HideMode in powerdocksettings.kcfg.

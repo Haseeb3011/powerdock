@@ -60,6 +60,9 @@ Item {
         smooth: true
         transformOrigin: Item.Bottom
         scale: restSize * button.zoom / renderSize
+        transform: Translate {
+            y: -dock.rippleLift(button.slotX + button.slotWidth / 2)
+        }
         opacity: mouseArea.pressed ? 0.7 : 1
     }
 

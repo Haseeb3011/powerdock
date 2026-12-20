@@ -451,6 +451,51 @@ DockWindow {
         syncVisibility();
     }
 
+    // ---- The icons ripple when the dock comes back ----
+
+    // One clock for the whole wave: milliseconds since it started, -1 when there is none.
+    // Each icon reads it through rippleLift(), so nothing exists or runs between waves.
+    property real rippleClock: -1
+    property real rippleOrigin: 0
+    // The wait before it starts (the dock is nearly up by then), the time an icon takes to
+    // go up and down, and the wait between neighbours.
+    readonly property real rippleLead: Kirigami.Units.longDuration * 0.8
+    readonly property real rippleHump: Kirigami.Units.longDuration * 1.4
+    readonly property real rippleStep: Kirigami.Units.longDuration * 0.3
+
+    // How far up an icon whose middle is at `centre` (rest coordinates) is lifted now.
+    function rippleLift(centre) {
+        if (rippleClock < 0) {
+            return 0;
+        }
+        const t = (rippleClock - rippleLead - Math.abs(centre - rippleOrigin) / slotSize * rippleStep) / rippleHump;
+        return t > 0 && t < 1 ? Math.sin(Math.PI * t) * iconSize * 0.22 : 0;
+    }
+
+    function startRipple() {
+        if (!DockSettings.rippleWhenShown || !animationsEnabled) {
+            return;
+        }
+        // From the pointer when it brought the dock back, otherwise from the middle.
+        rippleOrigin = hoverHandler.hovered ? pointerX : dockLayout.restWidth / 2;
+        const far = Math.max(rippleOrigin, dockLayout.restWidth - rippleOrigin);
+        const total = rippleLead + far / slotSize * rippleStep + rippleHump;
+        rippleAnimation.stop();
+        rippleAnimation.duration = total;
+        rippleAnimation.to = total;
+        rippleAnimation.start();
+    }
+
+    NumberAnimation {
+        id: rippleAnimation
+        target: root
+        property: "rippleClock"
+        from: 0
+        onFinished: root.rippleClock = -1
+    }
+
+    onDockHiddenChanged: if (!dockHidden) startRipple()
+
     // ---- An icon drops below the edge when a window is minimised with the dock hidden ----
 
     // The app whose window was minimised while the dock was out of sight and stays so.

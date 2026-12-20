@@ -45,6 +45,9 @@ Item {
         smooth: true
         transformOrigin: Item.Bottom
         scale: dock.iconSize * trashItem.zoom / renderSize
+        transform: Translate {
+            y: -dock.rippleLift(trashItem.slotX + trashItem.slotWidth / 2)
+        }
         opacity: mouseArea.pressed ? 0.7 : 1
     }
 
