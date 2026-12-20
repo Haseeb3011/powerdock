@@ -31,7 +31,7 @@ QML is in `src/qml/`, C++ in `src/`. § is the section of [ARCHITECTURE.md](ARCH
 | Layout and zoom | `Dock.qml` (`slots`, `dockLayout`), `Magnifier.js` | 5, 7 | `tst_magnifier`; film |
 | One icon: dots, badge, progress, bounce, clicks | `DockItem.qml`, `Dock.qml` (`activate`), `launcherbadges.cpp` | 6, 9, 11 | `scripts/test-badges.py`; film |
 | Apps arriving and leaving | `Dock.qml` (`replaceRow`, `leaveGap`), `DockItem.qml` (`takeOver`) | 4, 5.2 | film a launch and a quit, pinned and not |
-| Hiding | `Dock.qml` (`wantsHidden`, `hideOffset`, `pointerWantsShown`, `updateOverlap`), `DockItem.qml` (`minimizeTarget`), `dockwindow.cpp` | 8 | each hide mode; a window over the dock; minimise a window with the dock hidden and film it (Magic Lamp is on in the nest) |
+| Hiding | `Dock.qml` (`wantsHidden`, `hideOffset`, `pointerWantsShown`, `updateOverlap`, `dropLoader`), `DockItem.qml` (`minimizeTarget`), `dockwindow.cpp` | 8 | each hide mode; a window over the dock; minimise a window with the dock hidden and film it (Magic Lamp is on in the nest) |
 | Drag and drop | `Dock.qml` (`beginDrag`…, `dropArea`), `Poof.qml` | 10 | drag by hand or with `nest input` |
 | Blur, surfaces, screens | `shellwindow.cpp`, `dockwindow.cpp`, `launcherwindow.cpp`, `popupwindow.cpp`, `screens.cpp`, `Main.qml` | 3, 18 | film over the wallpaper; `nest start 1280x720 2` |
 | Restart after a crash | `main.cpp` (`countStart`, `KCrash::setFlags`) | 15 | in the nest: `kill -ABRT` the dock's own process (never `-SEGV`: a signal sent by hand lets the handler return and the process lives on); watch the starts file |

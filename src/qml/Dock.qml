@@ -451,6 +451,88 @@ DockWindow {
         syncVisibility();
     }
 
+    // ---- An icon drops below the edge when a window is minimised with the dock hidden ----
+
+    // The app whose window was minimised while the dock was out of sight and stays so.
+    property var dropApp: null
+    property var minimizedItem: null
+
+    function noteMinimized(item) {
+        if (!DockSettings.dropIconWhenMinimized || !animationsEnabled || !dockHidden || !item) {
+            return;
+        }
+        minimizedItem = item;
+        dropCheck.restart();
+    }
+
+    // A moment later: did the dock come back for it (the window was the only one in the way)?
+    Timer {
+        id: dropCheck
+        interval: 60
+        onTriggered: {
+            const item = root.minimizedItem;
+            root.minimizedItem = null;
+            if (item && root.wantsHidden && root.dockHidden) {
+                root.dropApp = { icon: item.icon, x: item.mapToItem(null, item.width / 2, 0).x };
+            }
+        }
+    }
+
+    Connections {
+        target: tasksModel
+        function onDataChanged(topLeft, bottomRight, roles) {
+            if (!DockSettings.dropIconWhenMinimized || !root.dockHidden) {
+                return;
+            }
+            const r = TaskManager.AbstractTasksModel;
+            if (!roles || !roles.some(role => role === r.IsMinimized) || !tasksModel.data(topLeft, r.IsMinimized)) {
+                return;
+            }
+            // A window of a group is a child row: the icon is the group's.
+            const row = topLeft.parent.valid ? topLeft.parent.row : topLeft.row;
+            root.noteMinimized(tasksRepeater.itemAt(row));
+        }
+    }
+
+    // Built for the length of the animation only.
+    Loader {
+        id: dropLoader
+        active: root.dropApp !== null
+        sourceComponent: Kirigami.Icon {
+            id: dropIcon
+            readonly property real restY: root.baselineY - root.iconSize / 2
+            width: root.iconSize
+            height: width
+            source: root.dropApp.icon
+            roundToIconSize: false
+            x: root.dropApp.x - width / 2
+            y: restY - height / 2
+            opacity: 0
+            transformOrigin: Item.Center
+
+            SequentialAnimation {
+                running: true
+                // The window is still flying to this place.
+                PauseAnimation { duration: Math.round(Kirigami.Units.longDuration * 0.45) }
+                NumberAnimation { target: dropIcon; property: "opacity"; to: 1; duration: Kirigami.Units.shortDuration / 2 }
+                ParallelAnimation {
+                    NumberAnimation {
+                        target: dropIcon; property: "y"
+                        to: root.height
+                        duration: Kirigami.Units.longDuration
+                        easing.type: Easing.InCubic
+                    }
+                    NumberAnimation {
+                        target: dropIcon; property: "scale"
+                        to: 0.6
+                        duration: Kirigami.Units.longDuration
+                    }
+                }
+                ScriptAction { script: root.dropApp = null }
+            }
+        }
+    }
+
     // ---- Tasks -------------------------------------------------------------
 
     TaskManager.VirtualDesktopInfo {

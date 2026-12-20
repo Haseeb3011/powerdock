@@ -198,6 +198,17 @@ Kirigami.ApplicationWindow {
                                 }
                             }
 
+                            QQC2.CheckBox {
+                                Kirigami.FormData.label: i18nc("@label:checkbox", "Minimising:")
+                                text: i18nc("@option:check", "An icon drops below the edge when the dock stays hidden")
+                                enabled: DockSettings.hideMode !== 0
+                                checked: DockSettings.dropIconWhenMinimized
+                                onToggled: {
+                                    DockSettings.dropIconWhenMinimized = checked;
+                                    settingsWindow.save();
+                                }
+                            }
+
                             QQC2.ComboBox {
                                 Kirigami.FormData.label: i18nc("@label:listbox", "Visibility:")
                                 // Same order as HideMode in powerdocksettings.kcfg.

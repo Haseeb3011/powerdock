@@ -508,3 +508,12 @@ In the test desktop with Magic Lamp switched on (the nest now seeds it, as on th
 - A first version put the target below the screen edge when the dock would stay hidden. Filmed: the window sank to the lower right. The owner, with Konsole and another app open, saw every minimise sweep from the right and asked for the old look. Removed; filmed again with Kate and Konsole both maximised and Kate minimised (Konsole still in the way, the dock stays hidden): an even funnel down to the icon's place, no sweep.
 - Memory 54.8 MB PSS, CPU 0.7% over 3 s (first version); no warnings in the log; `ctest` passes.
 - Not tried after the second version: the owner's desktop; several screens; dodge active window; restoring a window from a hidden dock.
+
+## Icon drop when minimising (2026-12-21)
+
+In the test desktop with Magic Lamp, Konsole or Kate maximised over the dock, the minimise button clicked, the bottom of the screen filmed.
+- Auto-hide: the lamp ran to the icon's place and, as it closed, the Konsole icon appeared there and fell below the screen edge, shrinking, in about 250 ms.
+- Dodge mode with one window: the dock came back and no icon dropped (frames show the dock rising, no extra icon).
+- Dodge mode with Kate and Konsole both over the dock, Kate minimised: the dock stayed hidden and the Kate icon dropped.
+- Memory, ten minimise-and-restore cycles each from a fresh start (PSS): setting on 53.5 → 57.3 MB, setting off 53.7 → 57.4 MB (the growth is the windows and the lamp, not the icon). CPU over 4 s around one minimise: 0.8 to 1.0% with it on, 1.0% with it off (the figures include the test commands); idle 0.3%. No warnings in the log.
+- Not tried: the owner's desktop; several screens; the dock at another icon size; a window of a group with several windows; with animations set to instant (the code skips the drop; not run).

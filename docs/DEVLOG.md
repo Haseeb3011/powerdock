@@ -507,3 +507,11 @@ Then installed on the development PC at the user's request.
 **Note:** the backend reads the item's own place, not the rectangle given to `requestPublishDelegateGeometry`; a `Qt.callLater` in an item that had been destroyed logged a QML error (replaced during the first version, the code is gone now).
 
 **Left:** the owner installs the corrected version. "Closing" was read as minimising. Not tried: several screens, dodge active window.
+
+## 2026-12-21: Icon drop when minimising (trial)
+
+**Request:** the owner wanted to try the icon animation for a hidden dock that stays hidden, to see whether it costs resources, with an off switch.
+
+**Done:** [ADR-081](DECISIONS.md#adr-081-an-icon-drops-below-the-edge-when-a-window-is-minimised-with-the-dock-hidden): the setting `DropIconWhenMinimized` (off), the check and the `Loader` in `Dock.qml`, a checkbox on the Dock page. Filmed and measured in the test desktop ([TESTING.md](TESTING.md#icon-drop-when-minimising-2026-12-21)): the same memory and CPU with it on and off.
+
+**Left:** the owner turns it on and judges the look and the timing. Not tried: the owner's desktop, several screens.

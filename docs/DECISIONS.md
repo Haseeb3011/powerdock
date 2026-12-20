@@ -88,6 +88,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [078](#adr-078-super1-to-9-open-the-first-nine-apps) | Super+1 to 9 open the first nine apps | Accepted (on by default since 2026-12-21) |
 | [079](#adr-079-the-dock-starts-again-after-a-crash-but-not-in-a-loop) | The dock starts again after a crash, but not in a loop | Accepted |
 | [080](#adr-080-the-dock-reads-a-minimise-at-once) | The dock reads a minimise at once | Accepted (the below-the-edge part was withdrawn) |
+| [081](#adr-081-an-icon-drops-below-the-edge-when-a-window-is-minimised-with-the-dock-hidden) | An icon drops below the edge when a window is minimised with the dock hidden | Accepted (off by default, on trial) |
 
 ---
 
@@ -763,3 +764,13 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Tried and withdrawn:** when the dock would stay hidden after the minimise (auto-hide, another window still open), the stand-in was put below the screen edge so the window would sink off the screen. In dodge mode any other open window keeps the dock hidden, so it was the usual case; Magic Lamp, aimed outside the screen, swept in from the right, and the owner preferred the old flight to the icon's place. Removed.
 - **Alternatives:** a ghost icon in the dock's surface falling to the edge for the hidden case (the surface covers only the lowest part of the screen, so it could show only the last part of the way; not built); always showing the dock for a moment after a minimise (against the point of hiding it).
 - **Consequences:** with the dock staying hidden, the window still flies to the empty place where the icon would be, as before.
+
+---
+
+## ADR-081: An icon drops below the edge when a window is minimised with the dock hidden
+
+- **Status:** Accepted for trial, 2026-12-21: the owner asked to try it, to see what it costs, and to keep an off switch. **Off by default** until they approve it (CLAUDE.md: new visual features stay off).
+- **Context:** with the dock hidden and staying so (auto-hide; or another window still in the way in the dodge modes) a minimised window flies to the icon's place and vanishes there ([ADR-080](DECISIONS.md#adr-080-the-dock-reads-a-minimise-at-once)). The owner wanted it to feel as if the app went into the dock. Moving the lamp's target below the screen (first tried in ADR-080) swept the lamp in from the side and was withdrawn.
+- **Decision:** the setting `DropIconWhenMinimized` (Dock page, "Minimising"; enabled when the dock can hide). When a window's `IsMinimized` turns on in `tasksModel` while the dock is hidden, `Dock.noteMinimized` starts a 60 ms check; if the dock still wants to be hidden (it did not come back for this window) `dropApp` is set. A `Loader` then builds one `Kirigami.Icon` of the app at the icon's resting place, outside the slider: after 0.45 × `longDuration` (the lamp is landing) it fades in, then falls to the bottom of the surface, shrinking to 0.6, in `longDuration` (`InCubic`), and is destroyed. Nothing is built or running at other times; no animations (`animationsEnabled` false) means no drop.
+- **Alternatives:** moving the lamp's target (withdrawn, ADR-080); drawing it in a surface of its own that covers the whole screen (a second layer surface for a quarter of a second); always on.
+- **Consequences:** the icon appears only in the lowest part of the screen (the dock's surface), which is where the lamp ends. With several windows of one app, minimising one makes the icon drop (the check is on the app's row).

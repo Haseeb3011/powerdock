@@ -288,6 +288,10 @@ Decision: [ADR-010](DECISIONS.md#adr-010-visibility-modes-and-how-dodging-works)
 - **Revealing:** when hidden, `hoverZone` is a 2 px strip at the bottom, as wide as the dock. Hovering it makes `wantsHidden` false and the dock appears 120 ms later.
 - **Attention reveal:** any icon asking for attention (a window demanding it, or an app saying it is `urgent` over D-Bus) calls `revealForAttention()`, which forces the dock visible for 3 s. Off with "Bounce on attention" (BUG-068).
 
+### 8.2b Icon drop when minimising
+
+With `DropIconWhenMinimized` on, a minimise while the dock is hidden and stays hidden ends with the app's icon falling below the screen edge ([ADR-081](DECISIONS.md#adr-081-an-icon-drops-below-the-edge-when-a-window-is-minimised-with-the-dock-hidden)): `Dock.qml` watches `tasksModel.dataChanged` for `IsMinimized`, checks 60 ms later that the dock did not come back (`wantsHidden && dockHidden`), and a `Loader` (`dropLoader`) builds one icon for about half a second. Nothing runs between drops.
+
 ### 8.3 Overlap detection
 
 A second `TasksModel` (`windowsModel`) lists individual windows (`GroupDisabled`) on this screen, desktop and activity, without minimised ones. It exists only in the two dodging modes (`Dock.dodging`, an `Instantiator`). A change to it (inserts, removes, reset, layout, or data in a window's geometry, minimised, hidden or active state; not a changed title) restarts a 50 ms timer that runs `updateOverlap()`. That function walks the rows, skips minimised and hidden windows, and tests each window's `Geometry` role (global coordinates) against `dockRect()`. `dockRect()` is the **resting** dock plus the gap below it, in global coordinates, computed from `screenGeometry` and the window height (the surface is anchored to the bottom). The function sets `windowsOverlap` and `activeWindowOverlap`.
