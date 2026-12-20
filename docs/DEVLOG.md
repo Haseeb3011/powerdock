@@ -477,3 +477,13 @@ Then installed on the development PC at the user's request.
 **Done:** `ShowMediaControls` now defaults to true in `powerdocksettings.kcfg`; ADR-077, CONFIGURATION, ROADMAP and the feature review say so. The checkbox on the Apps page stays, so it can be turned off. Someone who already saved the setting keeps their value.
 
 **Left:** reinstall so the owner's dock has the new default (their config may already hold an explicit value from when they ticked it).
+
+## 2026-12-21: Restart after a crash
+
+**Request:** item 2, the last of the six.
+
+**Done:** `KCrash::AutoRestart` with a count of starts in the runtime folder, so that a crash at every start gives up at the fourth start in a minute ([ADR-079](DECISIONS.md#adr-079-the-dock-starts-again-after-a-crash-but-not-in-a-loop)). Tried in the test desktop ([TESTING.md](TESTING.md#restart-after-a-crash-2026-12-21)). Also corrected the feature review, where my last edit had marked item 1 as on by default instead of item 8.
+
+**Note:** testing with `kill -SEGV` misled me for a while: the process stayed alive after the handler (see TESTING). `kill -ABRT` ends it like a crash.
+
+**Left:** the owner installs it; DrKonqi could not be tried here.

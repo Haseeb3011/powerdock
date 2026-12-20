@@ -10,8 +10,8 @@ Sizes: S small, M medium, L large. To decide, name the numbers; they stay fixed.
 
 | # | What | Why | Size | Decision |
 |---|---|---|---|---|
-| 1 | Super+1…9 opens the first nine apps | Plasma keeps these keys for its own task manager. Without one in a panel they probably do nothing | S | Approved; built, on by default ([ADR-078](../DECISIONS.md#adr-078-super1-to-9-open-the-first-nine-apps)) |
-| 2 | Restart after a crash | After a crash the dock stays gone until started by hand | S | Approved |
+| 1 | Super+1…9 opens the first nine apps | Plasma keeps these keys for its own task manager. Without one in a panel they probably do nothing | S | Approved; built, off by default ([ADR-078](../DECISIONS.md#adr-078-super1-to-9-open-the-first-nine-apps)) |
+| 2 | Restart after a crash | After a crash the dock stays gone until started by hand | S | Approved; built ([ADR-079](../DECISIONS.md#adr-079-the-dock-starts-again-after-a-crash-but-not-in-a-loop)) |
 | 3 | Screen reader names and keyboard control | Dock icons have no accessible names and can't be reached by keyboard | M | |
 | 4 | Long-press for the menu on touch screens | There is no touch equivalent of right-click | S | |
 
@@ -22,7 +22,7 @@ Sizes: S small, M medium, L large. To decide, name the numbers; they stay fixed.
 | 5 | Unread counts for apps that only send notifications | M | |
 | 6 | Folders on the dock: drop one on it, click to see its files | L | |
 | 7 | Recent files in an app's right-click menu | S | |
-| 8 | Music controls in the hover preview | M | Approved; built, off by default ([ADR-077](../DECISIONS.md#adr-077-music-controls-in-the-window-preview)) |
+| 8 | Music controls in the hover preview | M | Approved; built, on by default ([ADR-077](../DECISIONS.md#adr-077-music-controls-in-the-window-preview)) |
 | 9 | Speaker icon on apps playing sound, click to mute | M | |
 | 10 | More window actions in the menu: maximise, keep above, move to another desktop | S | |
 | 11 | Show All Windows of an app | S | |

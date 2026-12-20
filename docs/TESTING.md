@@ -487,3 +487,13 @@ In the test desktop, which has its own shortcut service. A made-up `plasmashell`
 - `powerdock --cleanup` with the option on: the same restore.
 - The settings window shows the checkbox on the Dock page; `ctest` 5/5.
 - Not tried: the real plasmashell, pressing a number with fewer apps than the number (the code returns without doing anything), several screens, Super+N while the launcher is open, starting an app that is not running (the code is the click's).
+
+## Restart after a crash (2026-12-21)
+
+In the test desktop; only the dock's own process was signalled. DrKonqi is not installed on this machine, so the dialog was not seen.
+- Before the change: `kill -SEGV` on the dock left no dock.
+- After: `kill -SEGV` started a new dock (new process, the same single dock window, the same pinned apps in the screenshot), through the single-instance service without trouble. The log shows "KCrash: Attempting to start …".
+- A loop of crashes within a minute: the first three crashes each started the dock again (the file counted 2, 3, 4). The fourth start did not set the flag: crashing it started nothing and the file stayed at 4.
+- A clean quit (`Qt.quit()`) left no dock running and deleted the file. `ctest` 5/5.
+- Found: `kill -SEGV` is a signal sent by hand, not a fault: when the handler does not restart, it returns and the process keeps running with SIGSEGV blocked. Use `kill -ABRT` to see the real end (done: the dock was gone).
+- Not tried: with DrKonqi installed (whether its dialog also appears next to the restart), a crash in the real session, a crash during logout.

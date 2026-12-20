@@ -396,7 +396,7 @@ A `Plasma::Theme` instance is created in `main()`, in `DockWindow` and in `DockT
 - **Super+1 to 9** (`AppKeys`, [ADR-078](DECISIONS.md#adr-078-super1-to-9-open-the-first-nine-apps)): nine `QAction`s registered with KGlobalAccel in the `powerdock` component (`activate-app-1`…`9`), the same take-and-give-back as the Super key (`globalShortcutsByKey`, `stealShortcutSystemwide`, `setForeignShortcutKeys`), one `[AppKeys]` record per key. `Main.qml` turns them on when the dock is on and `AppsOnSuperNumber` is set, and calls `Dock.openAppNumber(n)` on the main screen's dock when one is pressed. `--cleanup` gives them back.
 - **Opening it:** from the dock's right-click menu (`DockMenus.settingsRequested` → `Dock.openSettings()`), or by **starting `powerdock` again**. `KDBusService(Unique)` forwards the second launch to the running instance as `activateRequested`, and `main.cpp` invokes `openSettings` on the QML root.
 - `DockApp.startAtLogin` writes or removes `~/.config/autostart/io.github.haseeb3011.powerdock.desktop`, with `Exec=` set to the running binary's absolute path and `X-KDE-AutostartPhase=2`. `resetToDefaults()` restores every setting except the pinned apps.
-- `KCrash::initialize()` turns on KDE crash handling (DrKonqi).
+- `KCrash::initialize()` turns on KDE crash handling (DrKonqi). After `KDBusService` is up, `KCrash::AutoRestart` is set unless this is the fourth start within a minute (`countStart()` in `main.cpp`, the file `powerdock-starts` in the runtime folder; a clean exit removes it), so a crash starts the dock again but a crash at every start does not loop ([ADR-079](DECISIONS.md#adr-079-the-dock-starts-again-after-a-crash-but-not-in-a-loop)).
 
 ## 16. Window previews
 

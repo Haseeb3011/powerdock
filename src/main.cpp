@@ -2,10 +2,14 @@
 
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QDateTime>
+#include <QDir>
+#include <QFile>
 #include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QStandardPaths>
 
 #include <KAboutData>
 #include <KConfig>
@@ -21,6 +25,50 @@
 #include "applauncher.h"
 #include "dockapp.h"
 #include "powerdocksettings.h"
+
+// After a crash KCrash starts the dock again. If it crashes again at once (a broken
+// config, say) that would loop forever, so the starts of the last minute are counted in
+// a small file; a clean exit resets it. From the fourth start in a minute the dock is
+// not restarted any more and the crash goes to DrKonqi as before.
+static QString startCountFile()
+{
+    QString dir = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+    if (dir.isEmpty()) {
+        dir = QDir::tempPath();
+    }
+    return dir + QStringLiteral("/powerdock-starts");
+}
+
+static void resetStartCount()
+{
+    QFile::remove(startCountFile());
+}
+
+// Returns true if a crash should restart the dock.
+static bool countStart()
+{
+    const qint64 now = QDateTime::currentSecsSinceEpoch();
+    qint64 since = now;
+    int count = 0;
+    QFile file(startCountFile());
+    if (file.open(QIODevice::ReadOnly)) {
+        const QList<QByteArray> parts = file.readAll().trimmed().split(' ');
+        file.close();
+        if (parts.size() == 2) {
+            since = parts.at(0).toLongLong();
+            count = parts.at(1).toInt();
+        }
+    }
+    if (now - since > 60 || count < 0) {
+        since = now;
+        count = 0;
+    }
+    ++count;
+    if (file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        file.write(QByteArray::number(since) + ' ' + QByteArray::number(count));
+    }
+    return count <= 3;
+}
 
 // On first run, pin the same apps as the user's existing Plasma task manager,
 // so switching to PowerDock doesn't lose their launchers.
@@ -104,6 +152,12 @@ int main(int argc, char **argv)
 
     KDBusService service(KDBusService::Unique);
 
+    // Crashed: start again (KCrash runs the same command), unless it keeps crashing.
+    if (countStart()) {
+        KCrash::setFlags(KCrash::AutoRestart);
+    }
+    QObject::connect(&app, &QCoreApplication::aboutToQuit, &app, &resetStartCount);
+
     if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE")) {
         QQuickStyle::setStyle(QStringLiteral("org.kde.desktop"));
     }
@@ -117,6 +171,7 @@ int main(int argc, char **argv)
 
     // Turned off: leave at once (at login, say), unless the settings were asked for.
     if (!DockSettings::self()->dockEnabled() && !parser.isSet(settingsOption)) {
+        resetStartCount();
         fputs(qPrintable(i18n("PowerDock is turned off. To turn it on, open it from the application menu or run powerdock --settings.") + u'\n'), stderr);
         return 0;
     }

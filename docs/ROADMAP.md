@@ -9,7 +9,7 @@ Approved on 2026-12-21, with their numbers in the [feature review](proposals/fea
 - 14: smoother dragging (built, [ADR-076](DECISIONS.md#adr-076-the-dragged-icon-lands-and-its-room-closes-when-dragged-off); not released yet)
 - 8: music controls in the hover preview (built, on by default, [ADR-077](DECISIONS.md#adr-077-music-controls-in-the-window-preview); not released yet)
 - 1: Super+1 to 9 (built, off by default, [ADR-078](DECISIONS.md#adr-078-super1-to-9-open-the-first-nine-apps); not released yet)
-- 2: restart after a crash
+- 2: restart after a crash (built, [ADR-079](DECISIONS.md#adr-079-the-dock-starts-again-after-a-crash-but-not-in-a-loop); not released yet)
 
 ## Waiting for a choice
 

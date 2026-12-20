@@ -86,6 +86,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [076](#adr-076-the-dragged-icon-lands-and-its-room-closes-when-dragged-off) | The dragged icon lands, and its room closes when dragged off | Accepted |
 | [077](#adr-077-music-controls-in-the-window-preview) | Music controls in the window preview | Accepted (on by default since 2026-12-21) |
 | [078](#adr-078-super1-to-9-open-the-first-nine-apps) | Super+1 to 9 open the first nine apps | Accepted (off by default) |
+| [079](#adr-079-the-dock-starts-again-after-a-crash-but-not-in-a-loop) | The dock starts again after a crash, but not in a loop | Accepted |
 
 ---
 
@@ -740,3 +741,13 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Decision:** with the option on (Dock page, "Keyboard"), PowerDock registers nine global shortcuts, `Meta+1`…`Meta+9`, and takes each from its holder like the Super key: who had it is written to `powerdockrc` (`[AppKeys]`), and turning the option off, turning the dock off, or `powerdock --cleanup` gives each key back. Pressing Super+N does what a click on the Nth icon of the main screen's dock does (`Dock.openAppNumber`): start the app, bring it forward, cycle its windows, or minimise it when it is in front (with that setting), and the launcher closes. The count is of apps in the dock's order, pinned and running together, without the launcher button and the Trash.
 - **Alternatives:** leave Plasma's own keys (they would work only with a task manager in a panel, in that panel's order); a separate shortcut for "bring forward, never minimise" (more to explain; not asked for).
 - **Consequences:** the keys do nothing while PowerDock is not running (as with the Super key). With several screens the main screen's dock decides. The numbers change when the order does.
+
+---
+
+## ADR-079: The dock starts again after a crash, but not in a loop
+
+- **Status:** Accepted, 2026-12-21, from the owner's approval of item 2 of the feature review. On always (no setting): a dock that stays gone after a crash is never wanted.
+- **Context:** `main.cpp` called `KCrash::initialize()` only. After a crash the dock stayed gone until started by hand, and with it the Super key, the apps' minimise targets and the way to open an app. Observed in the test desktop before the change: `kill -SEGV` on the dock left no dock.
+- **Decision:** `KCrash::setFlags(KCrash::AutoRestart)` after `KDBusService` is up: KCrash then starts the same command again. Against a crash at every start (a broken config, say) the starts are counted in `$XDG_RUNTIME_DIR/powerdock-starts` (falls back to the temp folder): a line with the time of the first start in the last 60 seconds and the number of starts. A start within 60 seconds of that time adds one, an older one starts a new count. From the **fourth** start in a minute the flag is not set, so the crash ends the dock and goes to DrKonqi as before. A clean exit (`aboutToQuit`, or "PowerDock is turned off" at start) deletes the file. The file is in the runtime folder, which is cleared at logout and reboot.
+- **Alternatives:** an own crash handler that starts the dock (it must only call async-signal-safe functions, and KCrash already does that part); a systemd user unit with `Restart=on-failure` (the installer would have to write and enable it, and `--cleanup`, the nest and `run.sh` would have to know it); restarting without a limit (an endless loop of a dock that can never start).
+- **Consequences:** a session in which the dock is being tried by hand and crashes at once, three times in a minute, gets no more restarts until a minute has passed. Quitting through SIGTERM (logout, `pkill`) is not a crash and does not restart. The restarted dock reads the same settings and launchers as before; the order of running apps and open previews start from scratch.
