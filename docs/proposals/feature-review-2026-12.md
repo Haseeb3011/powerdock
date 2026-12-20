@@ -53,7 +53,7 @@ Sizes: S small, M medium, L large. To decide, name the numbers; they stay fixed.
 
 | # | What | Size | Decision |
 |---|---|---|---|
-| 24 | A tidier settings window: shorter and better arranged, still native to Plasma | M | Approved; the design is reviewed before it is built |
+| 24 | A tidier settings window: shorter and better arranged, still native to Plasma | M | Approved; three designs in [settings-window](settings-window/README.md), waiting for a choice |
 
 ## 5. Suggested order
 

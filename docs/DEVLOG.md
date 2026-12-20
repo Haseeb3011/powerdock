@@ -411,3 +411,5 @@ Then installed on the development PC at the user's request.
 **Left:** the owner picks an icon and reviews a settings design; everything still has to be built.
 
 **Later the same day:** the owner chose icon A.
+
+**Settings window:** three designs drawn and rendered as mock-ups ([proposals/settings-window](proposals/settings-window/README.md)); A (pages in a sidebar) recommended. The program is unchanged.
