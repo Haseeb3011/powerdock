@@ -469,3 +469,11 @@ Then installed on the development PC at the user's request.
 **Note:** my first test of taking the keys from a made-up Plasma holder did nothing, because I had written the holder into the test desktop's shortcut file after PowerDock had already stored the same keys there, a state that cannot happen on a real desktop. With a clean sequence it worked.
 
 **Left:** the owner turns it on and tries it on the real desktop, where the holder is the real plasmashell. Not tried: several screens.
+
+## 2026-12-21: Music controls on by default
+
+**Request:** the owner, after trying the row on their own PC ("all clear now"): "music control should be on by default".
+
+**Done:** `ShowMediaControls` now defaults to true in `powerdocksettings.kcfg`; ADR-077, CONFIGURATION, ROADMAP and the feature review say so. The checkbox on the Apps page stays, so it can be turned off. Someone who already saved the setting keeps their value.
+
+**Left:** reinstall so the owner's dock has the new default (their config may already hold an explicit value from when they ticked it).

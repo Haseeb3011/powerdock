@@ -84,7 +84,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [074](#adr-074-the-settings-window-in-four-pages) | The settings window in four pages | Accepted |
 | [075](#adr-075-powerdocks-own-icon) | PowerDock's own icon | Accepted |
 | [076](#adr-076-the-dragged-icon-lands-and-its-room-closes-when-dragged-off) | The dragged icon lands, and its room closes when dragged off | Accepted |
-| [077](#adr-077-music-controls-in-the-window-preview) | Music controls in the window preview | Accepted (off by default until approved) |
+| [077](#adr-077-music-controls-in-the-window-preview) | Music controls in the window preview | Accepted (on by default since 2026-12-21) |
 | [078](#adr-078-super1-to-9-open-the-first-nine-apps) | Super+1 to 9 open the first nine apps | Accepted (off by default) |
 
 ---
@@ -725,7 +725,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-077: Music controls in the window preview
 
-- **Status:** Accepted, 2026-12-21, from the owner's approval of item 8 of the feature review; the look (C below) chosen by the owner the same day after the first version. **Off by default** until the owner has used it (CLAUDE.md: new visual features stay off).
+- **Status:** Accepted, 2026-12-21, from the owner's approval of item 8 of the feature review; the look (C below) chosen by the owner the same day after the first version. Started **off** (CLAUDE.md: new visual features stay off until approved); the owner tried it on their own PC ("all clear now") and asked for it **on by default** the same day.
 - **Context:** the owner wanted to pause and skip from the dock without opening the player.
 - **Decision:** a row under the thumbnails in the preview card with **previous, play/pause and next, centred, and no track text** (the first version had "title — artist"; the owner preferred it without). Four looks were drawn; the owner chose C: the buttons use the Plasma Style's own item frame (`widgets/viewitem`), solid (`selected`) on play/pause and `hover` under the pointer on the others, like the window thumbnails. Disabled buttons (the player says it cannot skip) are dimmed and do nothing.
   The player is found by **MPRIS over D-Bus** with a small class of our own (`MediaPlayer`, C++, QtDBus), not the private `org.kde.plasma.private.mpris` module of plasma-workspace. **Which player belongs to an app:** when the app's process (`AppPid` of its task) and the player's (`GetConnectionUnixProcessID`) are both known, they must be the same; a sandbox's proxy process counts as unknown. Otherwise the names decide: the player's `DesktopEntry` or its bus name equals the app's id, their last dotted parts are equal, or the app's id starts with the name plus `-` or `.` (Spotify's player is "spotify", its launcher "spotify-launcher"). A playing player is preferred. The lookup starts when the pointer rests on an app (so the row is there when the card opens) and stops when it leaves: nothing is watched at rest. The row's height is reserved in the card whenever the setting is on (the dock window's room for the card is constant), but the row is drawn only when the app has a player.
