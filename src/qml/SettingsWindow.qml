@@ -200,6 +200,15 @@ Kirigami.ApplicationWindow {
 
                             QQC2.CheckBox {
                                 Kirigami.FormData.label: i18nc("@label:checkbox", "Minimising:")
+                                text: i18nc("@option:check", "The dock ripples when a window lands in it")
+                                checked: DockSettings.rippleWhenMinimized
+                                onToggled: {
+                                    DockSettings.rippleWhenMinimized = checked;
+                                    settingsWindow.save();
+                                }
+                            }
+
+                            QQC2.CheckBox {
                                 text: i18nc("@option:check", "An icon drops below the edge when the dock stays hidden")
                                 enabled: DockSettings.hideMode !== 0
                                 checked: DockSettings.dropIconWhenMinimized

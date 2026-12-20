@@ -198,7 +198,7 @@ Item {
         scale: dock.iconSize * item.zoom * item.appear / renderSize
         visible: !item.dragged
         transform: Translate {
-            y: -item.bounce * dock.bounceHeight - dock.rippleLift(item.slotX + item.slotWidth / 2)
+            y: -item.bounce * dock.bounceHeight - dock.iconLift(item.slotX + item.slotWidth / 2)
         }
 
         opacity: mouseArea.pressed ? 0.7 : 1
@@ -241,7 +241,7 @@ Item {
         width: Math.round(dock.iconSize * item.zoom * item.appear * 0.8)
         height: dock.progressBarHeight
         transform: Translate {
-            y: -item.bounce * dock.bounceHeight - dock.rippleLift(item.slotX + item.slotWidth / 2)
+            y: -item.bounce * dock.bounceHeight - dock.iconLift(item.slotX + item.slotWidth / 2)
         }
 
         sourceComponent: Item {

@@ -472,6 +472,11 @@ DockWindow {
         return t > 0 && t < 1 ? Math.sin(Math.PI * t) * iconSize * 0.22 : 0;
     }
 
+    // The lift of an icon, whichever wave is passing.
+    function iconLift(centre) {
+        return rippleLift(centre) + impactLift(centre);
+    }
+
     function startRipple() {
         if (!DockSettings.rippleWhenShown || !animationsEnabled) {
             return;
@@ -495,6 +500,66 @@ DockWindow {
     }
 
     onDockHiddenChanged: if (!dockHidden) startRipple()
+
+    // ---- The dock reacts when a window lands in it ----
+
+    // Like the wave above, one clock: milliseconds since the minimise, -1 for none.
+    property real impactClock: -1
+    property real impactOrigin: 0
+    // The window lands about one animation after the minimise (Magic Lamp's own time);
+    // the wait between neighbours and the time one icon takes.
+    readonly property real impactLead: Kirigami.Units.longDuration * 0.9
+    readonly property real impactStep: Kirigami.Units.longDuration * 0.16
+    readonly property real impactHump: Kirigami.Units.longDuration * 1.2
+
+    // The icon hit sinks a little; the others rise, less the further they are.
+    function impactLift(centre) {
+        if (impactClock < 0) {
+            return 0;
+        }
+        const d = Math.abs(centre - impactOrigin) / slotSize;
+        const t = (impactClock - impactLead - d * impactStep) / impactHump;
+        if (t <= 0 || t >= 1) {
+            return 0;
+        }
+        const s = Math.sin(Math.PI * t);
+        return d < 0.5 ? -s * iconSize * 0.1 : s * iconSize * 0.26 * Math.exp(-0.45 * d);
+    }
+
+    property real impactNoted: -1
+    function noteImpact(item) {
+        if (!DockSettings.rippleWhenMinimized || !animationsEnabled || !item) {
+            return;
+        }
+        impactNoted = item.slotX + item.slotWidth / 2;
+        // With the dock hidden: does it come back for this window? (Not in auto-hide.)
+        impactCheck.restart();
+    }
+
+    Timer {
+        id: impactCheck
+        interval: 25
+        onTriggered: {
+            if (root.dockHidden || root.impactNoted < 0) {
+                return;
+            }
+            root.impactOrigin = root.impactNoted;
+            const far = Math.max(root.impactOrigin, root.dockLayout.restWidth - root.impactOrigin);
+            const total = root.impactLead + far / root.slotSize * root.impactStep + root.impactHump;
+            impactAnimation.stop();
+            impactAnimation.duration = total;
+            impactAnimation.to = total;
+            impactAnimation.start();
+        }
+    }
+
+    NumberAnimation {
+        id: impactAnimation
+        target: root
+        property: "impactClock"
+        from: 0
+        onFinished: root.impactClock = -1
+    }
 
     // ---- An icon drops below the edge when a window is minimised with the dock hidden ----
 
@@ -534,14 +599,14 @@ DockWindow {
     Connections {
         target: tasksModel
         function onDataChanged(topLeft, bottomRight, roles) {
-            if (!DockSettings.dropIconWhenMinimized || !root.dockHidden) {
+            if (!DockSettings.rippleWhenMinimized && !(DockSettings.dropIconWhenMinimized && root.dockHidden)) {
                 return;
             }
             const r = TaskManager.AbstractTasksModel;
             if (!roles || !roles.some(role => role === r.IsMinimized) || !tasksModel.data(topLeft, r.IsMinimized)) {
                 return;
             }
-            // Every dock hears of every minimise: only the screen of the window drops an icon.
+            // Every dock hears of every minimise: only the dock of the window's screen reacts.
             const sg = tasksModel.data(topLeft, r.ScreenGeometry);
             const mine = root.screenGeometry;
             if (sg && sg.width > 0 && (sg.x !== mine.x || sg.y !== mine.y
@@ -550,7 +615,11 @@ DockWindow {
             }
             // A window of a group is a child row: the icon is the group's.
             const row = topLeft.parent.valid ? topLeft.parent.row : topLeft.row;
-            root.noteMinimized(tasksRepeater.itemAt(row));
+            const item = tasksRepeater.itemAt(row);
+            root.noteImpact(item);
+            if (DockSettings.dropIconWhenMinimized && root.dockHidden) {
+                root.noteMinimized(item);
+            }
         }
     }
 

@@ -296,6 +296,10 @@ With `DropIconWhenMinimized` on, a minimise while the dock is hidden and stays h
 
 With `RippleWhenShown` on, `Dock.qml` starts a wave when `dockHidden` turns false ([ADR-082](DECISIONS.md#adr-082-the-icons-ripple-when-the-dock-comes-back)): one `NumberAnimation` (`rippleAnimation`) runs `rippleClock` from 0 to the wave's length, then back to -1. Each icon's `Translate` (in `DockItem.qml`, `LauncherButton.qml`, `TrashItem.qml`; also the progress bar) subtracts `Dock.rippleLift(slotX + slotWidth / 2)`, a function of the clock and the icon's distance from `rippleOrigin` (the pointer, or the middle). The bindings change only while the clock runs; nothing is built for it and nothing runs between waves.
 
+### 8.2d Ripple when a window lands
+
+With `RippleWhenMinimized` on, a minimise on this screen ([ADR-083](DECISIONS.md#adr-083-the-dock-ripples-when-a-window-lands-in-it)) runs `impactAnimation` on `impactClock` (see `noteImpact`, `impactCheck`, `impactLift` in `Dock.qml`), unless the dock stays hidden. The icons' `Translate` reads `Dock.iconLift`, the sum of this wave and the one of §8.2c. Nothing runs between waves.
+
 ### 8.3 Overlap detection
 
 A second `TasksModel` (`windowsModel`) lists individual windows (`GroupDisabled`) on this screen, desktop and activity, without minimised ones. It exists only in the two dodging modes (`Dock.dodging`, an `Instantiator`). A change to it (inserts, removes, reset, layout, or data in a window's geometry, minimised, hidden or active state; not a changed title) restarts a 50 ms timer that runs `updateOverlap()`. That function walks the rows, skips minimised and hidden windows, and tests each window's `Geometry` role (global coordinates) against `dockRect()`. `dockRect()` is the **resting** dock plus the gap below it, in global coordinates, computed from `screenGeometry` and the window height (the surface is anchored to the bottom). The function sets `windowsOverlap` and `activeWindowOverlap`.
