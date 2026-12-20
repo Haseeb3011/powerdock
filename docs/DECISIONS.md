@@ -87,7 +87,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [077](#adr-077-music-controls-in-the-window-preview) | Music controls in the window preview | Accepted (on by default since 2026-12-21) |
 | [078](#adr-078-super1-to-9-open-the-first-nine-apps) | Super+1 to 9 open the first nine apps | Accepted (on by default since 2026-12-21) |
 | [079](#adr-079-the-dock-starts-again-after-a-crash-but-not-in-a-loop) | The dock starts again after a crash, but not in a loop | Accepted |
-| [080](#adr-080-the-window-goes-into-the-dock-or-sinks-below-the-screen-edge) | The window goes into the dock, or sinks below the screen edge | Accepted |
+| [080](#adr-080-the-dock-reads-a-minimise-at-once) | The dock reads a minimise at once | Accepted (the below-the-edge part was withdrawn) |
 
 ---
 
@@ -755,10 +755,11 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ---
 
-## ADR-080: The window goes into the dock, or sinks below the screen edge
+## ADR-080: The dock reads a minimise at once
 
-- **Status:** Accepted, 2026-12-21, from the owner's report ([BUG-083](BUGS.md#bug-083-a-minimised-window-flew-into-an-empty-place-when-the-dock-was-hidden)).
-- **Context:** a minimised window flies (Magic Lamp) to the place published for its app's icon. With a hidden dock that place is empty. The owner wanted the dock back in time when minimising leaves nothing in its way, and, when the dock stays hidden (auto-hide, another window still over it), the feeling that the window went into the dock anyway.
-- **Decision:** (1) when a window is minimised or hidden, or a row leaves the dodge list, the overlap is read at once and a hidden dock whose pointer is not on it shows with no delay (120 ms stays for the pointer), so it slides in while the window flies. (2) `Dock.dockShowsAfterMinimising(appId)` says whether the dock will be shown once a window of that app is gone: it is shown already; or dodging windows and every window in its way belongs to this app; or dodging the active window and that is this app's. (3) The icon's stand-in `minimizeTarget` sits at the icon's place with the dock shown if so, and at the same place below the screen edge if not, independent of the slide, so the lamp sinks off the bottom of the screen; the place is republished within a millisecond of the answer changing, so a click right after the pointer shows the dock lands on the icon.
-- **Alternatives:** a ghost icon in the dock's surface falling to the edge (it only covers the lowest part of the screen, so it could show only the last part of the way; it can be added on top later); always showing the dock for a moment after a minimise (against the point of hiding it); predicting by the window count only (wrong when other apps' windows are in the way).
-- **Consequences:** an app whose only window in the way is minimised leaves a dock that has come back; an app with a second window in the way sinks below the edge, also when it is the second window that is minimised (the answer is per app, not per window). With the dock hidden by auto-hide, Super+N and the menu's restore make the window rise from below the edge.
+- **Status:** Accepted, 2026-12-21, from the owner's report ([BUG-083](BUGS.md#bug-083-a-minimised-window-flew-into-an-empty-place-when-the-dock-was-hidden)). One part, below, was tried and withdrawn the same day.
+- **Context:** a minimised window flies (Magic Lamp) to the place published for its app's icon. With a hidden dock that place is empty until the dock has slid in, which took about 400 ms after the minimise; Plasma's own panel is there on time.
+- **Decision:** when a window is minimised or hidden, or a row leaves the dodge list, the overlap is read at once, and a hidden dock whose pointer is not on it shows with no delay (the 120 ms stays for the pointer), so it slides in while the window flies. The icon's stand-in (`minimizeTarget`) takes the slide away from its own `y`, so it always stands at the icon's place with the dock shown, also when it is published while the dock is hidden.
+- **Tried and withdrawn:** when the dock would stay hidden after the minimise (auto-hide, another window still open), the stand-in was put below the screen edge so the window would sink off the screen. In dodge mode any other open window keeps the dock hidden, so it was the usual case; Magic Lamp, aimed outside the screen, swept in from the right, and the owner preferred the old flight to the icon's place. Removed.
+- **Alternatives:** a ghost icon in the dock's surface falling to the edge for the hidden case (the surface covers only the lowest part of the screen, so it could show only the last part of the way; not built); always showing the dock for a moment after a minimise (against the point of hiding it).
+- **Consequences:** with the dock staying hidden, the window still flies to the empty place where the icon would be, as before.

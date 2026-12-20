@@ -498,10 +498,12 @@ Then installed on the development PC at the user's request.
 
 ## 2026-12-21: Minimising when the dock is hidden
 
-**Request:** the owner saw the dock return only after a minimise animation, with the window flying into nothing, and asked for the dock to come back sooner and, when it stays hidden, for an animation that goes below.
+**Request:** the owner saw the dock return only after a minimise animation, with the window flying into nothing, and asked for the dock to come back sooner and, when it stays hidden, for an animation that goes below. They later said it was only the waiting they meant (Plasma's panel is on time).
 
-**Done:** [BUG-083](BUGS.md#bug-083-a-minimised-window-flew-into-an-empty-place-when-the-dock-was-hidden), [ADR-080](DECISIONS.md#adr-080-the-window-goes-into-the-dock-or-sinks-below-the-screen-edge); filmed in the test desktop ([TESTING.md](TESTING.md#minimising-with-a-hidden-dock-2026-12-21)). The nest seeds Magic Lamp now.
+**Done:** [BUG-083](BUGS.md#bug-083-a-minimised-window-flew-into-an-empty-place-when-the-dock-was-hidden), [ADR-080](DECISIONS.md#adr-080-the-dock-reads-a-minimise-at-once); filmed in the test desktop ([TESTING.md](TESTING.md#minimising-with-a-hidden-dock-2026-12-21)). The nest seeds Magic Lamp now.
 
-**Note:** I first set the rectangle given to `requestPublishDelegateGeometry`; a film after a republish while hidden showed the window going to the hidden place, so the backend does read the item's own place. Also a `Qt.callLater` in an item that had been destroyed logged a QML error; a `Timer` in the item replaced it.
+**Mistake:** I read the second request as a change of the lamp's target and put it below the screen edge when the dock would stay hidden, then installed it. In dodge mode that is nearly always, and the lamp swept in from the right. The owner noticed at once ("the animation we had previously was good"); the target is back at the icon's place. I should have filmed the usual two-apps case before installing.
 
-**Left:** the owner tries it. "Closing" in the request was read as minimising. An icon falling below the edge on top of the sinking window is not done.
+**Note:** the backend reads the item's own place, not the rectangle given to `requestPublishDelegateGeometry`; a `Qt.callLater` in an item that had been destroyed logged a QML error (replaced during the first version, the code is gone now).
+
+**Left:** the owner installs the corrected version. "Closing" was read as minimising. Not tried: several screens, dodge active window.

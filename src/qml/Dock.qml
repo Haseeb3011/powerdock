@@ -293,26 +293,6 @@ DockWindow {
 
     property bool windowsOverlap: false
     property bool activeWindowOverlap: false
-    // Which apps own the windows that keep the dock hidden (for where a minimised window flies to).
-    property var overlapAppIds: []
-    property string activeOverlapAppId: ""
-
-    // Would minimising a window of this app bring the dock back? Then the window flies
-    // to the icon in its place; if the dock stays out of sight it flies to the edge
-    // below, where the icon would be.
-    function dockShowsAfterMinimising(appId) {
-        if (!dockHidden || visibilityLocks > 0) {
-            return true;
-        }
-        switch (DockSettings.hideMode) {
-        case hideModeDodgeWindows:
-            return overlapAppIds.length > 0 && overlapAppIds.every(id => id === appId);
-        case hideModeDodgeActive:
-            return activeWindowOverlap && activeOverlapAppId === appId;
-        default:
-            return false;
-        }
-    }
 
     readonly property bool pointerWantsShown: hoverHandler.hovered || previewControl.open || dropArea.containsDrag || dragActive
 
@@ -437,16 +417,12 @@ DockWindow {
         if (!windowsModel) {
             windowsOverlap = false;
             activeWindowOverlap = false;
-            overlapAppIds = [];
-            activeOverlapAppId = "";
             return;
         }
         const roles = TaskManager.AbstractTasksModel;
         const d = dockRect();
         let any = false;
         let active = false;
-        const apps = [];
-        let activeApp = "";
         for (let r = 0; r < windowsModel.count; ++r) {
             const idx = windowsModel.makeModelIndex(r);
             if (windowsModel.data(idx, roles.IsMinimized) || windowsModel.data(idx, roles.IsHidden)) {
@@ -458,17 +434,13 @@ DockWindow {
             }
             if (g.x < d.x + d.width && g.x + g.width > d.x && g.y < d.y + d.height && g.y + g.height > d.y) {
                 any = true;
-                apps.push(windowsModel.data(idx, roles.AppId) ?? "");
                 if (windowsModel.data(idx, roles.IsActive)) {
                     active = true;
-                    activeApp = windowsModel.data(idx, roles.AppId) ?? "";
                 }
             }
         }
         windowsOverlap = any;
         activeWindowOverlap = active;
-        overlapAppIds = apps;
-        activeOverlapAppId = activeApp;
     }
 
     onScreenGeometryChanged: overlapTimer.restart()

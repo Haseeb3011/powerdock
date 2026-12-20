@@ -503,7 +503,8 @@ In the test desktop; only the dock's own process was signalled. DrKonqi is not i
 In the test desktop with Magic Lamp switched on (the nest now seeds it, as on the owner's desktop); Konsole maximised over the dock; its minimise button clicked, filmed.
 - Before: the window flew about 250 ms to the empty place; the dock began to slide in at the end of it (about 300 ms after the click).
 - After, dodge mode, one window: the dock slides in during the flight and is up when the window lands in the Konsole icon.
-- After, dodge mode, with the layout republished while the dock was hidden (icon spacing changed): the same, the window still lands in the icon (this showed that the backend reads the item's own place, not the rectangle).
-- After, auto-hide: the dock stays hidden and the window sinks off the bottom of the screen; with Konsole and Kate both maximised over the dock, minimising Kate (Konsole still in the way) did the same and the dock stayed hidden.
-- Memory 54.8 MB PSS, CPU 0.7% over 3 s; no warnings in the log; `ctest` passes.
-- Not tried: the owner's desktop; a restore from the hidden dock filmed (only the state checked); several screens; dodge active window.
+- After, dodge mode, with the layout republished while the dock was hidden (icon spacing changed): the same, the window lands in the icon (this showed that the backend reads the item's own place, not the rectangle).
+- The owner installed it and confirmed the dock is on time.
+- A first version put the target below the screen edge when the dock would stay hidden. Filmed: the window sank to the lower right. The owner, with Konsole and another app open, saw every minimise sweep from the right and asked for the old look. Removed; filmed again with Kate and Konsole both maximised and Kate minimised (Konsole still in the way, the dock stays hidden): an even funnel down to the icon's place, no sweep.
+- Memory 54.8 MB PSS, CPU 0.7% over 3 s (first version); no warnings in the log; `ctest` passes.
+- Not tried after the second version: the owner's desktop; several screens; dodge active window; restoring a window from a hidden dock.
