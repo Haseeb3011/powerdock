@@ -379,3 +379,7 @@ Then installed on the development PC at the user's request.
 **Done:** ADR-071, BUG-082. `get.sh` got package lists for `pacman`, `apt-get` (with KDE neon's names), `dnf`, `zypper`, `xbps-install` and `apk`, `--print-deps`, `doas`, and messages for image-based systems, NixOS and SteamOS. `install.sh` no longer needs `kstart`. A flake for NixOS. `scripts/test-distros.sh` checks each in a container ([TESTING.md](TESTING.md)).
 
 **Left:** nobody has used it on a real desktop other than CachyOS. `get.sh` is read from `main`, but it builds the newest release, so the `install.sh` changes reach users with the next release; the flake reaches them when `main` is pushed.
+
+## 2026-12-21: Release 0.2.6
+
+- Debian 13 check passed; `main` pushed, tag `v0.2.6`, checksum pinned, GitHub release made. Contents: installing on every distribution with Plasma 6 (ADR-071, BUG-082). The AUR was not updated (on hold). Not installed on the owner's PC (not asked); the program itself is unchanged.

@@ -1,6 +1,6 @@
 # PowerDock
 
-A macOS-style dock for KDE Plasma 6 (Qt 6/QML + C++, Wayland layer-shell). Public on GitHub; current release v0.2.5. The AUR package is on hold (AUR registration is closed): don't prepare or upload one unless the owner says so.
+A macOS-style dock for KDE Plasma 6 (Qt 6/QML + C++, Wayland layer-shell). Public on GitHub; current release v0.2.6. The AUR package is on hold (AUR registration is closed): don't prepare or upload one unless the owner says so.
 
 ## Start here
 

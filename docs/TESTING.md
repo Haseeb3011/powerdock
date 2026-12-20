@@ -426,3 +426,5 @@ In Docker containers, with the package lists of `get.sh` installed without recom
 Also: on every one of the first eight, `get.sh`'s own installed-check finds nothing missing once its list is installed. On Ubuntu 26.04, as an ordinary user with `ninja-build` removed, `get.sh` showed the `apt-get` command, installed it after `y`, downloaded v0.2.5, built it and installed it into `~/.local`.
 
 Not tried: any of these as a real desktop (look, blur, the window list and previews under that KWin, the Super key), the real `sudo` password prompt, image-based systems, Gentoo, Solus, ARM.
+
+**Before v0.2.6:** `./scripts/test-old-kde.sh` (Debian 13): builds, 3/3 tests, installs, both launcher styles start; images removed again. `ctest` 4/4 here. The distribution checks above were run on this code; `get.sh`'s way of picking the family changed after them and was checked against each image's `/etc/os-release`.
