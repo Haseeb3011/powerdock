@@ -409,3 +409,5 @@ Then installed on the development PC at the user's request.
 **Done:** recorded in the review and the roadmap; four icon options drawn ([proposals/app-icon](proposals/app-icon/README.md)).
 
 **Left:** the owner picks an icon and reviews a settings design; everything still has to be built.
+
+**Later the same day:** the owner chose icon A.

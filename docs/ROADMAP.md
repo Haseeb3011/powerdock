@@ -4,7 +4,7 @@
 
 Approved on 2026-12-21, with their numbers in the [feature review](proposals/feature-review-2026-12.md). None is built yet.
 
-- 21: PowerDock's own icon ([four options](proposals/app-icon/README.md), waiting for a choice)
+- 21: PowerDock's own icon ([option A](proposals/app-icon/README.md) chosen; small sizes still to draw)
 - 24: a tidier settings window (design to be reviewed)
 - 14: smoother dragging
 - 8: music controls in the hover preview

@@ -94,7 +94,7 @@ Items 5, 8 and 9 listen for changes while the dock runs: measure memory and idle
 | 17 | Settings are global apart from which screens have a dock | |
 | 18 | `org.kde.kuiserver` has `registerService`, which might hand over running jobs | Whether it does; the least certain item here |
 | 19, 20 | | |
-| 21 | Four options in [app-icon](app-icon/README.md). The desktop file uses `Icon=latte-dock`, which Breeze and several themes have | Generic symbol only, no brand logo |
+| 21 | Four options in [app-icon](app-icon/README.md); A chosen. The desktop file uses `Icon=latte-dock`, which Breeze and several themes have | Generic symbol only, no brand logo |
 | 22 | 126 translatable strings and a text domain; no `po/` folder, nothing installs catalogues | |
 | 23 | No `.github/` folder. `scripts/test-distros.sh` could be reused | |
 | 24 | One long page with seven groups and over 25 controls (`SettingsWindow.qml`) | How to divide it: pages in a sidebar as in System Settings, or fewer controls on one page |
