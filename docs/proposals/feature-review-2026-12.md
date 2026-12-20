@@ -1,6 +1,6 @@
 # Proposal: what PowerDock could add next
 
-- **Status:** 1, 2, 8, 14, 21 and 24 were approved on 2026-12-21; the rest wait for the owner's choice. **Nothing is built yet.** What an approved item looks like is shown to the owner before it is switched on.
+- **Status:** 1, 2, 8, 14, 21 and 24 were approved on 2026-12-21; the rest wait for the owner's choice. All six are built (not released yet). What an approved item looks like is shown to the owner before it is switched on.
 - **Date:** 2026-12-21, at v0.2.6.
 - **How it was made:** a read through the code and records, a comparison with Plasma's own task manager and the macOS dock, and read-only checks of a running Plasma 6.8.4 for what each idea would need.
 
