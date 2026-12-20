@@ -538,7 +538,7 @@ Test desktop with two screens of 1280x720 (`nest start 1280x720 2`), auto-hide, 
 - Not run: the same without the screen check (that every dock would drop an icon is read from the code, not observed); a window moved between screens while minimised; dodge modes with two screens; a minimise on a screen whose dock is visible. `ctest` passes; no new warnings in the log (only the known portal message).
 - On the owner's own desktop: not tried.
 
-## Ripple when the dock comes back (2026-12-21)
+## Ripple when the dock comes back (2026-12-21) (withdrawn the same day, [ADR-082](DECISIONS.md#adr-082-the-icons-ripple-when-the-dock-comes-back); kept as it was recorded)
 
 Test desktop, one screen, `RippleWhenShown` on, five icons (apps, launcher button, Trash). The top edge of icons found in each film frame (frames about 17 ms apart).
 - **First version** (wave starts with the slide, 0.14 × `longDuration` between icons): the icons rose about 16 px above their place as the dock arrived and settled; all peaked in the same frame, so it read as one bounce, not a wave.
@@ -555,3 +555,10 @@ Test desktop with Magic Lamp, Konsole maximised, the minimise button clicked, th
 - **Dodge mode** (dock hidden under the maximised window), with the new strengths: the dock came back at once (rising by about 440 ms), the lamp landed at about 480 ms, Konsole sank 8 px, Trash rose 17 px (measured from its outline, which is rough), Brave 11 px, Spotify 5 px; back at rest by about 800 ms.
 - **Resources**, six minimise-and-restore cycles over 30 s each, dock restarted for each: PSS on 55.3 → 59.0 MB, off 54.8 → 58.3 MB (the growth is the windows and the lamp); CPU 1.9% on, 1.5% off, of one core (includes the test's clicks and KWin's lamp). No warnings in the log; `ctest` passes.
 - Not tried: the owner's desktop; several screens (each dock checks the window's screen, as the icon drop does); a changed Magic Lamp duration or another minimise effect; auto-hide with the dock hidden (the code starts no wave, not filmed); a window of an app with several windows; the pointer on the dock during the wave.
+
+### Ripple when a window lands: faster and stronger (2026-12-21)
+
+The owner found the reaction slow and a little weak. First reaction 0.55 × `longDuration` after the minimise (was 0.9), hump 1.0 (was 1.2), sink 0.14, rise 0.34 (were 0.1 and 0.26). Filmed again (times from the film, the window counted as gone when no dark pixels remain above the dock).
+- **Dock always visible:** the hit icon started to sink at about 414 ms, the window was gone at about 473 ms; the sink peaked at about 455 to 497 ms (10 px), Trash next to it rose 20 px by 473 ms, Brave 15 px by 507 ms, the file icon 9 px, Spotify 6 px; everything at rest by about 640 ms. The reaction begins about 60 ms before the window is gone, as the lamp's tip reaches the icon, and the neighbours peak just after the landing.
+- **Dodge mode** (dock rising from hidden): the dock was up by about 447 ms, the neighbours began to rise at about 450 ms, the window was gone at about 497 ms, the peak was at about 530 to 547 ms, at rest by about 650 ms.
+- Not repeated: memory and CPU (the same structure as before: one clock, nothing at rest). `ctest` passes. Not tried on the owner's desktop.

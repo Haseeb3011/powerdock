@@ -292,13 +292,9 @@ Decision: [ADR-010](DECISIONS.md#adr-010-visibility-modes-and-how-dodging-works)
 
 With `DropIconWhenMinimized` on, a minimise while the dock is hidden and stays hidden ends with the app's icon falling below the screen edge ([ADR-081](DECISIONS.md#adr-081-an-icon-drops-below-the-edge-when-a-window-is-minimised-with-the-dock-hidden)): `Dock.qml` watches `tasksModel.dataChanged` for `IsMinimized`, ignores a window on another screen (its `ScreenGeometry` role against this dock's `screenGeometry`; every dock hears of every minimise), checks 25 ms later (none in auto-hide) that the dock did not come back (`wantsHidden && dockHidden`), and a `Loader` (`dropLoader`) builds one icon for about half a second: it appears at once, waits for the window to funnel onto it, and falls. Nothing runs between drops.
 
-### 8.2c Ripple when the dock comes back
+### 8.2c Ripple when a window lands
 
-With `RippleWhenShown` on, `Dock.qml` starts a wave when `dockHidden` turns false ([ADR-082](DECISIONS.md#adr-082-the-icons-ripple-when-the-dock-comes-back)): one `NumberAnimation` (`rippleAnimation`) runs `rippleClock` from 0 to the wave's length, then back to -1. Each icon's `Translate` (in `DockItem.qml`, `LauncherButton.qml`, `TrashItem.qml`; also the progress bar) subtracts `Dock.rippleLift(slotX + slotWidth / 2)`, a function of the clock and the icon's distance from `rippleOrigin` (the pointer, or the middle). The bindings change only while the clock runs; nothing is built for it and nothing runs between waves.
-
-### 8.2d Ripple when a window lands
-
-With `RippleWhenMinimized` on, a minimise on this screen ([ADR-083](DECISIONS.md#adr-083-the-dock-ripples-when-a-window-lands-in-it)) runs `impactAnimation` on `impactClock` (see `noteImpact`, `impactCheck`, `impactLift` in `Dock.qml`), unless the dock stays hidden. The icons' `Translate` reads `Dock.iconLift`, the sum of this wave and the one of §8.2c. Nothing runs between waves.
+With `RippleWhenMinimized` on, a minimise on this screen ([ADR-083](DECISIONS.md#adr-083-the-dock-ripples-when-a-window-lands-in-it)) runs `impactAnimation` on `impactClock` (see `noteImpact`, `impactCheck`, `impactLift` in `Dock.qml`), unless the dock stays hidden. The icons' `Translate` (in `DockItem.qml`, `LauncherButton.qml`, `TrashItem.qml`, and the progress bar) subtracts `Dock.impactLift(slotX + slotWidth / 2)`. Nothing runs between waves.
 
 ### 8.3 Overlap detection
 

@@ -59,10 +59,6 @@
       <label>When a minimized window lands in the dock, the dock reacts as if hit and a ripple runs along the other icons.</label>
       <default>false</default>
     </entry>
-    <entry name="RippleWhenShown" type="Bool">
-      <label>When a hidden dock comes back, the icons rise one after another in a wave.</label>
-      <default>false</default>
-    </entry>
     <entry name="AppsOnSuperNumber" type="Bool">
       <label>Open the first nine apps of the dock with Super+1 to Super+9 (taking those keys from Plasma's task manager).</label>
       <default>true</default>

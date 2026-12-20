@@ -61,7 +61,7 @@ Item {
         transformOrigin: Item.Bottom
         scale: restSize * button.zoom / renderSize
         transform: Translate {
-            y: -dock.iconLift(button.slotX + button.slotWidth / 2)
+            y: -dock.impactLift(button.slotX + button.slotWidth / 2)
         }
         opacity: mouseArea.pressed ? 0.7 : 1
     }

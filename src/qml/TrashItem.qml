@@ -46,7 +46,7 @@ Item {
         transformOrigin: Item.Bottom
         scale: dock.iconSize * trashItem.zoom / renderSize
         transform: Translate {
-            y: -dock.iconLift(trashItem.slotX + trashItem.slotWidth / 2)
+            y: -dock.impactLift(trashItem.slotX + trashItem.slotWidth / 2)
         }
         opacity: mouseArea.pressed ? 0.7 : 1
     }

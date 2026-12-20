@@ -543,3 +543,5 @@ Then installed on the development PC at the user's request.
 **Done:** [ADR-083](DECISIONS.md#adr-083-the-dock-ripples-when-a-window-lands-in-it): setting `RippleWhenMinimized` (off), `Dock.noteImpact` and `impactLift`, one clock; all icons read `Dock.iconLift`. Filmed in both cases and measured ([TESTING.md](TESTING.md#ripple-when-a-window-lands-2026-12-21)): the first strengths were weak (neighbours rose 7 px) and were raised.
 
 **Left:** not installed; the owner judges the look. Not tried: their desktop, several screens, other lamp durations.
+
+**Faster, stronger, and the first ripple removed (same day):** the owner found the landing ripple slow to react and a bit weak, and asked to get rid of the earlier "icons ripple when the dock comes back". The first reaction now comes earlier (0.55 × `longDuration`), the effect is stronger ([TESTING.md](TESTING.md#ripple-when-a-window-lands-faster-and-stronger-2026-12-21)); `RippleWhenShown`, its checkbox and its code are removed ([ADR-082](DECISIONS.md#adr-082-the-icons-ripple-when-the-dock-comes-back) withdrawn). Not installed yet.
