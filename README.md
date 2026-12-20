@@ -147,7 +147,7 @@ If you installed a package, remove it with your package manager afterwards (`sud
 | [docs/TESTING.md](docs/TESTING.md) | Automated tests and the manual test checklist with results |
 | [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Every setting in `~/.config/powerdockrc` |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Phases done, open questions, what comes next |
-| [docs/proposals/](docs/proposals/window-previews-and-indicators.md) | Designs waiting for a decision |
+| [docs/proposals/](docs/proposals/) | Ideas and designs, such as the [feature review](docs/proposals/feature-review-2026-12.md) waiting for a decision |
 | [docs/DEVLOG.md](docs/DEVLOG.md) | A dated journal of the work, step by step |
 
 ## Contributing

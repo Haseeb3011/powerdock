@@ -323,6 +323,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
   - (a) watch `Notify` calls with a D-Bus monitor and count per app (gives no "read" state);
   - (b) ask upstream for a D-Bus API exposing unread counts;
   - (c) investigate whether a read-only client mode of `NotificationManager::Notifications` is safe.
+- **Update, 2026-12-21:** Plasma has such a route, `RegisterWatcher`; not tried yet. See item 5 of the [feature review](proposals/feature-review-2026-12.md#7-what-was-found-for-each).
 
 ## ADR-026: Per-user install in `~/.local`
 

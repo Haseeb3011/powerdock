@@ -16,6 +16,8 @@
 
 ## Next
 
+**Waiting for the owner's choices:** 23 numbered ideas, with sizes and what each needs, in [proposals/feature-review-2026-12.md](proposals/feature-review-2026-12.md). None is approved.
+
 1. **Window previews:** done, on by default ([ADR-027](DECISIONS.md#adr-027-window-previews-and-multi-window-indicator)). The other options in the [proposal](proposals/window-previews-and-indicators.md) stay as ideas.
 2. **Manual testing** by the user; fix what turns up. A sweep in the test desktop was done on 2026-12-18; [TESTING.md](TESTING.md) says what only real hardware can show.
 3. **App launcher:** overhaul in v0.2.0; v0.2.2 and 0.2.3 added the Windows 11-style footer (profile, footer shortcuts, one Power menu) and the right-click menus on search results and empty places. More feedback on the compact panel and "All apps" may come. Possible later: categories, recent apps.

@@ -383,3 +383,11 @@ Then installed on the development PC at the user's request.
 ## 2026-12-21: Release 0.2.6
 
 - Debian 13 check passed; `main` pushed, tag `v0.2.6`, checksum pinned, GitHub release made. Contents: installing on every distribution with Plasma 6 (ADR-071, BUG-082). The AUR was not updated (on hold). Not installed on the owner's PC (not asked); the program itself is unchanged.
+
+## 2026-12-21: Feature review
+
+**Request:** an intensive review of what the dock might still need while staying native, as a list to choose from; then to save it for later.
+
+**Done:** [proposals/feature-review-2026-12.md](proposals/feature-review-2026-12.md): 23 ideas with sizes, findings and a suggested order. Code and the running system were only read; nothing was built.
+
+**Left:** the owner picks later.
