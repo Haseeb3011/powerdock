@@ -517,4 +517,13 @@ In the test desktop with Magic Lamp, Konsole or Kate maximised over the dock, th
 - Dodge mode with Kate and Konsole both over the dock, Kate minimised: the dock stayed hidden and the Kate icon dropped.
 - Memory, ten minimise-and-restore cycles each from a fresh start (PSS): setting on 53.5 → 57.3 MB, setting off 53.7 → 57.4 MB (the growth is the windows and the lamp, not the icon). CPU over 4 s around one minimise: 0.8 to 1.0% with it on, 1.0% with it off (the figures include the test commands); idle 0.3%. No warnings in the log.
 - Not tried: the owner's desktop; several screens; the dock at another icon size; a window of a group with several windows; with animations set to instant (the code skips the drop; not run).
-- Timing, second version (owner: the icon came late; it should catch the window): the icon fades in at once and waits at the funnel's tip. Filmed in auto-hide: the icon is there while the window is still above it, the funnel closes on it, then it falls. Not measured in milliseconds; not tried at other animation speeds.
+- Timing, second version (owner: the icon came late; it should catch the window): the icon fades in at once and waits at the funnel's tip. Filmed in auto-hide: the icon is there while the window is still above it, the funnel closes on it, then it falls. Not measured in milliseconds.
+
+### Icon drop at other animation speeds (2026-12-21)
+
+The test desktop's `AnimationDurationFactor` set to 0.25, 1, 3 and 0, auto-hide, Konsole maximised, minimise button clicked, filmed (frame times from the film; about 17 ms apart).
+- **1 (normal):** the lamp ran about 250 ms; the icon was at the funnel's tip from about 65 ms after the first lamp frame, while the window was still above it; it fell as the funnel closed (done about 310 ms after).
+- **3 (slow):** the lamp ran about 730 ms; the icon was there by about 130 ms and waited; it fell after the funnel closed. Looks right.
+- **0.25 (fast):** the lamp ran about 65 ms. With the 60 ms check the icon came about 45 ms after the window had gone. With the check shortened to 25 ms it came about 15 ms after the last lamp frame: at this speed it appears as the window lands, not before it (the dock hears of the minimise only after KWin has started the lamp).
+- **0 (instant):** no icon, the window just goes (the code skips the drop); no warnings in the log.
+- The owner's installed build has the 60 ms check; the 25 ms one is not installed yet. Magic Lamp's own duration setting (KWin effect settings) was not changed in any run.

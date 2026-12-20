@@ -468,7 +468,9 @@ DockWindow {
     // A moment later: did the dock come back for it (the window was the only one in the way)?
     Timer {
         id: dropCheck
-        interval: 60
+        // Short: at a fast animation speed the lamp is over in 60 ms, and the icon must
+        // not come after it. The overlap is read at once, so a few ms are enough.
+        interval: 25
         onTriggered: {
             const item = root.minimizedItem;
             root.minimizedItem = null;

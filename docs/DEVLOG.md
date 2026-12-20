@@ -517,3 +517,5 @@ Then installed on the development PC at the user's request.
 **Left:** the owner turns it on and judges the look and the timing. Not tried: the owner's desktop, several screens.
 
 **Timing change (same day):** the owner found the icon late and wanted it to arrive before the window, "as if it caught the window". It now fades in at once and waits 0.3 × `longDuration`; filmed in the test desktop. Not installed yet; other animation speeds not tried.
+
+**Animation speeds (same day):** filmed at factors 0.25, 1, 3 and 0 ([TESTING.md](TESTING.md#icon-drop-at-other-animation-speeds-2026-12-21)). Normal and slow: the icon is there before the window. Fast: it came after the window, because of a fixed 60 ms check; now 25 ms, and it appears as the window lands. Instant: no drop. Installed the version before the 25 ms change.
