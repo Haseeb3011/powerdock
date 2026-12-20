@@ -113,3 +113,9 @@ install(TARGETS powerdock ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
 # is not on every session's PATH, and KWin matches permissions by that path.
 configure_file(../data/io.github.haseeb3011.powerdock.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/io.github.haseeb3011.powerdock.desktop @ONLY)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/io.github.haseeb3011.powerdock.desktop DESTINATION ${KDE_INSTALL_APPDIR})
+# The icon: one scalable drawing and two for the small sizes (data/icons, named SIZE-apps-NAME.svg).
+ecm_install_icons(ICONS
+    ../data/icons/sc-apps-io.github.haseeb3011.powerdock.svg
+    ../data/icons/16-apps-io.github.haseeb3011.powerdock.svg
+    ../data/icons/22-apps-io.github.haseeb3011.powerdock.svg
+    DESTINATION ${KDE_INSTALL_ICONDIR} THEME hicolor)

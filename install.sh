@@ -26,7 +26,7 @@ if [[ "${1:-}" == "--autostart" || -f "$autostart" ]]; then
 Type=Application
 Name=PowerDock
 Comment=A macOS-style dock for KDE Plasma
-Icon=latte-dock
+Icon=io.github.haseeb3011.powerdock
 Exec="$prefix/bin/powerdock"
 OnlyShowIn=KDE;
 X-KDE-AutostartPhase=2

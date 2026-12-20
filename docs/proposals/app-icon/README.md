@@ -1,7 +1,7 @@
 # Proposal: PowerDock's own icon
 
-- **Status:** **A chosen** by the owner, 2026-12-21. Not in the program yet; the desktop file still has `Icon=latte-dock`.
-- **Before it ships:** at 16 and 22 px the three tiles run together and read as a cloud. Draw those sizes separately, with fewer and bolder shapes, as Breeze does for its small icons.
+- **Status:** **A chosen** by the owner, 2026-12-21. Built ([ADR-075](../../DECISIONS.md#adr-075-powerdocks-own-icon)); the files are in [data/icons](../../../data/icons).
+- **Small sizes:** at 16 and 22 px the three tiles ran together and read as a cloud, so those sizes are drawn separately, with a shelf and fewer, bolder shapes.
 - **Rules:** a generic symbol, no brand or distribution logo ([ADR-032](../../DECISIONS.md#adr-032-a-generic-launcher-icon)); readable at 16 px, on light and dark.
 
 | | Icon | Idea | Weak point |

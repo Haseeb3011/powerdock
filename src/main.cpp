@@ -73,7 +73,7 @@ int main(int argc, char **argv)
     about.setHomepage(QStringLiteral("https://github.com/Haseeb3011/powerdock"));
     about.setBugAddress("https://github.com/Haseeb3011/powerdock/issues");
     KAboutData::setApplicationData(about);
-    QApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral("latte-dock"), QIcon::fromTheme(QStringLiteral("user-desktop"))));
+    QApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral("io.github.haseeb3011.powerdock"), QIcon::fromTheme(QStringLiteral("user-desktop"))));
 
     QCommandLineParser parser;
     const QCommandLineOption previewOption(QStringLiteral("preview"),

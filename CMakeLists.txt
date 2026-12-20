@@ -14,6 +14,7 @@ include(KDEInstallDirs)
 include(KDECMakeSettings)
 include(KDECompilerSettings NO_POLICY_SCOPE)
 include(FeatureSummary)
+include(ECMInstallIcons)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # libkscreen's headers need C++20.

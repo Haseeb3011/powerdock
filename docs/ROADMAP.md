@@ -2,9 +2,9 @@
 
 ## Next release
 
-Approved on 2026-12-21, with their numbers in the [feature review](proposals/feature-review-2026-12.md). None is built yet.
+Approved on 2026-12-21, with their numbers in the [feature review](proposals/feature-review-2026-12.md). Built so far: 21 and 24.
 
-- 21: PowerDock's own icon ([option A](proposals/app-icon/README.md) chosen; small sizes still to draw)
+- 21: PowerDock's own icon (built, [ADR-075](DECISIONS.md#adr-075-powerdocks-own-icon); not released yet)
 - 24: a tidier settings window (design A chosen and built, [ADR-074](DECISIONS.md#adr-074-the-settings-window-in-four-pages); not released yet)
 - 14: smoother dragging
 - 8: music controls in the hover preview

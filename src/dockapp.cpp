@@ -108,7 +108,7 @@ void DockApp::setStartAtLogin(bool enable)
         group.writeEntry("Type", u"Application"_s);
         group.writeEntry("Name", u"PowerDock"_s);
         group.writeEntry("Comment", u"A macOS-style dock for KDE Plasma"_s);
-        group.writeEntry("Icon", u"latte-dock"_s);
+        group.writeEntry("Icon", u"io.github.haseeb3011.powerdock"_s);
         // Absolute path, so a build-tree or ~/.local install works too.
         group.writeEntry("Exec", quoteExec(QCoreApplication::applicationFilePath()));
         group.writeEntry("X-KDE-AutostartPhase", 2);

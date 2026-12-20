@@ -82,6 +82,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [072](#adr-072-no-lines-beside-scroll-bars-or-after-headings) | No lines beside scroll bars or after headings | Accepted |
 | [073](#adr-073-a-short-readme) | A short README | Accepted |
 | [074](#adr-074-the-settings-window-in-four-pages) | The settings window in four pages | Accepted |
+| [075](#adr-075-powerdocks-own-icon) | PowerDock's own icon | Accepted |
 
 ---
 
@@ -703,3 +704,10 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Decision:** `SettingsWindow.qml` has a sidebar with four pages (Dock, Size and Zoom, Apps, App Launcher) and a "Defaults" entry below them. Each page is a `Kirigami.FormLayout` in a `ScrollView`; the sidebar is a `Pane` with the View colour set and plain `ItemDelegate`s, so colours, fonts and icons come from the theme. The window is 40 × 27 grid units, so every page fits without scrolling. The settings and their bindings are the same as before; three things changed: "Distance from edge" is a slider like the others, the launcher shortcuts sit in two columns and show only with the "Profile and Power menu" footer, and **Defaults now asks for confirmation** (a `PromptDialog`) because it is one click away from the pages.
 - **Alternatives:** B, one short page with groups (about 1100 px tall, so it scrolls); C, cards from `kirigami-addons` (a new dependency in every installer list, and the launcher page still scrolls).
 - **Consequences:** a new setting goes on the page that matches its topic. The `.kcfg` file and CONFIGURATION.md did not change.
+
+## ADR-075: PowerDock's own icon
+
+- **Status:** Accepted, 2026-12-21, from the owner's choice of option A ([proposals/app-icon](proposals/app-icon/README.md)). Item 21 of the feature review.
+- **Context:** the desktop file, the window and the login entry used `latte-dock`, an icon some themes draw and others lack, and which belongs to another program.
+- **Decision:** the icon is a blue tile with a dock whose middle icon is zoomed (a generic symbol, [ADR-032](DECISIONS.md#adr-032-a-generic-launcher-icon)). It is installed under the app's id, `io.github.haseeb3011.powerdock`, in three files in [data/icons](../data/icons): one scalable drawing, and two drawn separately on the pixel grid for 16 and 22 px (a shelf under three bolder shapes), because the scaled-down large drawing turned into a cloud. `ecm_install_icons` puts them in the hicolor theme. The desktop file, the window icon (`main.cpp`) and both login entries (`install.sh`, `DockApp::setStartAtLogin`) use the new name.
+- **Consequences:** a theme can still override it by providing an icon of that name. An existing login entry keeps `latte-dock` until it is rewritten (the installer does that; so does turning "Start when I log in" off and on). Colours are fixed, like the icons of most apps.

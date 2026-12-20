@@ -1,0 +1,12 @@
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<!-- Drawn on the pixel grid for 16 px, with fewer and bolder shapes: scaled down, the three tiles of the large icon run together. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+<defs>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3daee9"/><stop offset="1" stop-color="#1d6fa8"/></linearGradient>
+</defs>
+<rect x="0" y="0" width="16" height="16" rx="3.5" fill="url(#b)"/>
+<rect x="1" y="11" width="14" height="3" rx="1.2" fill="#ffffff" fill-opacity="0.4"/>
+<rect x="2" y="8" width="3" height="3" rx="0.8" fill="#ffffff"/>
+<rect x="6" y="5" width="4" height="6" rx="1.2" fill="#ffffff"/>
+<rect x="11" y="8" width="3" height="3" rx="0.8" fill="#ffffff"/>
+</svg>

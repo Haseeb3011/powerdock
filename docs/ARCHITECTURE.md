@@ -71,7 +71,7 @@ PowerDock/
 │       ├── Launcher.qml …      The app launcher (§17): Compact/FullScreenLauncher, AppList, SearchResults,
 │       │                       Favorites*, FolderPopup; footer: PowerButtons, FooterButton, ProfileButton
 │       └── SettingsWindow.qml  Kirigami settings window (sidebar, four pages)
-├── data/                       The desktop file
+├── data/                       The desktop file and icons/ (the app icon: scalable, 16 and 22 px, ADR-075)
 ├── flake.nix                   The NixOS package (packaging/nix/package.nix)
 ├── packaging/                  Arch recipe (not on the AUR); Nix package; the container checks
 ├── scripts/

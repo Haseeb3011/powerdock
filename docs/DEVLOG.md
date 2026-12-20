@@ -423,3 +423,11 @@ Then installed on the development PC at the user's request.
 **Left:** the owner reviews the screenshots; nothing is installed or pushed. Not tried: the icon dialog, the off state, a real Plasma desktop.
 
 **Slip:** `nest input key Escape` is not a key name (`esc`); the unknown name stopped the input helper and later input hung until the nest was restarted. Already in DEVELOPMENT.md, section 6.
+
+## 2026-12-21: PowerDock's own icon
+
+**Request:** build the approved features one at a time, starting with the icon (item 21).
+
+**Done:** option A in three files (scalable, 16 and 22 px; the first 16/22 px drawings looked like a face, the second ones, with a shelf, like a dock). Installed as `io.github.haseeb3011.powerdock`; desktop file, window icon and login entries changed ([ADR-075](DECISIONS.md#adr-075-powerdocks-own-icon)). Checked in the test desktop ([TESTING.md](TESTING.md#the-app-icon-2026-12-21)).
+
+**Left:** the owner reviews the icon sheet; nothing installed or pushed. Not tried: the icon in a light theme's launcher, Kickoff, System Settings.

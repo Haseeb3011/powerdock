@@ -443,3 +443,11 @@ Built in the test desktop (1920 × 1080, one screen), ADR-074. Observed:
 - No QML warnings in `nest log` (only the portal registration message of the test desktop). `ctest`: 4/4 pass.
 - Memory (PSS): 102.1 MB with the window open, 95.1 right after closing and 92.7 MB eight seconds later (threads 21 → 12).
 - Not tried: the icon dialog, the off state (PowerDock switch), the shortcuts hiding with another footer, a small screen, real hardware.
+
+## The app icon (2026-12-21)
+
+- `nest build` installs the three files into the test prefix (`hicolor/scalable`, `16x16`, `22x22`); `desktop-file-validate` gives one warning (the keyword "dock" repeats the generic name), no error.
+- In the test desktop the new icon shows in the settings window's title bar and on PowerDock's own item in the dock (about 48 px).
+- Rendered at 16, 22, 32, 48, 64 and 128 px on light and dark backgrounds: every size reads as a dock with a zoomed middle icon; the 16 px one is the weakest.
+- The build and `ctest` (4/4) pass after the change.
+- Not tried: Kickoff, System Settings, the task manager, a light desktop, the login entry (checked in the code only).
