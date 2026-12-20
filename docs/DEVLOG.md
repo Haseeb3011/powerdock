@@ -545,3 +545,11 @@ Then installed on the development PC at the user's request.
 **Left:** not installed; the owner judges the look. Not tried: their desktop, several screens, other lamp durations.
 
 **Faster, stronger, and the first ripple removed (same day):** the owner found the landing ripple slow to react and a bit weak, and asked to get rid of the earlier "icons ripple when the dock comes back". The first reaction now comes earlier (0.55 × `longDuration`), the effect is stronger ([TESTING.md](TESTING.md#ripple-when-a-window-lands-faster-and-stronger-2026-12-21)); `RippleWhenShown`, its checkbox and its code are removed ([ADR-082](DECISIONS.md#adr-082-the-icons-ripple-when-the-dock-comes-back) withdrawn). Not installed yet.
+
+## 2026-12-21: Both minimise effects at other animation speeds
+
+**Request:** make the landing ripple and the icon drop behave properly at any animation speed.
+
+**Done:** nothing needed changing: both take their times from `Kirigami.Units` (which follows the animation speed) and keep their proportions to the lamp. Filmed at 0.25, 0.5, 1, 2, 3 and 0 ([TESTING.md](TESTING.md#landing-ripple-and-icon-drop-at-other-animation-speeds-2026-12-21)): the ripple's peak stays within about 30 ms of the window landing, the icon falls with the funnel, and at 0 neither runs.
+
+**Left:** Magic Lamp's own duration setting is not read; the owner has not changed it (kwinrc has only the effect enabled). Asked whether to follow it too.

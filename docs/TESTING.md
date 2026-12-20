@@ -562,3 +562,21 @@ The owner found the reaction slow and a little weak. First reaction 0.55 × `lon
 - **Dock always visible:** the hit icon started to sink at about 414 ms, the window was gone at about 473 ms; the sink peaked at about 455 to 497 ms (10 px), Trash next to it rose 20 px by 473 ms, Brave 15 px by 507 ms, the file icon 9 px, Spotify 6 px; everything at rest by about 640 ms. The reaction begins about 60 ms before the window is gone, as the lamp's tip reaches the icon, and the neighbours peak just after the landing.
 - **Dodge mode** (dock rising from hidden): the dock was up by about 447 ms, the neighbours began to rise at about 450 ms, the window was gone at about 497 ms, the peak was at about 530 to 547 ms, at rest by about 650 ms.
 - Not repeated: memory and CPU (the same structure as before: one clock, nothing at rest). `ctest` passes. Not tried on the owner's desktop.
+
+### Landing ripple and icon drop at other animation speeds (2026-12-21)
+
+The owner asked that both follow whatever animation speed is set. Test desktop, `AnimationDurationFactor` 0.25, 0.5, 1, 2, 3 and 0, Magic Lamp, Konsole maximised, the minimise button clicked, filmed; times in ms from the film (frames 17 ms apart; "lamp" is from the first change in the window to the last frame with the window over the dock).
+- **Landing ripple** (`RippleWhenMinimized`, dock always visible), the neighbours' peak against the moment the window is gone:
+
+  | Factor | Lamp | Hit icon starts to sink | Neighbours peak | Against window gone |
+  |---|---|---|---|---|
+  | 0.25 | 55 | 314 | 346 | 32 after |
+  | 0.5 | 120 | 384 | 397 | 19 after |
+  | 1 | 246 | 391 | 509 | 3 after |
+  | 2 | 463 | 530 | 746 | at the moment |
+  | 3 | 701 | 653 | 988 | 16 before |
+
+  The effect lengthens and shortens with the lamp (hump 50, 100, 200, 400, 600 ms: it is `longDuration`), and the peak stays within about 30 ms of the landing. At 0.25 the reaction starts as the window is gone, not before. Factor 0: no reaction, no warnings.
+- **Icon drop** (auto-hide): at 1, 2 and 3 the icon is there from the start of the lamp, waits, and falls as the funnel closes (at 2 filmed: gone at about 780, the lamp ends at about 790); at 0.5 it was last seen 12 ms after the window; at 0.25 and 1 as in the earlier run; at 0 nothing drops. (My automatic reading of the icon's position was unreliable, picking up the window's own grey; the statements above are from the frames.)
+- The dock hears of a minimise about 20 ms after the lamp starts at every speed: that part does not scale, which is why the fastest speed is the least exact.
+- **Not changed by this:** the lamp's own duration (KWin's Magic Lamp setting, default 250 ms) is not read. With another value both effects keep their timing for the default length (early for a longer lamp, late for a shorter). Not tried.
