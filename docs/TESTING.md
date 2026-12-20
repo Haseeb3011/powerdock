@@ -516,7 +516,8 @@ In the test desktop with Magic Lamp, Konsole or Kate maximised over the dock, th
 - Dodge mode with one window: the dock came back and no icon dropped (frames show the dock rising, no extra icon).
 - Dodge mode with Kate and Konsole both over the dock, Kate minimised: the dock stayed hidden and the Kate icon dropped.
 - Memory, ten minimise-and-restore cycles each from a fresh start (PSS): setting on 53.5 → 57.3 MB, setting off 53.7 → 57.4 MB (the growth is the windows and the lamp, not the icon). CPU over 4 s around one minimise: 0.8 to 1.0% with it on, 1.0% with it off (the figures include the test commands); idle 0.3%. No warnings in the log.
-- Not tried: the owner's desktop; several screens; the dock at another icon size; a window of a group with several windows; with animations set to instant (the code skips the drop; not run).
+- Several screens: see below.
+- Not tried: the owner's desktop; the dock at another icon size; a window of a group with several windows; with animations set to instant (the code skips the drop; not run).
 - Timing, second version (owner: the icon came late; it should catch the window): the icon fades in at once and waits at the funnel's tip. Filmed in auto-hide: the icon is there while the window is still above it, the funnel closes on it, then it falls. Not measured in milliseconds.
 
 ### Icon drop at other animation speeds (2026-12-21)
@@ -528,3 +529,11 @@ The test desktop's `AnimationDurationFactor` set to 0.25, 1, 3 and 0, auto-hide,
 - **0 (instant):** no icon, the window just goes (the code skips the drop); no warnings in the log.
 - The owner's installed build has the 60 ms check; the 25 ms one is not installed yet. Magic Lamp's own duration setting (KWin effect settings) was not changed in any run.
 - Earlier arrival (owner: "fades in a bit early"): in auto-hide the 25 ms check is skipped and the fade-in is `shortDuration` / 3. Filmed at normal speed: the icon is fully there about 60 to 80 ms after the first lamp frame with the funnel still wide. The gain over the previous version is about 25 to 40 ms and is near the floor: the dock hears of the minimise only after KWin has started the lamp. Dodge modes still wait the 25 ms check. Not installed at the time of writing.
+
+### Icon drop with two screens (2026-12-21)
+
+Test desktop with two screens of 1280x720 (`nest start 1280x720 2`), auto-hide, `DropIconWhenMinimized` on, KWrite on screen 1 and Konsole on screen 2, the bottom strip of both screens filmed.
+- Konsole (screen 2) minimised: the lamp flew to its icon on screen 2 and the icon dropped there; nothing dropped on screen 1.
+- KWrite (screen 1) minimised: the icon dropped on screen 1 only.
+- Not run: the same without the screen check (that every dock would drop an icon is read from the code, not observed); a window moved between screens while minimised; dodge modes with two screens; a minimise on a screen whose dock is visible. `ctest` passes; no new warnings in the log (only the known portal message).
+- On the owner's own desktop: not tried.

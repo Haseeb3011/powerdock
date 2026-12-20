@@ -520,4 +520,6 @@ Then installed on the development PC at the user's request.
 
 **Animation speeds (same day):** filmed at factors 0.25, 1, 3 and 0 ([TESTING.md](TESTING.md#icon-drop-at-other-animation-speeds-2026-12-21)). Normal and slow: the icon is there before the window. Fast: it came after the window, because of a fixed 60 ms check; now 25 ms, and it appears as the window lands. Instant: no drop. Installed the version before the 25 ms change.
 
+**Several screens (same day):** the owner asked for the check because PowerDock supports several screens. Each dock now compares the minimised window's screen with its own and only that screen's dock drops the icon; filmed with two screens in the test desktop, both directions ([TESTING.md](TESTING.md#icon-drop-with-two-screens-2026-12-21)). The owner also asked whether the timing already shortened can cause trouble and said no further shortening is wanted: I had started to shorten it again and put it back before testing. Not installed yet.
+
 **Earlier icon (same day):** the owner asked for the icon a bit earlier still. Auto-hide skips the check and the fade is shorter; the gain is about 25 to 40 ms and close to the floor set by when the dock is told of the minimise.

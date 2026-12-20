@@ -496,6 +496,13 @@ DockWindow {
             if (!roles || !roles.some(role => role === r.IsMinimized) || !tasksModel.data(topLeft, r.IsMinimized)) {
                 return;
             }
+            // Every dock hears of every minimise: only the screen of the window drops an icon.
+            const sg = tasksModel.data(topLeft, r.ScreenGeometry);
+            const mine = root.screenGeometry;
+            if (sg && sg.width > 0 && (sg.x !== mine.x || sg.y !== mine.y
+                                       || sg.width !== mine.width || sg.height !== mine.height)) {
+                return;
+            }
             // A window of a group is a child row: the icon is the group's.
             const row = topLeft.parent.valid ? topLeft.parent.row : topLeft.row;
             root.noteMinimized(tasksRepeater.itemAt(row));
