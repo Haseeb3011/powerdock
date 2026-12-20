@@ -85,7 +85,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [075](#adr-075-powerdocks-own-icon) | PowerDock's own icon | Accepted |
 | [076](#adr-076-the-dragged-icon-lands-and-its-room-closes-when-dragged-off) | The dragged icon lands, and its room closes when dragged off | Accepted |
 | [077](#adr-077-music-controls-in-the-window-preview) | Music controls in the window preview | Accepted (on by default since 2026-12-21) |
-| [078](#adr-078-super1-to-9-open-the-first-nine-apps) | Super+1 to 9 open the first nine apps | Accepted (off by default) |
+| [078](#adr-078-super1-to-9-open-the-first-nine-apps) | Super+1 to 9 open the first nine apps | Accepted (on by default since 2026-12-21) |
 | [079](#adr-079-the-dock-starts-again-after-a-crash-but-not-in-a-loop) | The dock starts again after a crash, but not in a loop | Accepted |
 
 ---
@@ -736,7 +736,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-078: Super+1 to 9 open the first nine apps
 
-- **Status:** Accepted, 2026-12-21, from the owner's approval of item 1 of the feature review. **Off by default**: it takes keys from Plasma (see [ADR-030](DECISIONS.md#adr-030-kdock-takes-over-the-super-key)).
+- **Status:** Accepted, 2026-12-21, from the owner's approval of item 1 of the feature review. Started **off** because it takes keys from Plasma (see [ADR-030](DECISIONS.md#adr-030-kdock-takes-over-the-super-key)); the owner asked for it **on by default** on 2026-12-21, before trying it on their own PC. With a fresh config the keys are taken at the first start of the dock.
 - **Context:** Plasma binds Meta+1 to Meta+9 to the "Activate Task Manager Entry N" actions of its own task manager, which act on a task manager in a panel. With PowerDock in the panel's place they do nothing useful, or act on a panel that is not the one in use.
 - **Decision:** with the option on (Dock page, "Keyboard"), PowerDock registers nine global shortcuts, `Meta+1`…`Meta+9`, and takes each from its holder like the Super key: who had it is written to `powerdockrc` (`[AppKeys]`), and turning the option off, turning the dock off, or `powerdock --cleanup` gives each key back. Pressing Super+N does what a click on the Nth icon of the main screen's dock does (`Dock.openAppNumber`): start the app, bring it forward, cycle its windows, or minimise it when it is in front (with that setting), and the launcher closes. The count is of apps in the dock's order, pinned and running together, without the launcher button and the Trash.
 - **Alternatives:** leave Plasma's own keys (they would work only with a task manager in a panel, in that panel's order); a separate shortcut for "bring forward, never minimise" (more to explain; not asked for).

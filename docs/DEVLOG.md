@@ -487,3 +487,11 @@ Then installed on the development PC at the user's request.
 **Note:** testing with `kill -SEGV` misled me for a while: the process stayed alive after the handler (see TESTING). `kill -ABRT` ends it like a crash.
 
 **Left:** the owner installs it; DrKonqi could not be tried here.
+
+## 2026-12-21: Super+1 to 9 on by default
+
+**Request:** the owner: "the super + numbers should be on by default", and to install the crash-restart build.
+
+**Done:** `AppsOnSuperNumber` defaults to true; ADR-078, CONFIGURATION, ROADMAP and the feature review say so. The owner's `powerdockrc` already holds `AppsOnSuperNumber=true` (their own setting, so they had turned it on) and `[AppKeys]` records; their shortcut file shows Meta+1 to 9 held by PowerDock and "none" for plasmashell's entries, so on the real desktop the keys were taken. Turning the checkbox off or `powerdock --cleanup` gives them back. Installed.
+
+**Left:** their report of how it behaves on the real desktop. Not tried: several screens.

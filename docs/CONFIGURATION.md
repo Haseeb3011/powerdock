@@ -17,7 +17,7 @@ Editing the file by hand: quit PowerDock first, because it doesn't watch the fil
 | `ShowTrash` | bool | true | | ✅ | Trash item at the end |
 | `CurrentDesktopOnly` | bool | false | | ✅ | Only show windows of the current virtual desktop |
 | `MinimizeOnClick` | bool | true | | ✅ | Clicking the active app minimises it |
-| `AppsOnSuperNumber` | bool | **false** | | ✅ | Super+1 to Super+9 open the first nine apps of the dock (the same as a click). Takes those keys from Plasma's "Activate Task Manager Entry" actions while on ([ADR-078](DECISIONS.md#adr-078-super1-to-9-open-the-first-nine-apps)) |
+| `AppsOnSuperNumber` | bool | **true** | | ✅ | Super+1 to Super+9 open the first nine apps of the dock (the same as a click). Takes those keys from Plasma's "Activate Task Manager Entry" actions while on ([ADR-078](DECISIONS.md#adr-078-super1-to-9-open-the-first-nine-apps)) |
 
 ## [Displays]
 
