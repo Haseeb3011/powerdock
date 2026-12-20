@@ -512,9 +512,10 @@ DockWindow {
 
             SequentialAnimation {
                 running: true
-                // The window is still flying to this place.
-                PauseAnimation { duration: Math.round(Kirigami.Units.longDuration * 0.45) }
+                // It is there before the window gets to this place, waits for it, and falls
+                // with it as the lamp closes.
                 NumberAnimation { target: dropIcon; property: "opacity"; to: 1; duration: Kirigami.Units.shortDuration / 2 }
+                PauseAnimation { duration: Math.round(Kirigami.Units.longDuration * 0.3) }
                 ParallelAnimation {
                     NumberAnimation {
                         target: dropIcon; property: "y"

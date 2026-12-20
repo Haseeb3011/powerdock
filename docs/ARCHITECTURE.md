@@ -290,7 +290,7 @@ Decision: [ADR-010](DECISIONS.md#adr-010-visibility-modes-and-how-dodging-works)
 
 ### 8.2b Icon drop when minimising
 
-With `DropIconWhenMinimized` on, a minimise while the dock is hidden and stays hidden ends with the app's icon falling below the screen edge ([ADR-081](DECISIONS.md#adr-081-an-icon-drops-below-the-edge-when-a-window-is-minimised-with-the-dock-hidden)): `Dock.qml` watches `tasksModel.dataChanged` for `IsMinimized`, checks 60 ms later that the dock did not come back (`wantsHidden && dockHidden`), and a `Loader` (`dropLoader`) builds one icon for about half a second. Nothing runs between drops.
+With `DropIconWhenMinimized` on, a minimise while the dock is hidden and stays hidden ends with the app's icon falling below the screen edge ([ADR-081](DECISIONS.md#adr-081-an-icon-drops-below-the-edge-when-a-window-is-minimised-with-the-dock-hidden)): `Dock.qml` watches `tasksModel.dataChanged` for `IsMinimized`, checks 60 ms later that the dock did not come back (`wantsHidden && dockHidden`), and a `Loader` (`dropLoader`) builds one icon for about half a second: it appears at once, waits for the window to funnel onto it, and falls. Nothing runs between drops.
 
 ### 8.3 Overlap detection
 

@@ -515,3 +515,5 @@ Then installed on the development PC at the user's request.
 **Done:** [ADR-081](DECISIONS.md#adr-081-an-icon-drops-below-the-edge-when-a-window-is-minimised-with-the-dock-hidden): the setting `DropIconWhenMinimized` (off), the check and the `Loader` in `Dock.qml`, a checkbox on the Dock page. Filmed and measured in the test desktop ([TESTING.md](TESTING.md#icon-drop-when-minimising-2026-12-21)): the same memory and CPU with it on and off.
 
 **Left:** the owner turns it on and judges the look and the timing. Not tried: the owner's desktop, several screens.
+
+**Timing change (same day):** the owner found the icon late and wanted it to arrive before the window, "as if it caught the window". It now fades in at once and waits 0.3 × `longDuration`; filmed in the test desktop. Not installed yet; other animation speeds not tried.
