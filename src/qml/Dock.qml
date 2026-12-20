@@ -207,8 +207,6 @@ DockWindow {
     property real zoomAmount: pointerInside ? 1 : 0
     // Where the resting row starts: it is centred, so it moves as apps come and go.
     readonly property real contentX: content.x
-    // Neither zoomed nor slid away: where the Magic Lamp target is the icon's place.
-    readonly property bool restingShown: zoomAmount === 0 && hideOffset === 0
     Behavior on zoomAmount {
         NumberAnimation {
             duration: Kirigami.Units.longDuration
@@ -295,6 +293,28 @@ DockWindow {
 
     property bool windowsOverlap: false
     property bool activeWindowOverlap: false
+    // Which apps own the windows that keep the dock hidden (for where a minimised window flies to).
+    property var overlapAppIds: []
+    property string activeOverlapAppId: ""
+
+    // Would minimising a window of this app bring the dock back? Then the window flies
+    // to the icon in its place; if the dock stays out of sight it flies to the edge
+    // below, where the icon would be.
+    function dockShowsAfterMinimising(appId) {
+        if (!dockHidden || visibilityLocks > 0) {
+            return true;
+        }
+        switch (DockSettings.hideMode) {
+        case hideModeDodgeWindows:
+            return overlapAppIds.length > 0 && overlapAppIds.every(id => id === appId);
+        case hideModeDodgeActive:
+            return activeWindowOverlap && activeOverlapAppId === appId;
+        default:
+            return false;
+        }
+    }
+
+    readonly property bool pointerWantsShown: hoverHandler.hovered || previewControl.open || dropArea.containsDrag || dragActive
 
     readonly property bool wantsHidden: {
         if (hoverHandler.hovered || previewControl.open || dropArea.containsDrag || dragActive || visibilityLocks > 0 || attentionReveal) {
@@ -323,8 +343,10 @@ DockWindow {
     }
     Timer {
         id: visibilityTimer
-        // Show quickly; hide a moment after the pointer leaves.
-        interval: root.dockHidden ? 120 : 600
+        // Show quickly; hide a moment after the pointer leaves. When the windows that
+        // were in the way are gone (one was minimised, say) show at once, so the dock
+        // is there for the window that is flying into it.
+        interval: root.dockHidden ? (root.pointerWantsShown ? 120 : 0) : 600
         onTriggered: root.dockHidden = root.wantsHidden
     }
 
@@ -379,14 +401,16 @@ DockWindow {
             // nothing about where a window is.
             onDataChanged: (topLeft, bottomRight, roles) => {
                 const r = TaskManager.AbstractTasksModel;
-                if (!roles || roles.length === 0 || roles.some(role => role === r.Geometry || role === r.IsMinimized
-                                                                || role === r.IsHidden || role === r.IsActive
-                                                                || role === r.IsWindow)) {
+                if (roles && roles.some(role => role === r.IsMinimized || role === r.IsHidden)) {
+                    // A window is going into the dock: the dock must not wait.
+                    root.updateOverlap();
+                } else if (!roles || roles.length === 0 || roles.some(role => role === r.Geometry || role === r.IsActive
+                                                                      || role === r.IsWindow)) {
                     overlapTimer.restart();
                 }
             }
             onRowsInserted: overlapTimer.restart()
-            onRowsRemoved: overlapTimer.restart()
+            onRowsRemoved: root.updateOverlap()
             onModelReset: overlapTimer.restart()
             onLayoutChanged: overlapTimer.restart()
             Component.onCompleted: overlapTimer.restart()
@@ -413,12 +437,16 @@ DockWindow {
         if (!windowsModel) {
             windowsOverlap = false;
             activeWindowOverlap = false;
+            overlapAppIds = [];
+            activeOverlapAppId = "";
             return;
         }
         const roles = TaskManager.AbstractTasksModel;
         const d = dockRect();
         let any = false;
         let active = false;
+        const apps = [];
+        let activeApp = "";
         for (let r = 0; r < windowsModel.count; ++r) {
             const idx = windowsModel.makeModelIndex(r);
             if (windowsModel.data(idx, roles.IsMinimized) || windowsModel.data(idx, roles.IsHidden)) {
@@ -430,13 +458,17 @@ DockWindow {
             }
             if (g.x < d.x + d.width && g.x + g.width > d.x && g.y < d.y + d.height && g.y + g.height > d.y) {
                 any = true;
+                apps.push(windowsModel.data(idx, roles.AppId) ?? "");
                 if (windowsModel.data(idx, roles.IsActive)) {
                     active = true;
+                    activeApp = windowsModel.data(idx, roles.AppId) ?? "";
                 }
             }
         }
         windowsOverlap = any;
         activeWindowOverlap = active;
+        overlapAppIds = apps;
+        activeOverlapAppId = activeApp;
     }
 
     onScreenGeometryChanged: overlapTimer.restart()

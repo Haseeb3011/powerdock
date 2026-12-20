@@ -497,3 +497,13 @@ In the test desktop; only the dock's own process was signalled. DrKonqi is not i
 - A clean quit (`Qt.quit()`) left no dock running and deleted the file. `ctest` 5/5.
 - Found: `kill -SEGV` is a signal sent by hand, not a fault: when the handler does not restart, it returns and the process keeps running with SIGSEGV blocked. Use `kill -ABRT` to see the real end (done: the dock was gone).
 - Not tried: with DrKonqi installed (whether its dialog also appears next to the restart), a crash in the real session, a crash during logout.
+
+## Minimising with a hidden dock (2026-12-21)
+
+In the test desktop with Magic Lamp switched on (the nest now seeds it, as on the owner's desktop); Konsole maximised over the dock; its minimise button clicked, filmed.
+- Before: the window flew about 250 ms to the empty place; the dock began to slide in at the end of it (about 300 ms after the click).
+- After, dodge mode, one window: the dock slides in during the flight and is up when the window lands in the Konsole icon.
+- After, dodge mode, with the layout republished while the dock was hidden (icon spacing changed): the same, the window still lands in the icon (this showed that the backend reads the item's own place, not the rectangle).
+- After, auto-hide: the dock stays hidden and the window sinks off the bottom of the screen; with Konsole and Kate both maximised over the dock, minimising Kate (Konsole still in the way) did the same and the dock stayed hidden.
+- Memory 54.8 MB PSS, CPU 0.7% over 3 s; no warnings in the log; `ctest` passes.
+- Not tried: the owner's desktop; a restore from the hidden dock filmed (only the state checked); several screens; dodge active window.

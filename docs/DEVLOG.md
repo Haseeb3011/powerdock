@@ -495,3 +495,13 @@ Then installed on the development PC at the user's request.
 **Done:** `AppsOnSuperNumber` defaults to true; ADR-078, CONFIGURATION, ROADMAP and the feature review say so. The owner's `powerdockrc` already holds `AppsOnSuperNumber=true` (their own setting, so they had turned it on) and `[AppKeys]` records; their shortcut file shows Meta+1 to 9 held by PowerDock and "none" for plasmashell's entries, so on the real desktop the keys were taken. Turning the checkbox off or `powerdock --cleanup` gives them back. Installed.
 
 **Left:** their report of how it behaves on the real desktop. Not tried: several screens.
+
+## 2026-12-21: Minimising when the dock is hidden
+
+**Request:** the owner saw the dock return only after a minimise animation, with the window flying into nothing, and asked for the dock to come back sooner and, when it stays hidden, for an animation that goes below.
+
+**Done:** [BUG-083](BUGS.md#bug-083-a-minimised-window-flew-into-an-empty-place-when-the-dock-was-hidden), [ADR-080](DECISIONS.md#adr-080-the-window-goes-into-the-dock-or-sinks-below-the-screen-edge); filmed in the test desktop ([TESTING.md](TESTING.md#minimising-with-a-hidden-dock-2026-12-21)). The nest seeds Magic Lamp now.
+
+**Note:** I first set the rectangle given to `requestPublishDelegateGeometry`; a film after a republish while hidden showed the window going to the hidden place, so the backend does read the item's own place. Also a `Qt.callLater` in an item that had been destroyed logged a QML error; a `Timer` in the item replaced it.
+
+**Left:** the owner tries it. "Closing" in the request was read as minimising. An icon falling below the edge on top of the sinking window is not done.

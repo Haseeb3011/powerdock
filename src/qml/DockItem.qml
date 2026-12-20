@@ -269,7 +269,12 @@ Item {
         width: dock.iconSize
         height: dock.iconSize
         anchors.horizontalCenter: parent.horizontalCenter
+        // Where a minimised window flies, whatever the dock is doing now (the backend reads
+        // this item's own place when it is published, not the rectangle it is given):
+        // the icon's place with the dock shown, or, if the dock will not be there for the
+        // window, the same place below the screen edge, so the window sinks off the screen.
         y: dock.iconSize * item.zoom - dock.iconSize
+           + (item.lampToDock ? -dock.hideOffset : dock.hiddenOffset - dock.hideOffset)
     }
 
     // One dot per window, at most three.
@@ -387,13 +392,23 @@ Item {
     Timer {
         id: publishTimer
         interval: 250
-        // Only the resting, shown position is published: never mid-zoom or hidden.
-        // When it is not that, the timer starts again once it is (not by polling).
-        onTriggered: if (item.dock.restingShown) item.publishGeometry()
+        // Never published mid-zoom. When it is, the timer starts again once the
+        // zoom has settled (not by polling).
+        onTriggered: if (item.dock.zoomAmount === 0) item.publishGeometry()
     }
 
-    readonly property bool restingShown: dock.restingShown
+    readonly property bool restingShown: dock.zoomAmount === 0
     onRestingShownChanged: if (restingShown) publishTimer.restart()
+    // Where a minimised window of this app flies: see publishGeometry.
+    readonly property bool lampToDock: dock.dockShowsAfterMinimising(appId)
+    // Quickly: the dock may have just been shown by the pointer, and a click on the icon
+    // is next.
+    onLampToDockChanged: lampTimer.restart()
+    Timer {
+        id: lampTimer
+        interval: 1
+        onTriggered: if (item.dock.zoomAmount === 0) item.publishGeometry()
+    }
     // The row is centred: an icon's place on the screen moves when others come or go.
     readonly property real rowStart: dock.contentX
     onRowStartChanged: publishTimer.restart()

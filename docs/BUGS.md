@@ -90,6 +90,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [080](#bug-080-no-menu-on-a-search-result-and-then-the-wrong-one) | No menu on a search result, and then the wrong one | Fixed |
 | [081](#bug-081-the-dock-could-not-be-clicked-while-the-compact-launcher-was-open) | The dock could not be clicked while the compact launcher was open | Fixed |
 | [082](#bug-082-the-installer-only-worked-properly-on-arch) | The installer only worked properly on Arch | Fixed |
+| [083](#bug-083-a-minimised-window-flew-into-an-empty-place-when-the-dock-was-hidden) | A minimised window flew into an empty place when the dock was hidden | Fixed |
 
 ---
 
@@ -740,3 +741,13 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** only `pacman` was handled; `kstart` was assumed; a bare `cmake --build --parallel` has no job limit under Make; distributions name and split their packages differently.
 - **Fix:** a list per package manager; a fallback that starts the dock directly; `--parallel "$(nproc)"`; `libkf6screen-devel`, `gettext` and `kf6-kitemmodels-devel` ([ADR-071](DECISIONS.md#adr-071-one-installer-that-builds-from-source-on-every-distribution)).
 - **Status:** Fixed; all lists pass in containers ([TESTING.md](TESTING.md)).
+
+---
+
+## BUG-083: A minimised window flew into an empty place when the dock was hidden
+
+- **Found:** 2026-12-21, by the owner: with one app open (the others minimised) and the dock dodging it, minimising that app made the window fly towards the icon's place while the dock was still away; the dock came back only as the animation ended, so the window seemed to go into nothing.
+- **Symptom:** filmed in the test desktop with Magic Lamp (dodge mode, one maximised window): the lamp ran about 250 ms toward the empty place; the dock began to slide in near its end. With auto-hide, or with other windows still in the way, the dock never came and the window still flew to an empty place.
+- **Cause:** (1) the dock learned that the window was gone after a 50 ms timer, then waited 120 ms before showing, then slid for `longDuration`: about 400 ms after the minimise. (2) The Magic Lamp target is published only at rest and kept as it was, so it always pointed at the shown dock, also when the dock would stay hidden.
+- **Fix:** ([ADR-080](DECISIONS.md#adr-080-the-window-goes-into-the-dock-or-sinks-below-the-screen-edge)) the dock reads a minimise at once (no 50 ms timer, no 120 ms wait unless the pointer asks for it), so it slides in while the window flies. Each icon knows whether the dock will be shown after a window of its app is minimised (`dockShowsAfterMinimising`); if not, its stand-in item sits below the screen edge, so the window sinks off the bottom of the screen. Found on the way: libtaskmanager reads the stand-in item's own place when it is published; the rectangle passed in is ignored, so the item's place is what is set.
+- **Status:** Fixed in the test desktop (filmed: dodge mode with one window; dodge mode after the layout was republished while hidden; auto-hide). Not seen on the owner's desktop yet.

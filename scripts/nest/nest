@@ -74,6 +74,12 @@ seed_home() {
 HideMode=AlwaysVisible
 Launchers=preferred://filemanager,applications:org.kde.konsole.desktop,applications:systemsettings.desktop
 RC
+    # Minimising goes through Magic Lamp, as on the owner's desktop.
+    cat > "$H/.config/kwinrc" <<'RC'
+[Plugins]
+magiclampEnabled=true
+squashEnabled=false
+RC
     touch "$H/.seeded"
 }
 
