@@ -200,7 +200,7 @@ Kirigami.ApplicationWindow {
 
                             QQC2.CheckBox {
                                 Kirigami.FormData.label: i18nc("@label:checkbox", "Minimising:")
-                                text: i18nc("@option:check", "The dock ripples when a window lands in it")
+                                text: i18nc("@option:check", "The dock ripples when a window or the launcher lands in it")
                                 checked: DockSettings.rippleWhenMinimized
                                 onToggled: {
                                     DockSettings.rippleWhenMinimized = checked;

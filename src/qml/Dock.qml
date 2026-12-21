@@ -457,10 +457,9 @@ DockWindow {
     // icon reads it through impactLift(), so nothing exists or runs between waves.
     property real impactClock: -1
     property real impactOrigin: 0
-    // The wait before the first reaction (the dock hears of the minimise after the lamp has
-    // started, and the window lands a little over a quarter of a second later), the wait
+    // The wait before the first reaction (set for each wave, see startImpact), the wait
     // between neighbours and the time one icon takes.
-    readonly property real impactLead: Kirigami.Units.longDuration * 0.55
+    property real impactLead: 0
     readonly property real impactStep: Kirigami.Units.longDuration * 0.16
     readonly property real impactHump: Kirigami.Units.longDuration * 1.0
 
@@ -476,6 +475,27 @@ DockWindow {
         }
         const s = Math.sin(Math.PI * t);
         return d < 0.5 ? -s * iconSize * 0.14 : s * iconSize * 0.34 * Math.exp(-0.45 * d);
+    }
+
+    // Starts the wave from the middle of an icon, for a thing that lands there `landingMs`
+    // from now. The hit icon begins to sink a little before that, so that it is at its
+    // lowest as the thing lands.
+    function startImpact(originX, landingMs) {
+        impactOrigin = originX;
+        impactLead = Math.max(0, landingMs - impactHump * 0.6);
+        const far = Math.max(originX, dockLayout.restWidth - originX);
+        const total = impactLead + far / slotSize * impactStep + impactHump;
+        impactAnimation.stop();
+        impactAnimation.duration = total;
+        impactAnimation.to = total;
+        impactAnimation.start();
+    }
+
+    // KWin's minimise animation as it is now: its own length (a setting of the effect) at
+    // the animation speed Plasma is set to. The effects here wait as long as it takes.
+    readonly property real speedFactor: Kirigami.Units.longDuration / 200
+    function lampMs() {
+        return DockApp.minimizeAnimationMs() * speedFactor;
     }
 
     property real impactNoted: -1
@@ -495,13 +515,20 @@ DockWindow {
             if (root.dockHidden || root.impactNoted < 0) {
                 return;
             }
-            root.impactOrigin = root.impactNoted;
-            const far = Math.max(root.impactOrigin, root.dockLayout.restWidth - root.impactOrigin);
-            const total = root.impactLead + far / root.slotSize * root.impactStep + root.impactHump;
-            impactAnimation.stop();
-            impactAnimation.duration = total;
-            impactAnimation.to = total;
-            impactAnimation.start();
+            // The dock hears of the minimise a little after the animation has started, and
+            // this check adds to that: about 25 ms in all.
+            root.startImpact(root.impactNoted, root.lampMs() - 25);
+        }
+    }
+
+    // The launcher shrinks into its button when it closes (any way it closes): that lands.
+    onLauncherOpenChanged: {
+        if (launcherOpen || app.launcherOpen || !DockSettings.rippleWhenMinimized || !animationsEnabled) {
+            return;
+        }
+        const button = launcherLoader.item;
+        if (button) {
+            startImpact(button.slotX + button.slotWidth / 2, app.launcherWindow.shrink.duration);
         }
     }
 
@@ -543,7 +570,10 @@ DockWindow {
             const item = root.minimizedItem;
             root.minimizedItem = null;
             if (item && root.wantsHidden && root.dockHidden) {
-                root.dropApp = { icon: item.icon, x: item.mapToItem(null, item.width / 2, 0).x };
+                // Waits for the window as long as it takes (0.3 of a normal animation, more or less
+                // as the lamp is longer or shorter than 250 ms).
+                const wait = Math.max(0, Kirigami.Units.longDuration * 0.3 + root.lampMs() - 250 * root.speedFactor);
+                root.dropApp = { icon: item.icon, x: item.mapToItem(null, item.width / 2, 0).x, wait: wait };
             }
         }
     }
@@ -596,7 +626,7 @@ DockWindow {
                 // It is there before the window gets to this place, waits for it, and falls
                 // with it as the lamp closes.
                 NumberAnimation { target: dropIcon; property: "opacity"; to: 1; duration: Kirigami.Units.shortDuration / 3 }
-                PauseAnimation { duration: Math.round(Kirigami.Units.longDuration * 0.3) }
+                PauseAnimation { duration: Math.round(root.dropApp.wait) }
                 ParallelAnimation {
                     NumberAnimation {
                         target: dropIcon; property: "y"

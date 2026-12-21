@@ -32,6 +32,11 @@ public:
     /// by its longer side. 1 if it can't be loaded.
     Q_INVOKABLE qreal iconFill(const QString &icon, const QString &fallback = {}) const;
 
+    /// How long KWin's minimise animation lasts at normal speed, in milliseconds: Magic
+    /// Lamp's own setting (250 unless changed), 250 for the default Squash, 0 when
+    /// neither is on. Read from kwinrc each time, so a change is seen at once.
+    Q_INVOKABLE int minimizeAnimationMs() const;
+
     /// Delete the login entry, whatever it contains.
     static void removeAutostart();
 

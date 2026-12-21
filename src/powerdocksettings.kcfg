@@ -56,7 +56,7 @@
       <default>false</default>
     </entry>
     <entry name="RippleWhenMinimized" type="Bool">
-      <label>When a minimized window lands in the dock, the dock reacts as if hit and a ripple runs along the other icons.</label>
+      <label>When a minimized window (or the launcher, closing) lands in the dock, the dock reacts as if hit and a ripple runs along the other icons.</label>
       <default>false</default>
     </entry>
     <entry name="AppsOnSuperNumber" type="Bool">

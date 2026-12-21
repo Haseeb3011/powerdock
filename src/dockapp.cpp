@@ -25,6 +25,7 @@
 
 #include <KDesktopFile>
 #include <KConfigGroup>
+#include <KSharedConfig>
 
 using namespace Qt::StringLiterals;
 
@@ -84,6 +85,19 @@ qreal DockApp::iconFill(const QString &icon, const QString &fallback) const
         }
     }
     return drawn.isEmpty() ? 1 : qreal(qMax(drawn.width(), drawn.height())) / qMax(image.width(), image.height());
+}
+
+int DockApp::minimizeAnimationMs() const
+{
+    // A missing file or key gives the defaults: the same on every distribution.
+    const KSharedConfigPtr kwin = KSharedConfig::openConfig(u"kwinrc"_s, KConfig::SimpleConfig);
+    kwin->reparseConfiguration();
+    const KConfigGroup plugins = kwin->group(u"Plugins"_s);
+    if (plugins.readEntry("magiclampEnabled", false)) {
+        const int ms = kwin->group(u"Effect-magiclamp"_s).readEntry("AnimationDuration", 0);
+        return ms > 0 ? ms : 250;
+    }
+    return plugins.readEntry("squashEnabled", true) ? 250 : 0;
 }
 
 bool DockApp::startAtLogin() const

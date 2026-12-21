@@ -553,3 +553,11 @@ Then installed on the development PC at the user's request.
 **Done:** nothing needed changing: both take their times from `Kirigami.Units` (which follows the animation speed) and keep their proportions to the lamp. Filmed at 0.25, 0.5, 1, 2, 3 and 0 ([TESTING.md](TESTING.md#landing-ripple-and-icon-drop-at-other-animation-speeds-2026-12-21)): the ripple's peak stays within about 30 ms of the window landing, the icon falls with the funnel, and at 0 neither runs.
 
 **Left:** Magic Lamp's own duration setting is not read; the owner has not changed it (kwinrc has only the effect enabled). Asked whether to follow it too.
+
+## 2026-12-21: KWin's minimise animation length, and the launcher
+
+**Request:** read the Magic Lamp length from KWin's config if it causes no trouble elsewhere; and make the launcher closing (the button again, the Super key) ripple too, since it also goes into the dock.
+
+**Done:** [ADR-084](DECISIONS.md#adr-084-the-dock-reads-the-length-of-kwins-minimise-animation): `DockApp::minimizeAnimationMs()`; the ripple's start is now computed from when the thing lands (`startImpact`), for windows and for the closing launcher ([ADR-083](DECISIONS.md#adr-083-the-dock-ripples-when-a-window-lands-in-it)); the icon drop's wait follows the lamp too. Filmed with the lamp at 600 ms and with the launcher closing ([TESTING.md](TESTING.md#minimise-animation-length-and-the-launcher-2026-12-21)).
+
+**Left:** not installed; not tried on the owner's desktop, on another distribution, with the full-screen launcher, or on a second screen. Every close of the launcher ripples, including choosing an app.

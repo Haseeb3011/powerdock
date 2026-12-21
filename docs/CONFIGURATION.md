@@ -18,7 +18,7 @@ Editing the file by hand: quit PowerDock first, because it doesn't watch the fil
 | `CurrentDesktopOnly` | bool | false | | ✅ | Only show windows of the current virtual desktop |
 | `MinimizeOnClick` | bool | true | | ✅ | Clicking the active app minimises it |
 | `AppsOnSuperNumber` | bool | **true** | | ✅ | Super+1 to Super+9 open the first nine apps of the dock (the same as a click). Takes those keys from Plasma's "Activate Task Manager Entry" actions while on ([ADR-078](DECISIONS.md#adr-078-super1-to-9-open-the-first-nine-apps)) |
-| `RippleWhenMinimized` | bool | **false** | | ✅ | A window landing in the dock (minimise) makes the icon hit sink and a ripple run along the other icons; also when the dock comes back for it. Off until the owner approves it; needs animations ([ADR-083](DECISIONS.md#adr-083-the-dock-ripples-when-a-window-lands-in-it)) |
+| `RippleWhenMinimized` | bool | **false** | | ✅ | A window landing in the dock (minimise), or the launcher closing into its button, makes the icon hit sink and a ripple run along the other icons; also when the dock comes back for it. Off until the owner approves it; needs animations ([ADR-083](DECISIONS.md#adr-083-the-dock-ripples-when-a-window-lands-in-it)) |
 | `DropIconWhenMinimized` | bool | **false** | | ✅ | With the dock out of sight and staying so, the app's icon drops below the screen edge at the end of the minimise animation. Off until the owner approves it; needs animations ([ADR-081](DECISIONS.md#adr-081-an-icon-drops-below-the-edge-when-a-window-is-minimised-with-the-dock-hidden)) |
 
 ## [Displays]
