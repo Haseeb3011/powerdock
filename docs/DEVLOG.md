@@ -569,3 +569,5 @@ Then installed on the development PC at the user's request.
 **Done:** [ADR-085](DECISIONS.md#adr-085-both-minimise-effects-on-by-default-and-the-launcher-does-not-ripple): `RippleWhenMinimized` and `DropIconWhenMinimized` default to true; the launcher's ripple (`onLauncherOpenChanged` in `Dock.qml`) is removed; the checkbox text and the documents follow. Version 0.3.0.
 
 **Left:** see the release steps in [DEVELOPMENT.md §10](DEVELOPMENT.md#10-releasing) and [TESTING.md](TESTING.md) for what was run.
+
+**Release 0.3.0:** Debian 13 check and all eight container distributions passed (NixOS not run); `main` pushed, tag `v0.3.0`, checksum pinned, GitHub release made. The AUR was not updated (on hold). Results in [TESTING.md](TESTING.md#before-030-2026-12-21).
