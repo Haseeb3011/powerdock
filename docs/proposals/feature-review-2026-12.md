@@ -54,6 +54,7 @@ Sizes: S small, M medium, L large. To decide, name the numbers; they stay fixed.
 | # | What | Size | Decision |
 |---|---|---|---|
 | 24 | A tidier settings window: shorter and better arranged, still native to Plasma | M | Approved; design A chosen and built ([ADR-074](../DECISIONS.md#adr-074-the-settings-window-in-four-pages)) |
+| 25 | Check for updates in the settings window, with an Update button that runs the installer | M | Built on the local branch `update-check` (not in `main`); the owner put it off on 2026-12-21: "for later if we want it or not". Options: keep as built; check plus a button that opens the update in a terminal; check only; drop it |
 
 ## 5. Suggested order
 
