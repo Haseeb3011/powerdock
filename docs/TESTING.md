@@ -4,7 +4,7 @@ What has been verified, how, and what still needs a human.
 
 **Where it is used:** on the development PC, with CachyOS, Plasma 6.8 and one 1920x1080 screen. Most results below come from the test desktop (virtual screens).
 
-**Not yet tested (v0.2.6):**
+**Not yet tested (v0.3.0):**
 
 - two or more real monitors, scaling above 100% on a real screen, touch;
 - any other distribution as a desktop: they were only [built and started in containers](#distributions-2026-12-20);
@@ -588,3 +588,10 @@ Test desktop, Magic Lamp, speed 1.
 - **Lamp set to 600 ms** (`[Effect-magiclamp] AnimationDuration=600` in the nest's kwinrc; the key and group names confirmed by it: the lamp then took 574 ms in the film): the landing ripple's neighbours peaked at 778 ms, the moment the window was gone (it had started to sink at 710); the icon drop waited at the funnel's tip and fell as it closed (last frames about 815 to 866 ms). Before this change both were timed for 250 ms.
 - **Launcher closing** (compact style, dock always visible, pointer away, Escape): the launcher panel shrank toward its button and was gone at about 250 ms; the button icon sank 11 px and peaked at about 240 to 255 ms, Spotify next to it rose 16 px (peak about 236 to 258 ms), the file icon 10 px, Brave 7 px; at rest again by about 420 ms. Not filmed: the full-screen style, closing by the button itself with the pointer on the dock (the zoom hides most of the wave), closing by choosing an app, a second screen.
 - `ctest` passes.
+
+## Before 0.3.0 (2026-12-21)
+
+- `ctest` 5/5 here.
+- `./scripts/test-old-kde.sh` (Debian 13): builds, 4/4 tests, installs, both launcher styles start; passed.
+- `./scripts/test-distros.sh` (the CMake files and `install.sh` changed since 0.2.6: the icon is installed with `ECMInstallIcons`): arch, fedora, tumbleweed, ubuntu, debian, neon, alpine and void passed. NixOS (the flake) was not run.
+- Test desktop, one screen, a profile with neither setting in `powerdockrc`: both read true; minimising KWrite with its title-bar button started the ripple (the clock ran from 83 ms to 383 ms across the samples and was back at rest afterwards); the log showed only the known portal message. The launcher's ripple is removed in the code (no `onLauncherOpenChanged` left); closing the launcher was not filmed again.

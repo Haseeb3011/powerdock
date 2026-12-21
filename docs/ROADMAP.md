@@ -2,14 +2,7 @@
 
 ## Next release
 
-Approved on 2026-12-21, with their numbers in the [feature review](proposals/feature-review-2026-12.md). Built so far: 21, 24, 14, 8 and 1.
-
-- 21: PowerDock's own icon (built, [ADR-075](DECISIONS.md#adr-075-powerdocks-own-icon); not released yet)
-- 24: a tidier settings window (design A chosen and built, [ADR-074](DECISIONS.md#adr-074-the-settings-window-in-four-pages); not released yet)
-- 14: smoother dragging (built, [ADR-076](DECISIONS.md#adr-076-the-dragged-icon-lands-and-its-room-closes-when-dragged-off); not released yet)
-- 8: music controls in the hover preview (built, on by default, [ADR-077](DECISIONS.md#adr-077-music-controls-in-the-window-preview); not released yet)
-- 1: Super+1 to 9 (built, on by default, [ADR-078](DECISIONS.md#adr-078-super1-to-9-open-the-first-nine-apps); not released yet)
-- 2: restart after a crash (built, [ADR-079](DECISIONS.md#adr-079-the-dock-starts-again-after-a-crash-but-not-in-a-loop); not released yet)
+Nothing is waiting: 0.3.0 has everything approved on 2026-12-21 (features 21, 24, 14, 8, 1 and 2 of the [feature review](proposals/feature-review-2026-12.md)), the minimise fixes ([ADR-080](DECISIONS.md#adr-080-the-dock-reads-a-minimise-at-once)), the landing ripple and the icon drop ([ADR-083](DECISIONS.md#adr-083-the-dock-ripples-when-a-window-lands-in-it), [ADR-081](DECISIONS.md#adr-081-an-icon-drops-below-the-edge-when-a-window-is-minimised-with-the-dock-hidden), both on by default) and the reading of KWin's minimise length ([ADR-084](DECISIONS.md#adr-084-the-dock-reads-the-length-of-kwins-minimise-animation)).
 
 ## Waiting for a choice
 
@@ -39,6 +32,7 @@ Approved on 2026-12-21, with their numbers in the [feature review](proposals/fea
 | 0.2.4 | No lines beside scroll bars or after headings |
 | 0.2.5 | The dock stays clickable while the launcher is open |
 | 0.2.6 | Installs on every major distribution with Plasma 6 |
+| 0.3.0 | A settings window in four pages, PowerDock's own icon, music controls in the preview, Super+1 to 9, a restart after a crash, smoother dragging, a dock that comes back in time for a minimise, and the landing ripple and the icon drop on minimise |
 
 ## Risks to watch
 

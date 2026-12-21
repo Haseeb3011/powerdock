@@ -521,17 +521,6 @@ DockWindow {
         }
     }
 
-    // The launcher shrinks into its button when it closes (any way it closes): that lands.
-    onLauncherOpenChanged: {
-        if (launcherOpen || app.launcherOpen || !DockSettings.rippleWhenMinimized || !animationsEnabled) {
-            return;
-        }
-        const button = launcherLoader.item;
-        if (button) {
-            startImpact(button.slotX + button.slotWidth / 2, app.launcherWindow.shrink.duration);
-        }
-    }
-
     NumberAnimation {
         id: impactAnimation
         target: root

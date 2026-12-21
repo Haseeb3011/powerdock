@@ -561,3 +561,11 @@ Then installed on the development PC at the user's request.
 **Done:** [ADR-084](DECISIONS.md#adr-084-the-dock-reads-the-length-of-kwins-minimise-animation): `DockApp::minimizeAnimationMs()`; the ripple's start is now computed from when the thing lands (`startImpact`), for windows and for the closing launcher ([ADR-083](DECISIONS.md#adr-083-the-dock-ripples-when-a-window-lands-in-it)); the icon drop's wait follows the lamp too. Filmed with the lamp at 600 ms and with the launcher closing ([TESTING.md](TESTING.md#minimise-animation-length-and-the-launcher-2026-12-21)).
 
 **Left:** not installed; not tried on the owner's desktop, on another distribution, with the full-screen launcher, or on a second screen. Every close of the launcher ripples, including choosing an app.
+
+## 2026-12-21: Defaults on, no launcher ripple, release 0.3.0
+
+**Request:** "All looks good. these settings should be on by default. and go ahead and push and release. let's also get rid of the launcher ripple. no need for that."
+
+**Done:** [ADR-085](DECISIONS.md#adr-085-both-minimise-effects-on-by-default-and-the-launcher-does-not-ripple): `RippleWhenMinimized` and `DropIconWhenMinimized` default to true; the launcher's ripple (`onLauncherOpenChanged` in `Dock.qml`) is removed; the checkbox text and the documents follow. Version 0.3.0.
+
+**Left:** see the release steps in [DEVELOPMENT.md §10](DEVELOPMENT.md#10-releasing) and [TESTING.md](TESTING.md) for what was run.

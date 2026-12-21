@@ -6,7 +6,7 @@ It adds what Plasma's panels lack, such as icons that zoom under the pointer, an
 
 ![PowerDock on the MacTahoe-Dark Plasma Style](docs/images/dock.png)
 
-> **Status:** v0.2.6, an early release. It has only been used on a real desktop on CachyOS with Plasma 6.8 and one monitor. [What has and hasn't been tested](docs/TESTING.md)
+> **Status:** v0.3.0, an early release. It has only been used on a real desktop on CachyOS with Plasma 6.8 and one monitor. [What has and hasn't been tested](docs/TESTING.md)
 
 ## Features
 
