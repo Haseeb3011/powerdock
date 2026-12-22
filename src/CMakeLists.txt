@@ -48,6 +48,7 @@ qt_add_qml_module(powerdock
         qml/FavoriteLayout.js
         qml/Magnifier.js
         qml/SoundStreams.qml
+        qml/RecentItem.qml
     SOURCES
         shellwindow.cpp shellwindow.h
         dockwindow.cpp dockwindow.h

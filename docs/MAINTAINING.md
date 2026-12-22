@@ -31,6 +31,7 @@ QML is in `src/qml/`, C++ in `src/`. § is the section of [ARCHITECTURE.md](ARCH
 | Layout and zoom | `Dock.qml` (`slots`, `dockLayout`), `Magnifier.js` | 5, 7 | `tst_magnifier`; film |
 | One icon: dots, badge, progress, bounce, clicks | `DockItem.qml`, `Dock.qml` (`activate`), `launcherbadges.cpp` | 6, 9, 11 | `scripts/test-badges.py`; film |
 | Apps arriving and leaving | `Dock.qml` (`replaceRow`, `leaveGap`), `DockItem.qml` (`takeOver`) | 4, 5.2 | film a launch and a quit, pinned and not |
+| Recently used apps | `Dock.qml` (`syncRecent`, `rememberRecent`, `everywhere`), `RecentItem.qml`, `dockmenus.cpp` (`showRecentMenu`), `dockapp.cpp` (`appInfo`, `icon`) | 5.6 | close the last running app and one before it, and reopen: film all three; the switch; two virtual desktops |
 | Hiding | `Dock.qml` (`wantsHidden`, `hideOffset`, `pointerWantsShown`, `updateOverlap`, `dropLoader`, `impactLift`), `DockItem.qml` (`minimizeTarget`, the icon's `Translate`), `LauncherButton.qml` and `TrashItem.qml` (their `Translate`), `dockwindow.cpp` | 8 | each hide mode; a window over the dock; minimise a window with the dock hidden and film it (Magic Lamp is on in the nest) |
 | Drag and drop | `Dock.qml` (`beginDrag`…, `dropArea`), `Poof.qml` | 10 | drag by hand or with `nest input` |
 | Blur, surfaces, screens | `shellwindow.cpp`, `dockwindow.cpp`, `launcherwindow.cpp`, `popupwindow.cpp`, `screens.cpp`, `Main.qml` | 3, 18 | film over the wallpaper; `nest start 1280x720 2` |

@@ -96,6 +96,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [086](#adr-086-an-apps-recent-files-in-its-right-click-menu) | An app's recent files in its right-click menu | Accepted (on by default) |
 | [087](#adr-087-the-show-and-hide-delays-are-settings) | The show and hide delays are settings | Accepted |
 | [088](#adr-088-an-app-playing-sound-can-be-muted-from-its-preview) | An app playing sound can be muted from its preview | Accepted |
+| [089](#adr-089-recently-used-apps-share-the-section-after-the-pinned-ones) | Recently used apps share the section after the pinned ones | Accepted (off by default) |
 
 ---
 
@@ -842,3 +843,15 @@ Every significant decision in KDock, written as an Architecture Decision Record 
   - A stream belongs to an app if, in this order: the portal names it (Flatpak and others); the process is the app's, or a child of it with the same program name all the way up; or the program's or stream's name fits the app's id. Names that many programs share (`electron`, `python`, `java`, `wine`) are not used.
 - **Alternatives:** a speaker on the icon (built at the top left and at the bottom right, behind a setting that was off; removed, never committed); the preview button as a fourth button beside previous, play and next (built and shown; play moved off centre); talking to PulseAudio from C++ (a second copy of what plasma-pa does); any child process counting as the app's (a terminal would be given the sound of what runs in it).
 - **Consequences:** which app is making sound shows only in its preview. Without plasma-pa there is no button. The module is private to Plasma and may change with an upgrade. A stream that names neither a process nor a fitting name is not matched. About 1.2 to 1.4 MB of private memory once a preview has been opened.
+
+## ADR-089: Recently used apps share the section after the pinned ones
+
+- **Status:** Accepted, 2026-12-22 (feature 13 of the [review](proposals/feature-review-2026-12.md)). The owner chose the layout from screenshots ("go with the macOS way, one shared section") and asked for a switch. **Off by default.** Not released.
+- **Context:** an app that isn't pinned left the dock when it closed.
+- **Decision:**
+  - With `ShowRecentApps` (Settings → Apps → "Recently used apps"), up to **three** closed, unpinned apps stay after the running ones, in the same section, the latest first, with no dot. A click opens one; its right-click menu has its recent files and actions, Open, Keep in Dock and Remove from Recent Apps.
+  - The dock keeps the list itself (`RecentApps` in `powerdockrc`, up to ten, one for all docks), and only while the setting is on. Switching it off in the settings window empties the list.
+  - Left out: apps hidden from menus, and the dock's own settings window.
+  - A dock that shows only its desktop's or screen's apps (or with several activities) keeps a second, unfiltered list of windows while the setting is on, so that an app open elsewhere isn't called closed.
+- **Alternatives:** the closed apps behind a line of their own (built and shown with many apps; the owner chose one section, as macOS does); Plasma's history of used apps (it records what the dock can't see, but nothing with history off); counting running apps among the three (not done: the three are closed apps).
+- **Consequences:** an app that was open before the setting was switched on is listed once it closes. These icons can't be dragged yet, so they are pinned from the menu, and files dropped on them do nothing. Super+1 to 9 count the task icons only. About 0.7 MB of private memory with three recent apps.

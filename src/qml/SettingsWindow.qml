@@ -433,6 +433,18 @@ Kirigami.ApplicationWindow {
                             }
 
                             QQC2.CheckBox {
+                                text: i18nc("@option:check", "Recently used apps")
+                                checked: DockSettings.showRecentApps
+                                onToggled: {
+                                    DockSettings.showRecentApps = checked;
+                                    if (!checked) {
+                                        DockSettings.recentApps = []; // off: nothing is kept
+                                    }
+                                    settingsWindow.save();
+                                }
+                            }
+
+                            QQC2.CheckBox {
                                 text: i18nc("@option:check", "Trash")
                                 checked: DockSettings.showTrash
                                 onToggled: {

@@ -70,6 +70,7 @@ DockWindow {
                 hasUnpinned = true;
             }
         }
+        hasUnpinned = hasUnpinned || recentModel.count > 0;
         return lastPinned >= 0 && hasUnpinned ? lastPinned : -1;
     }
 
@@ -115,6 +116,157 @@ DockWindow {
         lastSeparatorAfter = separatorAfter;
     }
 
+    // ---- Recent apps -----------------------------------------------------------
+
+    // Apps that were open and are not pinned. One list for all docks
+    // (DockSettings.recentApps, the latest first); a dock shows those it has no icon for.
+    readonly property int recentLimit: 3
+
+    ListModel {
+        id: recentModel
+    }
+
+    function rememberRecent(launcherUrl) {
+        const url = String(launcherUrl);
+        if (!DockSettings.showRecentApps || !url.startsWith("applications:")) {
+            return;
+        }
+        const list = [url].concat(Array.from(DockSettings.recentApps).filter(u => u !== url)).slice(0, 10);
+        if (JSON.stringify(list) !== JSON.stringify(Array.from(DockSettings.recentApps))) {
+            DockSettings.recentApps = list;
+            DockSettings.save();
+        }
+    }
+
+    function forgetRecent(url) {
+        DockSettings.recentApps = Array.from(DockSettings.recentApps).filter(u => u !== url);
+        DockSettings.save();
+    }
+
+    // Changes the model only where it differs, so an icon that stays is not made again.
+    function syncRecent() {
+        const here = new Set(Array.from(DockSettings.launchers).map(launcherBaseName));
+        for (let i = 0; i < tasksRepeater.count; ++i) {
+            const it = tasksRepeater.itemAt(i);
+            if (it && !it.replaced) {
+                here.add(launcherBaseName(it.launcherUrl));
+                if (it.appId) {
+                    here.add(it.appId.endsWith(".desktop") ? it.appId : it.appId + ".desktop");
+                }
+            }
+        }
+        for (let i = 0; everywhere.item && i < everywhere.item.apps.count; ++i) {
+            const app = everywhere.item.apps.objectAt(i);
+            if (app) {
+                here.add(launcherBaseName(app.url));
+            }
+        }
+        const wanted = [];
+        for (const url of DockSettings.showRecentApps ? Array.from(DockSettings.recentApps) : []) {
+            const info = here.has(launcherBaseName(url)) ? {} : DockApp.appInfo(url);
+            if (info.storageId && wanted.length < recentLimit) {
+                wanted.push({ url: url, storageId: info.storageId, name: info.name, icon: info.icon });
+            }
+        }
+        for (let i = recentModel.count - 1; i >= 0; --i) {
+            if (!wanted.some(w => w.url === recentModel.get(i).url)) {
+                recentModel.remove(i);
+            }
+        }
+        wanted.forEach((entry, i) => {
+            let at = i;
+            while (at < recentModel.count && recentModel.get(at).url !== entry.url) {
+                ++at;
+            }
+            if (at >= recentModel.count) {
+                recentModel.insert(i, entry);
+            } else if (at !== i) {
+                pulseLayoutAnimation();
+                recentModel.move(at, i, 1);
+            }
+        });
+    }
+    onItemsRevisionChanged: Qt.callLater(syncRecent)
+
+    // A dock that shows only its desktop's, screen's or activity's apps has no icon for
+    // apps open elsewhere. They are not closed: a second list, of every window, says so.
+    Loader {
+        id: everywhere
+        active: DockSettings.showRecentApps && (DockSettings.currentDesktopOnly || DockSettings.screenAppsOnly
+                                                || activityInfo.numberOfRunningActivities > 1)
+        onItemChanged: Qt.callLater(root.syncRecent)
+        sourceComponent: Item {
+            readonly property alias apps: windows
+            Instantiator {
+                id: windows
+                model: TaskManager.TasksModel {
+                    groupMode: TaskManager.TasksModel.GroupDisabled
+                    filterByVirtualDesktop: false
+                    filterByScreen: false
+                    filterByActivity: false
+                }
+                delegate: QtObject {
+                    required property var model
+                    property string url
+                    Component.onCompleted: url = String(model.LauncherUrlWithoutIcon ?? "")
+                }
+                onObjectAdded: Qt.callLater(root.syncRecent)
+                onObjectRemoved: (index, app) => {
+                    if (!DockSettings.launchers.some(u => root.launcherBaseName(u) === root.launcherBaseName(app.url))) {
+                        root.rememberRecent(app.url); // closed out of this dock's sight
+                    }
+                    Qt.callLater(root.syncRecent);
+                }
+            }
+        }
+    }
+    Connections {
+        target: DockSettings
+        function onRecentAppsChanged() {
+            Qt.callLater(root.syncRecent);
+        }
+        function onShowRecentAppsChanged() {
+            Qt.callLater(root.syncRecent);
+        }
+        function onLaunchersChanged() {
+            Qt.callLater(root.syncRecent);
+        }
+    }
+    Connections {
+        target: DockMenus
+        function onKeepRecentRequested(url) {
+            if (DockMenus.window === root) {
+                tasksModel.requestAddLauncher(url);
+                tasksModel.syncLaunchers();
+            }
+        }
+        function onForgetRecentRequested(url) {
+            if (DockMenus.window === root) {
+                root.forgetRecent(url);
+            }
+        }
+    }
+
+    // The room a recent app leaves, closing like a task's (above).
+    property int recentGapRow: 0
+    property real recentGapWidth: 0
+    NumberAnimation {
+        id: closeRecentGap
+        target: root
+        property: "recentGapWidth"
+        to: 0
+        duration: Kirigami.Units.longDuration
+        easing.type: Easing.OutCubic
+    }
+    function leaveRecentGap(row, width) {
+        if (animationsEnabled && width > 0) {
+            closeRecentGap.stop();
+            recentGapRow = row;
+            recentGapWidth += width;
+            closeRecentGap.start();
+        }
+    }
+
     // The task model gives an app a new row when it starts, when its window opens
     // and when it quits. The new icon takes over from the old one (BUG-060).
     property var departed: ({})
@@ -128,6 +280,15 @@ DockWindow {
             const old = tasksRepeater.itemAt(i);
             if (i !== index && old && !old.replaced && String(old.launcherUrl) === url
                     && !old.isRunning && (!old.isStartup || item.isRunning)) {
+                old.replaced = true;
+                item.takeOver(old);
+                return;
+            }
+        }
+        // Or it was a recent app that has been opened.
+        for (let i = 0; (item.isStartup || item.isRunning) && i < recentRepeater.count; ++i) {
+            const old = recentRepeater.itemAt(i);
+            if (old && !old.replaced && old.url === url) {
                 old.replaced = true;
                 item.takeOver(old);
                 return;
@@ -154,7 +315,14 @@ DockWindow {
                 separatorGrow = Math.max(separatorGrow, it.appear);
             }
         }
+        for (let i = 0; separatorAfter >= 0 && i < recentRepeater.count; ++i) {
+            const it = recentRepeater.itemAt(i);
+            if (it) {
+                separatorGrow = Math.max(separatorGrow, it.appear);
+            }
+        }
         const taskSlot = [];
+        const recentSlot = [];
         const separatorSlots = [];
         let trashSlot = -1;
         let launcherSlot = -1;
@@ -177,6 +345,18 @@ DockWindow {
         if (gap === tasksRepeater.count) {
             list.push({ type: "gap", width: gapWidth, zoomable: false });
         }
+        const recentGap = recentGapWidth > 0 ? Math.min(recentGapRow, recentRepeater.count) : -1;
+        for (let i = 0; i < recentRepeater.count; ++i) {
+            const it = recentRepeater.itemAt(i);
+            if (i === recentGap) {
+                list.push({ type: "gap", width: recentGapWidth, zoomable: false });
+            }
+            recentSlot.push(list.length);
+            list.push({ type: "recent", row: i, width: it && it.replaced ? 0 : slotSize * (it ? it.appear : 1), zoomable: true });
+        }
+        if (recentGap === recentRepeater.count) {
+            list.push({ type: "gap", width: recentGapWidth, zoomable: false });
+        }
         if (DockSettings.showTrash) {
             if (list.length > 0) {
                 separatorSlots.push(list.length);
@@ -185,7 +365,7 @@ DockWindow {
             trashSlot = list.length;
             list.push({ type: "trash", width: slotSize, zoomable: true });
         }
-        return { list: list, taskSlot: taskSlot, separatorSlots: separatorSlots, trashSlot: trashSlot, launcherSlot: launcherSlot };
+        return { list: list, taskSlot: taskSlot, recentSlot: recentSlot, separatorSlots: separatorSlots, trashSlot: trashSlot, launcherSlot: launcherSlot };
     }
 
     // ---- Magnification state ----------------------------------------------
@@ -229,6 +409,7 @@ DockWindow {
     readonly property Item hoveredItem: {
         itemsRevision; // another item can take the same place
         return hoveredIndex >= 0 ? tasksRepeater.itemAt(hoveredIndex)
+             : hoveredSlot >= 0 && slots.list[hoveredSlot].type === "recent" ? recentRepeater.itemAt(slots.list[hoveredSlot].row)
              : trashHovered ? trashLoader.item
              : hoveredSlot >= 0 && hoveredSlot === slots.launcherSlot ? launcherLoader.item : null;
     }
@@ -1100,6 +1281,9 @@ DockWindow {
                 model: tasksModel
 
                 onItemAdded: (index, item) => {
+                    if (!item.isPinned) {
+                        root.rememberRecent(item.launcherUrl);
+                    }
                     root.replaceRow(item, index);
                     root.itemsRevision++;
                 }
@@ -1112,6 +1296,11 @@ DockWindow {
                         root.departed[String(item.launcherUrl)] = { at: Date.now(), width: width,
                                                                     bounce: item.bounce, launching: item.launching };
                         root.leaveGap(index, width);
+                        if (!item.isPinned) {
+                            root.rememberRecent(item.launcherUrl); // the latest to close comes first
+                            // Now, not later: its recent icon must be there by the next frame.
+                            root.syncRecent();
+                        }
                     }
                     root.itemsRevision++;
                 }
@@ -1120,6 +1309,37 @@ DockWindow {
                     dock: root
                     tasks: tasksModel
                     readonly property int slot: root.slots.taskSlot[index] ?? -1
+                    slotX: root.dockLayout.x[slot] ?? 0
+                    slotWidth: root.dockLayout.width[slot] ?? root.slotSize
+                    zoom: root.dockLayout.scale[slot] ?? 1
+                }
+            }
+
+            Repeater {
+                id: recentRepeater
+                model: recentModel
+
+                onItemAdded: (index, item) => {
+                    // Closed where it stands (the last running app): it stays put.
+                    const gone = root.departed[item.url];
+                    if (gone && Date.now() - gone.at < 100 && index === 0
+                            && root.gapRow >= tasksRepeater.count) {
+                        delete root.departed[item.url];
+                        item.takeOver();
+                        root.fillGap(gone.width);
+                    }
+                    root.itemsRevision++;
+                }
+                onItemRemoved: (index, item) => {
+                    if (!item.replaced) {
+                        root.leaveRecentGap(index, root.slotSize * item.appear);
+                    }
+                    root.itemsRevision++;
+                }
+
+                delegate: RecentItem {
+                    dock: root
+                    readonly property int slot: root.slots.recentSlot[index] ?? -1
                     slotX: root.dockLayout.x[slot] ?? 0
                     slotWidth: root.dockLayout.width[slot] ?? root.slotSize
                     zoom: root.dockLayout.scale[slot] ?? 1

@@ -293,6 +293,52 @@ void DockMenus::showTaskMenu(QObject *tasksModelObject, int row, QQuickItem *anc
     popup(menu, anchor);
 }
 
+void DockMenus::showRecentMenu(const QString &launcherUrl, const QString &storageId, QQuickItem *anchor)
+{
+    const KService::Ptr service = KService::serviceByStorageId(storageId);
+    if (!service) {
+        return;
+    }
+    auto *menu = new QMenu;
+
+    if (DockSettings::self()->recentFilesInMenu()) {
+        addRecentFiles(menu, service);
+    }
+    const auto actions = service->actions();
+    for (const KServiceAction &serviceAction : actions) {
+        if (serviceAction.noDisplay() || serviceAction.isSeparator()) {
+            continue;
+        }
+        QAction *action = menu->addAction(QIcon::fromTheme(serviceAction.icon(), QIcon::fromTheme(service->icon())), serviceAction.text());
+        connect(action, &QAction::triggered, this, [serviceAction] {
+            auto *job = new KIO::ApplicationLauncherJob(serviceAction);
+            job->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, nullptr));
+            job->start();
+        });
+    }
+    if (!menu->isEmpty()) {
+        menu->addSeparator();
+    }
+
+    QAction *open = menu->addAction(QIcon::fromTheme(u"system-run"_s), i18nc("@action:inmenu", "Open"));
+    connect(open, &QAction::triggered, this, [service] {
+        auto *job = new KIO::ApplicationLauncherJob(service);
+        job->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, nullptr));
+        job->start();
+    });
+    QAction *keep = menu->addAction(QIcon::fromTheme(u"window-pin"_s), i18nc("@action:inmenu", "Keep in Dock"));
+    connect(keep, &QAction::triggered, this, [this, launcherUrl] {
+        Q_EMIT keepRecentRequested(launcherUrl);
+    });
+    QAction *forget = menu->addAction(QIcon::fromTheme(u"list-remove"_s), i18nc("@action:inmenu", "Remove from Recent Apps"));
+    connect(forget, &QAction::triggered, this, [this, launcherUrl] {
+        Q_EMIT forgetRecentRequested(launcherUrl);
+    });
+
+    addSettingsAction(menu);
+    popup(menu, anchor);
+}
+
 void DockMenus::showTrashMenu(QQuickItem *anchor)
 {
     auto *menu = new QMenu;

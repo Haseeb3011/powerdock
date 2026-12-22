@@ -92,6 +92,9 @@ Every bug found while building KDock, including ones caught in review before the
 | [082](#bug-082-the-installer-only-worked-properly-on-arch) | The installer only worked properly on Arch | Fixed |
 | [083](#bug-083-a-minimised-window-flew-into-an-empty-place-when-the-dock-was-hidden) | A minimised window flew into an empty place when the dock was hidden | Fixed (the dock comes back in time) |
 | [084](#bug-084-the-speaker-on-an-icon-had-no-symbol-and-did-not-mute) | The speaker on an icon had no symbol and did not mute | Fixed (before commit) |
+| [085](#bug-085-gwenviews-window-is-shown-as-gwenview-importer) | Gwenview's window is shown as "Gwenview Importer" | Open |
+| [086](#bug-086-closing-the-last-running-app-blinked-its-new-recent-icon) | Closing the last running app blinked its new recent icon | Fixed (before commit) |
+| [087](#bug-087-recent-apps-listed-things-that-were-not-closed) | Recent apps listed things that were not closed | Fixed (before commit) |
 
 ---
 
@@ -761,3 +764,27 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** inside the `Loader`'s `sourceComponent`, `item` meant the Loader's own `item` property, not the `DockItem` whose id is `item`.
 - **Fix:** what the component needs is read on the Loader (`id: speaker`), and the component refers to `speaker`.
 - **Status:** Fixed; the symbol was seen, and the click muted and unmuted a playing app.
+
+## BUG-085: Gwenview's window is shown as "Gwenview Importer"
+
+- **Found:** 2026-12-22, in the test desktop, while building recent apps: a closed Gwenview was recorded as the importer.
+- **Symptom:** a running Gwenview's icon is named "Gwenview Importer", its launcher is `org.kde.gwenview_importer.desktop`, and so "Keep in Dock" would pin the importer.
+- **Cause:** the window announces `org.kde.gwenview` (seen with `WAYLAND_DEBUG`). The task library (libtaskmanager) gives the importer's entry instead; that entry is hidden from menus and has `StartupWMClass=gwenview`. That this is why it wins is inferred, not traced.
+- **Fix:** none yet for the dock's own icons. Recent apps leave out entries hidden from menus, so a click there cannot open the importer (Gwenview is then not listed).
+- **Status:** Open. Not checked on a real desktop, or in Plasma's own task manager.
+
+## BUG-086: Closing the last running app blinked its new recent icon
+
+- **Found:** 2026-12-22, filming recent apps in the test desktop. Never committed or released.
+- **Symptom:** the icon that should stay where it is vanished for about 35 ms.
+- **Cause:** two things. A new `Kirigami.Icon` given a theme name loads it in the background (its status was "loading" for 20 to 30 ms). And the recent icon was added with `Qt.callLater`, a frame after the running one had gone.
+- **Fix:** the recent icon is given a ready `QIcon` (`DockApp.icon`), with `animated: false`, and `syncRecent` is called at once when a task's row is removed.
+- **Status:** Fixed; three films show only the dot going. Closing an app that isn't last, and reopening by a click, were filmed too.
+
+## BUG-087: Recent apps listed things that were not closed
+
+- **Found:** 2026-12-22, while testing recent apps. Never committed or released.
+- **Symptom:** with "Only apps on the current desktop", an app open on another desktop would be listed as closed (seen in the code, not on screen); the dock's own settings window, once closed, would be listed.
+- **Cause:** "not in this dock's task list" was taken to mean closed.
+- **Fix:** a second, unfiltered task list while a filter is on; the dock's own desktop file is left out.
+- **Status:** Fixed; with two virtual desktops, an app open on the other one was not listed and appeared once closed. The settings window exclusion is in the code and was not watched on screen. Screen filtering was not tried with two screens.

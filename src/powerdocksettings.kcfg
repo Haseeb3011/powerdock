@@ -71,6 +71,13 @@
       <label>When a minimized window lands in the dock, the dock reacts as if hit and a ripple runs along the other icons.</label>
       <default>true</default>
     </entry>
+    <entry name="ShowRecentApps" type="Bool">
+      <label>Apps that were open and are not pinned stay in the dock.</label>
+      <default>false</default>
+    </entry>
+    <entry name="RecentApps" type="StringList">
+      <label>Those apps as launcher URLs, the latest first. Not in the settings window.</label>
+    </entry>
     <entry name="RecentFilesInMenu" type="Bool">
       <label>An app's right-click menu lists the files it used last, from Plasma's history.</label>
       <default>true</default>

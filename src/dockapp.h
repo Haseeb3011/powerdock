@@ -2,7 +2,9 @@
 
 #pragma once
 
+#include <QIcon>
 #include <QObject>
+#include <QVariantMap>
 #include <QTimer>
 #include <QtQml/qqmlregistration.h>
 
@@ -36,6 +38,13 @@ public:
     /// Lamp's own setting (250 unless changed), 250 for the default Squash, 0 when
     /// neither is on. Read from kwinrc each time, so a change is seen at once.
     Q_INVOKABLE int minimizeAnimationMs() const;
+
+    /// An icon by theme name or file path, ready to draw. (Kirigami.Icon loads a name in
+    /// the background, which would leave a new icon's place empty for a few frames.)
+    Q_INVOKABLE QIcon icon(const QString &name) const;
+
+    /// The installed app behind a launcher URL: storageId, name and icon; empty if there is none.
+    Q_INVOKABLE QVariantMap appInfo(const QString &launcherUrl) const;
 
     /// Delete the login entry, whatever it contains.
     static void removeAutostart();

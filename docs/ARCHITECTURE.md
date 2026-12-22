@@ -67,6 +67,7 @@ PowerDock/
 │       ├── Main.qml            Root: one Dock per screen, launcher, settings window, Super key
 │       ├── Dock.qml            One screen's dock: metrics, slots, zoom, visibility, drag & drop, tasks model
 │       ├── DockItem.qml        One app: icon, dots, badge, progress, bounce, clicks, drag start
+│       ├── RecentItem.qml       A recently used app that is closed (§5.6)
 │       ├── LauncherButton.qml, TrashItem.qml, HoverLabel.qml, Poof.qml, FlatButton.qml
 │       ├── Magnifier.js        Pure zoom/layout maths (unit-tested)
 │       ├── PreviewController.qml, WindowPreview.qml    Window previews (§16)
@@ -245,6 +246,16 @@ When the pointer is outside the row, the zoomed point is extrapolated linearly f
 - displays it at `iconSize × zoom × appear` through a `scale` transform with `transformOrigin: Item.Bottom`.
 
 The result: one re-rasterisation per icon when the pointer enters, smooth GPU scaling during zoom, and pixel-exact icons at rest. `roundToIconSize: false` is required, or Kirigami snaps the render size to standard icon sizes. Decision: [ADR-007](DECISIONS.md#adr-007-render-icons-at-maximum-size-only-while-zooming).
+
+### 5.6 Recently used apps
+
+[ADR-089](DECISIONS.md#adr-089-recently-used-apps-share-the-section-after-the-pinned-ones).
+
+- **The list:** `Dock.rememberRecent` puts an unpinned app's `applications:` address at the front of `DockSettings.recentApps` when its row appears and again when it goes.
+- **What a dock shows:** `syncRecent` takes the first three that are installed, shown in menus, not pinned and without an icon here (`DockApp.appInfo`), and changes `recentModel` only where it differs. It runs when rows, pins, the list or the setting change, and **at once** when a row is removed (BUG-086).
+- **Layout:** `RecentItem` slots (`type: "recent"`) come after the tasks and before the Trash's line, so hover, zoom and the input region treat them as icons. The line after the pinned apps also opens for them. A removed one leaves its own closing gap (`recentGapWidth`).
+- **Handing over:** a click bounces the icon and launches; the app's new row takes over from it in `replaceRow`, bounce included. When the last running app closes, its recent icon takes over in place.
+- **Filtered docks:** the `everywhere` `Loader` holds a second `TasksModel` with no filters while the setting is on and this dock filters by desktop or screen, or there is more than one activity.
 
 ## 6. Inside a `DockItem`
 
@@ -550,7 +561,7 @@ Measured in the test desktop (`nest mem`, `nest cpu`), one 1280x720 screen, `Mac
 What the dock does to stay this small:
 
 - **Nothing runs at rest.** No polling timers (BUG-071); animations stop at "instant" speed; a hidden or idle dock draws no frames.
-- **Things exist while they are used:** the launcher and its search (§17), the settings window, the progress bar (`Loader`), the dodge window list (§8.3), the preview streams (§16), the sound streams (§16.1), the Poof.
+- **Things exist while they are used:** the launcher and its search (§17), the settings window, the progress bar (`Loader`), the dodge window list (§8.3), the preview streams (§16), the sound streams (§16.1), the recent apps' icons and second task list (§5.6), the Poof.
 - **Caches are bounded:** icons are drawn at two sizes only (§5.5); Qt's pixmap cache is emptied when a window goes.
 - **Freed memory is handed back** after a window is taken down (`DockApp.trimMemorySoon`: QML component cache, garbage collection, pixmap cache, `malloc_trim`), and once 8 s after start.
 - **Changes arrive in bursts:** blur is computed once per frame (§3.3), badge updates are joined (§11), window changes are filtered by role (§8.3).

@@ -45,6 +45,8 @@ public:
 
     /// Menu for the Trash item.
     Q_INVOKABLE void showTrashMenu(QQuickItem *anchor);
+    /// The menu of an app that was closed and is still in the dock.
+    Q_INVOKABLE void showRecentMenu(const QString &launcherUrl, const QString &storageId, QQuickItem *anchor);
 
     /// Menu for the empty part of the dock.
     Q_INVOKABLE void showDockMenu(QQuickItem *anchor);
@@ -63,6 +65,8 @@ Q_SIGNALS:
     void settingsRequested();
     /// An entry of the open menu was chosen; `window` still says whose menu.
     void actionTriggered();
+    void keepRecentRequested(const QString &launcherUrl);
+    void forgetRecentRequested(const QString &launcherUrl);
     /// One of `actions` was chosen; "app-action" for one of the app's own.
     void launcherActionTriggered(const QString &id);
 

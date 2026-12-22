@@ -619,3 +619,13 @@ Test desktop, Magic Lamp, speed 1.
 - Memory (`nest mem`), a fresh dock and one playing app, previews opened and closed, media controls on against off: after one preview private 46.8 against 45.6 MB, after ten more 48.2 against 46.8 MB. Idle CPU 0.4% of a core both ways, with the preview closed.
 - Installed on the owner's PC; they tried it and approved the preview button. The speaker on the icon was removed after that.
 - Not tried: a real browser, Spotify, a Flatpak app, two screens, a system without plasma-pa, NixOS. The distribution check (`scripts/test-distros.sh`) has not run since the new import.
+
+## Recently used apps (2026-12-22)
+
+- `ctest` 6/6.
+- Test desktop, one screen. Closed apps stayed with no dot, three at most, after the running ones; a click reopened one (filmed: the bounce carried over); "Keep in Dock" pinned it and "Remove from Recent Apps" dropped it. Closing the last running app and one before it were filmed.
+- The switch: unchecked in the settings window, the icons went and the list was emptied; checked again, a newly closed app appeared.
+- Two virtual desktops with "Only apps on the current desktop": an app open on the other desktop was not listed, and was once closed.
+- Memory (`nest mem`), two runs each, three recent apps against the setting off: private 44.2 and 44.3 MB against 43.5 MB. Idle CPU 0.6 to 1.0% of a core both ways.
+- Installed on the development PC at the owner's request; it built and the dock started. The owner then asked for the commit, with the setting off by default.
+- Not tried: two screens, several activities, the hide modes, instant animation speed, a real desktop.

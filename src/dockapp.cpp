@@ -17,6 +17,7 @@
 #include <QDBusMessage>
 #include <QDBusPendingCall>
 #include <QDir>
+#include <QGuiApplication>
 #include <QFile>
 #include <QIcon>
 #include <QImage>
@@ -25,6 +26,7 @@
 
 #include <KDesktopFile>
 #include <KConfigGroup>
+#include <KService>
 #include <KSharedConfig>
 
 using namespace Qt::StringLiterals;
@@ -188,4 +190,24 @@ void DockApp::trimMemorySoon()
         });
     }
     m_trim->start();
+}
+
+QVariantMap DockApp::appInfo(const QString &launcherUrl) const
+{
+    const QString prefix = u"applications:"_s;
+    if (!launcherUrl.startsWith(prefix)) {
+        return {};
+    }
+    const KService::Ptr service = KService::serviceByStorageId(launcherUrl.mid(prefix.size()));
+    // Hidden from menus: a helper, or a window matched to the wrong entry (BUG-085).
+    // Nor the dock's own settings window.
+    if (!service || service->noDisplay() || service->desktopEntryName() == QGuiApplication::desktopFileName()) {
+        return {};
+    }
+    return {{u"storageId"_s, service->storageId()}, {u"name"_s, service->name()}, {u"icon"_s, service->icon()}};
+}
+
+QIcon DockApp::icon(const QString &name) const
+{
+    return QDir::isAbsolutePath(name) ? QIcon(name) : QIcon::fromTheme(name);
 }

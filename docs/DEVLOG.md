@@ -599,3 +599,15 @@ Then installed on the development PC at the user's request.
 **For the next test:** `nest input down up` with no `sleep` between is not always taken as a click; use `down sleep 150 up`.
 
 **Left:** not pushed or released. Before a release: the distribution check.
+
+## 2026-12-22: Recently used apps
+
+**Request:** feature 13; "how does macos do it?", both layouts "while having many things open", then "go with the macOS way, one shared section", "with the ability to turn on or off the recent apps".
+
+**Done:** [ADR-089](DECISIONS.md#adr-089-recently-used-apps-share-the-section-after-the-pinned-ones): `RecentItem.qml`, the settings `ShowRecentApps` and `RecentApps`, the menu in `dockmenus.cpp`. The two layouts were built behind a temporary environment variable and the other one removed. [BUG-085](BUGS.md#bug-085-gwenviews-window-is-shown-as-gwenview-importer) (open), BUG-086 and BUG-087 found on the way.
+
+**For the next test:** a film can miss what a `sh` command does if it acts before the camera is up; start the command with `sleep 0.6`. `nest js` runs in `Main.qml`: a dock is `dockList()[0]`, and ids inside `Dock.qml` are out of reach.
+
+Then installed on the development PC at the owner's request; the owner asked for the commit, with the setting staying off by default.
+
+**Left:** dragging these icons. Not pushed or released.
