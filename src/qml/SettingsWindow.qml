@@ -234,6 +234,36 @@ Kirigami.ApplicationWindow {
                                 }
                             }
 
+                            QQC2.SpinBox {
+                                Kirigami.FormData.label: i18nc("@label:spinbox delay before a hidden dock shows", "Show after:")
+                                enabled: DockSettings.hideMode !== 0
+                                from: 0
+                                to: 1000
+                                stepSize: 20
+                                value: DockSettings.showDelay
+                                textFromValue: (value, locale) => i18nc("@label time in milliseconds", "%1 ms", value)
+                                valueFromText: (text, locale) => parseInt(text) || 0
+                                onValueModified: {
+                                    DockSettings.showDelay = value;
+                                    settingsWindow.save();
+                                }
+                            }
+
+                            QQC2.SpinBox {
+                                Kirigami.FormData.label: i18nc("@label:spinbox delay before the dock hides", "Hide after:")
+                                enabled: DockSettings.hideMode !== 0
+                                from: 0
+                                to: 3000
+                                stepSize: 100
+                                value: DockSettings.hideDelay
+                                textFromValue: (value, locale) => i18nc("@label time in milliseconds", "%1 ms", value)
+                                valueFromText: (text, locale) => parseInt(text) || 0
+                                onValueModified: {
+                                    DockSettings.hideDelay = value;
+                                    settingsWindow.save();
+                                }
+                            }
+
                             Repeater {
                                 model: Screens.list
                                 delegate: QQC2.CheckBox {

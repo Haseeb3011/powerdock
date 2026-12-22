@@ -581,3 +581,11 @@ Then installed on the development PC at the user's request.
 **Then:** installed on the owner's PC at their request, and made on by default when they asked.
 
 **Left:** not pushed or released. Not confirmed against history that Plasma records itself: in the test desktop neither sample events sent over D-Bus nor opening a file in KWrite added an entry, so the entries were written into its database by hand.
+
+## 2026-12-22: Show and hide delays
+
+**Request:** feature 15; then "looks fine, commit it", with 40 ms to show and 400 ms to hide by default.
+
+**Done:** [ADR-087](DECISIONS.md#adr-087-the-show-and-hide-delays-are-settings): settings `ShowDelay` and `HideDelay`, two spin boxes under Visibility. Installed on the owner's PC at their request before the commit.
+
+**Left:** not pushed or released. ADR-086 is taken by recent files, so the update check on the branch `update-check` needs another number when it is merged.

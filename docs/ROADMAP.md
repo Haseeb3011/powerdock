@@ -2,12 +2,12 @@
 
 ## Next release
 
-Approved on 2026-12-22, with their numbers in the [feature review](proposals/feature-review-2026-12.md). Built so far: 7 (not released).
+Approved on 2026-12-22, with their numbers in the [feature review](proposals/feature-review-2026-12.md). Built so far: 7 and 15 (not released).
 
 - 7: recent files in an app's right-click menu (built, on by default, [ADR-086](DECISIONS.md#adr-086-an-apps-recent-files-in-its-right-click-menu))
 - 9: a speaker icon on apps playing sound, click to mute
 - 13: a recent apps section after the pinned ones
-- 15: settings for the show and hide delays
+- 15: settings for the show and hide delays (built, [ADR-087](DECISIONS.md#adr-087-the-show-and-hide-delays-are-settings))
 - 16: the dock on the left or right edge
 - 17: a different size or hide mode per screen
 - 18: file-copy progress on the file manager's icon, if it can be done (trial first)

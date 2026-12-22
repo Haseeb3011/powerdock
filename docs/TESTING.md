@@ -602,3 +602,10 @@ Test desktop, Magic Lamp, speed 1.
 - Test desktop, one screen, history entries written into its own activity database (files kept outside any hidden folder, as paths containing `/.` are skipped). Dock: the submenu on a pinned app that was not running and on a running one (below the window list); folders for Dolphin; a file chosen opened in KWrite. Konsole, which takes no files, showed no submenu although the database had an entry for it. With the setting off the menu was as before. Compact and full-screen launcher: the submenu on a search result; in the compact one a file chosen opened and the launcher closed.
 - Memory (`nest mem`, the first layout): +3 MB after the first menu, no growth after ten more.
 - Not tried: history that Plasma records by itself (nothing was recorded in the test desktop, by D-Bus events or by KWrite), Favorites and "All apps" right-clicks (same call as search results), choosing a file in the full-screen launcher, two files of one name, long names, history turned off.
+
+## Show and hide delays (2026-12-22)
+
+- `ctest` 5/5.
+- Test desktop, auto-hide, one screen. Timed from the pointer reaching or leaving the dock's zone to `dockHidden` changing, for show/hide of 120/600, 800/2000, 0/0 and 1000/3000 ms: 102/591, 794/2001, 0/0 and 1001/3001 ms, with one show and one hide each (no flicker at 0). With a 0 ms hide delay the pointer moved from an icon up into its preview card and back without the dock hiding.
+- The owner tried the build on their desktop ("looks fine") and set the defaults to 40 and 400 ms. Those two values themselves were not timed again.
+- Not tried: the dodge modes with other delays, two screens, a touch screen.

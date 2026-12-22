@@ -1,6 +1,6 @@
 # Proposal: what PowerDock could add next
 
-- **Status:** 1, 2, 8, 14, 21 and 24 were approved on 2026-12-21 and released in 0.3.0. 7, 9, 13, 15, 16, 17, 18 and 20 were approved on 2026-12-22; 7 is built. The rest are **undecided, not rejected**. What an approved item looks like is shown to the owner before it is switched on.
+- **Status:** 1, 2, 8, 14, 21 and 24 were approved on 2026-12-21 and released in 0.3.0. 7, 9, 13, 15, 16, 17, 18 and 20 were approved on 2026-12-22; 7 and 15 are built. The rest are **undecided, not rejected**. What an approved item looks like is shown to the owner before it is switched on.
 - **Date:** 2026-12-21, at v0.2.6.
 - **How it was made:** a read through the code and records, a comparison with Plasma's own task manager and the macOS dock, and read-only checks of a running Plasma 6.8.4 for what each idea would need.
 
@@ -34,7 +34,7 @@ Sizes: S small, M medium, L large. To decide, name the numbers; they stay fixed.
 |---|---|---|---|
 | 13 | Recent apps section after the pinned ones | M | Approved 2026-12-22; not built yet |
 | 14 | Smoother drag: the icon settles into place; the gap closes while dragging off | S | Approved; built ([ADR-076](../DECISIONS.md#adr-076-the-dragged-icon-lands-and-its-room-closes-when-dragged-off)) |
-| 15 | Settings for the show and hide delays | S | Approved 2026-12-22; not built yet |
+| 15 | Settings for the show and hide delays | S | Approved 2026-12-22; built, 40 ms and 400 ms by default ([ADR-087](../DECISIONS.md#adr-087-the-show-and-hide-delays-are-settings)) |
 | 16 | Dock on the left or right edge | L | Approved 2026-12-22; not built yet |
 | 17 | Different size or hide mode per screen | M | Approved 2026-12-22; not built yet |
 | 18 | File-copy progress on the file manager's icon | M, trial first | Approved 2026-12-22, if it can be done (trial first); not built yet |

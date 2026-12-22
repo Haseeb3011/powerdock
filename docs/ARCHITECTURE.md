@@ -283,9 +283,9 @@ Decision: [ADR-010](DECISIONS.md#adr-010-visibility-modes-and-how-dodging-works)
   - **Auto-hide:** hidden.
   - **Dodge windows:** hidden while any window overlaps the dock.
   - **Dodge active window:** hidden while the active window overlaps it.
-- **`dockHidden`** follows `wantsHidden` through a timer: 120 ms to show when the pointer asks, none when windows that were in the way have gone, 600 ms to hide. A window minimised or hidden is read at once (`updateOverlap()` from the model's signals; other changes still wait 50 ms).
+- **`dockHidden`** follows `wantsHidden` through a timer: `ShowDelay` (40 ms) to show when the pointer asks, none when windows that were in the way have gone, `HideDelay` (400 ms) to hide ([ADR-087](DECISIONS.md#adr-087-the-show-and-hide-delays-are-settings)). A window minimised or hidden is read at once (`updateOverlap()` from the model's signals; other changes still wait 50 ms).
 - **Sliding:** all visuals live in `slider`, whose `y` is `hideOffset`. That animates (InOutQuad, `longDuration`) between 0 and `window height − background.y + shadow top margin`, which puts the whole dock and its shadow below the screen edge.
-- **Revealing:** when hidden, `hoverZone` is a 2 px strip at the bottom, as wide as the dock. Hovering it makes `wantsHidden` false and the dock appears 120 ms later.
+- **Revealing:** when hidden, `hoverZone` is a 2 px strip at the bottom, as wide as the dock. Hovering it makes `wantsHidden` false and the dock appears `ShowDelay` later.
 - **Attention reveal:** any icon asking for attention (a window demanding it, or an app saying it is `urgent` over D-Bus) calls `revealForAttention()`, which forces the dock visible for 3 s. Off with "Bounce on attention" (BUG-068).
 
 ### 8.2b Icon drop when minimising
@@ -492,7 +492,7 @@ Every duration follows Plasma's animation speed. `Kirigami.Units.longDuration` i
 | App arrives | `appear` 0→1, `longDuration`, OutCubic; the separator with it | the gap closes (`closeGap`), same | `DockItem.qml`, `Dock.qml` |
 | App's row swapped | nothing: the new icon takes over (§5.2) | | `Dock.qml` |
 | Reorder | slide `longDuration`, OutCubic, for `longDuration + 50` after `rowsMoved` | | `DockItem.qml`, `TrashItem.qml`, `LauncherButton.qml` |
-| Dock hides / shows | slide in after 120 ms, `longDuration`, InOutQuad | slide out after 600 ms, same | `Dock.qml` |
+| Dock hides / shows | slide in after `ShowDelay` (40 ms), `longDuration`, InOutQuad | slide out after `HideDelay` (400 ms), same | `Dock.qml` |
 | Launch bounce | loop, each half `longDuration × 1.4`, OutQuad up and InQuad down; lands before stopping; gives up after 10 s | | `DockItem.qml` |
 | Attention bounce | 3 bounces, halves `longDuration × 1.2`, again every 5 s; dock revealed 3 s | | `DockItem.qml`, `Dock.qml` |
 | Name label, "Remove" | fade `shortDuration` | same | `Dock.qml` |

@@ -326,7 +326,7 @@ DockWindow {
         // Show quickly; hide a moment after the pointer leaves. When the windows that
         // were in the way are gone (one was minimised, say) show at once, so the dock
         // is there for the window that is flying into it.
-        interval: root.dockHidden ? (root.pointerWantsShown ? 120 : 0) : 600
+        interval: root.dockHidden ? (root.pointerWantsShown ? DockSettings.showDelay : 0) : DockSettings.hideDelay
         onTriggered: root.dockHidden = root.wantsHidden
     }
 

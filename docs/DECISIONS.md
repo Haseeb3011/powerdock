@@ -94,6 +94,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [084](#adr-084-the-dock-reads-the-length-of-kwins-minimise-animation) | The dock reads the length of KWin's minimise animation | Accepted |
 | [085](#adr-085-both-minimise-effects-on-by-default-and-the-launcher-does-not-ripple) | Both minimise effects on by default, and the launcher does not ripple | Accepted |
 | [086](#adr-086-an-apps-recent-files-in-its-right-click-menu) | An app's recent files in its right-click menu | Accepted (on by default) |
+| [087](#adr-087-the-show-and-hide-delays-are-settings) | The show and hide delays are settings | Accepted |
 
 ---
 
@@ -820,3 +821,11 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Decision:** a **Recent Files** submenu with up to five files, in the dock's app menu (below the window list, above the app's own actions) and in the launcher's app menu (at the top). One setting, `RecentFilesInMenu` (Settings → Apps), covers both. A file opens with that app, not the default one. The history is read only when a menu is opened.
 - **Alternatives:** the files listed directly in the menu under a "Recent Files" heading (built and shown side by side in the dock and both launchers; one hover less, but it pushes the launcher's Open, Add to Favorites and Pin entries down, and the owner chose the submenu); separate settings for dock and launcher; a "Forget" entry (not asked).
 - **Consequences:** only what Plasma's history holds: an app that records none shows nothing, and so does a system with history off. Apps are matched by their desktop name, so one that records under another name is missed. The first menu with the query costs about 3 MB (the history database stays open), with no growth after that.
+
+## ADR-087: The show and hide delays are settings
+
+- **Status:** Accepted, 2026-12-22 (feature 15 of the [review](proposals/feature-review-2026-12.md)). Not released.
+- **Context:** a hidden dock showed 120 ms after the pointer asked and hid 600 ms after it left, both fixed in `Dock.qml` (ADR-010).
+- **Decision:** `ShowDelay` and `HideDelay`, two spin boxes under "Visibility" on the Dock page, disabled with "Always visible". The owner tried the first build on their desktop and chose new defaults: **40 ms** to show and **400 ms** to hide. The wait for a dock that returns because the window in its way has gone stays none ([ADR-080](#adr-080-the-dock-reads-a-minimise-at-once)).
+- **Alternatives:** keeping 120 and 600 as the defaults; a single "speed" slider (hides what it does).
+- **Consequences:** an install that never saved the keys gets the new defaults, so it shows and hides sooner than 0.3.0. A shorter show delay makes it likelier to bring the dock up by accident when working at the bottom edge; only the 2 px strip under the dock's own width reacts, which limits it.

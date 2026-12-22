@@ -14,6 +14,8 @@ Editing the file by hand: quit PowerDock first, because it doesn't watch the fil
 | `IconSpacing` | double | 12 | 0–100 | ✅ | Space between two icons, in percent of the icon size. The settings window shows it in pixels |
 | `FloatingGap` | int | 6 | 0–64 | ✅ | Space between the dock and the screen edge |
 | `HideMode` | enum | `DodgeWindows` | `AlwaysVisible`, `AutoHide`, `DodgeWindows`, `DodgeActiveWindow` | ✅ | When the dock gets out of the way |
+| `ShowDelay` | int | **40** | 0 to 1000 | ✅ | Milliseconds the pointer rests at the screen edge before a hidden dock shows. Settings → Dock → "Show after" ([ADR-087](DECISIONS.md#adr-087-the-show-and-hide-delays-are-settings)) |
+| `HideDelay` | int | **400** | 0 to 3000 | ✅ | Milliseconds before the dock hides, after the pointer leaves it or a window gets in the way. "Hide after". A dock coming back because the window in its way has gone never waits |
 | `ShowTrash` | bool | true | | ✅ | Trash item at the end |
 | `CurrentDesktopOnly` | bool | false | | ✅ | Only show windows of the current virtual desktop |
 | `MinimizeOnClick` | bool | true | | ✅ | Clicking the active app minimises it |
@@ -85,4 +87,4 @@ Editing the file by hand: quit PowerDock first, because it doesn't watch the fil
 
 ## Not configurable yet
 
-Dock edge (bottom only), different settings per screen, zoom-on-drag, and the hide and show delays (600 ms and 120 ms).
+Dock edge (bottom only), different settings per screen, and zoom-on-drag.

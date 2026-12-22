@@ -41,6 +41,18 @@
       </choices>
       <default>DodgeWindows</default>
     </entry>
+    <entry name="ShowDelay" type="Int">
+      <label>How long the pointer rests at the screen edge before a hidden dock shows (ms).</label>
+      <default>40</default>
+      <min>0</min>
+      <max>1000</max>
+    </entry>
+    <entry name="HideDelay" type="Int">
+      <label>How long after the pointer leaves, or a window gets in the way, the dock hides (ms).</label>
+      <default>400</default>
+      <min>0</min>
+      <max>3000</max>
+    </entry>
     <entry name="CurrentDesktopOnly" type="Bool">
       <default>false</default>
     </entry>
