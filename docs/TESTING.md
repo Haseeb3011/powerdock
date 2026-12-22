@@ -668,3 +668,15 @@ Test desktop, 1920x1080, with `plasmashell` running in it and panels made throug
 - Filmed: an app opening in a full dock ([BUG-093](BUGS.md#bug-093-a-full-dock-snaps-smaller-before-the-new-icon-grows), fixed; BUG-094, open).
 - At rest with panels, with `PanelSpace` switched off and on: private 42.7 and 43.0 MB, 0.7–0.8% of a core both; no queries in 20 idle seconds (before the settings watch was added).
 - Not tried: the owner's desktop, scaled screens, panels of other themes (a fitting floating panel is taken as 16 px longer than Plasma says), widgets locked by an administrator, another dock or bar on the same edge.
+
+## A screen's own size and visibility (2026-12-22)
+
+Test desktop, two screens of 1280x720. `ctest` 7/7 (new: `tst_screenvalues`).
+
+- Second screen 80 px and auto-hide: only that dock changed; first stayed 48 px, reserving 68. Kept after a restart.
+- Chosen by clicking the drop-down (40 px); kept when the default size then changed.
+- Screenshot with 72 px and dodge windows on the second screen.
+- "Defaults" removed both lists.
+- One screen: the settings page has no new controls.
+- Scrolling the Dock page changed a setting ([BUG-095](BUGS.md#bug-095-scrolling-the-settings-window-changes-settings)); fixed and scrolled again.
+- Not tried: a real second screen, unplugging one, dodge actually hiding on only one screen, the launcher opened by the keyboard with unequal docks.

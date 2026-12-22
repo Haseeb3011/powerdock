@@ -100,6 +100,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [090](#adr-090-the-dock-can-stand-on-the-left-or-right-edge) | The dock can stand on the left or right edge | Accepted (bottom by default) |
 | [091](#adr-091-the-dock-shares-its-edge-with-plasmas-panels) | The dock shares its edge with Plasma's panels | Accepted |
 | [092](#adr-092-a-dock-too-long-for-its-edge-shrinks-its-icons) | A dock too long for its edge shrinks its icons | Accepted |
+| [093](#adr-093-each-screen-can-have-its-own-icon-size-and-visibility) | Each screen can have its own icon size and visibility | Accepted |
 
 ---
 
@@ -898,3 +899,16 @@ Every significant decision in KDock, written as an Architecture Decision Record 
   - The surface and the reserved space stay at the set size, as a panel keeps its thickness: windows don't resize when an app opens.
 - **Alternatives:** scrolling (hides apps); a second row (another layout everywhere); an overflow menu.
 - **Consequences:** with shrunk icons there is a few pixels more space between a maximised window and the dock.
+
+## ADR-093: Each screen can have its own icon size and visibility
+
+- **Status:** Accepted: built 2026-12-22 (feature 17 of the [review](proposals/feature-review-2026-12.md)) and approved by the owner the same day. Nothing changes until a screen is given its own. Not released.
+- **Context:** every setting applied to all screens; only the choice of which screens have a dock was per screen.
+- **Decision:**
+  - Two settings can differ: icon size and visibility. Each is "Default" (the setting for all) until chosen.
+  - Settings → Dock, under each screen in "Show the dock on:". Hidden with one screen, where there is nothing to tell apart.
+  - Stored as lists of `CONNECTOR=value` (`ScreenIconSizes`, `ScreenHideModes`), read and written by `ScreenValues.js`. A screen that is unplugged keeps its entry.
+  - The size is chosen from a list (24 to 128 px), not a slider.
+  - A launcher opened by the keyboard keeps clear of the largest dock, since KWin picks its screen.
+- **Alternatives:** a "Settings for: screen" selector over the whole window (most settings would have nothing per screen); KConfig groups per screen (more machinery for two values); zoom, edge and the rest per screen too (not asked for; the edge would need the launcher and settings to follow).
+- **Consequences:** the two controls add four rows per screen on a page that already scrolls.

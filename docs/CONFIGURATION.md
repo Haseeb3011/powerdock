@@ -32,6 +32,8 @@ Editing the file by hand: quit PowerDock first, because it doesn't watch the fil
 | Key | Type | Default | UI | Meaning |
 |---|---|---|---|---|
 | `HiddenScreens` | string list | empty | ✅ | Screens without a dock, by connector name (`HDMI-A-1`). The main screen ignores this and always has one |
+| `ScreenIconSizes` | string list | empty | ✅ | Icon size on a screen that has its own, as `CONNECTOR=pixels`, e.g. `DP-1=64`. Settings → Dock, under the screen (shown with two screens or more). ([ADR-093](DECISIONS.md#adr-093-each-screen-can-have-its-own-icon-size-and-visibility)) |
+| `ScreenHideModes` | string list | empty | ✅ | Visibility on a screen that has its own, as `CONNECTOR=` a `HideMode` name, e.g. `DP-1=AutoHide` |
 | `ScreenAppsOnly` | bool | false | ✅ | Each dock shows only the apps with windows on its screen; pinned apps stay |
 
 ## [Magnification]

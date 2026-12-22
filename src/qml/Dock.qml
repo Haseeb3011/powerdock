@@ -7,6 +7,7 @@ import org.kde.taskmanager as TaskManager
 import io.github.haseeb3011.powerdock
 
 import "Magnifier.js" as Magnifier
+import "ScreenValues.js" as ScreenValues
 
 // The dock on one screen.
 DockWindow {
@@ -14,6 +15,19 @@ DockWindow {
 
     // Main.qml: the launcher and everything else there is only one of.
     required property QtObject app
+
+    // ---- This screen's own settings (ADR-093) -------------------------------
+
+    readonly property int setIconSize: {
+        const own = parseInt(ScreenValues.value(DockSettings.screenIconSizes, screenName));
+        return own >= smallestIconSize ? Math.min(own, 128) : DockSettings.iconSize;
+    }
+    readonly property int hideMode: {
+        const own = hideModeNames.indexOf(ScreenValues.value(DockSettings.screenHideModes, screenName));
+        return own >= 0 ? own : DockSettings.hideMode;
+    }
+    // In the order of HideMode in powerdocksettings.kcfg.
+    readonly property var hideModeNames: ["AlwaysVisible", "AutoHide", "DodgeWindows", "DodgeActiveWindow"]
 
     // ---- Metrics -----------------------------------------------------------
 
@@ -29,11 +43,11 @@ DockWindow {
         }
     }
     readonly property int iconSize: Math.round(shownSize)
-    readonly property int setIndicatorSpace: Math.max(5, Math.round(DockSettings.iconSize / 8))
+    readonly property int setIndicatorSpace: Math.max(5, Math.round(setIconSize / 8))
     readonly property int fittingSize: {
         const along = vertical ? height : width;
         const room = lengthLimit > 0 ? Math.min(lengthLimit, along) : along;
-        let size = DockSettings.iconSize;
+        let size = setIconSize;
         while (room > 0 && size > smallestIconSize && lengthAt(size) > room) {
             --size;
         }
@@ -58,7 +72,7 @@ DockWindow {
     }
     // Between panels, the icons shrink no further than this before the dock
     // moves inside them instead (PanelSpace).
-    shortestLength: lengthAt(Math.min(DockSettings.iconSize, Math.max(smallestIconSize, Math.round(DockSettings.iconSize * 2 / 3))))
+    shortestLength: lengthAt(Math.min(setIconSize, Math.max(smallestIconSize, Math.round(setIconSize * 2 / 3))))
     readonly property real maxZoom: DockSettings.magnification ? Math.max(1, DockSettings.maxZoom) : 1
     readonly property int spacing: Math.round(iconSize * DockSettings.iconSpacing / 100)
     readonly property int slotSize: iconSize + spacing
@@ -98,7 +112,7 @@ DockWindow {
     // As far in from the edge as the largest icon reaches (a coordinate across the dock).
     readonly property real zoomedEnd: baseline + (onRight || !vertical ? -1 : 1) * iconSize * maxZoom
 
-    thickness: Math.ceil(floatingGap + setIndicatorSpace + DockSettings.iconSize * (maxZoom + 0.5) + popupSpace
+    thickness: Math.ceil(floatingGap + setIndicatorSpace + setIconSize * (maxZoom + 0.5) + popupSpace
                          + Kirigami.Units.smallSpacing
                          + (!vertical ? background.margins.bottom : onRight ? background.margins.right : background.margins.left))
 
@@ -502,7 +516,7 @@ DockWindow {
 
     // ---- Visibility: always visible, auto-hide, dodge windows ---------------
 
-    // Values of DockSettings.hideMode (see powerdocksettings.kcfg).
+    // Values of hideMode (see powerdocksettings.kcfg).
     readonly property int hideModeAlwaysVisible: 0
     readonly property int hideModeAutoHide: 1
     readonly property int hideModeDodgeWindows: 2
@@ -559,7 +573,7 @@ DockWindow {
         if (hoverHandler.hovered || previewControl.open || dropArea.containsDrag || dragActive || visibilityLocks > 0 || attentionReveal) {
             return false;
         }
-        switch (DockSettings.hideMode) {
+        switch (hideMode) {
         case hideModeAutoHide:
             return true;
         case hideModeDodgeWindows:
@@ -602,8 +616,8 @@ DockWindow {
     }
 
     // In "Always visible" mode, maximised windows stop above the dock.
-    reservedSpace: DockSettings.hideMode === hideModeAlwaysVisible
-                   ? restThickness + DockSettings.iconSize - iconSize + setIndicatorSpace - indicatorSpace : 0
+    reservedSpace: hideMode === hideModeAlwaysVisible
+                   ? restThickness + setIconSize - iconSize + setIndicatorSpace - indicatorSpace : 0
 
     // Briefly show a hidden dock when an app asks for attention.
     property bool attentionReveal: false
@@ -622,8 +636,8 @@ DockWindow {
 
     // Windows on this screen, desktop and activity: used to decide whether to dodge.
     // Only kept while a dodging mode is chosen: the other modes have no use for it.
-    readonly property bool dodging: DockSettings.hideMode === hideModeDodgeWindows
-                                    || DockSettings.hideMode === hideModeDodgeActive
+    readonly property bool dodging: hideMode === hideModeDodgeWindows
+                                    || hideMode === hideModeDodgeActive
     onDodgingChanged: overlapTimer.restart()
     readonly property var windowsModel: windowsHolder.object
     Instantiator {
@@ -804,7 +818,7 @@ DockWindow {
             return;
         }
         minimizedItem = item;
-        if (DockSettings.hideMode === hideModeAutoHide) {
+        if (hideMode === hideModeAutoHide) {
             // Nothing can bring the dock back for this window: no check, no wait.
             dropCheck.stop();
             dropCheck.triggered();

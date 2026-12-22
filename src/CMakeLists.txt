@@ -48,6 +48,7 @@ qt_add_qml_module(powerdock
         qml/PointerWatch.qml
         qml/FavoriteLayout.js
         qml/Magnifier.js
+        qml/ScreenValues.js
         qml/SoundStreams.qml
         qml/RecentItem.qml
     SOURCES

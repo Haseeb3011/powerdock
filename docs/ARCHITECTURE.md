@@ -530,6 +530,10 @@ Decisions: [ADR-040](DECISIONS.md#adr-040-one-dock-per-screen), [ADR-041](DECISI
 - **Shared pins:** each model's `launcherList` is bound to the setting. The dock where the change was made saves it; the others follow and then run `arrangePins()` (BUG-035, BUG-036).
 - **Shared order:** while every dock shows every app, `Main.shareOrder()` copies one dock's whole order to the others after a drag, pin or unpin, matching icons by app id and launcher URL (BUG-037).
 
+### 18.1 A screen's own settings
+
+[ADR-093](DECISIONS.md#adr-093-each-screen-can-have-its-own-icon-size-and-visibility). `Dock.setIconSize` and `Dock.hideMode` are this screen's entry in `ScreenIconSizes` / `ScreenHideModes` (`ScreenValues.js`), else `IconSize` / `HideMode`. Everything in `Dock.qml` uses these two, never the settings themselves.
+
 ## 19. Animations
 
 Every duration follows Plasma's animation speed. `Kirigami.Units.longDuration` is 200 ms at normal speed and `shortDuration` is half of it; at "instant" both are 1 ms, which counts as off (§6). The launcher and folder durations are written in milliseconds at normal speed and scaled by `longDuration / 200`.

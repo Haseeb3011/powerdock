@@ -7,6 +7,8 @@ import org.kde.iconthemes as KIconThemes
 import org.kde.kirigami as Kirigami
 import io.github.haseeb3011.powerdock
 
+import "ScreenValues.js" as ScreenValues
+
 // Dock settings, in four pages chosen from a sidebar (ADR-074). Every change
 // applies (and is saved) immediately.
 Kirigami.ApplicationWindow {
@@ -28,6 +30,12 @@ Kirigami.ApplicationWindow {
     function save() {
         DockSettings.save();
     }
+
+    // Whether the dock hides on any screen: the settings about hiding then count.
+    readonly property bool anyHides: DockSettings.hideMode !== 0 || Screens.names.some(name => {
+        const own = ScreenValues.value(DockSettings.screenHideModes, name);
+        return own !== "" && own !== "AlwaysVisible";
+    })
 
     // A slider with its value written beside it. `moved` carries the new value.
     component SliderRow: RowLayout {
@@ -210,7 +218,7 @@ Kirigami.ApplicationWindow {
 
                             QQC2.CheckBox {
                                 text: i18nc("@option:check", "An icon drops off the edge when the dock stays hidden")
-                                enabled: DockSettings.hideMode !== 0
+                                enabled: settingsWindow.anyHides
                                 checked: DockSettings.dropIconWhenMinimized
                                 onToggled: {
                                     DockSettings.dropIconWhenMinimized = checked;
@@ -219,6 +227,7 @@ Kirigami.ApplicationWindow {
                             }
 
                             QQC2.ComboBox {
+                                wheelEnabled: false // the page scrolls; a value under the pointer stays
                                 Kirigami.FormData.label: i18nc("@label:listbox", "Screen edge:")
                                 model: [
                                     i18nc("@item:inlistbox", "Bottom"),
@@ -233,6 +242,7 @@ Kirigami.ApplicationWindow {
                             }
 
                             QQC2.ComboBox {
+                                wheelEnabled: false // the page scrolls; a value under the pointer stays
                                 Kirigami.FormData.label: i18nc("@label:listbox", "Visibility:")
                                 // Same order as HideMode in powerdocksettings.kcfg.
                                 model: [
@@ -249,8 +259,9 @@ Kirigami.ApplicationWindow {
                             }
 
                             QQC2.SpinBox {
+                                wheelEnabled: false // the page scrolls; a value under the pointer stays
                                 Kirigami.FormData.label: i18nc("@label:spinbox delay before a hidden dock shows", "Show after:")
-                                enabled: DockSettings.hideMode !== 0
+                                enabled: settingsWindow.anyHides
                                 from: 0
                                 to: 1000
                                 stepSize: 20
@@ -264,8 +275,9 @@ Kirigami.ApplicationWindow {
                             }
 
                             QQC2.SpinBox {
+                                wheelEnabled: false // the page scrolls; a value under the pointer stays
                                 Kirigami.FormData.label: i18nc("@label:spinbox delay before the dock hides", "Hide after:")
-                                enabled: DockSettings.hideMode !== 0
+                                enabled: settingsWindow.anyHides
                                 from: 0
                                 to: 3000
                                 stepSize: 100
@@ -280,19 +292,83 @@ Kirigami.ApplicationWindow {
 
                             Repeater {
                                 model: Screens.list
-                                delegate: QQC2.CheckBox {
+                                delegate: ColumnLayout {
+                                    id: screenRow
                                     required property var modelData
                                     required property int index
                                     Kirigami.FormData.label: index === 0 ? i18nc("@label:checkbox", "Show the dock on:") : ""
-                                    text: modelData.isMain
-                                          ? i18nc("@option:check %1 connector, %2 screen details", "%1 (%2), main screen", modelData.name, modelData.description)
-                                          : i18nc("@option:check %1 connector, %2 screen details", "%1 (%2)", modelData.name, modelData.description)
-                                    enabled: !modelData.isMain
-                                    checked: modelData.isMain || !DockSettings.hiddenScreens.includes(modelData.name)
-                                    onToggled: {
-                                        const others = DockSettings.hiddenScreens.filter(name => name !== modelData.name);
-                                        DockSettings.hiddenScreens = checked ? others : others.concat([modelData.name]);
-                                        settingsWindow.save();
+                                    Kirigami.FormData.buddyFor: screenCheck
+
+                                    QQC2.CheckBox {
+                                        id: screenCheck
+                                        text: screenRow.modelData.isMain
+                                              ? i18nc("@option:check %1 connector, %2 screen details", "%1 (%2), main screen", screenRow.modelData.name, screenRow.modelData.description)
+                                              : i18nc("@option:check %1 connector, %2 screen details", "%1 (%2)", screenRow.modelData.name, screenRow.modelData.description)
+                                        enabled: !screenRow.modelData.isMain
+                                        checked: screenRow.modelData.isMain || !DockSettings.hiddenScreens.includes(screenRow.modelData.name)
+                                        onToggled: {
+                                            const others = DockSettings.hiddenScreens.filter(name => name !== screenRow.modelData.name);
+                                            DockSettings.hiddenScreens = checked ? others : others.concat([screenRow.modelData.name]);
+                                            settingsWindow.save();
+                                        }
+                                    }
+
+                                    // What this screen's dock does differently. With one
+                                    // screen, the settings for all of them say it.
+                                    GridLayout {
+                                        visible: Screens.list.length > 1 && screenCheck.checked
+                                        columns: 2
+                                        Layout.leftMargin: Kirigami.Units.gridUnit * 1.5
+
+                                        QQC2.Label {
+                                            text: i18nc("@label:listbox", "Icon size:")
+                                        }
+                                        QQC2.ComboBox {
+                                            wheelEnabled: false // the page scrolls; a value under the pointer stays
+                                            id: sizeBox
+                                            // 0: as on the Size and Zoom page.
+                                            readonly property var sizes: [0, 24, 32, 40, 48, 56, 64, 80, 96, 128]
+                                            readonly property int chosen: Math.max(0, sizes.indexOf(
+                                                Number(ScreenValues.value(DockSettings.screenIconSizes, screenRow.modelData.name))))
+                                            model: sizes.map(size => size === 0
+                                                ? i18nc("@item:inlistbox %1 size in pixels", "Default (%1 px)", DockSettings.iconSize)
+                                                : i18nc("@item:inlistbox size in pixels", "%1 px", size))
+                                            currentIndex: chosen
+                                            // A new list starts at the top again.
+                                            onModelChanged: currentIndex = Qt.binding(() => sizeBox.chosen)
+                                            onActivated: index => {
+                                                DockSettings.screenIconSizes = ScreenValues.replaced(
+                                                    DockSettings.screenIconSizes, screenRow.modelData.name,
+                                                    index > 0 ? String(sizes[index]) : "");
+                                                settingsWindow.save();
+                                            }
+                                        }
+
+                                        QQC2.Label {
+                                            text: i18nc("@label:listbox", "Visibility:")
+                                        }
+                                        QQC2.ComboBox {
+                                            wheelEnabled: false // the page scrolls; a value under the pointer stays
+                                            id: modeBox
+                                            // HideMode's names, after "the default".
+                                            readonly property var names: ["", "AlwaysVisible", "AutoHide", "DodgeWindows", "DodgeActiveWindow"]
+                                            readonly property var texts: [
+                                                i18nc("@item:inlistbox", "Always visible"),
+                                                i18nc("@item:inlistbox", "Auto-hide"),
+                                                i18nc("@item:inlistbox", "Dodge windows"),
+                                                i18nc("@item:inlistbox", "Dodge the active window"),
+                                            ]
+                                            readonly property int chosen: Math.max(0, names.indexOf(
+                                                ScreenValues.value(DockSettings.screenHideModes, screenRow.modelData.name)))
+                                            model: [i18nc("@item:inlistbox %1 visibility mode", "Default (%1)", texts[DockSettings.hideMode])].concat(texts)
+                                            currentIndex: chosen
+                                            onModelChanged: currentIndex = Qt.binding(() => modeBox.chosen)
+                                            onActivated: index => {
+                                                DockSettings.screenHideModes = ScreenValues.replaced(
+                                                    DockSettings.screenHideModes, screenRow.modelData.name, names[index]);
+                                                settingsWindow.save();
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -518,6 +594,7 @@ Kirigami.ApplicationWindow {
                                     }
                                 }
                                 QQC2.SpinBox {
+                                    wheelEnabled: false // the page scrolls; a value under the pointer stays
                                     enabled: DockSettings.showPreviews
                                     from: 0
                                     to: 2000
@@ -572,6 +649,7 @@ Kirigami.ApplicationWindow {
                             Layout.margins: Kirigami.Units.largeSpacing * 2
 
                             QQC2.ComboBox {
+                                wheelEnabled: false // the page scrolls; a value under the pointer stays
                                 Kirigami.FormData.label: i18nc("@label:listbox", "Style:")
                                 // Same order as LauncherStyle in powerdocksettings.kcfg.
                                 model: [
@@ -632,6 +710,7 @@ Kirigami.ApplicationWindow {
                             }
 
                             QQC2.ComboBox {
+                                wheelEnabled: false // the page scrolls; a value under the pointer stays
                                 Kirigami.FormData.label: i18nc("@label:listbox", "Footer:")
                                 // Same order as SessionButtons in powerdocksettings.kcfg.
                                 model: [

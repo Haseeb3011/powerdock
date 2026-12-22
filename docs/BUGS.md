@@ -102,6 +102,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [092](#bug-092-a-dock-with-more-icons-than-its-edge-holds-is-not-fitted) | A dock with more icons than its edge holds is not fitted | Fixed |
 | [093](#bug-093-a-full-dock-snaps-smaller-before-the-new-icon-grows) | A full dock snaps smaller before the new icon grows | Fixed |
 | [094](#bug-094-a-faint-blur-edge-while-a-full-dock-eases-smaller) | A faint blur edge while a full dock eases smaller | Open |
+| [095](#bug-095-scrolling-the-settings-window-changes-settings) | Scrolling the settings window changes settings | Fixed |
 
 ---
 
@@ -851,3 +852,11 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** not looked for. Each whole step of icon size changes a full dock's length by about 25 px.
 - **Fix:** none yet.
 - **Status:** Open. Only while a dock already too long for its edge changes size; seen in the test desktop's film, not on a real screen.
+
+## BUG-095: Scrolling the settings window changes settings
+
+- **Found:** 2026-12-22, testing ADR-093: scrolling the Dock page down had set the first screen to "Dodge the active window".
+- **Symptom:** the mouse wheel, passing over a drop-down or number box on its way down the page, changes its value, and it is saved. Over "Screen edge" it would move the dock.
+- **Cause:** Plasma's controls (`qqc2-desktop-style`) have `wheelEnabled: true`.
+- **Fix:** `wheelEnabled: false` on the nine drop-downs and number boxes of `SettingsWindow.qml`. Sliders not looked at.
+- **Status:** Fixed; the Dock page scrolled to its end left every setting alone.

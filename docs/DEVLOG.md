@@ -635,3 +635,13 @@ Then installed on the development PC at the owner's request, with the side edges
 The owner then asked for the commit, side edges and panels together.
 
 **Left:** not pushed or released. Before a release: the distribution check, and the README's line about removing the bottom panel.
+
+## 2026-12-22: A screen's own size and visibility
+
+**Request:** "commit it and move to the next one": feature 17.
+
+**Done:** [ADR-093](DECISIONS.md#adr-093-each-screen-can-have-its-own-icon-size-and-visibility): `ScreenValues.js` and its test, two settings, the controls under each screen. BUG-095 found and fixed on the way.
+
+**For the next test:** `nest start 1280x720 2`. A shot then holds both screens side by side. The mouse wheel over a KDE drop-down changes it: scroll from an empty spot, or check the config afterwards.
+
+**Left:** approved and committed the same day, after the seek bar below was added. Judged from the test desktop: the owner has one screen. Not pushed or released.

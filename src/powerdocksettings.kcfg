@@ -119,6 +119,12 @@
     <entry name="HiddenScreens" type="StringList">
       <label>Screens without a dock, by connector name. The main screen always has one.</label>
     </entry>
+    <entry name="ScreenIconSizes" type="StringList">
+      <label>Icon size on a screen that has its own, as CONNECTOR=pixels.</label>
+    </entry>
+    <entry name="ScreenHideModes" type="StringList">
+      <label>Visibility on a screen that has its own, as CONNECTOR=name of a HideMode.</label>
+    </entry>
     <entry name="ScreenAppsOnly" type="Bool">
       <label>Each dock shows only the apps with windows on its screen (pinned apps stay).</label>
       <default>false</default>

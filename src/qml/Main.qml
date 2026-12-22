@@ -173,9 +173,11 @@ QtObject {
         if (!launcherWindow.visible) {
             launcherWindow.screenName = screen;
         }
-        const any = dock || dockList()[0];
+        // Opened by the keyboard, KWin picks the screen: keep clear of the
+        // largest dock, since screens can have their own sizes.
+        const spaces = (dock ? [dock] : dockList()).map(other => other.restThickness + other.edgeOffset);
         launcherWindow.dockEdge = DockSettings.screenEdge;
-        launcherWindow.dockSpace = (any ? any.restThickness + any.edgeOffset : 0) + Kirigami.Units.largeSpacing;
+        launcherWindow.dockSpace = Math.max(0, ...spaces) + Kirigami.Units.largeSpacing;
         launcherWindow.open();
     }
 
