@@ -40,6 +40,18 @@ Apart from Arch (CachyOS), these have been built and started in containers, not 
 - **Pin an app:** right-click it → **Keep in Dock**.
 - **Super key:** PowerDock takes it from Plasma's launcher. Untick **Open it with the Super key** to give it back.
 
+## Known issues
+
+- **Gwenview appears as "Gwenview Importer"**, and a pinned Gwenview gets a second icon when you open it. This comes from Plasma 6.8 itself (seen on 6.8.4), so Plasma's own task manager does the same. Plasma's development version has changed the code responsible. Until that reaches you, these commands hide the cause for your user only; then log out and back in:
+
+  ```sh
+  mkdir -p ~/.local/share/applications
+  sed '/^StartupWMClass=/d' /usr/share/applications/org.kde.gwenview_importer.desktop > ~/.local/share/applications/org.kde.gwenview_importer.desktop
+  kbuildsycoca6
+  ```
+
+  To undo it, delete `~/.local/share/applications/org.kde.gwenview_importer.desktop`.
+
 ## Uninstall
 
 This also gives the Super key back. Your settings are kept.

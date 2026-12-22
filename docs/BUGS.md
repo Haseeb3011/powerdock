@@ -92,7 +92,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [082](#bug-082-the-installer-only-worked-properly-on-arch) | The installer only worked properly on Arch | Fixed |
 | [083](#bug-083-a-minimised-window-flew-into-an-empty-place-when-the-dock-was-hidden) | A minimised window flew into an empty place when the dock was hidden | Fixed (the dock comes back in time) |
 | [084](#bug-084-the-speaker-on-an-icon-had-no-symbol-and-did-not-mute) | The speaker on an icon had no symbol and did not mute | Fixed (before commit) |
-| [085](#bug-085-gwenviews-window-is-shown-as-gwenview-importer) | Gwenview's window is shown as "Gwenview Importer" | Open |
+| [085](#bug-085-gwenviews-window-is-shown-as-gwenview-importer) | Gwenview's window is shown as "Gwenview Importer" | Open (Plasma's; fixed upstream) |
 | [086](#bug-086-closing-the-last-running-app-blinked-its-new-recent-icon) | Closing the last running app blinked its new recent icon | Fixed (before commit) |
 | [087](#bug-087-recent-apps-listed-things-that-were-not-closed) | Recent apps listed things that were not closed | Fixed (before commit) |
 | [088](#bug-088-opening-the-full-screen-launcher-logs-a-warning) | Opening the full-screen launcher logs a warning | Open |
@@ -786,10 +786,11 @@ Every bug found while building KDock, including ones caught in review before the
 ## BUG-085: Gwenview's window is shown as "Gwenview Importer"
 
 - **Found:** 2026-12-22, in the test desktop, while building recent apps: a closed Gwenview was recorded as the importer.
-- **Symptom:** a running Gwenview's icon is named "Gwenview Importer", its launcher is `org.kde.gwenview_importer.desktop`, and so "Keep in Dock" would pin the importer.
-- **Cause:** the window announces `org.kde.gwenview` (seen with `WAYLAND_DEBUG`). The task library (libtaskmanager) gives the importer's entry instead; that entry is hidden from menus and has `StartupWMClass=gwenview`. That this is why it wins is inferred, not traced.
-- **Fix:** none yet for the dock's own icons. Recent apps leave out entries hidden from menus, so a click there cannot open the importer (Gwenview is then not listed).
-- **Status:** Open. Not checked on a real desktop, or in Plasma's own task manager.
+- **Symptom:** a running Gwenview's icon is named "Gwenview Importer", its launcher is `org.kde.gwenview_importer.desktop`, and so "Keep in Dock" would pin the importer. With Gwenview pinned properly and then opened there are two icons: the pinned one and a running one (seen 2026-12-23).
+- **Cause:** Plasma's library, not PowerDock. In plasma-workspace 6.8.4, `windowUrlFromMetadata` compares the window's class (`gwenview`) with `StartupWMClass` before it looks at the app id (`org.kde.gwenview`). The importer's hidden entry has `StartupWMClass=gwenview`. Called directly, the installed library returns the importer for that pair, and Gwenview when no class is given.
+- **Upstream:** the development branch of plasma-workspace looks for the app id first (read 2026-12-23; most likely commit `47b52acb`, "Rewrite desktop file mapping to be more precise", bug 447845). Which release first has it was not checked.
+- **Fix:** none in PowerDock: the task model decides which windows belong to which pin, so renaming the icon alone would still leave two. On an affected system, a copy of `org.kde.gwenview_importer.desktop` without the `StartupWMClass` line, in `~/.local/share/applications`, gives one icon (tried in the test desktop, then removed). Recent apps leave out entries hidden from menus, so a click there cannot open the importer (Gwenview is then not listed).
+- **Status:** Open: a Plasma bug, fixed upstream. Plasma's own task manager does the same: seen on a real Plasma panel in the test desktop on 2026-12-23, two icons, the running one named "Gwenview Importer". Listed under Known issues in the README.
 
 ## BUG-086: Closing the last running app blinked its new recent icon
 

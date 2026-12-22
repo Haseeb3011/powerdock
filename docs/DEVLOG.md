@@ -720,3 +720,10 @@ The owner then asked for the commit, side edges and panels together.
 
 - No leak found for opening, paging and category popups; the categories cost 35 to 40 MB more at the highest point and about 20 MB afterwards (TESTING.md).
 - The 465 and 556 MB peaks were not reproduced and their cause is not known.
+
+## 2026-12-23: Gwenview shown as the importer (BUG-085)
+
+- Traced to Plasma's window matching in 6.8.4, which the development branch has since changed. No change to PowerDock's code.
+- Worse than recorded: a pinned Gwenview gets a second icon when opened.
+- A local copy of the importer's entry without `StartupWMClass` gives one icon in the test desktop. Not applied to the owner's computer.
+- Seen on a Plasma panel too (two icons, "Gwenview Importer"). Added to the README as a known issue, with the workaround; its commands were run in the test desktop.
