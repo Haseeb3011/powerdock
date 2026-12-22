@@ -440,6 +440,16 @@ Kirigami.ApplicationWindow {
                                 }
                             }
 
+                            QQC2.CheckBox {
+                                Kirigami.FormData.label: i18nc("@label:checkbox", "Right-click menu:")
+                                text: i18nc("@option:check", "List each app's recent files")
+                                checked: DockSettings.recentFilesInMenu
+                                onToggled: {
+                                    DockSettings.recentFilesInMenu = checked;
+                                    settingsWindow.save();
+                                }
+                            }
+
                             RowLayout {
                                 Kirigami.FormData.label: i18nc("@label:checkbox", "Window previews:")
 

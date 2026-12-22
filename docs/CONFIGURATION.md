@@ -56,6 +56,7 @@ Editing the file by hand: quit PowerDock first, because it doesn't watch the fil
 
 | Key | Type | Default | Range | UI | Meaning |
 |---|---|---|---|---|---|
+| `RecentFilesInMenu` | bool | **false** | | ✅ | An app's right-click menu (dock and launcher) has a "Recent Files" submenu with up to five files it used last, from Plasma's history. Settings → Apps → "Right-click menu". Nothing is listed for an app that records no history, or with history off in System Settings ([ADR-086](DECISIONS.md#adr-086-an-apps-recent-files-in-its-right-click-menu)) |
 | `ShowPreviews` | bool | true | | ✅ | Live window thumbnails on hover |
 | `ShowMediaControls` | bool | **true** | | ✅ | Previous, play/pause and next in the preview card of an app that has an MPRIS player. On by default, approved by the owner ([ADR-077](DECISIONS.md#adr-077-music-controls-in-the-window-preview)) |
 | `PreviewDelay` | int | 400 | 0–2000 ms | ✅ | How long to rest on an app before its windows show |

@@ -571,3 +571,11 @@ Then installed on the development PC at the user's request.
 **Left:** see the release steps in [DEVELOPMENT.md §10](DEVELOPMENT.md#10-releasing) and [TESTING.md](TESTING.md) for what was run.
 
 **Release 0.3.0:** Debian 13 check and all eight container distributions passed (NixOS not run); `main` pushed, tag `v0.3.0`, checksum pinned, GitHub release made. The AUR was not updated (on hold). Results in [TESTING.md](TESTING.md#before-030-2026-12-21).
+
+## 2026-12-22: Recent files in the right-click menu
+
+**Request:** start with recent files and show everything before settling it; then the same in both launchers, both layouts side by side.
+
+**Done:** [ADR-086](DECISIONS.md#adr-086-an-apps-recent-files-in-its-right-click-menu): `DockMenus::addRecentFiles`, the setting `RecentFilesInMenu` (off), the checkbox on the Apps page (first put on the Dock page, which then had to scroll further). Built with both layouts behind a temporary environment variable, photographed in the dock and both launcher styles; the owner chose the submenu and the other layout was removed.
+
+**Left:** not installed, pushed or released. Not confirmed against history that Plasma records itself: in the test desktop neither sample events sent over D-Bus nor opening a file in KWrite added an entry, so the entries were written into its database by hand.

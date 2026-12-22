@@ -2,10 +2,15 @@
 
 #include "dockmenus.h"
 
+#include "powerdocksettings.h"
 #include "trash.h"
 
 #include <QActionGroup>
 #include <QCursor>
+#include <QDir>
+#include <QFileInfo>
+#include <QFontMetrics>
+#include <QMimeDatabase>
 #include <QIcon>
 #include <QMenu>
 #include <QQuickItem>
@@ -17,6 +22,10 @@
 #include <KIO/JobUiDelegateFactory>
 #include <KLocalizedString>
 #include <KService>
+
+#include <PlasmaActivities/Stats/Query>
+#include <PlasmaActivities/Stats/ResultSet>
+#include <PlasmaActivities/Stats/Terms>
 
 #include <taskmanager/abstracttasksmodel.h>
 #include <taskmanager/tasksmodel.h>
@@ -60,7 +69,86 @@ KService::Ptr serviceFor(const QUrl &launcherUrl, const QString &appId)
     return {};
 }
 
+// What the history may call the app: its desktop file's name, and the last part of that
+// ("org.kde.gwenview" also records as "gwenview").
+QStringList historyNames(const KService::Ptr &service)
+{
+    QString id = service->storageId();
+    if (id.endsWith(".desktop"_L1)) {
+        id.chop(8);
+    }
+    QStringList names{id};
+    const QString last = id.section(u'.', -1);
+    if (last != id && !last.isEmpty()) {
+        names << last;
+    }
+    return names;
+}
+
+// Whether the app says it takes files: without a field for them in Exec there is nothing to hand over.
+bool takesFiles(const KService::Ptr &service)
+{
+    const QString exec = service->exec();
+    return exec.contains("%f"_L1) || exec.contains("%F"_L1) || exec.contains("%u"_L1) || exec.contains("%U"_L1);
+}
+
+constexpr int kRecentShown = 5;
+
 } // namespace
+
+void DockMenus::addRecentFiles(QMenu *menu, const KService::Ptr &service, const std::function<void()> &opened)
+{
+    if (!service || !takesFiles(service)) {
+        return;
+    }
+    using namespace KActivities::Stats;
+    using namespace KActivities::Stats::Terms;
+    // More than are shown: some have been moved or deleted since.
+    const auto query = UsedResources | RecentlyUsedFirst | Agent(historyNames(service)) | Type::any() | Activity::any() | Url::file() | Limit(30);
+    const bool takesFolders = service->mimeTypes().contains(u"inode/directory"_s);
+
+    QList<QFileInfo> files;
+    for (const auto &result : ResultSet(query)) {
+        const QFileInfo file(result.resource());
+        if (!file.isAbsolute() || result.resource().contains("/."_L1) || !(file.isFile() || (takesFolders && file.isDir()))) {
+            continue;
+        }
+        files << file;
+        if (files.size() == kRecentShown) {
+            break;
+        }
+    }
+    if (files.isEmpty()) {
+        return;
+    }
+
+    QMenu *into = menu->addMenu(QIcon::fromTheme(u"document-open-recent"_s), i18nc("@title:menu", "Recent Files"));
+    const QFontMetrics metrics(into->font());
+    const int widest = metrics.averageCharWidth() * 40;
+    for (const QFileInfo &file : std::as_const(files)) {
+        // Two files of one name are told apart by their folder.
+        const bool shared = std::count_if(files.cbegin(), files.cend(), [&file](const QFileInfo &other) {
+                                return other.fileName() == file.fileName();
+                            }) > 1;
+        QString text = file.fileName();
+        if (shared) {
+            text += u" — "_s + file.dir().dirName();
+        }
+        text = metrics.elidedText(text, Qt::ElideMiddle, widest).replace(u'&', u"&&"_s);
+        QAction *action = into->addAction(QIcon::fromTheme(QMimeDatabase().mimeTypeForFile(file).iconName()), text);
+        const QUrl url = QUrl::fromLocalFile(file.absoluteFilePath());
+        connect(action, &QAction::triggered, this, [service, url, opened] {
+            auto *job = new KIO::ApplicationLauncherJob(service);
+            job->setUrls({url});
+            job->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, nullptr));
+            job->start();
+            if (opened) {
+                opened();
+            }
+        });
+    }
+    menu->addSeparator();
+}
 
 DockMenus::DockMenus(QObject *parent)
     : QObject(parent)
@@ -129,6 +217,10 @@ void DockMenus::showTaskMenu(QObject *tasksModelObject, int row, QQuickItem *anc
             });
         }
         menu->addSeparator();
+    }
+
+    if (DockSettings::self()->recentFilesInMenu()) {
+        addRecentFiles(menu, service);
     }
 
     // The app's own actions ("New Private Window", "Compose Message", ...).
@@ -232,6 +324,12 @@ void DockMenus::showLauncherMenu(const QString &appId, const QVariantList &actio
     auto *menu = new QMenu;
 
     const KService::Ptr service = appId.isEmpty() ? KService::Ptr() : KService::serviceByStorageId(appId);
+    if (DockSettings::self()->recentFilesInMenu()) {
+        // The launcher closes, as after one of the app's own actions.
+        addRecentFiles(menu, service, [this] {
+            Q_EMIT launcherActionTriggered(u"app-action"_s);
+        });
+    }
     if (service) {
         const auto serviceActions = service->actions();
         for (const KServiceAction &serviceAction : serviceActions) {

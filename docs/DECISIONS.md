@@ -93,6 +93,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [083](#adr-083-the-dock-ripples-when-a-window-lands-in-it) | The dock ripples when a window lands in it | Accepted (on by default) |
 | [084](#adr-084-the-dock-reads-the-length-of-kwins-minimise-animation) | The dock reads the length of KWin's minimise animation | Accepted |
 | [085](#adr-085-both-minimise-effects-on-by-default-and-the-launcher-does-not-ripple) | Both minimise effects on by default, and the launcher does not ripple | Accepted |
+| [086](#adr-086-an-apps-recent-files-in-its-right-click-menu) | An app's recent files in its right-click menu | Accepted (off by default) |
 
 ---
 
@@ -811,3 +812,11 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Decision:** `RippleWhenMinimized` and `DropIconWhenMinimized` default to true. The launcher closing into its button no longer starts a wave: `onLauncherOpenChanged` in `Dock.qml` is removed; `startImpact(originX, landingMs)` stays, as the window's `impactCheck` is its only caller. The checkbox reads "The dock ripples when a window lands in it".
 - **Alternatives:** keeping the launcher ripple only for the Super key or the button (not asked for); leaving the defaults off (the owner approved them).
 - **Consequences:** a new install has both on; a `powerdockrc` that already has either key keeps its value. The effects need animations, so at instant speed (factor 0) nothing happens. The owner's own `powerdockrc` is unchanged by the build.
+
+## ADR-086: An app's recent files in its right-click menu
+
+- **Status:** Accepted, 2026-12-22 (feature 7 of the [review](proposals/feature-review-2026-12.md)). **Off by default**; not released.
+- **Context:** Plasma keeps which files each app used, and its task manager lists them in an app's menu. PowerDock's menus did not. The owner asked for it, to see it before settling it, then asked for it in both launcher styles too.
+- **Decision:** a **Recent Files** submenu with up to five files, in the dock's app menu (below the window list, above the app's own actions) and in the launcher's app menu (at the top). One setting, `RecentFilesInMenu` (Settings → Apps), covers both. A file opens with that app, not the default one. The history is read only when a menu is opened.
+- **Alternatives:** the files listed directly in the menu under a "Recent Files" heading (built and shown side by side in the dock and both launchers; one hover less, but it pushes the launcher's Open, Add to Favorites and Pin entries down, and the owner chose the submenu); separate settings for dock and launcher; a "Forget" entry (not asked).
+- **Consequences:** only what Plasma's history holds: an app that records none shows nothing, and so does a system with history off. Apps are matched by their desktop name, so one that records under another name is missed. The first menu with the query costs about 3 MB (the history database stays open), with no growth after that.

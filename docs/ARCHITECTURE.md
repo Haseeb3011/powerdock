@@ -354,11 +354,13 @@ Decision: [ADR-014](DECISIONS.md#adr-014-native-qmenu-context-menus-built-in-c).
 
 - `showTaskMenu(tasksModel, row, anchor)` casts the QML `TasksModel` to `TaskManager::TasksModel*` (linked C++ library) and builds a `QMenu`:
   1. **Windows:** the app's open windows (group children, or the single window), as checkable entries with the active one checked; clicking one activates it.
-  2. **App actions:** the `[Desktop Action …]` entries from the app's `.desktop` file (`KService::actions()`), started with `KIO::ApplicationLauncherJob`.
-  3. **New Window** (running and `CanLaunchNewInstance`), or **Open** (not running).
-  4. **Keep in Dock** (checkable), which pins or unpins.
-  5. **Close Window** / **Close All N Windows** (`requestClose`; on a group this closes all its windows). It closes windows rather than quitting the app: a tray app such as Spotify keeps running, so "Quit" would be a false promise.
+  2. **Recent Files** (with `RecentFilesInMenu`; [ADR-086](DECISIONS.md#adr-086-an-apps-recent-files-in-its-right-click-menu)): a submenu, see below.
+  3. **App actions:** the `[Desktop Action …]` entries from the app's `.desktop` file (`KService::actions()`), started with `KIO::ApplicationLauncherJob`.
+  4. **New Window** (running and `CanLaunchNewInstance`), or **Open** (not running).
+  5. **Keep in Dock** (checkable), which pins or unpins.
+  6. **Close Window** / **Close All N Windows** (`requestClose`; on a group this closes all its windows). It closes windows rather than quitting the app: a tray app such as Spotify keeps running, so "Quit" would be a false promise.
 - The service is resolved from the launcher URL. `applications:` URLs use `serviceByStorageId`. `preferred://filemanager|browser|mailer` use the user's default app for `inode/directory`, `x-scheme-handler/https` or `mailto`. `.desktop` file URLs are read directly. Otherwise the app id is looked up by desktop name.
+- `addRecentFiles` (used by `showTaskMenu` and `showLauncherMenu`, so the dock, both launcher styles and search results): when the menu is opened, one query of Plasma's history (PlasmaActivities Stats) for the app's names, the desktop id and its last part (`org.kde.gwenview` and `gwenview`), newest first. Up to five files that still exist are listed (folders too for an app that opens `inode/directory`; hidden files never); two of one name get their folder added. Only apps whose `Exec` takes files or addresses get the submenu. A file opens with that app (`KIO::ApplicationLauncherJob` with its address), and from the launcher the launcher closes. Nothing is watched or kept between menus.
 - `showTrashMenu`: Open Trash, Empty Trash… (disabled when the Trash is empty).
 - `showDockMenu`: Dock Settings…, which emits `settingsRequested`.
 - `showLauncherMenu(appId, actions, item, position)` (an app's or result's menu in the launcher, and the empty-place "Dock Settings…" menu) and `showActionsMenu(actions, anchor, below)` (the Power menu: its right edge on the anchor's, above it or below). Both report the choice as `launcherActionTriggered(id)`.

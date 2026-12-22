@@ -2,9 +2,9 @@
 
 ## Next release
 
-Approved on 2026-12-22, with their numbers in the [feature review](proposals/feature-review-2026-12.md); none built yet:
+Approved on 2026-12-22, with their numbers in the [feature review](proposals/feature-review-2026-12.md). Built so far: 7 (not released).
 
-- 7: recent files in an app's right-click menu
+- 7: recent files in an app's right-click menu (built, off by default, [ADR-086](DECISIONS.md#adr-086-an-apps-recent-files-in-its-right-click-menu))
 - 9: a speaker icon on apps playing sound, click to mute
 - 13: a recent apps section after the pinned ones
 - 15: settings for the show and hide delays

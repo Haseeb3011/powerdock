@@ -1,6 +1,6 @@
 # Proposal: what PowerDock could add next
 
-- **Status:** 1, 2, 8, 14, 21 and 24 were approved on 2026-12-21 and released in 0.3.0. 7, 9, 13, 15, 16, 17, 18 and 20 were approved on 2026-12-22 and are not built yet. The rest are **undecided, not rejected**. What an approved item looks like is shown to the owner before it is switched on.
+- **Status:** 1, 2, 8, 14, 21 and 24 were approved on 2026-12-21 and released in 0.3.0. 7, 9, 13, 15, 16, 17, 18 and 20 were approved on 2026-12-22; 7 is built. The rest are **undecided, not rejected**. What an approved item looks like is shown to the owner before it is switched on.
 - **Date:** 2026-12-21, at v0.2.6.
 - **How it was made:** a read through the code and records, a comparison with Plasma's own task manager and the macOS dock, and read-only checks of a running Plasma 6.8.4 for what each idea would need.
 
@@ -21,7 +21,7 @@ Sizes: S small, M medium, L large. To decide, name the numbers; they stay fixed.
 |---|---|---|---|
 | 5 | Unread counts for apps that only send notifications | M | |
 | 6 | Folders on the dock: drop one on it, click to see its files | L | |
-| 7 | Recent files in an app's right-click menu | S | Approved 2026-12-22; not built yet |
+| 7 | Recent files in an app's right-click menu | S | Approved 2026-12-22; built as a submenu, off by default ([ADR-086](../DECISIONS.md#adr-086-an-apps-recent-files-in-its-right-click-menu)) |
 | 8 | Music controls in the hover preview | M | Approved; built, on by default ([ADR-077](../DECISIONS.md#adr-077-music-controls-in-the-window-preview)) |
 | 9 | Speaker icon on apps playing sound, click to mute | M | Approved 2026-12-22; not built yet |
 | 10 | More window actions in the menu: maximise, keep above, move to another desktop | S | |

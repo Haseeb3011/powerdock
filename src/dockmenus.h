@@ -7,11 +7,14 @@
 #include <QPointer>
 #include <QtQml/qqmlregistration.h>
 
+#include <functional>
 #include <optional>
 
 class QMenu;
 #include <QQuickItem>
 #include <QWindow>
+
+#include <KService>
 
 /*
  * Native (Breeze/QStyle) context menus for dock items. They follow the user's
@@ -64,6 +67,9 @@ Q_SIGNALS:
     void launcherActionTriggered(const QString &id);
 
 private:
+    /// The files the app used last, from Plasma's history; nothing if there are none.
+    /// `opened` is called when one of them is chosen.
+    void addRecentFiles(QMenu *menu, const KService::Ptr &service, const std::function<void()> &opened = {});
     void addSettingsAction(QMenu *menu);
     /// Centred above `anchor`, or at `position` within it.
     void popup(QMenu *menu, QQuickItem *anchor, const std::optional<QPointF> &position = {});

@@ -595,3 +595,10 @@ Test desktop, Magic Lamp, speed 1.
 - `./scripts/test-old-kde.sh` (Debian 13): builds, 4/4 tests, installs, both launcher styles start; passed.
 - `./scripts/test-distros.sh` (the CMake files and `install.sh` changed since 0.2.6: the icon is installed with `ECMInstallIcons`): arch, fedora, tumbleweed, ubuntu, debian, neon, alpine and void passed. NixOS (the flake) was not run.
 - Test desktop, one screen, a profile with neither setting in `powerdockrc`: both read true; minimising KWrite with its title-bar button started the ripple (the clock ran from 83 ms to 383 ms across the samples and was back at rest afterwards); the log showed only the known portal message. The launcher's ripple is removed in the code (no `onLauncherOpenChanged` left); closing the launcher was not filmed again.
+
+## Recent files in the menu (2026-12-22)
+
+- `ctest` 5/5.
+- Test desktop, one screen, history entries written into its own activity database (files kept outside any hidden folder, as paths containing `/.` are skipped). Dock: the submenu on a pinned app that was not running and on a running one (below the window list); folders for Dolphin; a file chosen opened in KWrite. Konsole, which takes no files, showed no submenu although the database had an entry for it. With the setting off the menu was as before. Compact and full-screen launcher: the submenu on a search result; in the compact one a file chosen opened and the launcher closed.
+- Memory (`nest mem`, the first layout): +3 MB after the first menu, no growth after ten more.
+- Not tried: history that Plasma records by itself (nothing was recorded in the test desktop, by D-Bus events or by KWrite), Favorites and "All apps" right-clicks (same call as search results), choosing a file in the full-screen launcher, two files of one name, long names, history turned off.

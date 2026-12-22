@@ -40,7 +40,7 @@ QML is in `src/qml/`, C++ in `src/`. § is the section of [ARCHITECTURE.md](ARCH
 | Launcher | `Launcher.qml`, `CompactLauncher.qml`, `FullScreenLauncher.qml`, `AppList.qml`, `SearchResults.qml` (right-click menu), `applauncher.cpp`, `searchmodel.h` | 17 | both styles; right-click an app, a search result and an empty place |
 | Launcher footer: profile, shortcuts, Power menu | `PowerButtons.qml`, `FooterButton.qml`, `ProfileButton.qml`, `Launcher.qml` (`runSessionAction`), `dockmenus.cpp` (`showActionsMenu`); settings `SessionButtons`, `FooterShortcuts` | 17, 12, [ADR-068](DECISIONS.md) | both styles; Power menu above and below; Sleep only where supported |
 | Favorites and folders | `FavoritesGrid.qml`, `FavoriteTile.qml`, `FolderPopup.qml`, `FavoriteLayout.js`, `favorites.cpp` | 17 | `tst_favoritelayout`; open, close, click while closing |
-| Menus | `dockmenus.cpp` | 12 | right-click each kind |
+| Menus, recent files | `dockmenus.cpp` (`addRecentFiles`), `Launcher.qml` | 12 | right-click each kind, dock and both launcher styles; recent files need history entries (TESTING.md) |
 | Trash | `trash.cpp`, `TrashItem.qml` | 13 | `kioclient move` and `gio trash`, then empty |
 | Settings | `powerdocksettings.kcfg`, `SettingsWindow.qml`, `dockapp.cpp` | 15, [CONFIGURATION.md](CONFIGURATION.md) | change it with the dock running |
 | Colours and theme | `docktheme.cpp`, the `KSvg.FrameSvgItem`s | 14 | a light and a dark style; `nest audit` |

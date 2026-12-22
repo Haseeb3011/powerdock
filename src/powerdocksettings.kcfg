@@ -59,6 +59,10 @@
       <label>When a minimized window lands in the dock, the dock reacts as if hit and a ripple runs along the other icons.</label>
       <default>true</default>
     </entry>
+    <entry name="RecentFilesInMenu" type="Bool">
+      <label>An app's right-click menu lists the files it used last, from Plasma's history.</label>
+      <default>false</default>
+    </entry>
     <entry name="AppsOnSuperNumber" type="Bool">
       <label>Open the first nine apps of the dock with Super+1 to Super+9 (taking those keys from Plasma's task manager).</label>
       <default>true</default>
