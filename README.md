@@ -18,6 +18,7 @@ It adds what Plasma's panels lack, such as icons that zoom under the pointer, an
 - **Where you want it:** bottom, left or right. It works alongside Plasma's panels, and shrinks its icons when there are too many to fit.
 - **Out of the way:** always visible, auto-hide, or dodge windows, with your own show and hide delays.
 - **Several screens:** a dock on each, or only on the ones you choose, each with its own icon size and hiding.
+- **Light:** nothing runs while the dock is idle, and the launcher gives its memory back after use.
 
 ## Install
 
@@ -38,9 +39,9 @@ Apart from Arch (CachyOS), these have been built and started in containers, not 
 ## Using it
 
 - **First start:** the command above starts it; with Nix or the Arch package, open **PowerDock** from your applications. Your Plasma panels can stay, and the dock makes room for one on the same edge. Remove your bottom panel if you only want the dock.
-- **Settings:** right-click the dock → **Dock Settings…**. Tick **Start PowerDock when I log in** there.
+- **Settings:** right-click the dock → **Dock Settings…**. Tick **Start when I log in** there. [Every setting](docs/CONFIGURATION.md)
 - **Pin an app:** right-click it → **Keep in Dock**.
-- **Super key:** PowerDock takes it from Plasma's launcher. Untick **Open it with the Super key** to give it back.
+- **Super key:** PowerDock takes it from Plasma's launcher, and Super+1 to 9 from Plasma's task manager. Untick **The Super key** (App Launcher page) or **Super+1 to 9 open the first nine apps** (Dock page) to give them back.
 
 ## Known issues
 
@@ -56,7 +57,7 @@ Apart from Arch (CachyOS), these have been built and started in containers, not 
 
 ## Uninstall
 
-This also gives the Super key back. Your settings are kept.
+This also gives the Super key and Super+1 to 9 back. Your settings are kept.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Haseeb3011/powerdock/main/uninstall.sh | bash

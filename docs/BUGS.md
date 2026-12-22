@@ -1,10 +1,22 @@
 # Bug log
 
-> The project was called **KDock** until it was renamed to **PowerDock** on 2026-12-17 ([ADR-035](DECISIONS.md#adr-035-the-name-powerdock-and-the-app-id)). Earlier entries below keep the old name, commands and paths.
+Every bug found while building PowerDock, including ones caught in review before they ever ran: how it was **found**, its **symptom**, **cause**, **fix** and **status**. Entries are never deleted. Look a bug up in the table or with `grep`; the file is not for reading through.
 
-Every bug found while building KDock, including ones caught in review before they ever ran. Each entry has: **found** (date and how), **symptom**, **cause**, **fix** and **status**. Entries are never deleted; fixed bugs stay here as a record of what went wrong and why.
+Entries up to 2026-12-17 use the old name, **KDock** ([ADR-035](DECISIONS.md#adr-035-the-name-powerdock-and-the-app-id)).
 
-**Statuses:** Open · Fixed · Workaround · Won't fix · Not a bug · Known limitation
+## Still open, or not PowerDock's to fix
+
+| # | What | Whose |
+|---|---|---|
+| [094](#bug-094-a-faint-blur-edge-while-a-full-dock-eases-smaller) | Two frames of faint blur past the ends of an overfull dock as it shrinks | PowerDock's; cosmetic |
+| [085](#bug-085-gwenviews-window-is-shown-as-gwenview-importer) | Gwenview is shown as "Gwenview Importer" | Plasma's; fixed upstream, workaround in the README |
+| [018](#bug-018-badges-sent-before-kdock-started-are-missing) | Badges sent before the dock started are missing | The badge protocol's |
+| [088](#bug-088-opening-the-full-screen-launcher-logs-a-warning), [101](#bug-101-the-full-screen-grid-logs-a-warning-for-each-page) | A harmless log line for each page dot of the full-screen launcher | Plasma's |
+| [Below](#known-limitations) | Two unlucky combinations of theme settings | The themes' |
+
+## Index
+
+**Statuses:** Open · Fixed · Workaround · Not a bug · Known limitation
 
 | # | Summary | Status |
 |---|---|---|
@@ -95,7 +107,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [085](#bug-085-gwenviews-window-is-shown-as-gwenview-importer) | Gwenview's window is shown as "Gwenview Importer" | Open (Plasma's; fixed upstream) |
 | [086](#bug-086-closing-the-last-running-app-blinked-its-new-recent-icon) | Closing the last running app blinked its new recent icon | Fixed (before commit) |
 | [087](#bug-087-recent-apps-listed-things-that-were-not-closed) | Recent apps listed things that were not closed | Fixed (before commit) |
-| [088](#bug-088-opening-the-full-screen-launcher-logs-a-warning) | Opening the full-screen launcher logs a warning | Open |
+| [088](#bug-088-opening-the-full-screen-launcher-logs-a-warning) | Opening the full-screen launcher logs a warning | Not a bug (Plasma's page dots) |
 | [089](#bug-089-the-dock-and-plasmas-panels-stack-and-windows-lose-the-height-of-both) | The dock and Plasma's panels stack, and windows lose the height of both | Fixed |
 | [090](#bug-090-a-change-to-the-reserving-strip-is-not-sent-while-windows-cover-it) | A change to the reserving strip is not sent while windows cover it | Fixed |
 | [091](#bug-091-a-panel-made-longer-goes-unnoticed) | A panel made longer goes unnoticed | Fixed |
@@ -108,7 +120,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [098](#bug-098-opening-a-category-ended-the-dock) | Opening a category ended the dock | Fixed |
 | [099](#bug-099-the-scroll-bar-covered-the-right-hand-category-boxes) | The scroll bar covered the right-hand category boxes | Fixed |
 | [100](#bug-100-the-full-screen-grid-was-built-twice-on-opening) | The full-screen grid was built twice on opening | Fixed |
-| [101](#bug-101-the-full-screen-grid-logs-a-warning-for-each-page) | The full-screen grid logs a warning for each page | Open |
+| [101](#bug-101-the-full-screen-grid-logs-a-warning-for-each-page) | The full-screen grid logs a warning for each page | Not a bug (Plasma's page dots) |
 | [102](#bug-102-right-click-on-the-desktop-beside-the-compact-launcher-offered-dock-settings) | Right-click beside the compact launcher offered "Dock Settings…" | Fixed |
 | [103](#bug-103-right-arrow-at-the-edge-of-a-full-screen-page-went-to-the-next-line) | Right arrow at a page's edge went to the next line | Fixed |
 | [104](#bug-104-a-drag-beside-the-full-screen-grid-closed-the-launcher) | A drag beside the full-screen grid closed the launcher | Fixed |
@@ -712,7 +724,7 @@ Every bug found while building KDock, including ones caught in review before the
 - **Found:** 2026-12-18, by the user on the PC: a slight flicker the first time the compact launcher opens after 20 to 30 seconds, not when it is opened again straight away. Caused by the performance work (ADR-063), which destroyed the window after 20 s.
 - **Cause (as far as the test desktop shows):** building a window costs 100 ms or more on the GUI thread (surface, render thread, graphics context, first sync): the first frame appeared 240 ms after the click against 130 ms with a window that already existed. The opening animation runs from the click, so the card popped in part-way through. The flicker itself was not seen in the test desktop; this is the difference that could be measured.
 - **Fix:** the window stays for five minutes; only its contents are let go after 20 s (ADR-063, amended).
-- **Status:** The delay is fixed (first frame at 128 ms, as when just used; the first opening after the dock starts, and after five minutes, still builds the window). It was not the flicker the user saw: that was BUG-077, found when the user reported it again, also with quick presses of the Super key.
+- **Status:** The delay is fixed (first frame at 128 ms, as when just used; the first opening after the dock starts, and after five minutes, still builds the window). Since [ADR-098](DECISIONS.md#adr-098-the-launcher-goes-whole-after-20-seconds-and-loads-on-demand) the window goes after 20 s after all, and a new one shows sooner than this. It was not the flicker the user saw: that was BUG-077, found when the user reported it again, also with quick presses of the Super key.
 
 ## BUG-077: The whole desktop flashed blurred when the launcher opened
 
@@ -744,21 +756,13 @@ Every bug found while building KDock, including ones caught in review before the
 - **Fix:** a result is a button for left and right: right-click gives the app's menu (Open, Add to Favorites, Pin to Dock, plus the app's own actions) for a result that starts an app (its desktop file is in the results' `urls` role); other results (files, calculator) get the "Dock Settings…" menu. Both launcher styles.
 - **Status:** Fixed; in the test desktop a result's menu opened, Pin to Dock added the app to the dock's launchers, and a System Settings result also offers the app menu (its page is a desktop file, so it can be pinned). A file result and the full-screen style were not tried.
 
-## Known limitation: a translucent Kvantum theme frames the native menus
-
-- With a translucent Kvantum theme (GoldenGate in the user's case) PowerDock's right-click and Power menus show an outer frame and an inner panel ("two borders"). The same appears in Dolphin and in a plain Qt test program with that theme: the theme's design for translucent menus (ADR-069). Nothing in PowerDock changes it.
-
-## Known limitation: a dark Plasma Style with light application colours
-
-- A style that ships no colour file (MacTahoe-Dark is one) takes its text colour from the application colour scheme. With a light scheme the dock's button and the launcher's text are dark on its dark background. This is the style and scheme combination, so PowerDock does not override it. Not compared with Plasma's own panel.
-
 ## BUG-081: The dock could not be clicked while the compact launcher was open
 
 - **Found:** 2026-12-19, reported by the user over a full-screen app; it happened with or without one.
 - **Symptom:** the dock was in view beside the open launcher, but a click on an icon only closed the launcher.
 - **Cause:** the launcher's window covers the screen and was on the overlay layer, above the dock. Its click-outside area took the click.
 - **Fix:** the dock is raised above the launcher in both styles ([ADR-070](DECISIONS.md#adr-070-an-open-launcher-leaves-the-dock-clickable)), and closes it when used.
-- **Status:** Fixed; reproduced in the test desktop first, then checked there (see [TESTING.md](TESTING.md)). Not yet tried with the real Super key on the owner's desktop.
+- **Status:** Fixed; reproduced in the test desktop first, then checked there (see [TEST-RESULTS.md](TEST-RESULTS.md)). Not yet tried with the real Super key on the owner's desktop.
 
 ## BUG-082: The installer only worked properly on Arch
 
@@ -766,9 +770,7 @@ Every bug found while building KDock, including ones caught in review before the
 - **Symptom:** elsewhere `get.sh` installed no dependencies. `install.sh` would have stopped at the end without `kstart`, and with Makefiles built every file at once. In the first version of the new lists: Void had no `libkscreen-devel` and no `msgfmt`, and Fedora's configure step could not find `KF6ItemModels`. The new code also chose the package manager by which command existed, which would take Debian's `pacman` game for Arch's package manager (seen on reading it through; the family now comes from `/etc/os-release`, checked against each image's file).
 - **Cause:** only `pacman` was handled; `kstart` was assumed; a bare `cmake --build --parallel` has no job limit under Make; distributions name and split their packages differently.
 - **Fix:** a list per package manager; a fallback that starts the dock directly; `--parallel "$(nproc)"`; `libkf6screen-devel`, `gettext` and `kf6-kitemmodels-devel` ([ADR-071](DECISIONS.md#adr-071-one-installer-that-builds-from-source-on-every-distribution)).
-- **Status:** Fixed; all lists pass in containers ([TESTING.md](TESTING.md)).
-
----
+- **Status:** Fixed; all lists pass in containers ([TEST-RESULTS.md](TEST-RESULTS.md)).
 
 ## BUG-083: A minimised window flew into an empty place when the dock was hidden
 
@@ -816,9 +818,9 @@ Every bug found while building KDock, including ones caught in review before the
 
 - **Found:** 2026-12-22, in the test desktop's log, while checking the side edges.
 - **Symptom:** `QQmlContext: Cannot set property on internal context.`, four or five times, when the full screen launcher's view is made. Nothing is seen on screen.
-- **Cause:** not looked for.
-- **Fix:** none yet.
-- **Status:** Open. It happens with the commit before the side edges too (`62f1505`, built and run in the test desktop), so it did not come with them.
+- **Cause:** Plasma's `PageIndicator`, once for each page dot, as found for [BUG-046](#bug-046-over-a-hundred-log-warnings-on-opening-the-full-screen). A window with nothing but that component logs it too ([TEST-RESULTS.md](TEST-RESULTS.md#the-full-screen-launchers-log-warnings-2026-12-23)).
+- **Fix:** none needed here.
+- **Status:** Not a bug of PowerDock's; harmless. Settled 2026-12-23.
 
 ## BUG-089: The dock and Plasma's panels stack, and windows lose the height of both
 
@@ -826,7 +828,7 @@ Every bug found while building KDock, including ones caught in review before the
 - **Symptom:** dock and panels don't share a line, although their lengths leave room; maximised windows stop above the sum of both (124 px for 68 and 56 in the test desktop). Which of them was pushed up depended on which KWin placed first.
 - **Cause:** the dock reserved with an exclusive zone like any surface, and KWin adds reservations up. Plasma's panels avoid this among themselves: only the thickest reserves, the rest take -1.
 - **Fix:** [ADR-091](DECISIONS.md#adr-091-the-dock-shares-its-edge-with-plasmas-panels), `panelspace.cpp`.
-- **Status:** Fixed; checked in the test desktop (TESTING.md), then installed on the owner's desktop, and they asked for the commit.
+- **Status:** Fixed; checked in the test desktop ([TEST-RESULTS.md](TEST-RESULTS.md#sharing-the-edge-with-plasmas-panels-and-fitting-2026-12-22)), then installed on the owner's desktop, and they asked for the commit.
 
 ## BUG-090: A change to the reserving strip is not sent while windows cover it
 
@@ -920,8 +922,8 @@ Every bug found while building KDock, including ones caught in review before the
 
 - **Found:** 2026-12-22, in the log of the last commit as well as of the new build.
 - **Symptom:** `QQmlContext: Cannot set property on internal context.` once for every page of the full-screen grid as it is made. No visible fault.
-- **Cause:** not looked into.
-- **Status:** Open.
+- **Cause:** the same as [BUG-088](#bug-088-opening-the-full-screen-launcher-logs-a-warning): one line per page dot, from Plasma's `PageIndicator`.
+- **Status:** Not a bug of PowerDock's; harmless. Settled 2026-12-23.
 
 ## BUG-102: Right-click on the desktop beside the compact launcher offered "Dock Settings…"
 
@@ -973,7 +975,7 @@ Every bug found while building KDock, including ones caught in review before the
 
 ## BUG-108: Graphics memory stayed after the launcher was gone
 
-- **Found:** 2026-12-23. The 94 MB of [TESTING.md](TESTING.md#memory-with-graphics-memory-counted-2026-12-23), then not looked into.
+- **Found:** 2026-12-23. The 94 MB of [TEST-RESULTS.md](TEST-RESULTS.md#memory-with-graphics-memory-counted-2026-12-23), then not looked into.
 - **Symptom:** minutes after the launcher's window was destroyed its graphics memory was still held.
 - **Cause:** not a leak. Mesa keeps freed buffers for reuse and looks for old ones only when another is freed; a dock at rest draws nothing. It went as soon as the dock was zoomed. The hidden window held about 60 MB more for five minutes.
 - **Fix:** `ShellWindow::drainGraphicsCache` after each trim, and [ADR-098](DECISIONS.md#adr-098-the-launcher-goes-whole-after-20-seconds-and-loads-on-demand).
@@ -986,3 +988,13 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** every icon was drawn from its SVG at the zoomed size in that frame.
 - **Fix:** drawn ahead of time (`IconAhead.qml`). Calling `QIcon::pixmap` for it did not help: Kirigami asks in the theme's colours, which the cache keeps apart.
 - **Status:** Fixed; 4 to 9 ms.
+
+## Known limitations
+
+### A translucent Kvantum theme frames the native menus
+
+- With a translucent Kvantum theme (GoldenGate in the user's case) PowerDock's right-click and Power menus show an outer frame and an inner panel ("two borders"). The same appears in Dolphin and in a plain Qt test program with that theme: the theme's design for translucent menus (ADR-069). Nothing in PowerDock changes it.
+
+### A dark Plasma Style with light application colours
+
+- A style that ships no colour file (MacTahoe-Dark is one) takes its text colour from the application colour scheme. With a light scheme the dock's button and the launcher's text are dark on its dark background. This is the style and scheme combination, so PowerDock does not override it. Not compared with Plasma's own panel.

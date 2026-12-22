@@ -1,8 +1,8 @@
 # Development log
 
-> The project was called **KDock** until it was renamed to **PowerDock** on 2026-12-17 ([ADR-035](DECISIONS.md#adr-035-the-name-powerdock-and-the-app-id)). Earlier entries below keep the old name, commands and paths.
+A dated journal of the work: what was asked, what was done, what was left. Newest at the bottom; `grep "^## "` lists the entries. What is current is in the other documents.
 
-A dated journal of the work. Newest sessions go at the bottom.
+Entries up to the rename on 2026-12-17 use the old name, **KDock** ([ADR-035](DECISIONS.md#adr-035-the-name-powerdock-and-the-app-id)). Where an entry says TESTING, the results are now in [TEST-RESULTS.md](TEST-RESULTS.md).
 
 ## 2026-12-17: Planning
 
@@ -245,8 +245,7 @@ A dated journal of the work. Newest sessions go at the bottom.
 
 Then installed on the development PC at the user's request.
 
-**Left:** nothing pushed or released. Optional polish, each a new effect needing a yes, is in [ROADMAP.md](ROADMAP.md). What only real hardware can show is listed in [TESTING.md](TESTING.md).
-
+**Left:** nothing pushed or released. Optional polish, each a new effect needing a yes, is in [ROADMAP.md](ROADMAP.md). What only real hardware can show is listed in [TEST-RESULTS.md](TEST-RESULTS.md).
 
 ## 2026-12-18: Progress bar and performance review
 
@@ -364,7 +363,7 @@ Then installed on the development PC at the user's request.
 
 **Request:** over a full-screen app, the dock brought up by the start menu could not be clicked. The owner asked how, then said to build it.
 
-**Done:** BUG-081, ADR-070. The compact launcher now sits under its dock as the full-screen one did; `Dock.closeLauncher()` is called from icon clicks, the Trash and the dock's menu entries (new `DockMenus::actionTriggered`); `LauncherWindow::underDock` removed. Checked in the test desktop ([TESTING.md](TESTING.md)).
+**Done:** BUG-081, ADR-070. The compact launcher now sits under its dock as the full-screen one did; `Dock.closeLauncher()` is called from icon clicks, the Trash and the dock's menu entries (new `DockMenus::actionTriggered`); `LauncherWindow::underDock` removed. Checked in the test desktop ([TEST-RESULTS.md](TEST-RESULTS.md)).
 
 **Left:** try it with the Super key on the real desktop.
 
@@ -376,7 +375,7 @@ Then installed on the development PC at the user's request.
 
 **Request:** make sure PowerDock is available to all distributions; update the README and the documentation.
 
-**Done:** ADR-071, BUG-082. `get.sh` got package lists for `pacman`, `apt-get` (with KDE neon's names), `dnf`, `zypper`, `xbps-install` and `apk`, `--print-deps`, `doas`, and messages for image-based systems, NixOS and SteamOS. `install.sh` no longer needs `kstart`. A flake for NixOS. `scripts/test-distros.sh` checks each in a container ([TESTING.md](TESTING.md)).
+**Done:** ADR-071, BUG-082. `get.sh` got package lists for `pacman`, `apt-get` (with KDE neon's names), `dnf`, `zypper`, `xbps-install` and `apk`, `--print-deps`, `doas`, and messages for image-based systems, NixOS and SteamOS. `install.sh` no longer needs `kstart`. A flake for NixOS. `scripts/test-distros.sh` checks each in a container ([TEST-RESULTS.md](TEST-RESULTS.md)).
 
 **Left:** nobody has used it on a real desktop other than CachyOS. `get.sh` is read from `main`, but it builds the newest release, so the `install.sh` changes reach users with the next release; the flake reaches them when `main` is pushed.
 
@@ -418,7 +417,7 @@ Then installed on the development PC at the user's request.
 
 **Request:** build design A of the settings window (item 24).
 
-**Done:** `SettingsWindow.qml` rewritten: sidebar with four pages, same settings and bindings ([ADR-074](DECISIONS.md#adr-074-the-settings-window-in-four-pages)). Checked in the test desktop (see [TESTING.md](TESTING.md#settings-window-in-four-pages-2026-12-21)).
+**Done:** `SettingsWindow.qml` rewritten: sidebar with four pages, same settings and bindings ([ADR-074](DECISIONS.md#adr-074-the-settings-window-in-four-pages)). Checked in the test desktop (see [TEST-RESULTS.md](TEST-RESULTS.md#settings-window-in-four-pages-2026-12-21)).
 
 **Left:** the owner reviews the screenshots; nothing is installed or pushed. Not tried: the icon dialog, the off state, a real Plasma desktop.
 
@@ -428,7 +427,7 @@ Then installed on the development PC at the user's request.
 
 **Request:** build the approved features one at a time, starting with the icon (item 21).
 
-**Done:** option A in three files (scalable, 16 and 22 px; the first 16/22 px drawings looked like a face, the second ones, with a shelf, like a dock). Installed as `io.github.haseeb3011.powerdock`; desktop file, window icon and login entries changed ([ADR-075](DECISIONS.md#adr-075-powerdocks-own-icon)). Checked in the test desktop ([TESTING.md](TESTING.md#the-app-icon-2026-12-21)).
+**Done:** option A in three files (scalable, 16 and 22 px; the first 16/22 px drawings looked like a face, the second ones, with a shelf, like a dock). Installed as `io.github.haseeb3011.powerdock`; desktop file, window icon and login entries changed ([ADR-075](DECISIONS.md#adr-075-powerdocks-own-icon)). Checked in the test desktop ([TEST-RESULTS.md](TEST-RESULTS.md#the-app-icon-2026-12-21)).
 
 **Left:** the owner reviews the icon sheet; nothing installed or pushed. Not tried: the icon in a light theme's launcher, Kickoff, System Settings.
 
@@ -436,7 +435,7 @@ Then installed on the development PC at the user's request.
 
 **Request:** item 14, after the icon.
 
-**Done:** the icon lands in its slot after release; a pinned app's room closes while it is dragged off ([ADR-076](DECISIONS.md#adr-076-the-dragged-icon-lands-and-its-room-closes-when-dragged-off)). Films in the test desktop ([TESTING.md](TESTING.md#smoother-drag-2026-12-21)).
+**Done:** the icon lands in its slot after release; a pinned app's room closes while it is dragged off ([ADR-076](DECISIONS.md#adr-076-the-dragged-icon-lands-and-its-room-closes-when-dragged-off)). Films in the test desktop ([TEST-RESULTS.md](TEST-RESULTS.md#smoother-drag-2026-12-21)).
 
 **Slips found by filming:** (1) the first version held the dragged *row* and the icon showed twice at release, because the model had replaced the row while the order was saved; the landing now finds the icon again by its launcher. (2) Coming back from outside reordered at once while the dock was widening, and the trash and the line before it lagged behind the background; reordering now waits until the room is open.
 
@@ -446,7 +445,7 @@ Then installed on the development PC at the user's request.
 
 **Request:** item 8, after the smoother drag.
 
-**Done:** `MediaPlayer` (MPRIS by D-Bus), a row in `WindowPreview.qml`, the setting `ShowMediaControls` (off) and its checkbox on the Apps page ([ADR-077](DECISIONS.md#adr-077-music-controls-in-the-window-preview)). Tried in the test desktop with a made-up player ([TESTING.md](TESTING.md#music-controls-in-the-preview-2026-12-21)).
+**Done:** `MediaPlayer` (MPRIS by D-Bus), a row in `WindowPreview.qml`, the setting `ShowMediaControls` (off) and its checkbox on the Apps page ([ADR-077](DECISIONS.md#adr-077-music-controls-in-the-window-preview)). Tried in the test desktop with a made-up player ([TEST-RESULTS.md](TEST-RESULTS.md#music-controls-in-the-preview-2026-12-21)).
 
 **Slip:** the first row cut the track off ("Shape Reality — …") in the narrow card of a single window; the card is now wider when it has a row.
 
@@ -464,7 +463,7 @@ Then installed on the development PC at the user's request.
 
 **Request:** item 1, after the music row.
 
-**Done:** `AppKeys` (nine global shortcuts, taken from and given back to Plasma), `Dock.openAppNumber`, the setting `AppsOnSuperNumber` (off) with a checkbox on the Dock page, and `--cleanup` ([ADR-078](DECISIONS.md#adr-078-super1-to-9-open-the-first-nine-apps)). Tried in the test desktop ([TESTING.md](TESTING.md#super1-to-9-2026-12-21)).
+**Done:** `AppKeys` (nine global shortcuts, taken from and given back to Plasma), `Dock.openAppNumber`, the setting `AppsOnSuperNumber` (off) with a checkbox on the Dock page, and `--cleanup` ([ADR-078](DECISIONS.md#adr-078-super1-to-9-open-the-first-nine-apps)). Tried in the test desktop ([TEST-RESULTS.md](TEST-RESULTS.md#super1-to-9-2026-12-21)).
 
 **Note:** my first test of taking the keys from a made-up Plasma holder did nothing, because I had written the holder into the test desktop's shortcut file after PowerDock had already stored the same keys there, a state that cannot happen on a real desktop. With a clean sequence it worked.
 
@@ -482,7 +481,7 @@ Then installed on the development PC at the user's request.
 
 **Request:** item 2, the last of the six.
 
-**Done:** `KCrash::AutoRestart` with a count of starts in the runtime folder, so that a crash at every start gives up at the fourth start in a minute ([ADR-079](DECISIONS.md#adr-079-the-dock-starts-again-after-a-crash-but-not-in-a-loop)). Tried in the test desktop ([TESTING.md](TESTING.md#restart-after-a-crash-2026-12-21)). Also corrected the feature review, where my last edit had marked item 1 as on by default instead of item 8.
+**Done:** `KCrash::AutoRestart` with a count of starts in the runtime folder, so that a crash at every start gives up at the fourth start in a minute ([ADR-079](DECISIONS.md#adr-079-the-dock-starts-again-after-a-crash-but-not-in-a-loop)). Tried in the test desktop ([TEST-RESULTS.md](TEST-RESULTS.md#restart-after-a-crash-2026-12-21)). Also corrected the feature review, where my last edit had marked item 1 as on by default instead of item 8.
 
 **Note:** testing with `kill -SEGV` misled me for a while: the process stayed alive after the handler (see TESTING). `kill -ABRT` ends it like a crash.
 
@@ -500,7 +499,7 @@ Then installed on the development PC at the user's request.
 
 **Request:** the owner saw the dock return only after a minimise animation, with the window flying into nothing, and asked for the dock to come back sooner and, when it stays hidden, for an animation that goes below. They later said it was only the waiting they meant (Plasma's panel is on time).
 
-**Done:** [BUG-083](BUGS.md#bug-083-a-minimised-window-flew-into-an-empty-place-when-the-dock-was-hidden), [ADR-080](DECISIONS.md#adr-080-the-dock-reads-a-minimise-at-once); filmed in the test desktop ([TESTING.md](TESTING.md#minimising-with-a-hidden-dock-2026-12-21)). The nest seeds Magic Lamp now.
+**Done:** [BUG-083](BUGS.md#bug-083-a-minimised-window-flew-into-an-empty-place-when-the-dock-was-hidden), [ADR-080](DECISIONS.md#adr-080-the-dock-reads-a-minimise-at-once); filmed in the test desktop ([TEST-RESULTS.md](TEST-RESULTS.md#minimising-with-a-hidden-dock-2026-12-21)). The nest seeds Magic Lamp now.
 
 **Mistake:** I read the second request as a change of the lamp's target and put it below the screen edge when the dock would stay hidden, then installed it. In dodge mode that is nearly always, and the lamp swept in from the right. The owner noticed at once ("the animation we had previously was good"); the target is back at the icon's place. I should have filmed the usual two-apps case before installing.
 
@@ -512,15 +511,15 @@ Then installed on the development PC at the user's request.
 
 **Request:** the owner wanted to try the icon animation for a hidden dock that stays hidden, to see whether it costs resources, with an off switch.
 
-**Done:** [ADR-081](DECISIONS.md#adr-081-an-icon-drops-below-the-edge-when-a-window-is-minimised-with-the-dock-hidden): the setting `DropIconWhenMinimized` (off), the check and the `Loader` in `Dock.qml`, a checkbox on the Dock page. Filmed and measured in the test desktop ([TESTING.md](TESTING.md#icon-drop-when-minimising-2026-12-21)): the same memory and CPU with it on and off.
+**Done:** [ADR-081](DECISIONS.md#adr-081-an-icon-drops-below-the-edge-when-a-window-is-minimised-with-the-dock-hidden): the setting `DropIconWhenMinimized` (off), the check and the `Loader` in `Dock.qml`, a checkbox on the Dock page. Filmed and measured in the test desktop ([TEST-RESULTS.md](TEST-RESULTS.md#icon-drop-when-minimising-2026-12-21)): the same memory and CPU with it on and off.
 
 **Left:** the owner turns it on and judges the look and the timing. Not tried: the owner's desktop, several screens.
 
 **Timing change (same day):** the owner found the icon late and wanted it to arrive before the window, "as if it caught the window". It now fades in at once and waits 0.3 × `longDuration`; filmed in the test desktop. Not installed yet; other animation speeds not tried.
 
-**Animation speeds (same day):** filmed at factors 0.25, 1, 3 and 0 ([TESTING.md](TESTING.md#icon-drop-at-other-animation-speeds-2026-12-21)). Normal and slow: the icon is there before the window. Fast: it came after the window, because of a fixed 60 ms check; now 25 ms, and it appears as the window lands. Instant: no drop. Installed the version before the 25 ms change.
+**Animation speeds (same day):** filmed at factors 0.25, 1, 3 and 0 ([TEST-RESULTS.md](TEST-RESULTS.md#icon-drop-at-other-animation-speeds-2026-12-21)). Normal and slow: the icon is there before the window. Fast: it came after the window, because of a fixed 60 ms check; now 25 ms, and it appears as the window lands. Instant: no drop. Installed the version before the 25 ms change.
 
-**Several screens (same day):** the owner asked for the check because PowerDock supports several screens. Each dock now compares the minimised window's screen with its own and only that screen's dock drops the icon; filmed with two screens in the test desktop, both directions ([TESTING.md](TESTING.md#icon-drop-with-two-screens-2026-12-21)). The owner also asked whether the timing already shortened can cause trouble and said no further shortening is wanted: I had started to shorten it again and put it back before testing. Not installed yet.
+**Several screens (same day):** the owner asked for the check because PowerDock supports several screens. Each dock now compares the minimised window's screen with its own and only that screen's dock drops the icon; filmed with two screens in the test desktop, both directions ([TEST-RESULTS.md](TEST-RESULTS.md#icon-drop-with-two-screens-2026-12-21)). The owner also asked whether the timing already shortened can cause trouble and said no further shortening is wanted: I had started to shorten it again and put it back before testing. Not installed yet.
 
 **Earlier icon (same day):** the owner asked for the icon a bit earlier still. Auto-hide skips the check and the fade is shorter; the gain is about 25 to 40 ms and close to the floor set by when the dock is told of the minimise.
 
@@ -528,7 +527,7 @@ Then installed on the development PC at the user's request.
 
 **Request:** the owner suggested the icons ripple when the dock becomes visible, in auto-hide and when it returns from a dodged window, and asked to have it checked, with the resources it takes, before deciding.
 
-**Done:** [ADR-082](DECISIONS.md#adr-082-the-icons-ripple-when-the-dock-comes-back): the setting `RippleWhenShown` (off), a clock in `Dock.qml` and a lift in each icon's `Translate`; a checkbox on the Dock page. Filmed and measured ([TESTING.md](TESTING.md#ripple-when-the-dock-comes-back-2026-12-21)): the same memory within noise, about 20 ms of CPU per wave at most, nothing running at rest.
+**Done:** [ADR-082](DECISIONS.md#adr-082-the-icons-ripple-when-the-dock-comes-back): the setting `RippleWhenShown` (off), a clock in `Dock.qml` and a lift in each icon's `Translate`; a checkbox on the Dock page. Filmed and measured ([TEST-RESULTS.md](TEST-RESULTS.md#ripple-when-the-dock-comes-back-2026-12-21)): the same memory within noise, about 20 ms of CPU per wave at most, nothing running at rest.
 
 **First version:** the wave started with the slide and the icons were 35 ms apart: it read as one bounce. Now it starts when the dock is nearly up and the icons are 75 ms apart.
 
@@ -540,17 +539,17 @@ Then installed on the development PC at the user's request.
 
 **Request:** the owner said the first ripple (ADR-082) was not what they meant, but to keep it for now. They wanted a minimise to look like an impact on the dock, with a ripple along the other icons, with the dock showing or coming back in dodge mode.
 
-**Done:** [ADR-083](DECISIONS.md#adr-083-the-dock-ripples-when-a-window-lands-in-it): setting `RippleWhenMinimized` (off), `Dock.noteImpact` and `impactLift`, one clock; all icons read `Dock.iconLift`. Filmed in both cases and measured ([TESTING.md](TESTING.md#ripple-when-a-window-lands-2026-12-21)): the first strengths were weak (neighbours rose 7 px) and were raised.
+**Done:** [ADR-083](DECISIONS.md#adr-083-the-dock-ripples-when-a-window-lands-in-it): setting `RippleWhenMinimized` (off), `Dock.noteImpact` and `impactLift`, one clock; all icons read `Dock.iconLift`. Filmed in both cases and measured ([TEST-RESULTS.md](TEST-RESULTS.md#ripple-when-a-window-lands-2026-12-21)): the first strengths were weak (neighbours rose 7 px) and were raised.
 
 **Left:** not installed; the owner judges the look. Not tried: their desktop, several screens, other lamp durations.
 
-**Faster, stronger, and the first ripple removed (same day):** the owner found the landing ripple slow to react and a bit weak, and asked to get rid of the earlier "icons ripple when the dock comes back". The first reaction now comes earlier (0.55 × `longDuration`), the effect is stronger ([TESTING.md](TESTING.md#ripple-when-a-window-lands-faster-and-stronger-2026-12-21)); `RippleWhenShown`, its checkbox and its code are removed ([ADR-082](DECISIONS.md#adr-082-the-icons-ripple-when-the-dock-comes-back) withdrawn). Not installed yet.
+**Faster, stronger, and the first ripple removed (same day):** the owner found the landing ripple slow to react and a bit weak, and asked to get rid of the earlier "icons ripple when the dock comes back". The first reaction now comes earlier (0.55 × `longDuration`), the effect is stronger ([TEST-RESULTS.md](TEST-RESULTS.md#ripple-when-a-window-lands-faster-and-stronger-2026-12-21)); `RippleWhenShown`, its checkbox and its code are removed ([ADR-082](DECISIONS.md#adr-082-the-icons-ripple-when-the-dock-comes-back) withdrawn). Not installed yet.
 
 ## 2026-12-21: Both minimise effects at other animation speeds
 
 **Request:** make the landing ripple and the icon drop behave properly at any animation speed.
 
-**Done:** nothing needed changing: both take their times from `Kirigami.Units` (which follows the animation speed) and keep their proportions to the lamp. Filmed at 0.25, 0.5, 1, 2, 3 and 0 ([TESTING.md](TESTING.md#landing-ripple-and-icon-drop-at-other-animation-speeds-2026-12-21)): the ripple's peak stays within about 30 ms of the window landing, the icon falls with the funnel, and at 0 neither runs.
+**Done:** nothing needed changing: both take their times from `Kirigami.Units` (which follows the animation speed) and keep their proportions to the lamp. Filmed at 0.25, 0.5, 1, 2, 3 and 0 ([TEST-RESULTS.md](TEST-RESULTS.md#landing-ripple-and-icon-drop-at-other-animation-speeds-2026-12-21)): the ripple's peak stays within about 30 ms of the window landing, the icon falls with the funnel, and at 0 neither runs.
 
 **Left:** Magic Lamp's own duration setting is not read; the owner has not changed it (kwinrc has only the effect enabled). Asked whether to follow it too.
 
@@ -558,7 +557,7 @@ Then installed on the development PC at the user's request.
 
 **Request:** read the Magic Lamp length from KWin's config if it causes no trouble elsewhere; and make the launcher closing (the button again, the Super key) ripple too, since it also goes into the dock.
 
-**Done:** [ADR-084](DECISIONS.md#adr-084-the-dock-reads-the-length-of-kwins-minimise-animation): `DockApp::minimizeAnimationMs()`; the ripple's start is now computed from when the thing lands (`startImpact`), for windows and for the closing launcher ([ADR-083](DECISIONS.md#adr-083-the-dock-ripples-when-a-window-lands-in-it)); the icon drop's wait follows the lamp too. Filmed with the lamp at 600 ms and with the launcher closing ([TESTING.md](TESTING.md#minimise-animation-length-and-the-launcher-2026-12-21)).
+**Done:** [ADR-084](DECISIONS.md#adr-084-the-dock-reads-the-length-of-kwins-minimise-animation): `DockApp::minimizeAnimationMs()`; the ripple's start is now computed from when the thing lands (`startImpact`), for windows and for the closing launcher ([ADR-083](DECISIONS.md#adr-083-the-dock-ripples-when-a-window-lands-in-it)); the icon drop's wait follows the lamp too. Filmed with the lamp at 600 ms and with the launcher closing ([TEST-RESULTS.md](TEST-RESULTS.md#minimise-animation-length-and-the-launcher-2026-12-21)).
 
 **Left:** not installed; not tried on the owner's desktop, on another distribution, with the full-screen launcher, or on a second screen. Every close of the launcher ripples, including choosing an app.
 
@@ -568,9 +567,9 @@ Then installed on the development PC at the user's request.
 
 **Done:** [ADR-085](DECISIONS.md#adr-085-both-minimise-effects-on-by-default-and-the-launcher-does-not-ripple): `RippleWhenMinimized` and `DropIconWhenMinimized` default to true; the launcher's ripple (`onLauncherOpenChanged` in `Dock.qml`) is removed; the checkbox text and the documents follow. Version 0.3.0.
 
-**Left:** see the release steps in [DEVELOPMENT.md §10](DEVELOPMENT.md#10-releasing) and [TESTING.md](TESTING.md) for what was run.
+**Left:** see the release steps in [DEVELOPMENT.md §10](DEVELOPMENT.md#10-releasing) and [TEST-RESULTS.md](TEST-RESULTS.md) for what was run.
 
-**Release 0.3.0:** Debian 13 check and all eight container distributions passed (NixOS not run); `main` pushed, tag `v0.3.0`, checksum pinned, GitHub release made. The AUR was not updated (on hold). Results in [TESTING.md](TESTING.md#before-030-2026-12-21).
+**Release 0.3.0:** Debian 13 check and all eight container distributions passed (NixOS not run); `main` pushed, tag `v0.3.0`, checksum pinned, GitHub release made. The AUR was not updated (on hold). Results in [TEST-RESULTS.md](TEST-RESULTS.md#before-030-2026-12-21).
 
 ## 2026-12-22: Recent files in the right-click menu
 
@@ -746,3 +745,14 @@ The owner then asked for the commit, side edges and panels together.
 - The test desktop builds only what changed and with optimisation (it had been unoptimised), no longer repeats the last `nest js` when the dock restarts, and can move the pointer at a mouse's rate.
 
 **Left:** installed on the owner's PC on their request, tooltip fix included, then committed. The release checks again before the release.
+
+## 2026-12-23: Every document updated
+
+**Request:** update and optimise all the documents thoroughly.
+
+- Read all of them, and compared them with the code by script: every setting's default and range, every name in backticks, the files, the commands, the links and the index tables. Then the labels of the settings window by hand.
+- **Wrong and corrected:** labels in the README that the settings window has not had since 0.3.0; CONFIGURATION saying the dock is at the bottom only and the same on every screen; names and files in ARCHITECTURE that had moved; the settings proposal still "waiting for a choice"; the statuses of ADR-010, 018, 019, 039 and 046.
+- **New shape** ([ADR-100](DECISIONS.md#adr-100-current-documents-and-records-are-kept-apart)): TESTING is one table of what works and what still needs a try; the dated results are in TEST-RESULTS. BUGS starts with what is still open. ROADMAP lists the next release as it will be announced. The feature review starts with the undecided ideas. ARCHITECTURE has an overview of its sections, §8 and §17 are divided, and the figures from before the performance work moved to the results. The traps in MAINTAINING are grouped, and the tips for the test desktop that were scattered here are in DEVELOPMENT §6.
+- **Settled on the way:** BUG-088 and BUG-101, the log warnings of the full-screen launcher, come from Plasma's page dots.
+
+**Left:** only documents changed; nothing was built or installed. For the release: the checks from the start, and the version number.

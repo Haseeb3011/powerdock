@@ -1,6 +1,6 @@
 # Proposal: a tidier settings window (idea 24)
 
-- **Status:** design waiting for the owner's choice (2026-12-21). Nothing is changed in the program. The owner approved the idea (it must stay native to Plasma) and will review the design before it is built.
+- **Status:** **A chosen** by the owner and built, 2026-12-21; released in 0.3.0 ([ADR-074](../../DECISIONS.md#adr-074-the-settings-window-in-four-pages)). Below is the proposal as it was made; "today" is v0.2.6.
 - **Today:** one page, seven groups, 25 settings, about 1900 px tall at the default width: you scroll to find anything. Labels repeat ("Launcher:", "Show:", "Bounce:"), and the footer shortcuts are a tall column of seven checkboxes.
 - **What is shown:** real Kirigami windows with made-up values, drawn by the same Qt as the dock. They are mock-ups: no setting is connected, and the sidebar in A is a stand-in for the real one.
 - **Rule for all three:** every setting stays; nothing is cut. Changes still apply and save at once.
@@ -34,10 +34,3 @@ The right of the same picture: the `ConfigurationView` and `FormCard` parts of t
 ## Recommendation
 
 **A.** It is the shortest to use (nothing scrolls), it looks like System Settings, which is what a Plasma user expects, and it needs nothing new installed. B if the owner would rather have no sidebar. C only if the search box is wanted; it costs a package.
-
-## If A is chosen
-
-- Rebuild `SettingsWindow.qml` with the same controls and the same `DockSettings` bindings; settings, `CONFIGURATION.md` and the kcfg file do not change.
-- Show the real window, with the owner's own settings, before it is installed.
-- Check that the window still opens from the dock's right-click menu and by starting PowerDock again, and that it is released when closed (memory, `nest mem`).
-- Record it in DECISIONS.md and ARCHITECTURE.md §15.

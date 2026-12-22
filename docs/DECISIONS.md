@@ -1,10 +1,10 @@
 # Design decisions
 
-> The project was called **KDock** until it was renamed to **PowerDock** on 2026-12-17 ([ADR-035](DECISIONS.md#adr-035-the-name-powerdock-and-the-app-id)). Earlier entries below keep the old name, commands and paths.
+Every significant decision in PowerDock, as an Architecture Decision Record: its context, the decision, what else was considered and the consequences. Records are never deleted: when a decision changes, the old record is marked **Superseded** and a new one says why. Look one up in the table or with `grep`; the file is not for reading through.
 
-Every significant decision in KDock, written as an Architecture Decision Record (ADR). Each record gives its context, the decision, the alternatives considered and the consequences. Records are never deleted: if a decision changes, the old record gets the status **Superseded by ADR-NNN** and a new record explains why.
+Records up to 034 use the old name, **KDock** ([ADR-035](#adr-035-the-name-powerdock-and-the-app-id)). "The user" and "the owner" are the same person. ADR-086 and later are not in a release yet; which release has what is in [ROADMAP.md](ROADMAP.md#released).
 
-**Statuses:** Accepted · Superseded · Proposed (not yet decided) · Deferred
+**Statuses:** Accepted · Superseded · Withdrawn · Deferred
 
 | # | Decision | Status |
 |---|---|---|
@@ -17,7 +17,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [007](#adr-007-render-icons-at-maximum-size-only-while-zooming) | Render icons at maximum size only while zooming | Accepted |
 | [008](#adr-008-in-window-hover-label-instead-of-plasma-tooltips) | In-window hover label instead of Plasma tooltips | Accepted |
 | [009](#adr-009-c-backend-qml-front-end-kconfigxt-settings) | C++ backend, QML front end, KConfigXT settings | Accepted |
-| [010](#adr-010-visibility-modes-and-how-dodging-works) | Visibility modes and how dodging works | Accepted |
+| [010](#adr-010-visibility-modes-and-how-dodging-works) | Visibility modes and how dodging works | Accepted; delays changed by ADR-087 |
 | [011](#adr-011-click-behaviour) | Click behaviour | Accepted |
 | [012](#adr-012-import-pinned-apps-from-plasmas-task-manager-on-first-run) | Import pinned apps on first run | Accepted |
 | [013](#adr-013-badges-from-unity-launcherentry-only) | Badges from Unity LauncherEntry only | Accepted |
@@ -25,8 +25,8 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [015](#adr-015-trash-state-from-trashrc) | Trash state from `trashrc` | Accepted; extended in ADR-061 |
 | [016](#adr-016-pinnedrunning-separator-and-pinning-by-dragging) | Pinned/running separator and pinning by dragging | Accepted |
 | [017](#adr-017-live-drag-reordering-and-drag-off-to-remove) | Live drag reordering and drag-off to remove | Accepted |
-| [018](#adr-018-bottom-edge-only-in-v1) | Bottom edge only in v1 | Accepted; one screen only until ADR-040 |
-| [019](#adr-019-blur-shape-from-our-own-framesvg) | Blur shape from our own FrameSvg | Accepted |
+| [018](#adr-018-bottom-edge-only-in-v1) | Bottom edge only in v1 | Superseded by ADR-040 and ADR-090 |
+| [019](#adr-019-blur-shape-from-our-own-framesvg) | Blur shape from our own FrameSvg | Accepted; stretched from one answer since 2026-12-23 |
 | [020](#adr-020-single-instance-second-launch-opens-settings) | Single instance; second launch opens settings | Accepted |
 | [021](#adr-021-leave-the-users-existing-panel-alone-until-they-decide) | Leave the user's existing panel alone until they decide | Accepted |
 | [022](#adr-022-gpl-20-or-later) | GPL-2.0-or-later | Accepted |
@@ -46,14 +46,14 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [036](#adr-036-an-uninstaller) | An uninstaller | Accepted |
 | [037](#adr-037-release-v010-publicly) | Release v0.1.0 publicly | Accepted |
 | [038](#adr-038-support-older-plasma-and-check-it-in-a-container) | Support older Plasma, and check it in a container | Accepted |
-| [039](#adr-039-the-install-script-may-install-missing-packages-after-asking) | The install script may install missing packages, after asking | Accepted |
+| [039](#adr-039-the-install-script-may-install-missing-packages-after-asking) | The install script may install missing packages, after asking | Accepted; other package managers in ADR-071 |
 | [040](#adr-040-one-dock-per-screen) | One dock per screen | Accepted |
 | [041](#adr-041-ask-libkscreen-which-screen-is-the-main-one) | Ask libkscreen which screen is the main one | Accepted |
 | [042](#adr-042-turning-powerdock-off) | Turning PowerDock off | Accepted |
 | [043](#adr-043-the-launcher-buttons-icon-can-be-chosen) | The launcher button's icon can be chosen | Accepted |
 | [044](#adr-044-two-launcher-layouts-chosen-in-the-settings) | Two launcher layouts, chosen in the settings | Accepted |
 | [045](#adr-045-the-favorites-are-kdes-own) | The favorites are KDE's own | Accepted |
-| [046](#adr-046-folders-are-powerdocks-own-arrangement) | Folders are PowerDock's own arrangement | Accepted |
+| [046](#adr-046-folders-are-powerdocks-own-arrangement) | Folders are PowerDock's own arrangement | Accepted; opens as in ADR-050 |
 | [047](#adr-047-search-with-krunner) | Search with KRunner | Accepted |
 | [048](#adr-048-the-full-screen-launcher-sits-under-the-dock) | The full-screen launcher sits under the dock | Accepted, extended by 070 |
 | [049](#adr-049-the-launcher-grows-from-its-button-and-the-icons-arrive-one-by-one) | The launcher grows from its button, and the icons arrive one by one | Accepted |
@@ -107,6 +107,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [097](#adr-097-full-screen-pages-turn-by-dragging-and-at-their-side-edges) | Full-screen pages turn by dragging and at their side edges | Accepted |
 | [098](#adr-098-the-launcher-goes-whole-after-20-seconds-and-loads-on-demand) | The launcher goes whole after 20 seconds, and loads on demand | Accepted; amends ADR-063 |
 | [099](#adr-099-one-pointer-report-a-frame) | One pointer report a frame | Accepted |
+| [100](#adr-100-current-documents-and-records-are-kept-apart) | Current documents and records are kept apart | Accepted |
 
 ---
 
@@ -220,7 +221,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
   - Four modes: **Always visible** (reserves space with the exclusive zone), **Auto-hide**, **Dodge windows** (default), and **Dodge the active window**.
   - Overlap is computed in QML from an ungrouped TasksModel's `Geometry` role against the resting dock rectangle plus the gap below it.
   - Hidden means the visuals slide below the edge and the input region shrinks to a 2 px strip.
-  - It shows after 120 ms and hides after 600 ms.
+  - It shows after 120 ms and hides after 600 ms (settings since [ADR-087](#adr-087-the-show-and-hide-delays-are-settings), 40 and 400 ms by default).
   - It never hides while hovered, dragging, a menu is open, or (for 3 s) when an app asks for attention.
 - **Alternatives:** KWin screen-edge reservations (`plasma-shell` auto-hide); not available to layer-shell clients.
 - **Consequences:** A 2 px strip at the bottom edge always belongs to the dock, as with Plasma's own auto-hide panels. Dodging uses the resting rectangle, so a zoomed dock never makes itself hide.
@@ -293,7 +294,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
   - Dropping onto the Trash also unpins.
   - `syncLaunchers()` persists the order on release.
 - **Alternatives:** Qt Quick's `Drag` with `DropArea` for internal moves. That would make internal and external drags interfere and complicate the ghost. Rejected.
-- **Consequences:** It relies on Wayland's implicit pointer grab delivering motion outside the surface during a press. This is standard behaviour, but drag-off has not yet been verified by hand ([TESTING.md](TESTING.md)).
+- **Consequences:** It relies on Wayland's implicit pointer grab delivering motion outside the surface during a press. This is standard behaviour, and drag-off was filmed in the test desktop on 2026-12-18.
 
 ## ADR-018: Bottom edge only in v1
 
@@ -306,7 +307,8 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Status:** Accepted
 - **Context:** Using `FrameSvgItem.mask()` produced a blur region with square corners that stuck out past the dock's rounded right edge ([BUG-010](BUGS.md#bug-010-blur-region-wider-than-the-dock-square-corner)). Sending the region after the next render didn't fix it.
 - **Decision:** Do what Plasma's `PanelView` does. Keep a `KSvg::FrameSvg` per image path and prefix, `resizeFrame()` it to the item's exact size, and use its `mask()`.
-- **Consequences:** The blur matches the rounded shape exactly. A few cached FrameSvg objects live in `DockWindow`.
+- **Consequences:** The blur matches the rounded shape exactly.
+- **Since 2026-12-23:** `FrameShape` asks KSvg once, at a small size, and stretches the answer ([ARCHITECTURE.md §3.3](ARCHITECTURE.md#33-blur-and-background-contrast)).
 
 ## ADR-020: Single instance; second launch opens settings
 
@@ -351,7 +353,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
   - (a) watch `Notify` calls with a D-Bus monitor and count per app (gives no "read" state);
   - (b) ask upstream for a D-Bus API exposing unread counts;
   - (c) investigate whether a read-only client mode of `NotificationManager::Notifications` is safe.
-- **Update, 2026-12-21:** Plasma has such a route, `RegisterWatcher`; not tried yet. See item 5 of the [feature review](proposals/feature-review-2026-12.md#7-what-was-found-for-each).
+- **Update, 2026-12-21:** Plasma has such a route, `RegisterWatcher`; not tried yet. See item 5 of the [feature review](proposals/feature-review-2026-12.md#undecided).
 
 ## ADR-026: Per-user install in `~/.local`
 
@@ -462,7 +464,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 - **Status:** Accepted, 2026-12-17, the user's instruction ("lock it and then release").
 - **Decision:** make `Haseeb3011/powerdock` public, tag `v0.1.0` and publish it as a GitHub release, with the install script and package recipe pointing at the tag.
-- **Known at release:** much of the interactive behaviour has not been verified by hand (see TESTING), and only CachyOS has been tried. The README says so.
+- **Known at release:** much of the interactive behaviour has not been verified by hand (see [TEST-RESULTS.md](TEST-RESULTS.md)), and only CachyOS has been tried. The README says so.
 - **Not included:** the AUR package, which needs the user's account.
 
 ## ADR-038: Support older Plasma, and check it in a container
@@ -510,7 +512,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Status:** Accepted, 2026-12-17. The user picked A and B from four mockups and said they will mostly use A.
 - **Decision:** **Compact panel** (default): a panel above the dock with search, favorites, recent files, session buttons and an "All apps" list. **Full screen:** every app in a paged grid, with the dock still in view. `LauncherStyle` chooses.
 - **Not chosen:** a category sidebar (C) and a search bar alone (D).
-- **All apps view:** not in the mockup; added so the compact panel can reach every app. Awaiting the user's review.
+- **All apps view:** not in the mockup; added so the compact panel can reach every app. Extended by [ADR-096](#adr-096-all-apps-can-be-a-list-or-a-box-per-category).
 
 ## ADR-045: The favorites are KDE's own
 
@@ -521,7 +523,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-046: Folders are PowerDock's own arrangement
 
-- **Status:** Accepted, 2026-12-17, the user asked for folders like Windows 10's. Their look and behaviour still await review.
+- **Status:** Accepted, 2026-12-17, the user asked for folders like Windows 10's. How a folder opens was replaced by [ADR-050](#adr-050-a-folder-opens-as-a-popup-that-grows-out-of-its-tile).
 - **Decision:** drag a tile onto the middle of another to make a folder; drag beside a tile to reorder; a folder opens under its row, where it can be named; drag an app out, or use its menu, to remove it. A folder left with one app becomes that app. `FavoriteLayout` in `powerdockrc` stores order and folders only; which apps are favorites stays KDE's.
 - **Safety:** the stored layout is changed only by something the user does. If KDE's list is briefly empty, nothing is lost.
 - **Limit:** KDE has no folders, so Kickoff shows the same apps flat.
@@ -654,7 +656,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 ## ADR-065: Performance is measured, and what did not help is left alone
 
 - **Status:** Accepted, 2026-12-18.
-- **Decision:** every performance change is measured in the test desktop first (`nest mem`, `nest cpu`, frame timing with `QSG_RENDER_TIMING`) and its result written to [TESTING.md](TESTING.md). Tried and not adopted, because the gain was under 5 MB or the risk was not worth it: Qt's single-threaded render loop (`QSG_RENDER_LOOP=basic`, 2.5 MB), `MALLOC_ARENA_MAX=2` (2 MB), turning off Mesa's GL thread or shader cache (under 1 MB), Qt's software renderer (no GL driver, but zoom would be drawn on the CPU).
+- **Decision:** every performance change is measured in the test desktop first (`nest mem`, `nest cpu`, frame timing with `QSG_RENDER_TIMING`) and its result written to [TEST-RESULTS.md](TEST-RESULTS.md). Tried and not adopted, because the gain was under 5 MB or the risk was not worth it: Qt's single-threaded render loop (`QSG_RENDER_LOOP=basic`, 2.5 MB), `MALLOC_ARENA_MAX=2` (2 MB), turning off Mesa's GL thread or shader cache (under 1 MB), Qt's software renderer (no GL driver, but zoom would be drawn on the CPU).
 - **Consequence:** the dock's own start-up size, about 60 MB, is within 25 MB of an empty Qt Quick window (36 MB) and is not worth fighting for.
 
 ## ADR-066: A window always names a blur region
@@ -762,8 +764,6 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Alternatives:** leave Plasma's own keys (they would work only with a task manager in a panel, in that panel's order); a separate shortcut for "bring forward, never minimise" (more to explain; not asked for).
 - **Consequences:** the keys do nothing while PowerDock is not running (as with the Super key). With several screens the main screen's dock decides. The numbers change when the order does.
 
----
-
 ## ADR-079: The dock starts again after a crash, but not in a loop
 
 - **Status:** Accepted, 2026-12-21, from the owner's approval of item 2 of the feature review. On always (no setting): a dock that stays gone after a crash is never wanted.
@@ -771,8 +771,6 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Decision:** `KCrash::setFlags(KCrash::AutoRestart)` after `KDBusService` is up: KCrash then starts the same command again. Against a crash at every start (a broken config, say) the starts are counted in `$XDG_RUNTIME_DIR/powerdock-starts` (falls back to the temp folder): a line with the time of the first start in the last 60 seconds and the number of starts. A start within 60 seconds of that time adds one, an older one starts a new count. From the **fourth** start in a minute the flag is not set, so the crash ends the dock and goes to DrKonqi as before. A clean exit (`aboutToQuit`, or "PowerDock is turned off" at start) deletes the file. The file is in the runtime folder, which is cleared at logout and reboot.
 - **Alternatives:** an own crash handler that starts the dock (it must only call async-signal-safe functions, and KCrash already does that part); a systemd user unit with `Restart=on-failure` (the installer would have to write and enable it, and `--cleanup`, the nest and `run.sh` would have to know it); restarting without a limit (an endless loop of a dock that can never start).
 - **Consequences:** a session in which the dock is being tried by hand and crashes at once, three times in a minute, gets no more restarts until a minute has passed. Quitting through SIGTERM (logout, `pkill`) is not a crash and does not restart. The restarted dock reads the same settings and launchers as before; the order of running apps and open previews start from scratch.
-
----
 
 ## ADR-080: The dock reads a minimise at once
 
@@ -782,8 +780,6 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Tried and withdrawn:** when the dock would stay hidden after the minimise (auto-hide, another window still open), the stand-in was put below the screen edge so the window would sink off the screen. In dodge mode any other open window keeps the dock hidden, so it was the usual case; Magic Lamp, aimed outside the screen, swept in from the right, and the owner preferred the old flight to the icon's place. Removed.
 - **Alternatives:** a ghost icon in the dock's surface falling to the edge for the hidden case (the surface covers only the lowest part of the screen, so it could show only the last part of the way; not built); always showing the dock for a moment after a minimise (against the point of hiding it).
 - **Consequences:** with the dock staying hidden, the window still flies to the empty place where the icon would be, as before.
-
----
 
 ## ADR-081: An icon drops below the edge when a window is minimised with the dock hidden
 
@@ -828,7 +824,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-086: An app's recent files in its right-click menu
 
-- **Status:** Accepted, 2026-12-22 (feature 7 of the [review](proposals/feature-review-2026-12.md)). Off while it was being tried; **on by default** the same day, after the owner had it on their desktop ("turn it on by default"). Not released.
+- **Status:** Accepted, 2026-12-22 (feature 7 of the [review](proposals/feature-review-2026-12.md)). Off while it was being tried; **on by default** the same day, after the owner had it on their desktop ("turn it on by default").
 - **Context:** Plasma keeps which files each app used, and its task manager lists them in an app's menu. PowerDock's menus did not. The owner asked for it, to see it before settling it, then asked for it in both launcher styles too.
 - **Decision:** a **Recent Files** submenu with up to five files, in the dock's app menu (below the window list, above the app's own actions) and in the launcher's app menu (at the top). One setting, `RecentFilesInMenu` (Settings → Apps), covers both. A file opens with that app, not the default one. The history is read only when a menu is opened.
 - **Alternatives:** the files listed directly in the menu under a "Recent Files" heading (built and shown side by side in the dock and both launchers; one hover less, but it pushes the launcher's Open, Add to Favorites and Pin entries down, and the owner chose the submenu); separate settings for dock and launcher; a "Forget" entry (not asked).
@@ -836,7 +832,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-087: The show and hide delays are settings
 
-- **Status:** Accepted, 2026-12-22 (feature 15 of the [review](proposals/feature-review-2026-12.md)). Not released.
+- **Status:** Accepted, 2026-12-22 (feature 15 of the [review](proposals/feature-review-2026-12.md)).
 - **Context:** a hidden dock showed 120 ms after the pointer asked and hid 600 ms after it left, both fixed in `Dock.qml` (ADR-010).
 - **Decision:** `ShowDelay` and `HideDelay`, two spin boxes under "Visibility" on the Dock page, disabled with "Always visible". The owner tried the first build on their desktop and chose new defaults: **40 ms** to show and **400 ms** to hide. The wait for a dock that returns because the window in its way has gone stays none ([ADR-080](#adr-080-the-dock-reads-a-minimise-at-once)).
 - **Alternatives:** keeping 120 and 600 as the defaults; a single "speed" slider (hides what it does).
@@ -844,7 +840,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-088: An app playing sound can be muted from its preview
 
-- **Status:** Accepted, 2026-12-22 (feature 9 of the [review](proposals/feature-review-2026-12.md)). The owner tested it on their desktop ("this one is good"). Not released.
+- **Status:** Accepted, 2026-12-22 (feature 9 of the [review](proposals/feature-review-2026-12.md)). The owner tested it on their desktop ("this one is good").
 - **Context:** muting one app meant opening the volume applet. The feature was proposed as a speaker on the icon of an app playing sound, click to mute. The owner saw that, then asked for the control in the preview, with the media controls, and after trying the result did not want the speaker on the icon.
 - **Decision:**
   - In the preview card's media row, a mute button for the app: **at the right edge**, so play/pause stays in the middle; centred when the app has no player buttons. It follows `ShowMediaControls` (on by default), and is offered while the app plays, while it is muted, and next to a paused player's buttons.
@@ -856,7 +852,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-089: Recently used apps share the section after the pinned ones
 
-- **Status:** Accepted, 2026-12-22 (feature 13 of the [review](proposals/feature-review-2026-12.md)). The owner chose the layout from screenshots ("go with the macOS way, one shared section") and asked for a switch. **Off by default.** Not released.
+- **Status:** Accepted, 2026-12-22 (feature 13 of the [review](proposals/feature-review-2026-12.md)). The owner chose the layout from screenshots ("go with the macOS way, one shared section") and asked for a switch. **Off by default.**
 - **Context:** an app that isn't pinned left the dock when it closed.
 - **Decision:**
   - With `ShowRecentApps` (Settings → Apps → "Recently used apps"), up to **three** closed, unpinned apps stay after the running ones, in the same section, the latest first, with no dot. A click opens one; its right-click menu has its recent files and actions, Open, Keep in Dock and Remove from Recent Apps.
@@ -868,7 +864,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-090: The dock can stand on the left or right edge
 
-- **Status:** Accepted 2026-12-22 (feature 16 of the [review](proposals/feature-review-2026-12.md)): the owner asked for the commit after installing it. The default is the bottom. Not released.
+- **Status:** Accepted 2026-12-22 (feature 16 of the [review](proposals/feature-review-2026-12.md)): the owner asked for the commit after installing it. The default is the bottom.
 - **Context:** the dock was made for the bottom edge ([ADR-018](#adr-018-bottom-edge-only-in-v1)).
 - **Decision:**
   - A setting, `ScreenEdge` (Settings → Dock → "Screen edge": Bottom, Left, Right), one for all screens.
@@ -882,7 +878,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-091: The dock shares its edge with Plasma's panels
 
-- **Status:** Built 2026-12-22 at the owner's request ("check how do panels behave with each other … and make the dock behave the same way"). Checked in the test desktop with real `plasmashell` panels, then installed on the owner's desktop; they asked for the commit. Not released.
+- **Status:** Built 2026-12-22 at the owner's request ("check how do panels behave with each other … and make the dock behave the same way"). Checked in the test desktop with real `plasmashell` panels, then installed on the owner's desktop; they asked for the commit.
 - **Context:** the dock reserved its own space like any other surface, so KWin stacked it and Plasma's panels and windows lost the height of both ([BUG-089](BUGS.md#bug-089-the-dock-and-plasmas-panels-stack-and-windows-lose-the-height-of-both)). Plasma does it differently (6.8.4, `ShellCorona::shouldPanelReserveSpace`, `PanelView::updateExclusiveZone`): on each edge only the **thickest** always-visible panel reserves space; every other one, and every hiding or dodging one, takes exclusive zone -1, which puts it at the screen edge whatever else reserves there. Panels on one edge may overlap; Plasma does nothing about it.
 - **Decision** (`panelspace.{h,cpp}`, one per dock):
   - While a panel reserves on the dock's edge, the dock's surface takes -1.
@@ -896,7 +892,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-092: A dock too long for its edge shrinks its icons
 
-- **Status:** Built 2026-12-22, with [ADR-091](#adr-091-the-dock-shares-its-edge-with-plasmas-panels) ("incase of overflow"). Not released.
+- **Status:** Built 2026-12-22, with [ADR-091](#adr-091-the-dock-shares-its-edge-with-plasmas-panels) ("incase of overflow").
 - **Context:** a dock with more icons than its edge holds ran off the screen, or would lie over the panels beside it ([BUG-092](BUGS.md#bug-092-a-dock-with-more-icons-than-its-edge-holds-is-not-fitted)).
 - **Decision:**
   - Icons take the set size, or the largest smaller one at which the zoomed dock fits the room: between the panels beside it, else the whole edge. Not below 24 px.
@@ -908,7 +904,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-093: Each screen can have its own icon size and visibility
 
-- **Status:** Accepted: built 2026-12-22 (feature 17 of the [review](proposals/feature-review-2026-12.md)) and approved by the owner the same day. Nothing changes until a screen is given its own. Not released.
+- **Status:** Accepted: built 2026-12-22 (feature 17 of the [review](proposals/feature-review-2026-12.md)) and approved by the owner the same day. Nothing changes until a screen is given its own.
 - **Context:** every setting applied to all screens; only the choice of which screens have a dock was per screen.
 - **Decision:**
   - Two settings can differ: icon size and visibility. Each is "Default" (the setting for all) until chosen.
@@ -921,7 +917,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-094: A seek bar in the preview card
 
-- **Status:** Accepted: the look was approved from a mock-up (option A, with times), and the owner tried the built one on 2026-12-22. Not released.
+- **Status:** Accepted: the look was approved from a mock-up (option A, with times), and the owner tried the built one on 2026-12-22.
 - **Context:** the owner missed a seek bar in the media controls and remembered Plasma's panel having one. In Plasma 6.8.4 the Media Player widget has one; the task manager's hover preview does not. [ADR-077](#adr-077-music-controls-in-the-window-preview) had left a progress bar out as more to build for little gain.
 - **Decision:**
   - A row between the thumbnails and the buttons: elapsed time, Plasma's slider, total time. A bar without times was shown as well.
@@ -945,7 +941,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-096: "All apps" can be a list or a box per category
 
-- **Status:** Accepted 2026-12-22 (feature 20 of the [review](proposals/feature-review-2026-12.md)): the owner chose options A and C from mock-ups, "with the ability to switch". The owner installed the built one and approved it for commit on 2026-12-23. Not released.
+- **Status:** Accepted 2026-12-22 (feature 20 of the [review](proposals/feature-review-2026-12.md)): the owner chose options A and C from mock-ups, "with the ability to switch". The owner installed the built one and approved it for commit on 2026-12-23.
 - **Context:** "All apps" was one alphabetical list (compact) or paged grid (full screen), about 90 apps on the owner's computer. Three mock-ups were shown: A, a row of categories over the list; B, a heading per category in the list; C, the category boxes of Windows 11's start menu, which the owner asked to see.
 - **Decision:**
   - Two views, `AllAppsView`: `AppList` (A, the default) and `CategoryBoxes` (C). B was not chosen.
@@ -957,12 +953,12 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Alternatives:** the XDG `Categories` line of each app (lighter to read, but ignores the menu as the user arranged it); counting launches in PowerDock's own file (a second history, empty at first).
 - **Consequences:**
   - Starting an app from the launcher now adds to KDE's history of used apps (KDE's setting for that history applies).
-  - About 5 MB more private memory after the launcher has been used in list view, and about 10 MB in category view ([TESTING](TESTING.md)). Nothing at rest.
+  - About 5 MB more private memory after the launcher has been used in list view, and about 10 MB in category view ([TEST-RESULTS](TEST-RESULTS.md)). Nothing at rest.
   - PowerDock reads the history when the category view is shown, not while it is closed.
 
 ## ADR-097: Full-screen pages turn by dragging and at their side edges
 
-- **Status:** Accepted 2026-12-23, from the owner's request ("just like in macos"). The owner installed it and approved it for commit on 2026-12-23. Not released.
+- **Status:** Accepted 2026-12-23, from the owner's request ("just like in macos"). The owner installed it and approved it for commit on 2026-12-23.
 - **Context:** the full-screen grid's pages turned by the wheel, the dots and the arrow keys. The right arrow at the right-hand edge of a page went to the next line of the same page.
 - **Decision:**
   - A drag anywhere on the launcher turns the pages. They follow the pointer; a tenth of the width turns one page, a quick flick needs less, and the first and last page give a little and spring back. A drag that starts on an app does not start it.
@@ -995,3 +991,14 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Why:** every move lays the dock out anew, and only the last before a frame is ever seen. Qt joins moves on X11 but not on Wayland.
 - **Not chosen:** joining them in `Dock.qml` alone (the launcher's and the popups' hovering profit too); asking for a frame with every move (the still launcher would then redraw while the pointer crosses it).
 - **Consequences:** the place a frame is drawn for is as fresh as before. Where nothing is being drawn, a move that follows another at once can wait half a frame.
+
+## ADR-100: Current documents and records are kept apart
+
+- **Status:** Accepted, 2026-12-23, from the owner's request to update and optimise all the documents.
+- **Context:** `TESTING.md` had grown to 75 KB of dated results. What is still untested was spread over some forty "Not tried" notes, many of them out of date, and the checklist on top had not followed the features since 0.2. `ARCHITECTURE.md` mixed how things are with how they had been.
+- **Decision:**
+  - Documents that describe the present (`README`, `INSTALL`, `CONFIGURATION`, `ARCHITECTURE`, `MAINTAINING`, `DEVELOPMENT`, `TESTING`, `ROADMAP`) hold only what is true now, and each thing is said in one of them.
+  - Records (`DECISIONS`, `BUGS`, `TEST-RESULTS`, `DEVLOG`) only grow. They start with an index or are found by heading, and are not for reading through.
+  - `TESTING.md` is one table of what has been seen working and what still needs a try. The dated results moved to the new `TEST-RESULTS.md`, unshortened.
+- **Not chosen:** cutting the records down (the owner asked for detail, [ADR-062](#adr-062-a-short-guide-for-maintenance-read-first)); a file per decision or bug (over two hundred files, and every link in them changes).
+- **Consequences:** a test result is written in two places: the record, and one cell of the table.

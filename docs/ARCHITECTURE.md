@@ -1,38 +1,45 @@
 # Architecture
 
-This document explains how PowerDock works, from the window it lives in down to how one icon decides where to draw itself. For *why* things are built this way, see [DECISIONS.md](DECISIONS.md); each section links the relevant decision.
+How PowerDock works, from the window it lives in down to how one icon decides where to draw itself. *Why* it is built this way is in [DECISIONS.md](DECISIONS.md); each section links its decision.
 
-**Read only what you need:** [MAINTAINING.md](MAINTAINING.md) says which section and which files belong to each feature. Every animation and its timing is listed in [§19](#19-animations).
+**Read only what you need:** [MAINTAINING.md §3](MAINTAINING.md#3-where-things-are) says which section and which files belong to each feature.
+
+| | |
+|---|---|
+| The program and its files | [1](#1-the-big-picture), [2](#2-source-tree), [15 settings and plumbing](#15-settings-the-settings-window-and-app-plumbing) |
+| Windows on the screen | [3 surfaces, blur, panels](#3-the-window-dockwindow), [18 several screens](#18-one-dock-per-screen) |
+| The row of icons | [4 tasks](#4-tasks-where-the-icons-come-from), [5 layout and zoom](#5-layout), [6 one icon](#6-inside-a-dockitem) |
+| Behaviour | [7 pointer](#7-pointer-input-and-hover), [8 hiding](#8-visibility-hide-modes), [9 clicks](#9-what-a-left-click-does-dockactivate), [10 dragging](#10-drag-and-drop) |
+| Parts | [11 badges](#11-badges-launcherbadges), [12 menus](#12-menus-dockmenus), [13 Trash](#13-trash-trash), [16 previews, music, sound](#16-window-previews), [17 launcher](#17-app-launcher) |
+| Across everything | [14 theming](#14-theming), [19 animations](#19-animations), [20 performance and memory](#20-performance-and-memory) |
 
 ## 1. The big picture
 
-PowerDock is one process, `powerdock`, with:
+PowerDock is one process, `powerdock`:
 
-- a **C++ backend** (in `src/*.cpp`), for the things QML can't do or does badly: the layer-shell window, blur, D-Bus, native menus, KIO jobs and autostart files;
-- a **QML front end** (in `src/qml/`), for everything visual: layout, zoom, animation, input;
-- **Plasma's own libraries** for the hard parts: `libtaskmanager` for windows and launchers, `libplasma` and `KSvg` for theming, `KWindowEffects` for blur, `Kirigami` for the settings window.
+- a **C++ backend** (`src/*.cpp`) for what QML can't do or does badly: layer-shell windows, blur, D-Bus, native menus, KIO jobs, global shortcuts;
+- a **QML front end** (`src/qml/`) for everything visual: layout, zoom, animation, input;
+- **Plasma's own libraries** for the hard parts: `libtaskmanager` for windows and pinned apps, `libplasma` and `KSvg` for theming, `KWindowEffects` for blur, KRunner for search.
 
 ```
-             ┌──────────────────────────── powerdock process ─────────────────────────────┐
-             │                                                                          │
- KWin ◄──────┤ DockWindow (C++)  layer-shell surface, input mask, blur region          │
- (Wayland)   │   └─ Dock.qml     layout, zoom, hide/show, drag & drop                   │
-             │        ├─ DockItem.qml × N   one per TasksModel row                      │
-             │        ├─ TrashItem.qml                                                  │
-             │        ├─ HoverLabel.qml, Poof.qml                                       │
-             │        └─ SettingsWindow.qml (separate normal window, on demand)        │
-             │                                                                          │
- plasma-     │ TasksModel (libtaskmanager, QML)  windows + pinned launchers            │
- windowmgmt ◄┤ DockSettings (KConfigXT)          ~/.config/powerdockrc                     │
- protocol    │ DockTheme (C++ singleton)         Plasma Style colours                  │
-             │ LauncherBadges (C++ singleton) ◄──── session D-Bus: Unity LauncherEntry  │
-             │ DockMenus (C++ singleton)         native QMenu popups                    │
-             │ Trash (C++ singleton)       ◄──── trashrc + home trash (KDirWatch), KIO  │
-             │ DockApp (C++ singleton)           autostart file, reset to defaults      │
-             └──────────────────────────────────────────────────────────────────────────┘
-```
+Main.qml                        what exists once: screens, launcher, settings, Super key
+ ├─ Dock.qml × screens          a DockWindow: layout, zoom, hiding, drag and drop
+ │   ├─ LauncherButton.qml
+ │   ├─ DockItem.qml × N        one per row of the TasksModel
+ │   ├─ RecentItem.qml × 0–3    recently used apps
+ │   ├─ TrashItem.qml
+ │   ├─ HoverLabel.qml, Poof.qml
+ │   └─ DockPreview.qml         the window previews, once wanted
+ ├─ Launcher.qml                a LauncherWindow, while in use
+ └─ SettingsWindow.qml          a normal window, while open
 
-`Main.qml` is the root: it makes one `Dock` per chosen screen and owns what exists once ([§18](#18-one-dock-per-screen)).
+C++ singletons used by the QML
+   DockSettings    ~/.config/powerdockrc          DockTheme       Plasma Style colours
+   DockApp         login entry, icons, trimming   DockMenus       native QMenus
+   Screens         connected screens              Trash           state and actions
+   LauncherBadges  badges and jobs, from D-Bus    AppLauncher     applications, session, Super key
+   AppKeys         Super+1 to 9                   Favorites, RecentFiles   KDE's history
+```
 
 ## 2. Source tree
 
@@ -41,54 +48,53 @@ PowerDock/
 ├── CMakeLists.txt              Version; ECM and find_package for Qt, KF6, Plasma, LayerShellQt, LibTaskManager
 ├── run.sh                      Build and restart a debug dock
 ├── get.sh, install.sh, uninstall.sh   Install from source on any supported distribution (ADR-071)
-├── CLAUDE.md                   The short guide to working on this repository
 ├── src/
-│   ├── CMakeLists.txt          The powerdock target, its QML module (io.github.haseeb3011.powerdock), kcfg, install rules
-│   ├── main.cpp                App setup, command line, importing pins on first run
-│   ├── shellwindow.{h,cpp}     ShellWindow: base of every surface; blur, contrast, input mask, screen placement
-│   ├── frameshape.{h,cpp}      FrameShape: the outline of a themed frame at any size, for the blur (§3.3)
-│   ├── dockwindow.{h,cpp}      DockWindow: the dock's layer-shell surface
-│   ├── panelspace.{h,cpp}      PanelSpace: sharing the edge with Plasma's panels (§3.5)
-│   ├── launcherwindow.{h,cpp}  LauncherWindow: the launcher's layer-shell surface
-│   ├── popupwindow.{h,cpp}     PopupWindow: a popup with the style's blur (the open folder)
-│   ├── docktheme.{h,cpp}       DockTheme: Plasma Style colours for QML
-│   ├── launcherbadges.{h,cpp}  LauncherBadges: Unity LauncherEntry D-Bus listener
-│   ├── dockmenus.{h,cpp}       DockMenus: context menus (app, Trash, dock, launcher)
-│   ├── trash.{h,cpp}           Trash: empty/full state, open, empty, move to trash
-│   ├── dockapp.{h,cpp}         DockApp: start at login, reset to defaults, window highlight, version
-│   ├── screens.{h,cpp}         Screens: connected screens and which one is the main one
-│   ├── appkeys.{h,cpp}         AppKeys: Super+1 to 9 as global shortcuts, taken from and given back to Plasma (ADR-078)
-│   ├── applauncher.{h,cpp}     AppLauncher: application list, launching, session actions (lock, log out, restart, shut down, sleep), account settings, user folders, Super key
-│   ├── favorites.{h,cpp}       Favorites: KDE's favorites
-│   ├── recentfiles.{h,cpp}     RecentFiles: Plasma's recent files
-│   ├── soundmatch.{h,cpp}      SoundMatch: whether a sound stream belongs to an app (§16.1)
+│   ├── CMakeLists.txt          The powerdock target, its QML module (io.github.haseeb3011.powerdock), install rules
+│   ├── main.cpp                App setup, command line, importing pins on first run, restart after a crash
+│   ├── powerdocksettings.kcfg  Settings schema → generated DockSettings class
+│   │                           -- windows
+│   ├── shellwindow.*           ShellWindow: base of every surface; blur, contrast, input mask, pointer, screen
+│   ├── frameshape.*            FrameShape: the outline of a themed frame at any size, for the blur (§3.3)
+│   ├── dockwindow.*            DockWindow: the dock's layer-shell surface
+│   ├── panelspace.*            PanelSpace: sharing the edge with Plasma's panels (§3.5)
+│   ├── launcherwindow.*        LauncherWindow: the launcher's layer-shell surface
+│   ├── popupwindow.*           PopupWindow: a popup with the style's blur (an open folder or category)
+│   │                           -- services for the QML
+│   ├── dockapp.*               DockApp: start at login, reset, window highlight, icons, memory trimming, KWin's minimise time
+│   ├── docktheme.*             DockTheme: Plasma Style colours
+│   ├── dockmenus.*             DockMenus: every right-click menu, and the Power and View menus (§12)
+│   ├── launcherbadges.*        LauncherBadges: badges and file jobs over D-Bus (§11)
+│   ├── trash.*                 Trash: empty or full, open, empty, move to trash (§13)
+│   ├── screens.*               Screens: connected screens and which one is the main one (§18)
+│   ├── appkeys.*               AppKeys: Super+1 to 9 (§15)
+│   ├── mediaplayer.*           MediaPlayer: finding and controlling an app's music player (§16.1)
+│   ├── soundmatch.*            SoundMatch: whether a sound stream belongs to an app (§16.2)
+│   ├── applauncher.*           AppLauncher: applications, launching, session actions, user folders, Super key (§17)
+│   ├── favorites.*             Favorites: KDE's favorites
+│   ├── recentfiles.*           RecentFiles: Plasma's recent files
 │   ├── searchmodel.h           SearchModel: KRunner's search
 │   ├── savenow.h               Writes a changed setting out at once
-│   ├── powerdocksettings.kcfg  Settings schema → generated DockSettings class
 │   └── qml/
-│       ├── Main.qml            Root: one Dock per screen, launcher, settings window, Super key
-│       ├── Dock.qml            One screen's dock: metrics, slots, zoom, visibility, drag & drop, tasks model
-│       ├── DockItem.qml        One app: icon, dots, badge, progress, bounce, clicks, drag start
-│       ├── DockTile.qml         The place of one icon, on any edge: the base of the four kinds (§5.0)
-│       ├── RecentItem.qml       A recently used app that is closed (§5.6)
-│       ├── LauncherButton.qml, TrashItem.qml, HoverLabel.qml, Poof.qml, FlatButton.qml
-│       ├── Magnifier.js        Pure zoom/layout maths (unit-tested)
+│       ├── Main.qml            Root: one Dock per screen; launcher, settings window, Super key
+│       ├── Dock.qml            One screen's dock: metrics, slots, zoom, hiding, drag and drop, tasks model
+│       ├── DockTile.qml        The place of one icon, on any edge: the base of the next four (§5.0)
+│       ├── DockItem.qml, RecentItem.qml, LauncherButton.qml, TrashItem.qml
 │       ├── IconAhead.qml       Draws an icon's zoomed size before it is needed (§5.5)
-│       ├── PreviewController.qml, WindowPreview.qml, DockPreview.qml, PreviewSizes.qml    Window previews (§16)
-│       ├── SoundStreams.qml    The apps' sound streams, from Plasma's volume module (§16.1)
-│       ├── SeekBar.qml         The preview card's seek row (§16)
-│       ├── Launcher.qml …      The app launcher (§17): Compact/FullScreenLauncher, AppList, SearchResults,
-│       │                       Favorites*, FolderPopup, ItemFrame (the highlight); footer: PowerButtons, FooterButton, ProfileButton
-│       └── SettingsWindow.qml  Kirigami settings window (sidebar, four pages)
-├── data/                       The desktop file and icons/ (the app icon: scalable, 16 and 22 px, ADR-075)
+│       ├── HoverLabel.qml, Poof.qml, FlatButton.qml
+│       ├── Magnifier.js        Zoom and layout maths (unit-tested)
+│       ├── ScreenValues.js     Settings per screen (unit-tested, §18.1)
+│       ├── PreviewController, PreviewSizes, DockPreview, WindowPreview, SeekBar, SoundStreams   Previews (§16)
+│       ├── Launcher, CompactLauncher, FullScreenLauncher and their parts   The launcher (§17)
+│       └── SettingsWindow.qml  Kirigami settings window: a sidebar and four pages
+├── data/                       The desktop file, and icons/ (scalable, 16 and 22 px, ADR-075)
 ├── flake.nix                   The NixOS package (packaging/nix/package.nix)
-├── packaging/                  Arch recipe (not on the AUR); Nix package; the container checks
+├── packaging/                  Arch recipe (not on the AUR), Nix package, container checks
 ├── scripts/
-│   ├── nest/                   The test desktop: a nested KWin to drive, film and measure the dock (DEVELOPMENT.md §6)
+│   ├── nest/                   The test desktop (DEVELOPMENT.md §6)
 │   ├── test-badges.py          Publishes fake badges
-│   ├── test-old-kde.sh         Builds and starts on an older KDE, in Docker
+│   ├── test-old-kde.sh         Builds and starts on Debian 13, in Docker
 │   └── test-distros.sh         The same, plus the install, on each supported distribution
-├── tests/                      Unit tests: magnifier, preview timing, favorites arrangement, sound matching
+├── tests/                      Unit tests (TESTING.md)
 └── docs/                       This documentation
 ```
 
@@ -147,7 +153,7 @@ Sending earlier put the blur one frame ahead of everything that moves (BUG-063);
 
 ### 3.4 Screen geometry
 
-`screenGeometry` exposes the screen rectangle in global compositor coordinates. QML uses it to find windows overlapping the dock (§8.3). It updates when the window moves to another screen or the screen's geometry changes. Signals connect with `Qt::UniqueConnection` through a member slot; see [BUG-013](BUGS.md#bug-013-qtuniqueconnection-with-a-lambda).
+`screenGeometry` exposes the screen rectangle in global compositor coordinates. QML uses it to find windows overlapping the dock (§8.2). It updates when the window moves to another screen or the screen's geometry changes. Signals connect with `Qt::UniqueConnection` through a member slot; see [BUG-013](BUGS.md#bug-013-qtuniqueconnection-with-a-lambda).
 
 ### 3.5 Sharing the edge with Plasma's panels (`PanelSpace`)
 
@@ -220,15 +226,15 @@ All are derived from the icon size and zoom settings. `Dock.iconSize` is `DockSe
 The dock is a row of **slots**, computed in `Dock.qml` as `slots`:
 
 ```
-[launcher][task 0]…[task k] | [task k+1]…[task n] | [trash]
-                            ↑ separator            ↑ separator (only if Trash shown and something is before it)
+[launcher][task 0]…[task k] | [task k+1]…[task n][recent…] | [trash]
+                            ↑ separator                     ↑ separator (only if Trash shown and something is before it)
 ```
 
 - A **task slot** is `slotSize × appear` wide, where `appear` animates from 0 to 1 when an item is created, so new icons open a gap smoothly.
 - A **separator slot** is `separatorSlotSize` wide and **not zoomable**.
 - The **pinned/running separator** follows `separatorAfter`, the last row whose item is pinned (`IsLauncher || HasLauncher`), and only when at least one unpinned row exists. Its width follows the largest `appear` of the unpinned icons, so it opens with the first of them.
 - A **gap slot** is the room a departed icon leaves (`gapRow`, `gapWidth`). `closeGap` takes its width to 0. A separator that goes leaves a gap the same way.
-- `slots` returns `{ list, taskSlot[row] → slot index, separatorSlots[], trashSlot, launcherSlot }`.
+- `slots` returns the list, the slot index of each row, of the launcher button and of the Trash, and the plain widths the zoom maths works on.
 
 `itemsRevision` is bumped on `Repeater.itemAdded` and `itemRemoved`, so bindings that call `tasksRepeater.itemAt()` re-run once delegates exist, or when another delegate takes the same index (`hoveredItem`).
 
@@ -264,7 +270,7 @@ When the pointer is outside the row, the zoomed point is extrapolated linearly f
 ### 5.4 Positioning items
 
 - `content` is an `Item` whose `x` is the left edge of the **resting** row, centred on the screen: `(window.width − restWidth) / 2`. It never moves while zooming, so the rest coordinates stay stable.
-- Each `DockItem` is placed at `x = layout.x[slot]`, `width = layout.width[slot]`, `y = baseline − iconSize × zoom`, with its height reaching down to the window bottom. So the clickable area runs from the top of the zoomed icon down to the screen edge, including the gap (Fitts's law: slamming the pointer into the edge still hits the icon).
+- Each icon (`DockTile`) is placed at `x = layout.x[slot]`, `width = layout.width[slot]`, `y = baseline − iconSize × zoom`, with its height reaching down to the window bottom. So the clickable area runs from the top of the zoomed icon down to the screen edge, including the gap (Fitts's law: slamming the pointer into the edge still hits the icon).
 - The background `FrameSvgItem` is placed at `content.x + layout.start − svg left margin` and is `(end − start) + both margins` wide.
 
 ### 5.5 Rendering icons sharply
@@ -272,7 +278,7 @@ When the pointer is outside the row, the zoomed point is extrapolated linearly f
 `Kirigami.Icon` rasterises an icon at its item size, and re-rasterising every frame while zooming is expensive. PowerDock instead:
 
 - renders each icon at `renderSize` = `iconSize × maxZoom` **while zoom is active** (`hiResIcons`: pointer inside, zoom easing, or dragging), and at exactly `iconSize` otherwise;
-- displays it at `iconSize × zoom × appear` through a `scale` transform with `transformOrigin: Item.Bottom`.
+- displays it at `iconSize × zoom × appear` through a `scale` transform about its side nearest the screen edge (`iconOrigin`).
 
 The zoomed size is drawn ahead of time by `IconAhead.qml`: once an icon has stood still for 400 ms, an unseen `Kirigami.Icon` with the same source and colours draws it into the icon loader's cache, and goes (BUG-109).
 
@@ -293,7 +299,7 @@ The result: one re-rasterisation per icon when the pointer enters, from the cach
 | Part | Implementation |
 |---|---|
 | Icon | `Kirigami.Icon` with source `model.decoration`; scaled (§5.5); hidden while it is the dragged item |
-| Bounce | `Translate { y: −bounce × bounceHeight }` on the icon; `bounce` animates 0→1→0 |
+| Bounce | A `Translate` on the icon moves it `bounce × bounceHeight` away from the edge; `bounce` animates 0→1→0. The ripple (§8.4) is added there too |
 | Launch bounce | Loops while `launching` or `model.IsStartup`. Each half takes `longDuration × 1.4` (OutQuad up, InQuad down, like gravity). `alwaysRunToEnd` lets the last bounce land. `launching` is set when a click launches a not-running app, and cleared when the app gets a window or after 10 s. |
 | Attention bounce | 3 bounces (each half `longDuration × 1.2`) when `IsDemandingAttention` or badge `urgent` becomes true, repeated every 5 s while it lasts. Skipped while a launch bounce is running. |
 | Animations off | If Plasma's animation speed is "instant", no bounces, gaps or slides run. Kirigami reports `longDuration` as **1** then, never 0, so the check is `longDuration > 1` (`Dock.animationsEnabled`, BUG-065). A near-zero infinite loop would spin the CPU. |
@@ -301,7 +307,7 @@ The result: one re-rasterisation per icon when the pointer enters, from the cach
 | Badge | A pill at the top right of the icon, in the Plasma Style's negative (red) text colour with white bold text; "99+" above 99. It is a child of the icon, so it zooms with it. In a `Loader`, made only while there is a count. |
 | Progress | The Plasma Style's progress bar (`widgets/bar_meter_horizontal`: `bar-inactive` track, `bar-active` fill, height from `hint-bar-size`), 80% of the icon's width at its foot, as Plasma's own `ProgressBar` draws it. In a `Loader`, made only while there is progress, and not scaled with the icon. It follows the bounce. ([ADR-064](DECISIONS.md#adr-064-the-progress-bar-is-the-plasma-styles)) |
 | Appear | `appear` animates 0→1 on creation (OutCubic, `longDuration`); the slot width and icon scale multiply by it. A new item that takes over from another starts at 1 (§5.2). |
-| Slide | `Behavior on x` runs only while `dock.animateLayout` is on (a short while after rows **move**), and only for an item that has had its first place (`placed`) and is fully there. So reordering animates, a new icon grows where it belongs (BUG-058), and zoom tracking doesn't lag. |
+| Slide | In `DockTile.qml`: `Behavior on x` (`y` on a side edge) runs only while `dock.animateLayout` is on (a short while after rows **move**), and only for an item that has had its first place (`placed`) and is fully there. So reordering animates, a new icon grows where it belongs (BUG-058), and zoom tracking doesn't lag. |
 | Magic Lamp target | An invisible `minimizeTarget` item at the rest icon's position and size. Its geometry is published with `requestPublishDelegateGeometry` 250 ms after the layout settles or the row's start moves (it is centred, BUG-072), when the dock is not zoomed. It is put in its place as it is published. Its `y` takes `hideOffset` away, so it stands at the icon's place with the dock shown whether or not the dock is slid away ([ADR-080](DECISIONS.md#adr-080-the-dock-reads-a-minimise-at-once)). When the dock is zoomed nothing polls: the timer starts when the zoom has settled (BUG-071). libtaskmanager's Wayland backend reads the **delegate item's own** geometry when it is published and ignores the rectangle argument (BUG-083); that is why a correctly sized stand-in item is passed and why its own place is what is set. |
 | Clicks | Left: `dock.activate(row)` (§9). Middle: `requestNewInstance`. Right: `DockMenus.showTaskMenu`. |
 | Drag start | Left press, then movement beyond `Qt.styleHints.startDragDistance`, calls `dock.beginDrag()`; later moves call `dock.moveDrag()` and release calls `dock.endDrag()`. A click that turned into a drag is not treated as a click. |
@@ -324,27 +330,45 @@ The result: one re-rasterisation per icon when the pointer enters, from the cach
 
 Decision: [ADR-010](DECISIONS.md#adr-010-visibility-modes-and-how-dodging-works).
 
-- **`wantsHidden`** is false whenever the pointer is over the zone, a file is being dragged over the dock, an icon is being dragged, a menu is open (`visibilityLocks`), or an attention reveal is active. Otherwise it depends on the mode:
-  - **Always visible:** never hidden. `reservedSpace = gap + background height` at the set icon size, so maximised windows stop above the dock (shared with Plasma's panels, §3.5).
+### 8.1 When it hides
+
+- **`wantsHidden`** is false while the pointer is over the zone, a preview card is open, a file or an icon is being dragged over the dock, one of its menus or the launcher is open (`visibilityLocks`), or an attention reveal is running. Otherwise the mode decides:
+  - **Always visible:** never hidden. `reservedSpace` is the gap plus the background's height at the set icon size, so maximised windows stop above the dock (shared with Plasma's panels, §3.5).
   - **Auto-hide:** hidden.
-  - **Dodge windows:** hidden while any window overlaps the dock.
+  - **Dodge windows:** hidden while any window overlaps the dock (§8.2).
   - **Dodge active window:** hidden while the active window overlaps it.
-- **`dockHidden`** follows `wantsHidden` through a timer: `ShowDelay` (40 ms) to show when the pointer asks, none when windows that were in the way have gone, `HideDelay` (400 ms) to hide ([ADR-087](DECISIONS.md#adr-087-the-show-and-hide-delays-are-settings)). A window minimised or hidden is read at once (`updateOverlap()` from the model's signals; other changes still wait 50 ms).
-- **Sliding:** all visuals live in `slider`, whose `y` is `hideOffset`. That animates (InOutQuad, `longDuration`) between 0 and `window height − background.y + shadow top margin`, which puts the whole dock and its shadow below the screen edge.
-- **Revealing:** when hidden, `hoverZone` is a 2 px strip at the bottom, as wide as the dock. Hovering it makes `wantsHidden` false and the dock appears `ShowDelay` later.
-- **Attention reveal:** any icon asking for attention (a window demanding it, or an app saying it is `urgent` over D-Bus) calls `revealForAttention()`, which forces the dock visible for 3 s. Off with "Bounce on attention" (BUG-068).
+- **`dockHidden`** follows `wantsHidden` through a timer: `ShowDelay` (40 ms) to show when the pointer asks, none when the windows in the way have gone, `HideDelay` (400 ms) to hide ([ADR-087](DECISIONS.md#adr-087-the-show-and-hide-delays-are-settings)).
+- **Sliding:** all visuals live in `slider`, which moves by `hideOffset` (InOutQuad, `longDuration`), far enough to put the dock and its shadow beyond the screen edge.
+- **Revealing:** when hidden, `hoverZone` is a 2 px strip at the edge, as long as the dock.
+- **Attention reveal:** any icon asking for attention (a window demanding it, or an app saying it is `urgent` over D-Bus) calls `revealForAttention()`, which shows the dock for 3 s. Off with "Bounce: When an app needs attention" (BUG-068).
 
-### 8.2b Icon drop when minimising
+### 8.2 Overlap detection
 
-With `DropIconWhenMinimized` on, a minimise while the dock is hidden and stays hidden ends with the app's icon falling below the screen edge ([ADR-081](DECISIONS.md#adr-081-an-icon-drops-below-the-edge-when-a-window-is-minimised-with-the-dock-hidden)): `Dock.qml` watches `tasksModel.dataChanged` for `IsMinimized`, ignores a window on another screen (its `ScreenGeometry` role against this dock's `screenGeometry`; every dock hears of every minimise), checks 25 ms later (none in auto-hide) that the dock did not come back; the icon waits for the window as long as KWin's minimise animation takes (more or less than 0.3 × `longDuration` as it is longer or shorter than 250 ms) (`wantsHidden && dockHidden`), and a `Loader` (`dropLoader`) builds one icon for about half a second: it appears at once, waits for the window to funnel onto it, and falls. Nothing runs between drops.
+A second `TasksModel` (`windowsModel`) lists single windows (`GroupDisabled`) on this screen, desktop and activity, without minimised ones. It exists only in the two dodging modes (`Dock.dodging`, an `Instantiator`).
 
-### 8.2c Ripple when a window lands
+- A change to it restarts a 50 ms timer that runs `updateOverlap()`: rows coming, going or moving, or a window's geometry, minimised, hidden or active state (not its title). A window that is minimised or hidden is read at once ([ADR-080](DECISIONS.md#adr-080-the-dock-reads-a-minimise-at-once)).
+- `updateOverlap()` skips minimised and hidden windows and tests each window's `Geometry` role (global coordinates) against `dockRect()`, then sets `windowsOverlap` and `activeWindowOverlap`.
+- `dockRect()` is the **resting** dock plus the gap behind it, so a zoomed dock never makes itself hide.
 
-With `RippleWhenMinimized` on, a minimise on this screen ([ADR-083](DECISIONS.md#adr-083-the-dock-ripples-when-a-window-lands-in-it)) calls `noteImpact`; 25 ms later `impactCheck` starts the wave with `startImpact(origin, landingMs)` unless the dock is still hidden. `landingMs` is `lampMs()` minus 25: the minimise animation's length from KWin's own config (`DockApp.minimizeAnimationMs()`, [ADR-084](DECISIONS.md#adr-084-the-dock-reads-the-length-of-kwins-minimise-animation)) at the animation speed. (The closing launcher does not ripple: the owner asked for that to go, ADR-085.) One clock `impactClock` is run by `impactAnimation`; the icons' `Translate` (in `DockItem.qml`, `LauncherButton.qml`, `TrashItem.qml`, and the progress bar) subtracts `Dock.impactLift(slotX + slotWidth / 2)`, a function of the clock and the icon's distance from `impactOrigin`. The bindings change only while the clock runs; nothing is built for it and nothing runs between waves.
+### 8.3 Icon drop when minimising
 
-### 8.3 Overlap detection
+With `DropIconWhenMinimized`, a window minimised while the dock is hidden, and stays hidden, ends with its app's icon falling past the screen edge ([ADR-081](DECISIONS.md#adr-081-an-icon-drops-below-the-edge-when-a-window-is-minimised-with-the-dock-hidden)):
 
-A second `TasksModel` (`windowsModel`) lists individual windows (`GroupDisabled`) on this screen, desktop and activity, without minimised ones. It exists only in the two dodging modes (`Dock.dodging`, an `Instantiator`). A change to it (inserts, removes, reset, layout, or data in a window's geometry, minimised, hidden or active state; not a changed title) restarts a 50 ms timer that runs `updateOverlap()`. That function walks the rows, skips minimised and hidden windows, and tests each window's `Geometry` role (global coordinates) against `dockRect()`. `dockRect()` is the **resting** dock plus the gap below it, in global coordinates, computed from `screenGeometry` and the window height (the surface is anchored to the bottom). The function sets `windowsOverlap` and `activeWindowOverlap`.
+1. `tasksModel.dataChanged` reports `IsMinimized`. Every dock hears of every minimise, so a window on another screen is ignored (its `ScreenGeometry` role).
+2. In the dodge modes `dropCheck` looks 25 ms later whether the dock is coming back. In auto-hide nothing can bring it back, so there is no check.
+3. `dropLoader` builds one icon at its place in the dock. It appears at once, waits for the window to funnel onto it, falls, and is destroyed, about half a second in all.
+
+The wait is 0.3 × `longDuration`, plus or minus what KWin's minimise animation (`lampMs()`) is longer or shorter than its usual 250 ms.
+
+### 8.4 Ripple when a window lands
+
+With `RippleWhenMinimized`, a window minimised on this screen makes the icon it lands in sink and the others rise in a wave ([ADR-083](DECISIONS.md#adr-083-the-dock-ripples-when-a-window-lands-in-it)):
+
+1. `noteImpact` remembers the icon's place. 25 ms later `impactCheck` starts the wave with `startImpact(origin, landingMs)`, unless the dock is still hidden.
+2. `landingMs` is the length of the minimise animation, less those 25 ms. `lampMs()` works it out from KWin's own config (`DockApp.minimizeAnimationMs()`, [ADR-084](DECISIONS.md#adr-084-the-dock-reads-the-length-of-kwins-minimise-animation)) and the animation speed.
+3. One clock, `impactClock`, runs. Every icon's `Translate` asks `Dock.impactLift(centre)`, which depends on the clock and the distance from the origin.
+
+Between waves the clock is at -1, `impactLift` is not asked, and nothing exists or runs for it.
 
 ## 9. What a left click does (`Dock.activate`)
 
@@ -365,7 +389,7 @@ The windows of a group are read as child rows (`makeModelIndex(row, child)`) wit
 
 - `beginDrag(row)` stores the icon, whether it was pinned, and its launcher URL, and sets `dragRow`.
 - `moveDrag(pos)` updates `dragScenePos` and `pointerX`, so zoom keeps tracking. If the pointer is over another task slot it calls `tasksModel.move(dragRow, target)` **live**, and the other icons slide out of the way. A pinned app can't be moved to the right of the separator.
-- **Dragged off:** `dragOutside` is true when the pointer is above the zoomed icon area (`y < baselineY − iconSize × maxZoom`). While it holds, the dock rests (§7), the ghost shrinks to rest size and a "Remove" label appears for pinned apps (unpinned apps show a faded ghost). This relies on Wayland's implicit pointer grab, which keeps delivering motion to the dock during a press, even outside its surface.
+- **Dragged off:** `dragOutside` is true when the pointer is above the zoomed icon area (beyond `zoomedEnd`). While it holds, the dock rests (§7), the ghost shrinks to rest size and a "Remove" label appears for pinned apps (unpinned apps show a faded ghost). This relies on Wayland's implicit pointer grab, which keeps delivering motion to the dock during a press, even outside its surface.
 - `endDrag()`:
   - dragged off or dropped on the Trash, and pinned → `requestRemoveLauncher` plus a puff of smoke;
   - an unpinned app dropped left of the separator → `requestAddLauncher` (pins it);
@@ -409,7 +433,9 @@ Decision: [ADR-014](DECISIONS.md#adr-014-native-qmenu-context-menus-built-in-c).
 - The service is resolved from the launcher URL. `applications:` URLs use `serviceByStorageId`. `preferred://filemanager|browser|mailer` use the user's default app for `inode/directory`, `x-scheme-handler/https` or `mailto`. `.desktop` file URLs are read directly. Otherwise the app id is looked up by desktop name.
 - `addRecentFiles` (used by `showTaskMenu` and `showLauncherMenu`, so the dock, both launcher styles and search results): when the menu is opened, one query of Plasma's history (PlasmaActivities Stats) for the app's names, the desktop id and its last part (`org.kde.gwenview` and `gwenview`), newest first. Up to five files that still exist are listed (folders too for an app that opens `inode/directory`; hidden files never); two of one name get their folder added. Only apps whose `Exec` takes files or addresses get the submenu. A file opens with that app (`KIO::ApplicationLauncherJob` with its address), and from the launcher the launcher closes. Nothing is watched or kept between menus.
 - `showTrashMenu`: Open Trash, Empty Trash… (disabled when the Trash is empty).
-- `showDockMenu`: Dock Settings…, which emits `settingsRequested`.
+- `showRecentMenu`: a recently used app (§5.6): its recent files and actions, Open, Keep in Dock, Remove from Recent Apps.
+- `showDockMenu`, on an empty part of the dock: only the next entry.
+- **Dock Settings…** ends every menu of the dock (`addSettingsAction`), because icons cover nearly all of it (BUG-022). It emits `settingsRequested`.
 - `showLauncherMenu(appId, actions, item, position)` (an app's or result's menu in the launcher, and the empty-place "Dock Settings…" menu) and `showActionsMenu(actions, anchor, below)` (the Power menu: its right edge on the anchor's, above it or below). Both report the choice as `launcherActionTriggered(id)`.
 - **Style:** menus are drawn by the user's widget style (ADR-069); a translucent Kvantum theme may add a frame that other Qt apps show too.
 - **Popup:** the menu's window gets the dock as its transient parent (Wayland needs an `xdg_popup` parent), and it is placed centred above the anchor item. `open` is true while a menu exists and keeps the dock from hiding. When the menu hides, `openChanged` is queued so the click that closed it lands before the dock can hide.
@@ -452,7 +478,7 @@ A `Plasma::Theme` instance is created in `main()`, in `DockWindow` and in `DockT
 - `SettingsWindow.qml` is a `Kirigami.ApplicationWindow` with a sidebar of four pages (Dock, Size and Zoom, Apps, App Launcher; a `ListView` in a `Pane`, a `StackLayout` of `ScrollView`s with one `FormLayout` each, [ADR-074](DECISIONS.md#adr-074-the-settings-window-in-four-pages)); "Defaults" asks first. Every control writes its setting and calls `DockSettings.save()` immediately, and the dock reacts through bindings (live apply). It sets `transientParent: null` so it is a normal top-level window, not a child of the layer surface. It destroys itself when closed, with a deferred `destroy`.
 - **Super+1 to 9** (`AppKeys`, [ADR-078](DECISIONS.md#adr-078-super1-to-9-open-the-first-nine-apps)): nine `QAction`s registered with KGlobalAccel in the `powerdock` component (`activate-app-1`…`9`), the same take-and-give-back as the Super key (`globalShortcutsByKey`, `stealShortcutSystemwide`, `setForeignShortcutKeys`), one `[AppKeys]` record per key. `Main.qml` turns them on when the dock is on and `AppsOnSuperNumber` is set, and calls `Dock.openAppNumber(n)` on the main screen's dock when one is pressed. `--cleanup` gives them back.
 - **Opening it:** from the dock's right-click menu (`DockMenus.settingsRequested` → `Dock.openSettings()`), or by **starting `powerdock` again**. `KDBusService(Unique)` forwards the second launch to the running instance as `activateRequested`, and `main.cpp` invokes `openSettings` on the QML root.
-- `DockApp.startAtLogin` writes or removes `~/.config/autostart/io.github.haseeb3011.powerdock.desktop`, with `Exec=` set to the running binary's absolute path and `X-KDE-AutostartPhase=2`. `resetToDefaults()` restores every setting except the pinned apps.
+- `DockApp.startAtLogin` writes or removes `~/.config/autostart/io.github.haseeb3011.powerdock.desktop`, with `Exec=` set to the running binary's absolute path and `X-KDE-AutostartPhase=2`. `resetToDefaults()` restores every setting except the pinned apps, the order and folders of the favorites, and whether the dock is on.
 - `KCrash::initialize()` turns on KDE crash handling (DrKonqi). After `KDBusService` is up, `KCrash::AutoRestart` is set unless this is the fourth start within a minute (`countStart()` in `main.cpp`, the file `powerdock-starts` in the runtime folder; a clean exit removes it), so a crash starts the dock again but a crash at every start does not loop ([ADR-079](DECISIONS.md#adr-079-the-dock-starts-again-after-a-crash-but-not-in-a-loop)).
 
 ## 16. Window previews
@@ -464,8 +490,7 @@ See [ADR-027](DECISIONS.md#adr-027-window-previews-and-multi-window-indicator).
 | `PreviewController.qml` | Which app's card is open, and when: open, switch and close delays; hold while the card is hovered; `dismiss()` after a click until the pointer leaves; `pin()` for `--preview` |
 | `PreviewSizes.qml` | The card's sizes, which the dock's surface needs before there is a card |
 | `DockPreview.qml` | `WindowPreview` in its place on the dock. `Dock.previewLoader` loads it in the background when the pointer first rests on an app with windows (about 30 ms; the card is due after 400) and keeps it |
-| `WindowPreview.qml` | The card: app name, then a horizontal list with each window's title, close button and live thumbnail |
-| `MediaPlayer` (`mediaplayer.cpp`) | MPRIS lookup and control for the music row ([ADR-077](DECISIONS.md#adr-077-music-controls-in-the-window-preview)): `desktopId` and `pid` in; `available`, `playing`, `title`, `artist` and `can…` out; `playPause()`, `previous()`, `next()`. For the seek bar ([ADR-094](DECISIONS.md#adr-094-a-seek-bar-in-the-preview-card)): `seekable`, `length` and `position` (microseconds), `updatePosition()`, `seek()`, `timeText()`; it also follows `Seeked`. `position` is only as fresh as the last question: `SeekBar.qml`, loaded by the card's `Loader` while the player is seekable, asks every 500 ms while it plays. A change of either input starts one search (a 0 ms timer): `ListNames`, then for each player its `DesktopEntry`, state and process, and `matches()` decides. It listens to the chosen player's `PropertiesChanged` and to `NameOwnerChanged`, and drops both when cleared. The card sets the inputs from the app it shows, or the one the pointer is on (`candidate`); `DockItem.appPid` is `AppPid` of the task |
+| `WindowPreview.qml` | The card: app name, a list with each window's title, close button and live thumbnail (side by side; one under the other on a side edge), then the seek bar and the music row |
 | `Dock.qml` | Places the card above fully zoomed icons, centred on the icon's **resting** position so it doesn't drift with the zoom; adds a "bridge" hover area between icons and card |
 | `DockWindow.popupRect` | Second input rectangle (card plus bridge), merged with `inputRect` into the input mask |
 | `DockApp.highlightWindows` | Calls `org.kde.KWin.HighlightWindow.highlightWindows` over D-Bus |
@@ -478,7 +503,16 @@ See [ADR-027](DECISIONS.md#adr-027-window-previews-and-multi-window-indicator).
 - **While the card is open:** the dock won't hide, icons stay as zoomed as they were, and no name label is drawn. It closes on click, drag, menu, or when the app's last window goes.
 - **Fading** (`shortDuration`): `appItem` is the app the controller wants, `shownItem` what the card draws. Closing clears only `appItem`, so the contents stay while they fade, and the card takes no pointer then. Changing from one app's card to another keeps it solid. Its blur goes once it is under a quarter visible (§3.3).
 
-### 16.1 Sound and muting
+### 16.1 Music controls and the seek bar
+
+[ADR-077](DECISIONS.md#adr-077-music-controls-in-the-window-preview), [ADR-094](DECISIONS.md#adr-094-a-seek-bar-in-the-preview-card). `MediaPlayer` (`mediaplayer.cpp`) finds an app's MPRIS player over D-Bus and controls it.
+
+- **In:** `desktopId` and `pid`, set by the card from the app it shows or the one the pointer is on (`candidate`); `DockItem.appPid` is the task's `AppPid`. A change of either starts one search: the bus's names, then each player's `DesktopEntry`, state and process, and `matches()` decides (`tst_mediaplayer`).
+- **Out:** `available`, `playing`, `title`, `artist`, what the player can do, `seekable`, `length` and `position` (microseconds); `playPause()`, `previous()`, `next()`, `seek()`.
+- It listens to the chosen player (`PropertiesChanged`, `Seeked`) and to `NameOwnerChanged`, and drops both when cleared: nothing is watched at rest.
+- **Position:** players don't announce it. `SeekBar.qml`, loaded while the player can seek, asks every 500 ms while it plays, and 300 ms after a jump.
+
+### 16.2 Sound and muting
 
 [ADR-088](DECISIONS.md#adr-088-an-app-playing-sound-can-be-muted-from-its-preview).
 
@@ -489,12 +523,12 @@ See [ADR-027](DECISIONS.md#adr-027-window-previews-and-multi-window-indicator).
 
 ## 17. App launcher
 
-See [ADR-044](DECISIONS.md#adr-044-two-launcher-layouts-chosen-in-the-settings) to [ADR-051](DECISIONS.md#adr-051-the-launcher-is-built-from-the-plasma-styles-parts).
+Decisions: [ADR-044](DECISIONS.md#adr-044-two-launcher-layouts-chosen-in-the-settings) to [053](DECISIONS.md#adr-053-the-full-screen-is-laid-out-like-launchpad), then those named below.
 
 | Part | Role |
 |---|---|
 | `LauncherButton.qml` | The first slot in the dock; click toggles the launcher, right-click opens the dock menu |
-| `Launcher.qml` | The window both styles share: opening and closing, the search model, the favorites arrangement, the right-click menu. Created on first use and then hidden and shown |
+| `Launcher.qml` | The window both styles share: opening and closing, the search model, the favorites arrangement, the right-click menu. Made on first use, taken down when idle (§17.1) |
 | `CompactLauncher.qml` | The panel: search, favorites, recent files, user and session buttons, "All apps" |
 | `FullScreenLauncher.qml` | The paged grid of every app, search and session buttons |
 | `Categories.js` | Which box each app is in and the order in it (unit-tested) |
@@ -505,7 +539,7 @@ See [ADR-044](DECISIONS.md#adr-044-two-launcher-layouts-chosen-in-the-settings) 
 | `PopupWindow` (C++) | A popup with the Plasma Style's blur |
 | `FavoriteTile.qml` | A tile that can be clicked, right-clicked and dragged, in the grid or the popup |
 | `FavoriteLayout.js` | Order and folders: merging the stored layout with KDE's list, and every drag result (unit-tested) |
-| `AppList.qml`, `SearchResults.qml`, `SearchField.qml`, `AppTile.qml`, `PowerButtons.qml`, `FlatButton.qml`, `LauncherLabel.qml` | The pieces |
+| `AppList.qml`, `SearchResults.qml`, `SearchField.qml`, `AppTile.qml`, `FlatButton.qml`, `LauncherLabel.qml`, `SectionHeader.qml`, `ItemFrame.qml` (the highlight), `PointerWatch.qml` (has the mouse really moved?) | The pieces |
 | `LauncherWindow` | Full-screen layer surface with exclusive keyboard, scope `dock`; top layer, with its screen's dock on the overlay layer while it is open, so the dock stays clickable; `Dock.closeLauncher()` shuts it when the dock is used ([ADR-070](DECISIONS.md#adr-070-an-open-launcher-leaves-the-dock-clickable)) |
 | `Favorites` (C++) | KDE's favorites through `PlasmaActivitiesStats`: read, watch, add, remove, open |
 | `RecentFiles` (C++) | The four newest files in Plasma's history, read at each opening |
@@ -513,23 +547,40 @@ See [ADR-044](DECISIONS.md#adr-044-two-launcher-layouts-chosen-in-the-settings) 
 | `AppLauncher` (C++) | Application list (refreshed when KDE's service database changes), launching, the user's name and picture, each app's top-level menu category, `usedApps()` from KDE's history (to which `launch` adds), session actions over D-Bus (`sleep` through PowerDevil, `accountSettings` runs `kcmshell6 kcm_users`), the Super key |
 | `PowerButtons.qml`, `FooterButton.qml`, `ProfileButton.qml` | Four buttons, or (`SessionButtons=ProfileAndPower`) the footer shortcuts (`FooterShortcuts`: `AppLauncher.openFolder`, System Settings via `launch`) and one Power button whose menu is `DockMenus.showActionsMenu`; the result comes back as `launcherActionTriggered` and `Launcher.runSessionAction` closes the launcher and acts. Right-click on an empty place inside the compact panel or on the full-screen background calls `Launcher.showBackgroundMenu` ("Dock Settings…", `dock-settings` in `runMenuAction`); any click outside the compact panel closes the launcher. [ADR-068](DECISIONS.md#adr-068-session-buttons-a-profile-button-footer-shortcuts-and-one-power-menu) |
 
-- **Animation:** `Launcher.shown` (0 to 1) grows the panel from `originX`, the dock button's position (`Dock.launcherButtonX`), or zooms the full-screen grid; `Launcher.clock` counts milliseconds for `arrival(order, count)`, which each tile uses. `opened` turns false when closing starts, the window hides when it ends. Timings are in [§19](#19-animations). `ShellWindow` maps the blur shape through the transform, and QML asks for an update as `shown` changes.
+### 17.1 Lifetime
+
 - **Lifetime** ([ADR-098](DECISIONS.md#adr-098-the-launcher-goes-whole-after-20-seconds-and-loads-on-demand)): the code of `Launcher` and `SettingsWindow` is loaded with `Qt.createComponent`, not with the dock; the launcher's in the background four seconds after start (`Main.prepareLauncher`). `toggleLauncher` builds the window on first use. 20 s after it hides (`launcherIdle`) `destroyLauncher` takes it down and `DockApp.trimMemorySoon()` gives memory back. The search (`SearchModel`, whose KRunner starts a thread per runner) is made by `Launcher.searchFor` with the first letter typed, and goes with the window. `AppLauncher.apps` is built when first read and kept.
-- **Only what is shown is made:** the compact panel's list of all apps, the folder popup (while there is a folder), a folder's frame, a letter's heading, a box's tooltip, and the highlight of a tile or row (`ItemFrame.qml`) are in `Loader`s. Inside a `Loader`, the names `item`, `source`, `status` and `progress` are the loader's own.
+- **Only what is shown is made:** the compact panel's list of all apps, the folder popup (while there is a folder), a folder's frame, a letter's heading, a box's tooltip, and the highlight of a tile or row (`ItemFrame.qml`) are in `Loader`s. (A trap: [MAINTAINING.md §5](MAINTAINING.md#5-traps-already-paid-for), the row on `Loader`.)
+
+### 17.2 Opening, closing and keys
+
+- **Ways to open:** the dock button, the Super key, or `powerdock --launcher`.
+- **Animation:** `Launcher.shown` (0 to 1) grows the panel from `originAlong`, the dock button's place along its edge (`Dock.launcherButtonPos()`), or zooms the full-screen grid; `Launcher.clock` counts milliseconds for `arrival(order, count)`, which each tile uses. `opened` turns false when closing starts, the window hides when it ends. Timings are in [§19](#19-animations). `ShellWindow` maps the blur shape through the transform, and QML asks for an update as `shown` changes.
 - **Text while scaling:** what is scaled is drawn once into a layer (`layer.enabled` while `shown < 1`) and the layer is scaled, or the letters break up (BUG-052).
+- **Keys:** type to search; arrows and Tab move; Enter launches or opens a folder; Escape steps back (search, open folder, All apps) and then closes.
+- **One highlight:** in every list the keyboard's choice and the pointer's are one highlight, and Enter starts that one. `PointerWatch.qml` tells a real mouse movement from things scrolling under a resting pointer. A full-screen page turn drops a choice that is no longer in view (BUG-057).
+- **Closing:** Escape, a click outside, the Super key again, launching something, or losing focus (not to its own menu). If the window is taken down from outside (its screen unplugged), it is marked closed at once (BUG-067).
+
+### 17.3 The two styles and "All apps"
+
 - **Full-screen grid:** a page of 7 by 5 (5 by 7 upright) spread over the screen, icon size from the row height, fewer on small screens (ADR-053). Empty until the view has a size. Pages turn by wheel, dots, arrow keys at the side edges (`step`) and dragging ([ADR-097](DECISIONS.md#adr-097-full-screen-pages-turn-by-dragging-and-at-their-side-edges)): the `ListView` is interactive, its glide after release replaced by one at Plasma's speed; each page's `MouseArea` keeps the wheel from it; a drag above or below the pages is turned into a page turn by the backdrop's `MouseArea`; after a drag `PointerWatch` is told to forget, or the tile left under the pointer lights up.
+- **Full-screen backdrop:** the style's `dialogs/background` with no borders, so its opacity is the style's. The blur shape is the whole view (`ShellWindow` works it out from `imagePath` and ignores `enabledBorders`).
 - **All apps, two ways** ([ADR-096](DECISIONS.md#adr-096-all-apps-can-be-a-list-or-a-box-per-category)): `AllAppsView` picks the list or the boxes. The boxes, and in the compact panel the list, are made when first shown and go with the view. `CategoryPopup` is made at the first opening of a category and waits to be placed before its window shows (BUG-098). The View button's menu is `DockMenus.showActionsMenu`, its choices checkable; `Launcher.runMenuAction` saves them. In the full-screen launcher the category row keeps the full width, or the grid is built twice (BUG-100).
-- **Full-screen backdrop:** the style's `dialogs/background` with no borders, so its opacity is the style's. The blur shape is the whole view (`ShellWindow` draws its own frame from `imagePath` and ignores `enabledBorders`).
+
+### 17.4 Folders
+
 - **Folder popup:** `FolderPopup.qml` places a `PopupWindow` (an `xdg_popup` of the launcher's layer surface) and, in the launcher, closes it on a click beside it. `PopupWindow` is a `ShellWindow` without layer shell, so blur and contrast work as for the other surfaces. The popup takes the keyboard: arrows, Enter and Escape are handled there, and other typing is added to the search field. Dragging crosses two windows, so positions go through global coordinates. A popup the compositor dismisses closes the folder.
 - **Folder closing** ([ADR-059](DECISIONS.md#adr-059-how-a-folder-closes)): while it shrinks, the window lets input through (`Qt.WindowTransparentForInput`), an unseen `MouseArea` covers its tiles (not `enabled: false`, which greys icons), and after shrinking the window stays 50 ms, empty and unblurred, so KWin's own popup fade has nothing to show (BUG-053, 054, 064).
 - **Clicks on an opening folder:** a second click within the double-click time at the spot that opened it is ignored (`FavoritesGrid.openedAt`), or a double-click would start an app.
-- **Theme:** the loader overrides `Kirigami.Theme` with `DockTheme`'s colours, so Plasma controls and symbolic icons inside match the Plasma Style.
-- **Keys:** type to search; arrows and Tab move; Enter launches or opens a folder; Escape steps back (search, open folder, All apps) and then closes.
-- **Closing:** Escape, a click outside, the Super key again, launching something, or losing focus (not to its own menu). If the window is taken down from outside (its screen unplugged), it is marked closed at once (BUG-067).
-- **One highlight:** in every list the keyboard's choice and the pointer's are one highlight, and Enter starts that one. `PointerWatch.qml` tells a real mouse movement from things scrolling under a resting pointer. A full-screen page turn drops a choice that is no longer in view (BUG-057).
+
+### 17.5 Menus and theme
+
 - **Menu:** `DockMenus.showLauncherMenu` shows the app's own actions plus those the launcher asks for, and reports the choice back.
 - **Pin to Dock** edits `DockSettings.launchers`; the docks follow, so no task model is touched here.
-- **Ways to open:** the dock button, the Super key, or `powerdock --launcher`.
+- **Theme:** the view overrides `Kirigami.Theme` with `DockTheme`'s colours, so Plasma controls and symbolic icons inside match the Plasma Style.
+
+### 17.6 The Super key, and uninstalling
+
 - **Super key:** [ADR-030](DECISIONS.md#adr-030-kdock-takes-over-the-super-key). `setSuperKeyEnabled` runs at start-up and when the setting changes.
 - **Uninstalling:** `powerdock --cleanup` unregisters the shortcut, gives Meta back to the recorded owner and deletes the login entry, without starting a dock. `uninstall.sh` runs it before deleting files ([ADR-036](DECISIONS.md#adr-036-an-uninstaller)).
 
@@ -558,16 +609,21 @@ Every duration follows Plasma's animation speed. `Kirigami.Units.longDuration` i
 | Zoom | `zoomAmount` → 1, `longDuration`, OutCubic | → 0, same | `Dock.qml` |
 | App arrives | `appear` 0→1, `longDuration`, OutCubic; the separator with it | the gap closes (`closeGap`), same | `DockItem.qml`, `Dock.qml` |
 | App's row swapped | nothing: the new icon takes over (§5.2) | | `Dock.qml` |
-| Reorder | slide `longDuration`, OutCubic, for `longDuration + 50` after `rowsMoved` | | `DockItem.qml`, `TrashItem.qml`, `LauncherButton.qml` |
+| Reorder | slide `longDuration`, OutCubic, for `longDuration + 50` after `rowsMoved` | | `DockTile.qml` |
 | Dock hides / shows | slide in after `ShowDelay` (40 ms), `longDuration`, InOutQuad | slide out after `HideDelay` (400 ms), same | `Dock.qml` |
 | Launch bounce | loop, each half `longDuration × 1.4`, OutQuad up and InQuad down; lands before stopping; gives up after 10 s | | `DockItem.qml` |
 | Attention bounce | 3 bounces, halves `longDuration × 1.2`, again every 5 s; dock revealed 3 s | | `DockItem.qml`, `Dock.qml` |
 | Name label, "Remove" | fade `shortDuration` | same | `Dock.qml` |
-| Drag ghost | size `shortDuration` | drops away when released | `Dock.qml` |
+| Drag ghost | size `shortDuration` | glides into its slot, `longDuration` (§10.1) | `Dock.qml` |
+| Room of a pinned app dragged off | opens again, `longDuration`, OutCubic | closes, same (`dragClose`) | `Dock.qml` |
+| Icons shrinking to fit | `shownSize`, `longDuration` | same | `Dock.qml` |
+| Ripple when a window lands | each icon `longDuration`, 0.16 × `longDuration` after its neighbour (§8.4) | | `Dock.qml` |
+| Icon drop | fades in `shortDuration / 3`, waits (§8.3) | falls `longDuration`, InCubic | `Dock.qml` |
 | Poof | 7 puffs `2 × longDuration`; the icon shrinks and fades in the first 60% | | `Poof.qml` |
 | Preview card | opens after 400 ms, fade `shortDuration`; 150 ms to switch apps (stays solid) | 300 ms after leaving, fade `shortDuration` | `PreviewController.qml`, `WindowPreview.qml` |
 | Launcher | grows 240 ms (bezier 0.2, 0.85, 0.2, 1); tiles arrive from 80 ms, each 200 ms, up to 18 ms apart, all done by 440 ms | shrinks 160 ms, InCubic; reopening turns it round from where it is | `Launcher.qml` |
-| Folder popup | grows from its tile, 200 ms, bezier 0.2, 0.8, 0.2, 1 | 150 ms InCubic, then 50 ms empty | `FolderPopup.qml` |
+| Full-screen pages | after a drag, 250 ms at normal speed (§17) | | `FullScreenLauncher.qml` |
+| Folder and category popup | grows from its tile, 200 ms, bezier 0.2, 0.8, 0.2, 1 | 150 ms InCubic, then 50 ms empty | `FolderPopup.qml`, `CategoryPopup.qml` |
 | Menus, settings window, KWin's effects | Qt's and KWin's own | | not PowerDock's |
 
 Rules that hold for all of them:
@@ -579,38 +635,34 @@ Rules that hold for all of them:
 
 ## 20. Performance and memory
 
-Measured in the test desktop, Intel graphics. The measuring itself costs about 0.7% of a core (the test hook reads a file every 50 ms).
+Test desktop at 1920x1080, ten pinned apps, Intel graphics, 2026-12-23. How it was before, and the whole comparison: [TEST-RESULTS.md](TEST-RESULTS.md#performance-overhaul-2026-12-23).
 
-Measured 2026-12-23 at 1920x1080 with ten pinned apps (own = private memory; graphics = `drm-total-system` in `/proc/PID/fdinfo`; both in MB):
-
-| State | Before the overhaul: own + graphics | Now |
+| Memory (MB) | Own | Graphics |
 |---|---|---|
-| At rest, 14 s after start | 39 + 25 | 36 + 24 |
-| Each launcher view opened once, at the most | 217 together | 178 together |
-| 30 s after the launcher closed | 80 + 126 | 58 + 25 |
+| At rest, 14 s after start | 36 | 24 |
+| Every launcher view opened once, at the most | 178 together | |
+| 30 s after the launcher closed | 58 | 25 |
 
-| Work | Before | Now |
-|---|---|---|
-| At rest (test desktop) | only the test hook's 20 wake-ups a second (the installed dock: one in 20 s) | the same, only the test hook's |
-| Zooming continuously, mouse at 1000 Hz | 42% of a core | 15% |
-| The same, mouse at 125 Hz | 14.5% | 10.8% |
-| QML evaluations in 2 s of zooming | 87,000 | 29,000 |
-| Longest preparation of a frame as the pointer first enters | 18 to 20 ms | 4 to 9 ms |
-| Start to first frame | 305 to 331 ms | 225 to 245 ms |
-| Compact launcher, 20 s or more after its last use, to first frame | 163 to 196 ms | 55 to 74 ms |
-| Full-screen launcher, the same | 163 to 186 ms | 100 to 127 ms |
-| Loaded libraries at start | 294 | 280 |
+| Work | |
+|---|---|
+| At rest | no wake-ups of its own |
+| Zooming without a pause | 11% of a core with a mouse at 125 Hz, 15% at 1000 Hz |
+| Start to first frame | 225 to 245 ms |
+| Launcher after a pause, to first frame | 55 to 74 ms compact, 100 to 127 ms full screen |
+| Preparing the first zoomed frame | 4 to 9 ms (a frame at 60 Hz lasts 16.7) |
+
+A change that makes one of these clearly worse needs a reason. *Own* is private memory; *graphics* is `drm-total-system` in `/proc/PID/fdinfo`. The test desktop's hook adds about 0.7% of a core (it reads a file every 50 ms).
 
 What the dock does to stay this small:
 
 - **Nothing runs at rest.** No polling timers (BUG-071); animations stop at "instant" speed; a hidden or idle dock draws no frames.
-- **Things exist while they are used:** the launcher and its search (§17), the settings window, the preview card (§16), an icon's dots, badge and progress bar (`Loader`), the dodge window list (§8.3), the preview streams (§16), the sound streams (§16.1), the recent apps' icons and second task list (§5.6), the Poof.
+- **Things exist while they are used:** the launcher and its search (§17), the settings window, the preview card (§16), an icon's dots, badge and progress bar (`Loader`), the dodge window list (§8.2), the preview streams (§16), the sound streams (§16.2), the recent apps' icons and second task list (§5.6), the Poof.
 - **Caches are bounded:** icons are drawn at two sizes only (§5.5); Qt's pixmap cache is emptied when a window goes.
 - **Freed memory is handed back** after a window is taken down (`DockApp.trimMemorySoon`: QML component cache, garbage collection, pixmap cache, `malloc_trim`), and once 8 s after start.
 - **The graphics driver gives memory back too** (`ShellWindow::drainGraphicsCache`, BUG-108): Mesa keeps freed buffers and looks for old ones only when another is freed. After a trim, a texture is made and freed in a few frames, 2.5, 4 and 6 s later.
 - **No buffers that are not used:** PowerDock's own windows have no depth or stencil buffer (`ShellWindow`). Rotated clipping would need the stencil buffer back.
 - **One pointer report a frame** (§7), and nothing in an icon that a zoom would recalculate for no use: `impactLift` is only asked during a wave, the minimise target is placed when published.
-- **Changes arrive in bursts:** blur is computed once per frame (§3.3), badge updates are joined (§11), window changes are filtered by role (§8.3).
+- **Changes arrive in bursts:** blur is computed once per frame (§3.3), badge updates are joined (§11), window changes are filtered by role (§8.2).
 
 How to find the next saving: `nest mem` after each step of a use (open it, use it, close it, wait), and look at what does not come back; `nest cpu 5` while doing it; `POWERDOCK_NEST_ENV=QSG_RENDER_TIMING=1 QT_LOGGING_RULES=qt.scenegraph.time.renderloop=true nest dock` for frame times. Tried and left alone: [ADR-065](DECISIONS.md#adr-065-performance-is-measured-and-what-did-not-help-is-left-alone).
 

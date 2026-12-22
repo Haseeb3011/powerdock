@@ -43,7 +43,7 @@ sudo pacman -S extra-cmake-modules ninja
 ./run.sh                     # the normal loop: build and (re)start the dock
 ```
 
-`run.sh` configures a Debug build in `build/` on the first run (Ninja if available), builds with all cores, stops a running `powerdock`, sets `QT_FORCE_STDERR_LOGGING=1` and runs the new binary in the foreground. Stop it with Ctrl+C.
+`run.sh` makes a Debug build in `build/`, stops the running `powerdock` (**your own dock**), and runs the new one in the foreground with its log in the terminal. Stop it with Ctrl+C. To try something without giving up your dock, use the [test desktop](#6-the-test-desktop-scriptsnest).
 
 Manual equivalent:
 
@@ -58,13 +58,13 @@ QT_FORCE_STDERR_LOGGING=1 ./build/bin/powerdock
 ### Installing
 
 ```sh
-./install.sh               # Release build, install to ~/.local, restart
+./install.sh               # Release build in build-release/, install to ~/.local, restart
 ./install.sh --autostart   # also start at login
 ```
 
-It installs `~/.local/bin/powerdock` and `~/.local/share/applications/io.github.haseeb3011.powerdock.desktop`.
+It installs `~/.local/bin/powerdock`, the desktop file and the icons.
 
-To remove: `./uninstall.sh` (add `--purge` to delete the settings too). To test it without touching your own dock and shortcuts, run it under `dbus-run-session` with a temporary `HOME`, a stand-in `org.kde.kglobalaccel` service and a stand-in `pkill`.
+To remove: `./uninstall.sh` (`--purge` deletes the settings too). To test it without touching your own dock and shortcuts, run it under `dbus-run-session` with a temporary `HOME`, a stand-in `org.kde.kglobalaccel` service and a stand-in `pkill`.
 
 ## 4. Testing
 
@@ -72,7 +72,7 @@ To remove: `./uninstall.sh` (add `--purge` to delete the settings too). To test 
 ctest --test-dir build --output-on-failure
 ```
 
-Details and the manual checklist are in [TESTING.md](TESTING.md).
+What the tests cover, and what still needs a try by hand, is in [TESTING.md](TESTING.md).
 
 ## 5. Debugging
 
@@ -95,16 +95,16 @@ Details and the manual checklist are in [TESTING.md](TESTING.md).
 
 ## 6. The test desktop (`scripts/nest`)
 
-A nested KWin with its own D-Bus session and home folder, in which the dock can be driven with a real pointer and keyboard and photographed frame by frame. Nothing on your desktop is touched ([ADR-055](DECISIONS.md#adr-055-a-test-desktop-in-the-repository)). Needs `kwin_wayland`, `wayland-scanner`, `python-gobject`, Pillow and ImageMagick.
+A nested KWin with its own D-Bus session and home folder, in which the dock is driven with a real pointer and keyboard and photographed frame by frame. Nothing on your desktop is touched ([ADR-055](DECISIONS.md#adr-055-a-test-desktop-in-the-repository)). Needs `kwin_wayland`, `wayland-scanner`, `python-gobject`, Pillow and ImageMagick.
 
 ```sh
-scripts/nest/nest build                  # after any source change (the copy it builds has a test hook)
+scripts/nest/nest build                  # after any source change: a Release build with a test hook (compiles only what changed)
 scripts/nest/nest start                  # 1280x720, one screen; or: start 1920x1080 2
 scripts/nest/nest dock                   # restart the dock after another build
 scripts/nest/nest shot now               # screenshot; prints the PNG's path
 scripts/nest/nest log                    # the dock's warnings, counted
 scripts/nest/nest audit                  # themed frames drawn too small for their corners
-scripts/nest/nest mem "label"             # the dock's memory: PSS is the figure to watch
+scripts/nest/nest mem "label"            # the dock's memory: PSS is the figure to watch
 scripts/nest/nest cpu 5                  # its CPU use per thread over 5 s (run it while something happens)
 scripts/nest/nest stop
 ```
@@ -112,17 +112,22 @@ scripts/nest/nest stop
 **Pointer and keys** (actions are listed at the top of `inject.c`). The dock's icons are near the bottom middle of the screen:
 
 ```sh
-scripts/nest/nest input glide 640 690 sleep 500                     # hover
-scripts/nest/nest input sweep 900 690 1000 1000                      # 1 s along the dock, as a 1000 Hz mouse
-scripts/nest/nest input down left up left                           # click
+scripts/nest/nest input glide 640 690 sleep 500                       # hover
+scripts/nest/nest input move 640 690 down left sleep 120 up left      # click
 scripts/nest/nest input move 640 690 down left glide 640 300 sleep 300 up left    # drag off
-scripts/nest/nest input type kate key enter                         # search and start, launcher open
+scripts/nest/nest input sweep 900 690 1000 1000                       # 1 s along the dock, as a 1000 Hz mouse
+scripts/nest/nest input type kate key enter                           # search and start, launcher open
 ```
 
-**Ask or change the running dock.** `js` evaluates one expression or statement list inside it and prints **one line** of result:
+- One call per gesture: buttons are let go when it ends, and a click needs its `move` in the same call.
+- Hold a button for about 120 ms, or Qt may ignore the click.
+- `scroll N` is N notches. Over a slider or a drop-down it changes the value.
+- The key is `esc`, not `escape`: an unknown name ends the input helper, and later `input` calls hang until the desktop is restarted.
+
+**Ask or change the running dock.** `js` evaluates code inside `Main.qml` and prints **one line** of result. A dock is `dockList()[0]`; ids inside `Dock.qml` are out of reach:
 
 ```sh
-scripts/nest/nest js 'DockSettings.hideMode = 1'                    # auto-hide
+scripts/nest/nest js 'DockSettings.hideMode = 1'                      # auto-hide
 scripts/nest/nest js 'dockList()[0].dockHidden + " " + launcherOpen'
 ```
 
@@ -131,27 +136,32 @@ scripts/nest/nest js 'dockList()[0].dockHidden + " " + launcherOpen'
 ```sh
 scripts/nest/nest film zoom-in 700 200,520,880,200 glide 640 690
 scripts/nest/nest film zoom-out 700 200,520,880,200 glide 640 200
-scripts/nest/nest film open 900 sh '$HOME/../prefix/bin/powerdock --launcher'    # sh: a command instead of input
+scripts/nest/nest film open 1500 sh 'sleep 0.6; $HOME/../prefix/bin/powerdock --launcher'    # sh: a command instead of input
 ```
+
+The `sleep 0.6` gives the camera time to start.
 
 **Other things to set up** (`sh` runs a shell command inside; anything that keeps running needs `> /dev/null 2>&1 &`):
 
 | Need | How |
 |---|---|
 | A window | `nest sh 'konsole > /dev/null 2>&1 &'`; close with `nest quit-apps konsole`. **Never `pkill`**: it reaches your own apps |
+| Minimise or maximise it | `nest sh 'qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut "Window Minimize"'` (`"Window Maximize"` toggles, and Konsole remembers it) |
 | Badges, urgency | copy `scripts/test-badges.py` into the nest folder and run it with `nest sh` |
-| Instant animations | `nest sh 'kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 0'`, then `nest dock` |
+| Plasma's panels | start `plasmashell` with `nest sh`; make panels with `org.kde.PlasmaShell.evaluateScript`. Delete its `plasmashellrc` and `appletsrc` from the nest's home afterwards |
+| A music player | a real one such as Haruna, or a short python-gobject script that owns a window and an MPRIS name |
+| A file copy | Dolphin, with some 30,000 small files (about 8 s), and `plasmashell` running |
+| Another animation speed | `nest sh 'kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 0'` (0 is instant), then `nest dock` |
 | Unplug a screen (two screens) | `nest sh 'kscreen-doctor output.Virtual-1.disable'` (`.enable`, `.primary`) |
-| Frame times | `POWERDOCK_NEST_ENV='QSG_RENDER_TIMING=1 QT_LOGGING_RULES=qt.scenegraph.time.renderloop=true' scripts/nest/nest dock`, then `nest log` shows the lines |
+| A crash | `kill -ABRT` the dock's own process, never `-SEGV` ([MAINTAINING.md](MAINTAINING.md#3-where-things-are)) |
+| Frame times | `POWERDOCK_NEST_ENV='QSG_RENDER_TIMING=1 QT_LOGGING_RULES=qt.scenegraph.time.renderloop=true' scripts/nest/nest dock`, then `nest log`. The variable holds for that call only |
 | Start over | `nest stop`, then delete `~/.cache/powerdock-nest/home`. Settings, favorites and screen scaling persist until you do |
 
-The repository's path has a space in it: quote it when a command inside `sh` names a file there.
+The repository's path may have a space in it: quote it when a command inside `sh` names a file there.
 
-**What it cannot show:** live window thumbnails (no PipeWire), how smooth something feels, real monitors, scaling on real hardware, touch.
+**What it cannot show:** live window thumbnails (no PipeWire unless you start one inside), how smooth something feels, real monitors and graphics, touch.
 
-**Bisecting a regression in the test desktop.** `git worktree add <dir> <commit>`, copy the current `scripts/nest` into it (older commits lack it), run its `nest build` and the same steps, repeat per commit. Found BUG-079 this way. A crash that an AddressSanitizer build does not show can still be real (memory freed by code it does not cover): use `gdb -batch -ex run -ex bt` on the nest's binary, with its output sent to `dock.log` (`nest js` reads that file).
-
-**Test input gotchas.** Key names are `esc`, not `escape` (an unknown name kills the input helper and later `nest input` hangs: restart the nest). `scroll N` takes one number and moves a slider if the pointer is over one. A right click is `down right` then `up right`; press for ~120 ms or Qt ignores it. `nest js` needs the test hook: only the binary `nest build` makes has it. Set `POWERDOCK_NEST_ENV` on the same line as `nest dock`/`start`: it does not persist between calls.
+**Finding the commit that broke something.** `git worktree add <dir> <commit>`, copy the current `scripts/nest` into it, run its `nest build` and the same steps, and repeat per commit; BUG-079 was found this way. A crash that an AddressSanitizer build does not show can still be real: use `gdb -batch -ex run -ex bt` on the nest's binary, with its output sent to `dock.log` (`nest js` reads that file).
 
 ## 7. Code conventions
 
@@ -175,24 +185,30 @@ The repository's path has a space in it: quote it when a command inside `sh` nam
 
 ## 9. Documentation rules
 
-Every change keeps the docs true ([ADR-023](DECISIONS.md#adr-023-document-every-decision-and-bug)):
-
-- a decision → a new ADR in [DECISIONS.md](DECISIONS.md);
-- a bug (even one caught before running) → an entry in [BUGS.md](BUGS.md);
-- a work session → an entry in [DEVLOG.md](DEVLOG.md);
-- a change in how things work → [ARCHITECTURE.md](ARCHITECTURE.md);
-- a test result → [TESTING.md](TESTING.md);
-- a new setting → [CONFIGURATION.md](CONFIGURATION.md).
-
-Short forms for each are in [MAINTAINING.md](MAINTAINING.md#6-records-to-write).
+Every change keeps the documents true ([ADR-023](DECISIONS.md#adr-023-document-every-decision-and-bug)). What goes where, with templates: [MAINTAINING.md §6](MAINTAINING.md#6-records-to-write).
 
 ## 10. Releasing
 
-**Before:** `ctest` passes; the manual checks that matter for what changed are done; `./scripts/test-old-kde.sh` passes (it builds, tests and starts the dock on an older KDE; needs Docker); if the dependencies, `get.sh`, `install.sh` or CMake files changed, `./scripts/test-distros.sh` passes too; `TESTING.md` and `DEVLOG.md` are written; `git status` is clean.
+**Checks first:**
 
-1. Set the version in `CMakeLists.txt` (`project(... VERSION x.y.z)`) and `pkgver` in `packaging/aur/PKGBUILD` (reset `pkgrel` to 1). Update the version in the README's status line and in `CLAUDE.md`, and add the release to [ROADMAP.md](ROADMAP.md#released).
-2. Set the recipe's `sha256sums` to `('SKIP')` (a tag can't contain its own checksum), commit, `git tag vx.y.z` and `git push origin main vx.y.z`. Both `get.sh` and the recipe install the tag. Then put the real checksum in the recipe (`makepkg -g` on a copy), commit and push. Create the GitHub release with `gh api repos/Haseeb3011/powerdock/releases`: `gh release create` asks for a permission the sign-in lacks.
-3. **The AUR is on hold:** registration of new accounts is closed (since 2026-12-17), so nothing is uploaded; keep `packaging/aur/PKGBUILD` current and see [ROADMAP.md](ROADMAP.md#on-hold). When an account exists: copy `PKGBUILD` into the AUR repository, run `makepkg --printsrcinfo > .SRCINFO` there, commit both and push. This needs the owner's AUR account and SSH key.
+1. `ctest` passes, and what changed has been tried by hand.
+2. `./scripts/test-old-kde.sh` passes: it builds, tests and starts the dock on Debian 13, the oldest KDE supported. Needs Docker.
+3. `./scripts/test-distros.sh` passes, and then `./scripts/test-distros.sh nixos`, if the dependencies, `get.sh`, `install.sh` or CMake files changed, or a lot of code did.
+4. The results are in `TEST-RESULTS.md`, [TESTING.md](TESTING.md) says what is still untested, and `DEVLOG.md` is written.
+5. `git status` is clean.
+
+**The release commit:**
+
+1. The version: `CMakeLists.txt` (`project(... VERSION x.y.z)`), `pkgver` in `packaging/aur/PKGBUILD` (and `pkgrel=1`), the README's status line, `CLAUDE.md`.
+2. [ROADMAP.md](ROADMAP.md): move "Next release" into the "Released" table. `DECISIONS.md`: the line at the top that says which records are unreleased.
+3. The recipe's `sha256sums` to `('SKIP')`: a tag can't contain its own checksum.
+4. Commit, `git tag vx.y.z`, `git push origin main vx.y.z`. `get.sh` and the recipe install the tag.
+
+**After it:**
+
+1. Put the real checksum in the recipe (`makepkg -g` on a copy), commit, push.
+2. Create the GitHub release with `gh api repos/Haseeb3011/powerdock/releases`; `gh release create` asks for a permission the sign-in lacks.
+3. **The AUR is on hold** (registration of new accounts is closed, since 2026-12-17): upload nothing. When an account exists: copy `PKGBUILD` into the AUR repository, run `makepkg --printsrcinfo > .SRCINFO` there, commit both and push. This needs the owner's AUR account and SSH key.
 
 To test `get.sh` without touching the running dock, give it a temporary `HOME`, point `POWERDOCK_REPO` at a local clone, and put stand-ins for `pkill`, `kstart` and `kbuildsycoca6` first in `PATH`.
 

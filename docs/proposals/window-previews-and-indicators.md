@@ -3,6 +3,7 @@
 - **Status (2026-12-17):**
   - **Indicator: A approved** (one dot per window, at most 3). Built and installed.
   - **Previews: approved.** After seeing every option the owner kept option A as built. It is on by default. Options B, C and D were not taken up.
+  - Released in 0.1.0 ([ADR-027](../DECISIONS.md#adr-027-window-previews-and-multi-window-indicator)). Below is the proposal as it was made.
 - **Requested:** a native-looking preview of an app's open windows, and a mark that shows when an app has more than one window.
 
 ## 1. Where PowerDock is today

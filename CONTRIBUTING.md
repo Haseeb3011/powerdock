@@ -1,6 +1,6 @@
 # Contributing to PowerDock
 
-PowerDock is an early prototype, so bug reports are as useful as code.
+PowerDock is young and has been used on few computers, so a bug report, or a note that something works on yours, is as useful as code.
 
 ## Reporting a bug
 
@@ -15,11 +15,11 @@ Check the log and screenshots for window titles, file names or anything else you
 
 Reports from distributions other than CachyOS are especially useful: elsewhere PowerDock has only been built and started in containers, never used on a desktop.
 
-Much has only been tried in a test desktop, not on real hardware. [docs/TESTING.md](docs/TESTING.md) lists what has and hasn't been checked, and working through that list is a good first contribution.
+Much has only been tried in a test desktop, not on real hardware. [docs/TESTING.md](docs/TESTING.md) lists what still needs a try; any item on it is a good first contribution. [Known faults](docs/BUGS.md#still-open-or-not-powerdocks-to-fix) are listed too.
 
 ## Changing code
 
-1. Set up as described in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). `./run.sh` builds and restarts the dock.
+1. Set up as described in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). `./run.sh` builds PowerDock and replaces the running dock with it.
 2. For a large change or a new feature, open an issue first so we can agree on the approach.
 3. Keep PowerDock natively themed: Plasma Style assets and colours, no custom skin.
 4. Run `ctest --test-dir build --output-on-failure`. To drive or film the dock without touching your own desktop, use `scripts/nest` ([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#6-the-test-desktop-scriptsnest)).

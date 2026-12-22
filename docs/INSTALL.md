@@ -61,7 +61,7 @@ To update, run `git pull` and `makepkg -si` again.
 | Void | | Plasma 6.8 |
 | NixOS | | nixos-unstable, Plasma 6.8 |
 
-"Checked" means that a script installed exactly the packages `get.sh` asks for in a container of that distribution, built PowerDock, ran its unit tests, installed it and started it without a screen. NixOS builds and starts the flake instead. It does not show how the dock looks or behaves there. The relatives have not been checked, except CachyOS, where PowerDock is developed and used. The results are in [TESTING.md](TESTING.md#distributions-2026-12-20).
+"Checked" means that a script installed exactly the packages `get.sh` asks for in a container of that distribution, built PowerDock, ran its unit tests, installed it and started it without a screen. NixOS builds and starts the flake instead. It does not show how the dock looks or behaves there. The relatives have not been checked, except CachyOS, where PowerDock is developed and used. The results are in [TEST-RESULTS.md](TEST-RESULTS.md#distributions-2026-12-20).
 
 - **Other distributions with Plasma 6** (Gentoo, Solus and more): `get.sh` has no package list for them. It warns and tries the build; install the development packages of whatever CMake says is missing.
 - **Image-based systems** (Fedora Kinoite, Bazzite, openSUSE Aeon): `get.sh` prints the `rpm-ostree` or `transactional-update` command that adds the packages. Run it, restart, and run `get.sh` again. Not tried.
@@ -74,6 +74,6 @@ To update, run `git pull` and `makepkg -si` again.
 curl -fsSL https://raw.githubusercontent.com/Haseeb3011/powerdock/main/uninstall.sh | bash
 ```
 
-From a clone, `./uninstall.sh` does the same. It quits PowerDock, gives the Super key back to whatever had it, removes the login entry and deletes what was installed into `~/.local`. Your settings are kept; add `--purge` (`| bash -s -- --purge`) to delete them too.
+From a clone, `./uninstall.sh` does the same. It quits PowerDock, gives the Super key and Super+1 to 9 back to whatever had them, removes the login entry and deletes what was installed into `~/.local`. Your settings are kept; add `--purge` (`| bash -s -- --purge`) to delete them too.
 
 If you installed a package, run the script **first**, so PowerDock can still give the Super key back. Then remove the package: `sudo pacman -R powerdock`, or `nix profile remove powerdock`.
