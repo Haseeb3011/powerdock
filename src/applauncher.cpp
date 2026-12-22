@@ -25,11 +25,42 @@
 #include <KIO/JobUiDelegateFactory>
 #include <KLocalizedString>
 #include <KService>
+#include <KServiceGroup>
 #include <KUser>
 #include <KSharedConfig>
 #include <KSycoca>
+#include <PlasmaActivities/ResourceInstance>
+#include <PlasmaActivities/Stats/Query>
+#include <PlasmaActivities/Stats/ResultSet>
+#include <PlasmaActivities/Stats/Terms>
 
 using namespace Qt::StringLiterals;
+namespace KAStats = KActivities::Stats;
+
+namespace
+{
+// Each app's top-level category in the start menu (KDE's, with the user's own changes to it).
+void readCategories(const KServiceGroup::Ptr &group, const QString &category, QHash<QString, QString> &categories)
+{
+    if (!group || !group->isValid()) {
+        return;
+    }
+    const auto entries = group->entries(true, true);
+    for (const KSycocaEntry::Ptr &entry : entries) {
+        if (entry->isType(KST_KServiceGroup)) {
+            const KServiceGroup::Ptr child(static_cast<KServiceGroup *>(entry.data()));
+            if (!child->noDisplay() && child->childCount() > 0) {
+                readCategories(child, category.isEmpty() ? child->caption() : category, categories);
+            }
+        } else if (entry->isType(KST_KService) && !category.isEmpty()) {
+            const QString id = static_cast<KService *>(entry.data())->storageId();
+            if (!categories.contains(id)) {
+                categories.insert(id, category);
+            }
+        }
+    }
+}
+}
 
 AppLauncher::AppLauncher(QObject *parent)
     : QObject(parent)
@@ -93,6 +124,9 @@ void AppLauncher::load() const
         return collator.compare(a->name(), b->name()) < 0;
     });
 
+    QHash<QString, QString> categories;
+    readCategories(KServiceGroup::root(), QString(), categories);
+
     QVariantList apps;
     QSet<QString> seen;
     for (const KService::Ptr &service : std::as_const(services)) {
@@ -105,6 +139,7 @@ void AppLauncher::load() const
             {u"id"_s, id},
             {u"name"_s, service->name()},
             {u"icon"_s, service->icon()},
+            {u"category"_s, categories.value(id)},
         });
     }
 
@@ -123,6 +158,25 @@ void AppLauncher::launch(const QString &storageId)
     auto *job = new KIO::ApplicationLauncherJob(service);
     job->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, nullptr));
     job->start();
+    // Counted for "most used", as Plasma's own launchers do (the dock's icons are counted by
+    // the task library). KDE's history settings decide what is kept.
+    KActivities::ResourceInstance::notifyAccessed(QUrl(u"applications:"_s + service->storageId()), u"io.github.haseeb3011.powerdock"_s);
+}
+
+QStringList AppLauncher::usedApps() const
+{
+    using namespace KAStats; // for the query operators
+    using namespace KAStats::Terms;
+    const auto query = UsedResources | HighScoredFirst | Agent::any() | Type::any() | Activity::any() | Url(u"applications:*"_s) | Limit(100);
+    const KAStats::ResultSet results(query);
+    QStringList ids;
+    for (const auto &result : results) {
+        const QString id = result.resource().section(u':', 1);
+        if (!ids.contains(id)) {
+            ids.append(id);
+        }
+    }
+    return ids;
 }
 
 static QDBusMessage globalAccelCall(const QString &method)

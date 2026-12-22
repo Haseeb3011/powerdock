@@ -52,6 +52,11 @@ qt_add_qml_module(powerdock
         qml/SoundStreams.qml
         qml/RecentItem.qml
         qml/SeekBar.qml
+        qml/CategoryBar.qml
+        qml/CategoryGrid.qml
+        qml/CategoryPopup.qml
+        qml/ViewButton.qml
+        qml/Categories.js
     SOURCES
         shellwindow.cpp shellwindow.h
         dockwindow.cpp dockwindow.h

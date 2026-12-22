@@ -239,6 +239,14 @@ LauncherWindow {
         DockMenus.showLauncherMenu(appId, actions, item, position);
     }
 
+    // The menu of the "View" button over all apps.
+    function showViewMenu(anchor) {
+        DockMenus.showActionsMenu([
+            { id: "view-list", text: i18nc("@item:inmenu all apps as a list", "List"), checked: DockSettings.allAppsView === 0 },
+            { id: "view-categories", text: i18nc("@item:inmenu all apps as boxes", "Categories"), checked: DockSettings.allAppsView === 1 },
+        ], anchor, true);
+    }
+
     // Right-click on an empty place: the dock's settings.
     function showBackgroundMenu(item, position) {
         menuTarget = null;
@@ -269,6 +277,11 @@ LauncherWindow {
         if (id === "dock-settings") {
             close();
             DockMenus.settingsRequested();
+            return;
+        }
+        if (id === "view-list" || id === "view-categories") {
+            DockSettings.allAppsView = id === "view-list" ? 0 : 1;
+            DockSettings.save();
             return;
         }
         const target = menuTarget;
@@ -329,17 +342,12 @@ LauncherWindow {
         }
     }
 
-    // A click outside the panel closes the launcher.
+    // A click outside the panel closes the launcher, with any button: what is out
+    // there looks like the desktop, so no menu of ours belongs on it (BUG-102).
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons
-        onClicked: mouse => {
-            if (mouse.button === Qt.RightButton) {
-                launcherWindow.showBackgroundMenu(this, Qt.point(mouse.x, mouse.y));
-            } else {
-                launcherWindow.close();
-            }
-        }
+        onClicked: launcherWindow.close()
     }
 
     // Built when the launcher opens and let go of when it has been shut for a

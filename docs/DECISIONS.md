@@ -103,6 +103,8 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [093](#adr-093-each-screen-can-have-its-own-icon-size-and-visibility) | Each screen can have its own icon size and visibility | Accepted |
 | [094](#adr-094-a-seek-bar-in-the-preview-card) | A seek bar in the preview card | Accepted |
 | [095](#adr-095-file-copy-progress-comes-from-plasmas-job-server) | File-copy progress comes from Plasma's job server | Accepted |
+| [096](#adr-096-all-apps-can-be-a-list-or-a-box-per-category) | "All apps" can be a list or a box per category | Accepted |
+| [097](#adr-097-full-screen-pages-turn-by-dragging-and-at-their-side-edges) | Full-screen pages turn by dragging and at their side edges | Accepted |
 
 ---
 
@@ -678,7 +680,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Confirmation:** Restart, Shut Down and Log Out still go through KDE's own confirmation screen; Lock needs none. The ellipsis says so.
 - **Names:** a button's name is a label to the left of the footer row in the compact panel, over the panel's blurred background (a label over the app list would show the list through it: only a window of its own can blur it). Full screen: below the button.
 - **Tried and dropped:** a Power button (then every footer button) that opened to its name on hover: about 0.12 s, 15 ms of CPU per hover, nothing at rest, approved when filmed; dropped by the user once the shortcuts existed.
-- **Right-click** on an empty place of either launcher style gives **Dock Settings…**; on an app, a search result that starts an app, or a favorite it gives that item's menu (Open, Add to Favorites, Pin to Dock, the app's actions). A result that is not an app (a file, a sum) gets "Dock Settings…" (BUG-080).
+- **Right-click** on an empty place of either launcher style gives **Dock Settings…** (since 2026-12-22 not outside the compact panel, where it closes the launcher as a left click does: [BUG-102](BUGS.md#bug-102-right-click-on-the-desktop-beside-the-compact-launcher-offered-dock-settings)); on an app, a search result that starts an app, or a favorite it gives that item's menu (Open, Add to Favorites, Pin to Dock, the app's actions). A result that is not an app (a file, a sum) gets "Dock Settings…" (BUG-080).
 
 ## ADR-069: Native menus follow the widget style
 
@@ -938,3 +940,32 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Decision:** a copy shows the progress bar on the app's icon, and a badge with the number of the app's running jobs (their progress averaged), as Plasma's task bar does. The job server's messages are kept apart from what the app says about itself, so its own badge count comes back when the jobs end ([BUG-097](BUGS.md#bug-097-a-file-job-replaced-and-then-cleared-an-apps-own-badge)).
 - **Alternatives:** becoming the job server, or listening in on the calls to it (the first takes it from Plasma, the second needs a bus monitor).
 - **Consequences:** it needs `plasmashell`. It covers whatever reports a job under its own name (Dolphin, Ark, browser downloads through Plasma's integration), not only file copies.
+
+## ADR-096: "All apps" can be a list or a box per category
+
+- **Status:** Accepted 2026-12-22 (feature 20 of the [review](proposals/feature-review-2026-12.md)): the owner chose options A and C from mock-ups, "with the ability to switch". The owner installed the built one and approved it for commit on 2026-12-23. Not released.
+- **Context:** "All apps" was one alphabetical list (compact) or paged grid (full screen), about 90 apps on the owner's computer. Three mock-ups were shown: A, a row of categories over the list; B, a heading per category in the list; C, the category boxes of Windows 11's start menu, which the owner asked to see.
+- **Decision:**
+  - Two views, `AllAppsView`: `AppList` (A, the default) and `CategoryBoxes` (C). B was not chosen.
+  - A "View" button in both launchers opens a two-item menu. It was also a row in Settings until 2026-12-23, when the owner had it removed: the button sits on what it changes.
+  - **Categories** are the top level of KDE's start menu (`KServiceGroup`), so the user's own menu edits show. A category with fewer than three apps, and apps with none, go to "Other", which is last.
+  - **A box** holds up to four apps; with more, three and the rest small, which opens the category. A large icon starts its app at once; its name is in a tooltip.
+  - **Order in a box:** most used first, then by name, from KDE's activity history. So that the launcher's own launches count, `AppLauncher.launch` reports them to that history, as Plasma's launchers do.
+  - **An opened category** is a popup window of its own, built like a folder of favorites ([ADR-059](#adr-059-how-a-folder-closes)), so it has the style's blur.
+- **Alternatives:** the XDG `Categories` line of each app (lighter to read, but ignores the menu as the user arranged it); counting launches in PowerDock's own file (a second history, empty at first).
+- **Consequences:**
+  - Starting an app from the launcher now adds to KDE's history of used apps (KDE's setting for that history applies).
+  - About 5 MB more private memory after the launcher has been used in list view, and about 10 MB in category view ([TESTING](TESTING.md)). Nothing at rest.
+  - PowerDock reads the history when the category view is shown, not while it is closed.
+
+## ADR-097: Full-screen pages turn by dragging and at their side edges
+
+- **Status:** Accepted 2026-12-23, from the owner's request ("just like in macos"). The owner installed it and approved it for commit on 2026-12-23. Not released.
+- **Context:** the full-screen grid's pages turned by the wheel, the dots and the arrow keys. The right arrow at the right-hand edge of a page went to the next line of the same page.
+- **Decision:**
+  - A drag anywhere on the launcher turns the pages. They follow the pointer; a tenth of the width turns one page, a quick flick needs less, and the first and last page give a little and spring back. A drag that starts on an app does not start it.
+  - On release the pages finish at Plasma's animation speed, so at instant speed they jump.
+  - Left and right from the edge of a page go to the page beside it, on the same row (the last row, if that page has fewer). At the first and last page they stop. With one page only, they run on to the next line as before.
+  - Up and down are unchanged.
+- **How:** Qt's flickable `ListView` does the following; only its glide after release is replaced (`settleOn`), because it takes the same time at every speed. A custom drag handler was not needed.
+- **Consequences:** there is nothing to drag but the pages, as apps cannot be reordered there. If that is ever added, a drag on an app will have to move the app.

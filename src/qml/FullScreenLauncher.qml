@@ -6,6 +6,8 @@ import org.kde.ksvg as KSvg
 import org.kde.plasma.components as PlasmaComponents
 import io.github.haseeb3011.powerdock
 
+import "Categories.js" as Categories
+
 // Every app in a grid over the whole screen, a page at a time, with the dock
 // left in view.
 Item {
@@ -17,8 +19,27 @@ Item {
     readonly property var blurItems: [view]
     readonly property bool searching: search.text !== ""
 
-    readonly property var apps: AppLauncher.apps
-    readonly property real gridTop: search.y + search.height + Kirigami.Units.gridUnit * 2
+    // Every app, as pages of a grid under a row of categories or as a box per category.
+    readonly property bool byCategory: DockSettings.allAppsView === 1
+    readonly property var groups: Categories.groups(AppLauncher.apps, i18nc("@title apps of no other category", "Other"), [])
+    // The category the pages are narrowed to, or "".
+    property string category: ""
+    onGroupsChanged: if (category !== "" && !groups.some(group => group.name === category)) category = ""
+    onCategoryChanged: {
+        currentIndex = -1;
+        pages.currentIndex = 0;
+    }
+    // Not read through the groups while all are shown: the pages would be built over again.
+    readonly property var apps: category === "" ? AppLauncher.apps : Categories.within(AppLauncher.apps, groups, category)
+    readonly property real gridTop: byCategory ? search.y + search.height + Kirigami.Units.gridUnit * 2
+                                               : categoryBar.y + categoryBar.height + Kirigami.Units.gridUnit
+    // A category is open in its popup: it has the keyboard then.
+    readonly property bool folderOpen: boxes.item?.popupVisible ?? false
+
+    // At once, as the launcher goes.
+    function closeFolder() {
+        boxes.item?.close();
+    }
     readonly property real gridSpace: height - gridTop - launcher.bottomOffset - Kirigami.Units.gridUnit * 3
     // Like macOS's Launchpad: a page of 7 by 5 (5 by 7 on an upright screen)
     // spread over the screen, with icons that grow with it. Small screens get
@@ -55,6 +76,9 @@ Item {
 
     function reset() {
         search.text = "";
+        category = "";
+        boxes.item?.reset();
+        settle.stop();
         currentIndex = -1;
         pages.currentIndex = 0;
         pages.positionViewAtBeginning();
@@ -65,7 +89,39 @@ Item {
     }
 
     function turnPage(by) {
+        settle.stop();
         pages.currentIndex = Math.max(0, Math.min(pages.count - 1, pages.currentIndex + by));
+    }
+
+    // Moves the keyboard's choice. Left and right from the edge of a page lead to
+    // the page beside it, on the same row; with one page only, to the next line.
+    function step(dx, dy) {
+        let next = currentIndex + dx + dy * columns;
+        if (currentIndex < 0) {
+            next = pages.currentIndex * perPage;
+        } else if (dx !== 0 && pages.count > 1) {
+            const cell = currentIndex % perPage;
+            if (cell % columns === (dx > 0 ? columns - 1 : 0)) {
+                const page = Math.floor(currentIndex / perPage) + dx;
+                if (page < 0 || page >= pages.count) {
+                    return;
+                }
+                const lastRow = Math.floor((Math.min(perPage, apps.length - page * perPage) - 1) / columns);
+                next = page * perPage + Math.min(Math.floor(cell / columns), lastRow) * columns + (dx > 0 ? 0 : columns - 1);
+            }
+        }
+        currentIndex = Math.max(0, Math.min(apps.length - 1, next));
+        settle.stop();
+        pages.currentIndex = Math.floor(currentIndex / perPage);
+    }
+
+    // One page per notch, or per swipe on a touchpad.
+    function wheelTurn(wheel) {
+        const delta = Math.abs(wheel.angleDelta.x) > Math.abs(wheel.angleDelta.y) ? wheel.angleDelta.x : wheel.angleDelta.y;
+        if (!wheelPause.running && delta !== 0 && !searching) {
+            turnPage(delta < 0 ? 1 : -1);
+            wheelPause.start();
+        }
     }
 
     // The Plasma Style's popup surface, over the whole screen: the style says
@@ -77,25 +133,27 @@ Item {
         opacity: view.launcher.shown
     }
 
-    // A click on the empty background closes the launcher.
+    // A click on the empty background closes the launcher. A drag there, above or
+    // below the pages, turns them and closes nothing.
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons
+        property point from
+        onPressed: mouse => from = Qt.point(mouse.x, mouse.y)
         onClicked: mouse => {
-            if (mouse.button === Qt.RightButton) {
+            const dx = mouse.x - from.x;
+            const dy = mouse.y - from.y;
+            if (Math.max(Math.abs(dx), Math.abs(dy)) > Application.styleHints.startDragDistance) {
+                if (mouse.button === Qt.LeftButton && !view.searching && Math.abs(dx) > Math.abs(dy)) {
+                    view.turnPage(dx < 0 ? 1 : -1);
+                }
+            } else if (mouse.button === Qt.RightButton) {
                 view.launcher.showBackgroundMenu(this, Qt.point(mouse.x, mouse.y));
             } else {
                 view.launcher.close();
             }
         }
-        onWheel: wheel => {
-            // One page per notch, or per swipe on a touchpad.
-            const delta = Math.abs(wheel.angleDelta.x) > Math.abs(wheel.angleDelta.y) ? wheel.angleDelta.x : wheel.angleDelta.y;
-            if (!wheelPause.running && delta !== 0 && !view.searching) {
-                view.turnPage(delta < 0 ? 1 : -1);
-                wheelPause.start();
-            }
-        }
+        onWheel: wheel => view.wheelTurn(wheel)
     }
     Timer {
         id: wheelPause
@@ -123,14 +181,17 @@ Item {
                     results.step(rows || columns);
                     return;
                 }
-                const next = view.currentIndex < 0 ? pages.currentIndex * view.perPage
-                                                   : view.currentIndex + columns + rows * view.columns;
-                view.currentIndex = Math.max(0, Math.min(view.apps.length - 1, next));
-                pages.currentIndex = Math.floor(view.currentIndex / view.perPage);
+                if (view.byCategory) {
+                    boxes.item?.navigate(columns, rows);
+                    return;
+                }
+                view.step(columns, rows);
             }
             onAccepted: {
                 if (view.searching) {
                     results.activate();
+                } else if (view.byCategory) {
+                    boxes.item?.activate();
                 } else if (view.apps[view.currentIndex]) {
                     view.launcher.launch(view.apps[view.currentIndex].id);
                 }
@@ -138,8 +199,60 @@ Item {
             onEscaped: {
                 if (view.searching) {
                     text = "";
-                } else {
+                } else if (!boxes.item?.back()) {
                     view.launcher.close();
+                }
+            }
+        }
+
+        ViewButton {
+            visible: !view.searching
+            anchors.left: search.right
+            anchors.leftMargin: Kirigami.Units.gridUnit
+            anchors.verticalCenter: search.verticalCenter
+            launcher: view.launcher
+        }
+
+        CategoryBar {
+            id: categoryBar
+            visible: !view.searching && !view.byCategory
+            // The full width, its chips centred by the padding, and endless until the screen's width
+            // is known: narrow, even for a moment, the chips stand one to a line, the grid starts
+            // lower and its pages are built twice.
+            width: view.width > 0 ? view.width - Kirigami.Units.gridUnit * 4 : 100000
+            leftPadding: Math.max(0, Math.floor((width - lineWidth) / 2))
+            x: Kirigami.Units.gridUnit * 2
+            y: search.y + search.height + Kirigami.Units.gridUnit
+            names: view.groups.map(group => group.name)
+            current: view.category
+            onPicked: name => {
+                view.category = name;
+                view.focusSearch();
+            }
+        }
+
+        // Made when first shown.
+        Loader {
+            id: boxes
+            property bool made: false
+            onVisibleChanged: if (view.byCategory) made = true
+            visible: !view.searching && view.byCategory
+            active: made || view.byCategory
+            y: view.gridTop
+            width: view.width
+            height: view.gridSpace + Kirigami.Units.gridUnit * 2
+            sourceComponent: CategoryGrid {
+                apps: AppLauncher.apps
+                columns: view.upright ? 3 : 5
+                cardSize: Math.min(Math.floor((height - Kirigami.Units.gridUnit * 5) / 2),
+                                   Math.floor(view.width / (view.upright ? 4.5 : 7)))
+                iconSize: Math.min(Kirigami.Units.iconSizes.huge, Math.floor(cardSize / 3))
+                overlay: view
+                onLaunched: appId => view.launcher.launch(appId)
+                onMenuRequested: (appId, item, position) => view.launcher.showMenu(appId, null, item, position)
+                onTyped: text => {
+                    search.text += text;
+                    view.focusSearch();
                 }
             }
         }
@@ -183,19 +296,54 @@ Item {
 
         ListView {
             id: pages
-            visible: !view.searching
+            visible: !view.searching && !view.byCategory
             y: view.gridTop
             width: view.width
             height: view.gridSpace
             orientation: ListView.Horizontal
-            // Turned by the wheel, the arrow keys and the dots.
-            interactive: false
+            // Turned by dragging, the wheel, the arrow keys and the dots. A drag
+            // that starts on an app turns the page and does not start the app.
+            interactive: true
+
+            // A drag turns one page: a tenth of the way across is enough, and a
+            // quick flick needs less.
+            property int dragPage: 0
+            property double dragSince: 0
+            onDragStarted: {
+                settle.stop();
+                view.currentIndex = -1;
+                dragPage = Math.round((contentX - originX) / width);
+                dragSince = Date.now();
+            }
+            onDragEnded: {
+                // Or the tile that ends up under the pointer is taken for one moved onto.
+                view.pointer.forget();
+                const moved = contentX - originX - dragPage * width;
+                const enough = Date.now() - dragSince < 250 ? Kirigami.Units.gridUnit * 2 : width / 10;
+                const to = dragPage + (Math.abs(moved) > enough ? Math.sign(moved) : 0);
+                // After Qt has begun its own glide, to replace it.
+                Qt.callLater(settleOn, Math.max(0, Math.min(count - 1, to)));
+            }
+            // Qt's glide takes the same time whatever Plasma's animation speed is.
+            function settleOn(page) {
+                cancelFlick();
+                settle.to = originX + page * width;
+                settle.restart();
+            }
+            NumberAnimation {
+                id: settle
+                target: pages
+                property: "contentX"
+                duration: 250 * Kirigami.Units.longDuration / 200
+                easing.type: Easing.OutCubic
+            }
             snapMode: ListView.SnapOneItem
             highlightRangeMode: ListView.StrictlyEnforceRange
             highlightMoveDuration: Kirigami.Units.longDuration
-            boundsBehavior: Flickable.StopAtBounds
+            // Past the first and last page it gives a little and springs back.
+            boundsBehavior: Flickable.DragOverBounds
             clip: true
-            model: view.pageList
+            model: view.byCategory ? [] : view.pageList
             // Turned by the wheel or a dot, the choice left behind is dropped:
             // Enter must not start an app that is out of sight (BUG-057).
             onCurrentIndexChanged: {
@@ -222,6 +370,8 @@ Item {
                             view.launcher.close();
                         }
                     }
+                    // Here, or the pages would take the wheel for themselves.
+                    onWheel: wheel => view.wheelTurn(wheel)
                 }
 
                 Grid {
@@ -259,7 +409,8 @@ Item {
                                 hoverEnabled: true
                                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                                 onPositionChanged: mouse => {
-                                    if (view.pointer.moved(this, mouse.x, mouse.y)) {
+                                    // Nothing is chosen while the pages are dragged.
+                                    if (view.pointer.moved(this, mouse.x, mouse.y) && !pages.dragging) {
                                         view.currentIndex = tile.appIndex;
                                     }
                                 }
@@ -282,7 +433,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: pages.bottom
             anchors.topMargin: Kirigami.Units.largeSpacing
-            visible: !view.searching && pages.count > 1
+            visible: !view.searching && !view.byCategory && pages.count > 1
             interactive: true
             count: pages.count
             currentIndex: pages.currentIndex

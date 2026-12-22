@@ -105,6 +105,14 @@ Every bug found while building KDock, including ones caught in review before the
 | [095](#bug-095-scrolling-the-settings-window-changes-settings) | Scrolling the settings window changes settings | Fixed |
 | [096](#bug-096-the-seek-bar-shows-another-time-than-the-player-after-a-jump) | The seek bar shows another time than the player after a jump | Fixed |
 | [097](#bug-097-a-file-job-replaced-and-then-cleared-an-apps-own-badge) | A file job replaced and then cleared an app's own badge | Fixed |
+| [098](#bug-098-opening-a-category-ended-the-dock) | Opening a category ended the dock | Fixed |
+| [099](#bug-099-the-scroll-bar-covered-the-right-hand-category-boxes) | The scroll bar covered the right-hand category boxes | Fixed |
+| [100](#bug-100-the-full-screen-grid-was-built-twice-on-opening) | The full-screen grid was built twice on opening | Fixed |
+| [101](#bug-101-the-full-screen-grid-logs-a-warning-for-each-page) | The full-screen grid logs a warning for each page | Open |
+| [102](#bug-102-right-click-on-the-desktop-beside-the-compact-launcher-offered-dock-settings) | Right-click beside the compact launcher offered "Dock Settings…" | Fixed |
+| [103](#bug-103-right-arrow-at-the-edge-of-a-full-screen-page-went-to-the-next-line) | Right arrow at a page's edge went to the next line | Fixed |
+| [104](#bug-104-a-drag-beside-the-full-screen-grid-closed-the-launcher) | A drag beside the full-screen grid closed the launcher | Fixed |
+| [105](#bug-105-after-a-drag-the-glide-ignored-the-animation-speed-and-a-tile-flashed) | After a drag: glide ignored the speed, a tile flashed | Fixed |
 
 ---
 
@@ -878,3 +886,66 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** one entry per app, written by both the app and Plasma's job server, whose last message says `count-visible` false.
 - **Fix:** the job server's messages (`proxied-for` = `kuiserver`) go into their own table, which overrides the app's entry only while jobs run.
 - **Status:** Fixed; `tst_launcherbadges`.
+
+## BUG-098: Opening a category ended the dock
+
+- **Found:** 2026-12-22, first click on a category box in the test desktop, before the owner had it.
+- **Symptom:** the dock exited; the log said `width and height must be positive and non-zero`, a Wayland protocol error.
+- **Cause:** `CategoryPopup` is made when a category is first opened, so it was wanted from the start: its window was shown before its size had been worked out.
+- **Fix:** the window waits until the item is complete and placed (`ready`). `FolderPopup` is not affected: it exists before it is wanted.
+- **Status:** Fixed; categories open in both launchers.
+
+## BUG-099: The scroll bar covered the right-hand category boxes
+
+- **Found:** 2026-12-22, a screenshot in the test desktop.
+- **Symptom:** in the compact panel the scroll bar lay over the edge of the fourth box of each row.
+- **Cause:** the boxes were sized to the full width.
+- **Fix:** their size leaves room for the bar.
+- **Status:** Fixed.
+
+## BUG-100: The full-screen grid was built twice on opening
+
+- **Found:** 2026-12-22: the log had eight of BUG-101's warnings on opening where the last commit had three. Before the owner had it.
+- **Symptom:** the list view made five pages and then, at once, the three it keeps.
+- **Cause:** the category row was as wide as its chips. While they were being made, and before the screen's size was known, it was narrow, its chips stood one to a line (324 px high), and the grid below was worked out from that.
+- **Fix:** the row has the full width (endless until the screen's width is known) and centres its chips by padding. The app list is also no longer read through the categories while "All" is chosen.
+- **Status:** Fixed; one build, three warnings, and a search does not rebuild the pages.
+
+## BUG-101: The full-screen grid logs a warning for each page
+
+- **Found:** 2026-12-22, in the log of the last commit as well as of the new build.
+- **Symptom:** `QQmlContext: Cannot set property on internal context.` once for every page of the full-screen grid as it is made. No visible fault.
+- **Cause:** not looked into.
+- **Status:** Open.
+
+## BUG-102: Right-click on the desktop beside the compact launcher offered "Dock Settings…"
+
+- **Found:** 2026-12-22, by the owner.
+- **Symptom:** with the compact launcher open, a right click anywhere on the screen opened the "Dock Settings…" menu.
+- **Cause:** the launcher's window covers the screen, to catch clicks outside the panel. Its handler gave a right click there the menu of the launcher's empty places (ADR-068), and only other buttons closed the launcher. It was tested and recorded as intended.
+- **Fix:** any click outside the panel closes the launcher (`Launcher.qml`). Empty places inside the panel and the full-screen background keep the menu. The click is not passed on to what is underneath: the desktop's own menu needs a second click.
+- **Status:** Fixed; checked in the test desktop, also with a category popup and a favorites folder open. Not yet tried by the owner.
+
+## BUG-103: Right arrow at the edge of a full-screen page went to the next line
+
+- **Found:** 2026-12-23, by the owner.
+- **Symptom:** on the right-hand app of a row, the right arrow chose the first app of the next line, on the same page.
+- **Cause:** left and right moved through the apps as one long list; only the last app of a page led on to the next page.
+- **Fix:** the side edges of a page lead to the neighbouring pages (`step` in `FullScreenLauncher.qml`, ADR-097).
+- **Status:** Fixed; checked in the test desktop.
+
+## BUG-104: A drag beside the full-screen grid closed the launcher
+
+- **Found:** 2026-12-23, while testing the dragging, before the owner had it.
+- **Symptom:** a drag above or below the pages (beside the search field or the dots) closed the launcher.
+- **Cause:** that area's handler counted a press and release anywhere as a click, however far the pointer had moved.
+- **Fix:** a press that moves further than the drag distance closes nothing, and turns a page if it went sideways.
+- **Status:** Fixed.
+
+## BUG-105: After a drag the glide ignored the animation speed, and a tile flashed
+
+- **Found:** 2026-12-23, in films and logs while testing, before the owner had it.
+- **Symptom:** (a) at instant and at slow animation speeds the pages still took the same quarter second to finish after release; (b) a tile under the pointer lit up for a moment at release.
+- **Cause:** (a) a flickable's snap has its own fixed time; (b) tiles get no hover reports during the drag, so the first one after it looked like a mouse that had moved.
+- **Fix:** (a) the glide is replaced by an animation timed with `Kirigami.Units.longDuration`; (b) `PointerWatch.forget()` when a drag ends.
+- **Status:** Fixed; measured and filmed.

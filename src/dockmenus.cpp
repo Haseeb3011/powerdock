@@ -403,6 +403,7 @@ void DockMenus::showLauncherMenu(const QString &appId, const QVariantList &actio
 
 void DockMenus::addActions(QMenu *menu, const QVariantList &actions)
 {
+    QActionGroup *choice = nullptr; // entries with "checked" are one choice among them
     for (const QVariant &entry : actions) {
         const QVariantMap map = entry.toMap();
         const QString id = map.value(u"id"_s).toString();
@@ -411,6 +412,14 @@ void DockMenus::addActions(QMenu *menu, const QVariantList &actions)
             continue;
         }
         QAction *action = menu->addAction(QIcon::fromTheme(map.value(u"icon"_s).toString()), map.value(u"text"_s).toString());
+        if (map.contains(u"checked"_s)) {
+            if (!choice) {
+                choice = new QActionGroup(menu);
+            }
+            choice->addAction(action);
+            action->setCheckable(true);
+            action->setChecked(map.value(u"checked"_s).toBool());
+        }
         connect(action, &QAction::triggered, this, [this, id] {
             Q_EMIT launcherActionTriggered(id);
         });

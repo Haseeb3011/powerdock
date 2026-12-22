@@ -14,7 +14,7 @@ ListView {
     signal launched(string appId)
     signal menuRequested(string appId, Item item, point position)
 
-    readonly property var apps: AppLauncher.apps
+    property var apps: AppLauncher.apps
     // Short of the scroll bar, so that headings and highlights do not cross it.
     readonly property real rowWidth: width - (scrollBar.visible ? scrollBar.width : 0)
 

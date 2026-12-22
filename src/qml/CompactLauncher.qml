@@ -8,6 +8,8 @@ import org.kde.ksvg as KSvg
 import org.kde.plasma.components as PlasmaComponents
 import io.github.haseeb3011.powerdock
 
+import "Categories.js" as Categories
+
 // The compact panel above the dock, or beside one on a side edge: search, favorites with folders, recent
 // files, the session buttons, and a list of every app.
 Item {
@@ -18,17 +20,28 @@ Item {
     readonly property var blurItems: [card]
     readonly property bool searching: search.text !== ""
     property bool allApps: false
-    // A folder popup is up: it has the keyboard then.
-    readonly property bool folderOpen: tiles.popupVisible
+    // A popup is up (a folder, or a category): it has the keyboard then.
+    readonly property bool folderOpen: tiles.popupVisible || (boxes.item?.popupVisible ?? false)
+
+    // All apps as boxes per category, or as a list under a row of categories.
+    readonly property bool byCategory: DockSettings.allAppsView === 1
+    readonly property var groups: Categories.groups(AppLauncher.apps, i18nc("@title apps of no other category", "Other"), [])
+    // The category the list is narrowed to, or "".
+    property string category: ""
+    onGroupsChanged: if (category !== "" && !groups.some(group => group.name === category)) category = ""
+    onCategoryChanged: appList.reset()
 
     // At once, as the launcher goes.
     function closeFolder() {
         tiles.close();
+        boxes.item?.close();
     }
 
     function reset() {
         search.text = "";
         allApps = false;
+        category = "";
+        boxes.item?.reset();
         tiles.reset();
         appList.reset();
         favoritesArea.contentY = 0;
@@ -40,6 +53,8 @@ Item {
 
     function showAllApps(show) {
         allApps = show;
+        category = "";
+        boxes.item?.reset();
         appList.reset();
         focusSearch();
     }
@@ -50,6 +65,8 @@ Item {
             search.text = "";
         } else if (tiles.openFolder >= 0 && !allApps) {
             tiles.openFolder = -1;
+        } else if (allApps && boxes.item?.back()) {
+            return;
         } else if (allApps) {
             showAllApps(false);
         } else {
@@ -149,8 +166,12 @@ Item {
                     onNavigate: (columns, rows) => {
                         if (view.searching) {
                             results.step(rows || columns);
+                        } else if (view.allApps && view.byCategory) {
+                            boxes.item?.navigate(columns, rows);
+                        } else if (view.allApps && rows === 0) {
+                            categoryBar.step(columns);
                         } else if (view.allApps) {
-                            appList.step(rows || columns);
+                            appList.step(rows);
                             appList.positionViewAtIndex(appList.currentIndex, ListView.Contain);
                         } else {
                             tiles.navigate(columns, rows);
@@ -160,6 +181,8 @@ Item {
                     onAccepted: {
                         if (view.searching) {
                             results.activate();
+                        } else if (view.allApps && view.byCategory) {
+                            boxes.item?.activate();
                         } else if (view.allApps) {
                             appList.activate();
                         } else {
@@ -180,6 +203,10 @@ Item {
                     visible: !view.searching
                     text: view.allApps ? i18nc("@title", "All apps") : i18nc("@title", "Favorites")
 
+                    ViewButton {
+                        visible: view.allApps
+                        launcher: view.launcher
+                    }
                     FlatButton {
                         Layout.preferredWidth: toggleLabel.implicitWidth + Kirigami.Units.largeSpacing * 2
                         Layout.preferredHeight: Kirigami.Units.gridUnit * 1.8
@@ -219,10 +246,47 @@ Item {
                         }
                     }
 
+                    CategoryBar {
+                        id: categoryBar
+                        width: parent.width
+                        visible: !view.searching && view.allApps && !view.byCategory
+                        names: view.groups.map(group => group.name)
+                        current: view.category
+                        onPicked: name => {
+                            view.category = name;
+                            view.focusSearch();
+                        }
+                    }
+
+                    // Made when first shown.
+                    Loader {
+                        id: boxes
+                        property bool made: false
+                        readonly property bool wanted: view.allApps && view.byCategory
+                        onWantedChanged: if (wanted) made = true
+                        anchors.fill: parent
+                        active: made || wanted
+                        visible: !view.searching && wanted
+                        sourceComponent: CategoryGrid {
+                            apps: AppLauncher.apps
+                            columns: 4
+                            cardSize: Math.floor((width - barWidth - Kirigami.Units.largeSpacing * 3) / 4)
+                            overlay: folderLayer
+                            onLaunched: appId => view.launcher.launch(appId)
+                            onMenuRequested: (appId, item, position) => view.launcher.showMenu(appId, null, item, position)
+                            onTyped: text => {
+                                search.text += text;
+                                view.focusSearch();
+                            }
+                        }
+                    }
+
                     AppList {
                         id: appList
                         anchors.fill: parent
-                        visible: !view.searching && view.allApps
+                        anchors.topMargin: categoryBar.height + Kirigami.Units.smallSpacing
+                        apps: view.category === "" ? AppLauncher.apps : Categories.within(AppLauncher.apps, view.groups, view.category)
+                        visible: !view.searching && view.allApps && !view.byCategory
                         onLaunched: appId => view.launcher.launch(appId)
                         onMenuRequested: (appId, item, position) => view.launcher.showMenu(appId, null, item, position)
                     }

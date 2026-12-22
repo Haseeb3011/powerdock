@@ -705,3 +705,56 @@ Test desktop with `plasmashell` as the job server; Dolphin, split view, copying 
 - With the owner's accent colour (dark purple) the filled part of the bar is faint.
 - Not tried: two jobs at once, a paused job, Ark, a browser download, on the owner's desktop.
 - With a Plasma panel (icon-only task bar) beside the dock, jobs made through `org.kde.JobViewServerV2` as an app makes them: both showed "1" with one job and "2" with two. The panel's badge is dark, the dock's red like all its badges. `ctest` 8/8 (new: `tst_launcherbadges`).
+
+## "All apps": categories and two views (2026-12-22)
+
+Test desktop, 91 apps. `ctest` 9/9 (new: `tst_categories`).
+
+- **Compact and full screen, both views:** the View button's menu switched them and the choice was saved. A category chip narrowed the list.
+- **A category:** opened from the small icons or the name; filmed opening and closing (it grows from its box and shrinks back). On closing, one frame near the end shows the popup's blur without its content; not compared with a folder popup.
+- **Mouse:** an app started straight from a box closed the launcher and then counted as used. Right-click inside an opened category showed the app's menu. Escape closed the menu, a click beside the popup closed the popup.
+- **Keyboard:** arrows chose a box, Enter opened it, arrows moved inside, Escape closed it, a typed letter went to the search. In the compact list, Left and Right changed category.
+- **Screens:** 1366x768 and 1080x1920 as well as 1920x1080, full screen.
+- **Settings:** the "All apps" row shows on the App Launcher page.
+- **Memory** (private, compact panel, measured 30 s after closing, over up to four openings): last commit 66 to 69 MB; list view about 73 MB; category view 75 to 79 MB, levelling off. At rest about 38 MB for both builds. Leaving out the reading of categories saved about 3 MB, leaving out the category row about 2 to 4 MB.
+- **Idle CPU:** 0.6 to 0.8% of a core after closing, as before (the measuring itself is about 0.7%).
+- **Not tried:** the owner's desktop, two screens, a light colour scheme, a right-to-left language, menus edited by hand.
+
+## Right-click outside the compact launcher (2026-12-22)
+
+In the test desktop, 1920x1080, bottom dock (BUG-102).
+
+- **Before:** right click on the bare desktop, launcher open: the "Dock Settings…" menu (reproduced).
+- **After:** the launcher closes, as with a left click. The same with a category popup open and with a favorites folder open.
+- **Unchanged:** right click on an empty place inside the panel gives "Dock Settings…"; so does the background of the full-screen grid. A right click inside the panel but outside an open category popup closes only the popup.
+- **Not tried:** a side dock, two screens, right click on a Plasma panel while the launcher is open.
+
+## Full-screen pages: dragging and the arrow keys (2026-12-23)
+
+In the test desktop, 1920x1080, three pages (BUG-103 to 105, ADR-097). The test input moves in steps of 40 to 100 px, and the first two steps are used up before Qt counts a drag, so distances are what the pages moved.
+
+- **Drag:** the pages follow the pointer; 200 px turned a page (the limit is 192), 30 px went back, a quick 90 px flick turned one, both ways. Past the first and last page they moved at half speed and sprang back.
+- **Drag from an app:** turned the page, started nothing, no tile lit during or after. Hovering highlights again afterwards.
+- **Drag above and below the grid:** turns a page; a plain click there still closes. Right-button drag turns nothing.
+- **Glide after release:** 0.26 to 0.31 s at normal speed, about 20 ms at instant, 0.74 to 0.79 s at `AnimationDurationFactor` 3.
+- **Wheel:** one page per notch, as before.
+- **Arrows:** right from the edge of page 1 to the same row of page 2 and left back again; at the right edge of the last page, nothing happens.
+- **Settings:** the "All apps" row is removed; the build and the 9 tests pass.
+- **Not tried:** a real mouse or a touchscreen, the owner's desktop, an upright or small screen, a list with one page only, two screens.
+
+## Memory with graphics memory counted (2026-12-23)
+
+Asked for because the installed dock's service had reported memory peaks of 465 and 556 MB, against 230 MB for a copy from before the categories. In the test desktop, 1920x1080; five rounds per run, each opening the compact and the full-screen launcher, then 35 s idle; a last reading after 5.5 minutes more. MB of the dock's own (anonymous) memory plus its graphics memory (`drm-total-system` in `/proc/PID/fdinfo`), sampled four times a second. Earlier memory figures in this file leave graphics memory out.
+
+| Run | Highest | 35 s after closing | 5.5 min later |
+|---|---|---|---|
+| Last commit, list | 221 | 202 | 149 |
+| Working tree, list | 217 | 200 | 152 |
+| Working tree, categories (four opened each time) | 256 | 216 | 171 |
+
+- **No growth** from round to round in any run.
+- **At start:** about 62 MB (67 for categories).
+- **The list view** costs what it did before. **The category view** adds about 15 MB of graphics memory in use and about 20 MB that is still held after 5.5 minutes.
+- **Also in the last commit:** about 94 MB of graphics memory still held 5.5 minutes after closing (25 MB at start). Not looked into.
+- **The installed copy**, 35 minutes in, with the owner's own use: 126 MB resident and 48 MB swapped, peaks of 319 MB and 156 MB swapped (service figures, file cache included).
+- **Not reproduced:** the 465 and 556 MB. Not covered: window previews, the settings window, hours of use.

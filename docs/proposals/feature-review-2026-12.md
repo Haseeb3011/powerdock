@@ -39,7 +39,7 @@ Sizes: S small, M medium, L large. To decide, name the numbers; they stay fixed.
 | 17 | Different size or hide mode per screen | M | Approved 2026-12-22; built, and approved as built ([ADR-093](../DECISIONS.md#adr-093-each-screen-can-have-its-own-icon-size-and-visibility)) |
 | 18 | File-copy progress on the file manager's icon | M, trial first | Approved 2026-12-22; already worked, nothing to build ([ADR-095](../DECISIONS.md#adr-095-file-copy-progress-comes-from-plasmas-job-server)) |
 | 19 | Minimised windows as their own small tiles | M | |
-| 20 | Categories in "All apps" | M | Approved 2026-12-22; not built yet |
+| 20 | Categories in "All apps" | M | Built 2026-12-22: a list or category boxes ([ADR-096](../DECISIONS.md#adr-096-all-apps-can-be-a-list-or-a-box-per-category)); approved and committed 2026-12-23; not released |
 
 ## 4. For other people using it
 

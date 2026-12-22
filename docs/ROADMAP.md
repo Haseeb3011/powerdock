@@ -2,7 +2,7 @@
 
 ## Next release
 
-Approved on 2026-12-22, with their numbers in the [feature review](proposals/feature-review-2026-12.md). Built so far: 7, 9, 13, 15 and 16 (not released).
+Approved on 2026-12-22, with their numbers in the [feature review](proposals/feature-review-2026-12.md). Built so far: 7, 9, 13, 15, 16, 17 and 20; 18 already worked (not released).
 
 - 7: recent files in an app's right-click menu (built, on by default, [ADR-086](DECISIONS.md#adr-086-an-apps-recent-files-in-its-right-click-menu))
 - 9: mute an app playing sound, from its preview (built; no speaker on the icons, [ADR-088](DECISIONS.md#adr-088-an-app-playing-sound-can-be-muted-from-its-preview))
@@ -11,7 +11,7 @@ Approved on 2026-12-22, with their numbers in the [feature review](proposals/fea
 - 16: the dock on the left or right edge ([ADR-090](DECISIONS.md#adr-090-the-dock-can-stand-on-the-left-or-right-edge))
 - 17: a different size or hide mode per screen (approved 2026-12-22, not released, [ADR-093](DECISIONS.md#adr-093-each-screen-can-have-its-own-icon-size-and-visibility))
 - 18: file-copy progress on the file manager's icon (already worked, [ADR-095](DECISIONS.md#adr-095-file-copy-progress-comes-from-plasmas-job-server))
-- 20: categories in "All apps"
+- 20: categories in "All apps" (built, list view by default, [ADR-096](DECISIONS.md#adr-096-all-apps-can-be-a-list-or-a-box-per-category))
 
 ## Waiting for a choice
 

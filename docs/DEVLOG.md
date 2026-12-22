@@ -669,3 +669,54 @@ The owner then asked for the commit, side edges and panels together.
 **Then:** "remove the 1 and keep the bar", changed to keeping the number "if plasma panel have that". Compared side by side: it does. The number stays; the fix that keeps an app's own count apart came out of the work (BUG-097).
 
 **Left:** 20 is next. Not committed.
+
+## 2026-12-22: Categories in "All apps" (feature 20)
+
+**Request:** "commit it and start 20"; after mock-ups A and B, "Make a C option as well. Like how windows 11 do it.", then "Let's do A and C. with the ability to swithc if wanted."
+
+**Done:** both views in both launchers, the switch and the setting ([ADR-096](DECISIONS.md#adr-096-all-apps-can-be-a-list-or-a-box-per-category)). BUG-098 to 100 found and fixed in the test desktop; BUG-101, older than this work, recorded.
+
+**Choices made without asking:** the list is the default; "Other" holds categories of fewer than three apps; launches from the launcher are added to KDE's history so that "most used" works.
+
+**For the next test:** the test input tool's buttons are `down left` / `down right`; `down sleep 100` presses the left button and skips the pause.
+
+**Then:** installed on the owner's PC ("install it on my pc"); it started with nothing in the journal.
+
+**Left:** the owner to try it. Not committed, pushed or released.
+
+## 2026-12-22: Right-click beside the compact launcher
+
+**Request:** with the compact launcher open, a right click anywhere on the screen showed "Dock Settings"; work on it while the owner tries the categories.
+
+- Cause and fix: BUG-102; ADR-068 amended. A click outside the panel now only closes the launcher, with any button.
+- The full-screen launcher is left as it was: its background is the launcher itself.
+- Checked in the test desktop (TESTING.md). The running dock was not touched.
+
+**Then:** installed on the owner's PC ("install it on my pc"); it started, with no errors in the journal.
+
+**Noticed, not looked into:** systemd reported a memory peak of 556 MB (177 MB of swap) for the copy just stopped, which had the categories and ran 2 h 14 min; the copy before it, 1 h 24 min, reported 230 MB (150 MB). It is the service's figure, which counts file cache too, and what was done in each run is not known.
+
+**Left:** the owner to try both. Not committed or pushed.
+
+## 2026-12-23: Dragging the full-screen pages
+
+**Request:** remove the "All apps" row from Settings (asked first whether it was needed; recommended removing it); in full screen, drag between pages as macOS does; the right arrow at the edge of a page should turn to the next page, not drop to the next line.
+
+- All three built: ADR-097, ADR-096 amended. BUG-103 (the owner's), BUG-104 and 105 (found in testing).
+- Qt's own flickable was enough for the dragging; only its glide after release had to be replaced.
+- Checked in the test desktop (TESTING.md).
+
+**For the next test:** `scroll N` in the test input tool is N notches. A temporary log of `contentX` showed the glide better than films, whose frames are too far apart.
+
+**Then:** installed on the owner's PC ("install it on my pc"); it started, with only BUG-101's warning in the journal.
+
+**Still to look into:** the copy stopped by this install reported a memory peak of 465 MB (200 MB of swap) after 48 min, as high as the one noted on 2026-12-22.
+
+**Left:** the owner to try it. Not committed or pushed.
+
+## 2026-12-23: Memory check
+
+**Request:** check the memory while the owner tries the dragging.
+
+- No leak found for opening, paging and category popups; the categories cost 35 to 40 MB more at the highest point and about 20 MB afterwards (TESTING.md).
+- The 465 and 556 MB peaks were not reproduced and their cause is not known.

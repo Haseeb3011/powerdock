@@ -140,6 +140,14 @@
       </choices>
       <default>CompactPanel</default>
     </entry>
+    <entry name="AllAppsView" type="Enum">
+      <label>How the launcher shows all apps: A to Z with the categories on top, or a box per category.</label>
+      <choices>
+        <choice name="AppList"/>
+        <choice name="CategoryBoxes"/>
+      </choices>
+      <default>AppList</default>
+    </entry>
     <entry name="SessionButtons" type="Enum">
       <label>How the launcher offers lock, log out, restart, shut down and sleep.</label>
       <choices>

@@ -18,7 +18,8 @@ class AppLauncher : public QObject
     QML_ELEMENT
     QML_SINGLETON
 
-    /// Installed applications, sorted by name: { id, name, icon }.
+    /// Installed applications, sorted by name: { id, name, icon, category }. The category is the
+    /// start menu's top-level one, empty for an app in none.
     Q_PROPERTY(QVariantList apps READ apps NOTIFY appsChanged)
 
     /// Who is logged in, and their picture (empty if they have none).
@@ -36,6 +37,9 @@ public:
     Q_INVOKABLE void releaseApps();
 
     Q_INVOKABLE void launch(const QString &storageId);
+
+    /// Ids of the applications used most, the most used first, as KDE's activity history has it.
+    Q_INVOKABLE QStringList usedApps() const;
 
     Q_INVOKABLE void lockScreen();
     /// These three show Plasma's own confirmation screen first.
