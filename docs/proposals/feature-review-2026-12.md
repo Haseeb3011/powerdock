@@ -1,6 +1,6 @@
 # Proposal: what PowerDock could add next
 
-- **Status:** 1, 2, 8, 14, 21 and 24 were approved on 2026-12-21 and released in 0.3.0. 7, 9, 13, 15, 16, 17, 18 and 20 were approved on 2026-12-22; 7, 9, 13, 15, 16 and 17 are built. The rest are **undecided, not rejected**. What an approved item looks like is shown to the owner before it is switched on.
+- **Status:** 1, 2, 8, 14, 21 and 24 were approved on 2026-12-21 and released in 0.3.0. 7, 9, 13, 15, 16, 17, 18 and 20 were approved on 2026-12-22; 7, 9, 13, 15, 16 and 17 are built, and 18 already worked. The rest are **undecided, not rejected**. What an approved item looks like is shown to the owner before it is switched on.
 - **Date:** 2026-12-21, at v0.2.6.
 - **How it was made:** a read through the code and records, a comparison with Plasma's own task manager and the macOS dock, and read-only checks of a running Plasma 6.8.4 for what each idea would need.
 
@@ -37,7 +37,7 @@ Sizes: S small, M medium, L large. To decide, name the numbers; they stay fixed.
 | 15 | Settings for the show and hide delays | S | Approved 2026-12-22; built, 40 ms and 400 ms by default ([ADR-087](../DECISIONS.md#adr-087-the-show-and-hide-delays-are-settings)) |
 | 16 | Dock on the left or right edge | L | Approved 2026-12-22; built ([ADR-090](../DECISIONS.md#adr-090-the-dock-can-stand-on-the-left-or-right-edge)) |
 | 17 | Different size or hide mode per screen | M | Approved 2026-12-22; built, and approved as built ([ADR-093](../DECISIONS.md#adr-093-each-screen-can-have-its-own-icon-size-and-visibility)) |
-| 18 | File-copy progress on the file manager's icon | M, trial first | Approved 2026-12-22, if it can be done (trial first); not built yet |
+| 18 | File-copy progress on the file manager's icon | M, trial first | Approved 2026-12-22; already worked, nothing to build ([ADR-095](../DECISIONS.md#adr-095-file-copy-progress-comes-from-plasmas-job-server)) |
 | 19 | Minimised windows as their own small tiles | M | |
 | 20 | Categories in "All apps" | M | Approved 2026-12-22; not built yet |
 

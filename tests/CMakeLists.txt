@@ -37,3 +37,9 @@ qt_add_executable(tst_soundmatch tst_soundmatch.cpp ${CMAKE_SOURCE_DIR}/src/soun
 target_include_directories(tst_soundmatch PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(tst_soundmatch PRIVATE Qt6::Test Qt6::Qml)
 add_test(NAME soundmatch COMMAND tst_soundmatch)
+
+# What the dock makes of apps' badges and of Plasma's job progress (no bus needed).
+qt_add_executable(tst_launcherbadges tst_launcherbadges.cpp ${CMAKE_SOURCE_DIR}/src/launcherbadges.cpp)
+target_include_directories(tst_launcherbadges PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(tst_launcherbadges PRIVATE Qt6::Test Qt6::DBus Qt6::Qml)
+add_test(NAME launcherbadges COMMAND tst_launcherbadges)

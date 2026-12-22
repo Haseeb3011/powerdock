@@ -695,3 +695,13 @@ Test desktop, Haruna playing a 3:42 test video. `ctest` 7/7 (`tst_mediaplayer` n
 - Memory against the same build without the bar, two runs each: the same before any preview (39.7 MB private); after three previews 42.8 to 42.9 MB without, 44.4 to 45.0 MB with. Idle CPU the same (0.2 to 0.3%).
 - Installed on the owner's PC: the owner reports that it works. Which players they tried was not said.
 - Not tried: a track changing while the bar is held.
+
+## File-copy progress (2026-12-22)
+
+Test desktop with `plasmashell` as the job server; Dolphin, split view, copying 30,000 small files.
+
+- `dbus-monitor` showed `LauncherEntry.Update` from plasmashell for `application://org.kde.dolphin`: `count` 1, `progress` 0.1 rising to 0.98.
+- The dock showed the bar on Dolphin's icon and a badge "1"; both were gone when the copy finished.
+- With the owner's accent colour (dark purple) the filled part of the bar is faint.
+- Not tried: two jobs at once, a paused job, Ark, a browser download, on the owner's desktop.
+- With a Plasma panel (icon-only task bar) beside the dock, jobs made through `org.kde.JobViewServerV2` as an app makes them: both showed "1" with one job and "2" with two. The panel's badge is dark, the dock's red like all its badges. `ctest` 8/8 (new: `tst_launcherbadges`).

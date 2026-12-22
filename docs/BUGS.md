@@ -104,6 +104,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [094](#bug-094-a-faint-blur-edge-while-a-full-dock-eases-smaller) | A faint blur edge while a full dock eases smaller | Open |
 | [095](#bug-095-scrolling-the-settings-window-changes-settings) | Scrolling the settings window changes settings | Fixed |
 | [096](#bug-096-the-seek-bar-shows-another-time-than-the-player-after-a-jump) | The seek bar shows another time than the player after a jump | Fixed |
+| [097](#bug-097-a-file-job-replaced-and-then-cleared-an-apps-own-badge) | A file job replaced and then cleared an app's own badge | Fixed |
 
 ---
 
@@ -869,3 +870,11 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** the card showed the position it asked for; Haruna moved to a whole second, and a paused player is not asked again.
 - **Fix:** ask the player 300 ms after a jump.
 - **Status:** Fixed; both showed 1:08.
+
+## BUG-097: A file job replaced and then cleared an app's own badge
+
+- **Found:** 2026-12-22, reading `LauncherBadges` for [ADR-095](DECISIONS.md#adr-095-file-copy-progress-comes-from-plasmas-job-server). Not seen with a real app.
+- **Symptom (from the code):** an app showing an unread count that also ran a job would show the number of jobs instead, and nothing once the job ended, until the app spoke again. Since 0.1.
+- **Cause:** one entry per app, written by both the app and Plasma's job server, whose last message says `count-visible` false.
+- **Fix:** the job server's messages (`proxied-for` = `kuiserver`) go into their own table, which overrides the app's entry only while jobs run.
+- **Status:** Fixed; `tst_launcherbadges`.

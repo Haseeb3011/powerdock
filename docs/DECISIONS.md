@@ -102,6 +102,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [092](#adr-092-a-dock-too-long-for-its-edge-shrinks-its-icons) | A dock too long for its edge shrinks its icons | Accepted |
 | [093](#adr-093-each-screen-can-have-its-own-icon-size-and-visibility) | Each screen can have its own icon size and visibility | Accepted |
 | [094](#adr-094-a-seek-bar-in-the-preview-card) | A seek bar in the preview card | Accepted |
+| [095](#adr-095-file-copy-progress-comes-from-plasmas-job-server) | File-copy progress comes from Plasma's job server | Accepted |
 
 ---
 
@@ -929,3 +930,11 @@ Every significant decision in KDock, written as an Architecture Decision Record 
   - The mouse wheel does nothing on it ([BUG-095](BUGS.md#bug-095-scrolling-the-settings-window-changes-settings)'s lesson).
 - **Alternatives:** the bar without times; estimating the position from the last answer and the clock instead of asking (wrong after jumps in players that don't send `Seeked`).
 - **Consequences:** the card is one row taller for such players, and the dock window reserves that row whenever the music controls are on. About 2 MB more memory once such a card has been shown.
+
+## ADR-095: File-copy progress comes from Plasma's job server
+
+- **Status:** Accepted 2026-12-22 (feature 18 of the [review](proposals/feature-review-2026-12.md)): it already worked. The owner first asked to drop the number (macOS shows none), then to keep it if Plasma's panel has it, which it does.
+- **Context:** the review proposed asking `org.kde.kuiserver` for running jobs through `registerService`, after a trial. In Plasma 6.8.4 that method is defunct and answers with an error. But Plasma's job server (in `plasmashell`) rebroadcasts each app's job progress as the Unity `LauncherEntry` signal, for its own task bar, and the dock has listened to that signal since 0.1 ([ADR-013](#adr-013-badges-from-unity-launcherentry-only)).
+- **Decision:** a copy shows the progress bar on the app's icon, and a badge with the number of the app's running jobs (their progress averaged), as Plasma's task bar does. The job server's messages are kept apart from what the app says about itself, so its own badge count comes back when the jobs end ([BUG-097](BUGS.md#bug-097-a-file-job-replaced-and-then-cleared-an-apps-own-badge)).
+- **Alternatives:** becoming the job server, or listening in on the calls to it (the first takes it from Plasma, the second needs a bus monitor).
+- **Consequences:** it needs `plasmashell`. It covers whatever reports a job under its own name (Dolphin, Ark, browser downloads through Plasma's integration), not only file copies.

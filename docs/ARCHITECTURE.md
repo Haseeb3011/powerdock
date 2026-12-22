@@ -386,6 +386,7 @@ Decision: [ADR-013](DECISIONS.md#adr-013-badges-from-unity-launcherentry-only).
 - Updates are **partial merges** of `count`, `count-visible`, `progress` (clamped to 0…1), `progress-visible` and `urgent`. An update that changes nothing is dropped, and `changed()` is sent at most every 80 ms, so an app reporting progress many times a second costs the icons one re-read per tenth of a second (BUG-073).
 - A `QDBusServiceWatcher` watches each sender's unique bus name. When it disappears (the app quit), that app's entries are dropped.
 - QML calls `entry(launcherUrl, appId)` inside a binding that also reads `revision`, which increments on every change, so badges update live.
+- **File copies and other jobs** arrive the same way: Plasma's job server sends `Update` for the app that owns a job, with `count` = running jobs and `progress` = their average, marked `proxied-for` = `kuiserver` ([ADR-095](DECISIONS.md#adr-095-file-copy-progress-comes-from-plasmas-job-server)). These are kept in a table of their own: they override the app's entry while jobs run, and leave it as it was.
 - **Limitation:** the protocol has no query method, so badges sent before PowerDock started appear only after the app's next update.
 
 ## 12. Menus (`DockMenus`)

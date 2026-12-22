@@ -16,6 +16,10 @@ class QDBusServiceWatcher;
  * Badge counts, progress and urgency that apps publish through the Unity
  * LauncherEntry D-Bus API (com.canonical.Unity.LauncherEntry), as used by
  * Thunderbird, Telegram, Discord, Firefox downloads and many others.
+ *
+ * Plasma's job server speaks it too, for an app's file copies and other jobs
+ * (ADR-095): how many are running, and how far. That is kept apart from what the
+ * app says about itself, which comes back when the jobs end.
  */
 class LauncherBadges : public QObject
 {
@@ -58,11 +62,21 @@ private:
         }
     };
 
+    // An app's running jobs, as Plasma's job server gives them.
+    struct Jobs {
+        qint64 count = 0;
+        double progress = 0.0;
+        QString sender;
+    };
+
+    void updateJobs(const QString &key, const QVariantMap &properties, const QString &sender);
+    void watch(const QString &sender);
     void changedSoon();
 
     static QString normalize(const QString &id);
 
     QHash<QString, Entry> m_entries;
+    QHash<QString, Jobs> m_jobs; // only of apps that have jobs running
     QDBusServiceWatcher *m_watcher = nullptr;
     QTimer *m_notify = nullptr;
     int m_revision = 0;

@@ -655,3 +655,17 @@ The owner then asked for the commit, side edges and panels together.
 **For the next test:** a fake MPRIS player is a short python-gobject script that owns a window, so that the dock matches it by process.
 
 **Then:** installed on the owner's PC ("install it on my pc"): "it works, commit both and start 18". Not pushed or released.
+
+## 2026-12-22: File-copy progress (feature 18)
+
+**Request:** "commit both and start 18".
+
+**Done:** 17 and the seek bar committed. The trial showed there is nothing to build ([ADR-095](DECISIONS.md#adr-095-file-copy-progress-comes-from-plasmas-job-server)): Plasma already sends job progress over the signal the dock reads for badges.
+
+**Noticed:** unlike Plasma's task bar, the dock shows badges and progress during Do Not Disturb and ignores Plasma's "badges in task manager" setting. Told to the owner; unchanged.
+
+**For the next test:** a copy of 30,000 small files takes about eight seconds. Shift+F5 in Dolphin copies to the other pane, though the files show up a moment later.
+
+**Then:** "remove the 1 and keep the bar", changed to keeping the number "if plasma panel have that". Compared side by side: it does. The number stays; the fix that keeps an app's own count apart came out of the work (BUG-097).
+
+**Left:** 20 is next. Not committed.

@@ -10,7 +10,7 @@ Approved on 2026-12-22, with their numbers in the [feature review](proposals/fea
 - 15: settings for the show and hide delays (built, [ADR-087](DECISIONS.md#adr-087-the-show-and-hide-delays-are-settings))
 - 16: the dock on the left or right edge ([ADR-090](DECISIONS.md#adr-090-the-dock-can-stand-on-the-left-or-right-edge))
 - 17: a different size or hide mode per screen (approved 2026-12-22, not released, [ADR-093](DECISIONS.md#adr-093-each-screen-can-have-its-own-icon-size-and-visibility))
-- 18: file-copy progress on the file manager's icon, if it can be done (trial first)
+- 18: file-copy progress on the file manager's icon (already worked, [ADR-095](DECISIONS.md#adr-095-file-copy-progress-comes-from-plasmas-job-server))
 - 20: categories in "All apps"
 
 ## Waiting for a choice

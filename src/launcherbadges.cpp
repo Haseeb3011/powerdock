@@ -60,22 +60,32 @@ QString LauncherBadges::normalize(const QString &id)
 
 QVariantMap LauncherBadges::entry(const QUrl &launcherUrl, const QString &appId) const
 {
-    auto it = m_entries.constEnd();
-    if (!launcherUrl.isEmpty()) {
-        it = m_entries.constFind(normalize(launcherUrl.toString()));
-    }
-    if (it == m_entries.constEnd() && !appId.isEmpty()) {
-        it = m_entries.constFind(normalize(appId));
-    }
-    if (it == m_entries.constEnd()) {
+    // By the launcher's name first, then by the window's.
+    auto find = [&](const auto &entries) {
+        auto it = entries.constEnd();
+        if (!launcherUrl.isEmpty()) {
+            it = entries.constFind(normalize(launcherUrl.toString()));
+        }
+        if (it == entries.constEnd() && !appId.isEmpty()) {
+            it = entries.constFind(normalize(appId));
+        }
+        return it;
+    };
+    const auto it = find(m_entries);
+    const auto jobs = find(m_jobs);
+    const bool said = it != m_entries.constEnd();
+    const bool working = jobs != m_jobs.constEnd();
+    if (!said && !working) {
         return {};
     }
+    const Entry own = said ? *it : Entry{};
+    // While jobs run, their number and progress, as on Plasma's task bar.
     return {
-        {u"count"_s, it->count},
-        {u"countVisible"_s, it->countVisible},
-        {u"progress"_s, it->progress},
-        {u"progressVisible"_s, it->progressVisible},
-        {u"urgent"_s, it->urgent},
+        {u"count"_s, working ? jobs->count : own.count},
+        {u"countVisible"_s, working || own.countVisible},
+        {u"progress"_s, working ? jobs->progress : own.progress},
+        {u"progressVisible"_s, working || own.progressVisible},
+        {u"urgent"_s, own.urgent},
     };
 }
 
@@ -85,12 +95,16 @@ void LauncherBadges::onUpdate(const QString &appUri, const QVariantMap &properti
     if (key.isEmpty()) {
         return;
     }
+    if (properties.value(u"proxied-for"_s).toString() == u"kuiserver"_s) {
+        updateJobs(key, properties, message.service());
+        return;
+    }
 
     Entry &e = m_entries[key];
     const Entry before = e;
     e.sender = message.service();
-    if (!e.sender.isEmpty() && e.sender != before.sender) {
-        m_watcher->addWatchedService(e.sender);
+    if (e.sender != before.sender) {
+        watch(e.sender);
     }
 
     for (auto it = properties.constBegin(); it != properties.constEnd(); ++it) {
@@ -114,6 +128,32 @@ void LauncherBadges::onUpdate(const QString &appUri, const QVariantMap &properti
     }
 }
 
+void LauncherBadges::updateJobs(const QString &key, const QVariantMap &properties, const QString &sender)
+{
+    if (!properties.value(u"progress-visible"_s).toBool()) {
+        if (m_jobs.remove(key)) {
+            changedSoon();
+        }
+        return;
+    }
+    const qint64 count = properties.value(u"count"_s).toLongLong();
+    const double progress = qBound(0.0, properties.value(u"progress"_s).toDouble(), 1.0);
+    const auto it = m_jobs.constFind(key);
+    if (it != m_jobs.constEnd() && it->count == count && it->progress == progress && it->sender == sender) {
+        return;
+    }
+    watch(sender);
+    m_jobs.insert(key, {count, progress, sender});
+    changedSoon();
+}
+
+void LauncherBadges::watch(const QString &sender)
+{
+    if (!sender.isEmpty()) {
+        m_watcher->addWatchedService(sender);
+    }
+}
+
 void LauncherBadges::changedSoon()
 {
     if (!m_notify->isActive()) {
@@ -133,6 +173,9 @@ void LauncherBadges::onServiceUnregistered(const QString &service)
             ++it;
         }
     }
+    removed = m_jobs.removeIf([&service](const auto &jobs) {
+        return jobs.value().sender == service;
+    }) > 0 || removed;
     m_watcher->removeWatchedService(service);
     if (removed) {
         changedSoon();
