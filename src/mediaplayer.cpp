@@ -319,7 +319,9 @@ bool MediaPlayer::seekable() const
 QString MediaPlayer::timeText(qint64 microseconds)
 {
     const qint64 seconds = qMax<qint64>(0, microseconds) / 1000000;
-    const QString minutes = u"%1:%2"_s.arg(seconds / 60 % 60, seconds >= 3600 ? 2 : 1, 10, u'0').arg(seconds % 60, 2, 10, u'0');
+    // A QChar: Qt 6.8 cannot choose an arg() for a char16_t fill (BUG-106).
+    constexpr QChar zero(u'0');
+    const QString minutes = u"%1:%2"_s.arg(seconds / 60 % 60, seconds >= 3600 ? 2 : 1, 10, zero).arg(seconds % 60, 2, 10, zero);
     return seconds >= 3600 ? u"%1:%2"_s.arg(seconds / 3600).arg(minutes) : minutes;
 }
 

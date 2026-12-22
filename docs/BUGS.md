@@ -113,6 +113,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [103](#bug-103-right-arrow-at-the-edge-of-a-full-screen-page-went-to-the-next-line) | Right arrow at a page's edge went to the next line | Fixed |
 | [104](#bug-104-a-drag-beside-the-full-screen-grid-closed-the-launcher) | A drag beside the full-screen grid closed the launcher | Fixed |
 | [105](#bug-105-after-a-drag-the-glide-ignored-the-animation-speed-and-a-tile-flashed) | After a drag: glide ignored the speed, a tile flashed | Fixed |
+| [106](#bug-106-did-not-build-on-qt-68-after-the-seek-bar) | Did not build on Qt 6.8 after the seek bar | Fixed |
 
 ---
 
@@ -950,3 +951,11 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** (a) a flickable's snap has its own fixed time; (b) tiles get no hover reports during the drag, so the first one after it looked like a mouse that had moved.
 - **Fix:** (a) the glide is replaced by an animation timed with `Kirigami.Units.longDuration`; (b) `PointerWatch.forget()` when a drag ends.
 - **Status:** Fixed; measured and filmed.
+
+## BUG-106: Did not build on Qt 6.8 after the seek bar
+
+- **Found:** 2026-12-23, by the Debian 13 check before the next release. Never released.
+- **Symptom:** `mediaplayer.cpp`: "call of overloaded 'arg(long long int, int, int, char16_t)' is ambiguous".
+- **Cause:** `MediaPlayer::timeText` (since `6147672`) gave the fill character as `u'0'`. Qt 6.12 accepts it for a 64-bit number; Qt 6.8 cannot choose an `arg()`.
+- **Fix:** the fill character is a `QChar`.
+- **Status:** Fixed; the Debian 13 check passes.
