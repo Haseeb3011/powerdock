@@ -578,4 +578,6 @@ Then installed on the development PC at the user's request.
 
 **Done:** [ADR-086](DECISIONS.md#adr-086-an-apps-recent-files-in-its-right-click-menu): `DockMenus::addRecentFiles`, the setting `RecentFilesInMenu` (off), the checkbox on the Apps page (first put on the Dock page, which then had to scroll further). Built with both layouts behind a temporary environment variable, photographed in the dock and both launcher styles; the owner chose the submenu and the other layout was removed.
 
-**Left:** not installed, pushed or released. Not confirmed against history that Plasma records itself: in the test desktop neither sample events sent over D-Bus nor opening a file in KWrite added an entry, so the entries were written into its database by hand.
+**Then:** installed on the owner's PC at their request, and made on by default when they asked.
+
+**Left:** not pushed or released. Not confirmed against history that Plasma records itself: in the test desktop neither sample events sent over D-Bus nor opening a file in KWrite added an entry, so the entries were written into its database by hand.

@@ -93,7 +93,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [083](#adr-083-the-dock-ripples-when-a-window-lands-in-it) | The dock ripples when a window lands in it | Accepted (on by default) |
 | [084](#adr-084-the-dock-reads-the-length-of-kwins-minimise-animation) | The dock reads the length of KWin's minimise animation | Accepted |
 | [085](#adr-085-both-minimise-effects-on-by-default-and-the-launcher-does-not-ripple) | Both minimise effects on by default, and the launcher does not ripple | Accepted |
-| [086](#adr-086-an-apps-recent-files-in-its-right-click-menu) | An app's recent files in its right-click menu | Accepted (off by default) |
+| [086](#adr-086-an-apps-recent-files-in-its-right-click-menu) | An app's recent files in its right-click menu | Accepted (on by default) |
 
 ---
 
@@ -815,7 +815,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-086: An app's recent files in its right-click menu
 
-- **Status:** Accepted, 2026-12-22 (feature 7 of the [review](proposals/feature-review-2026-12.md)). **Off by default**; not released.
+- **Status:** Accepted, 2026-12-22 (feature 7 of the [review](proposals/feature-review-2026-12.md)). Off while it was being tried; **on by default** the same day, after the owner had it on their desktop ("turn it on by default"). Not released.
 - **Context:** Plasma keeps which files each app used, and its task manager lists them in an app's menu. PowerDock's menus did not. The owner asked for it, to see it before settling it, then asked for it in both launcher styles too.
 - **Decision:** a **Recent Files** submenu with up to five files, in the dock's app menu (below the window list, above the app's own actions) and in the launcher's app menu (at the top). One setting, `RecentFilesInMenu` (Settings → Apps), covers both. A file opens with that app, not the default one. The history is read only when a menu is opened.
 - **Alternatives:** the files listed directly in the menu under a "Recent Files" heading (built and shown side by side in the dock and both launchers; one hover less, but it pushes the launcher's Open, Add to Favorites and Pin entries down, and the owner chose the submenu); separate settings for dock and launcher; a "Forget" entry (not asked).
