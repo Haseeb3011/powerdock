@@ -24,7 +24,7 @@ Item {
     property var arrival: null
 
     // How far an open folder is out, 0 to 1.
-    readonly property alias popupVisible: popup.popupVisible
+    readonly property bool popupVisible: popup.item?.popupVisible ?? false
 
     signal edited(var layout)
     signal activated(string key)
@@ -59,7 +59,7 @@ Item {
     // Close the folder without the animation.
     function close() {
         openFolder = -1;
-        popup.snap();
+        popup.item?.snap();
     }
 
     // Tiles sliding under a resting pointer, as the arrow keys scroll them,
@@ -77,10 +77,10 @@ Item {
     // Enter: what the keyboard is on.
     function activate() {
         if (openFolder >= 0) {
-            popup.activate();
+            popup.item?.activate();
         } else if (FavoriteLayout.isFolder(entries[currentIndex])) {
             openFolder = currentIndex;
-            popup.currentIndex = 0;
+            popup.item.currentIndex = 0;
         } else if (entries[currentIndex] !== undefined) {
             activated(entries[currentIndex]);
         }
@@ -89,7 +89,7 @@ Item {
     // Arrow keys, in the open folder if there is one.
     function navigate(dx, dy) {
         if (openFolder >= 0) {
-            popup.navigate(dx, dy);
+            popup.item?.navigate(dx, dy);
         } else if (currentIndex < 0 || currentIndex >= entries.length) {
             currentIndex = entries.length > 0 ? 0 : -1;
         } else {
@@ -120,7 +120,7 @@ Item {
         let left = drag.left;
         let inside = -1;
         if (drag.folder >= 0 && !left) {
-            inside = popup.dropIndexAt(grid, point);
+            inside = popup.item.dropIndexAt(grid, point);
             left = inside < 0;
         }
         drag = Object.assign({}, drag, { x: point.x, y: point.y, left: left });
@@ -211,10 +211,19 @@ Item {
 
     // ---- Over the tiles -------------------------------------------------------
 
-    FolderPopup {
+    // There from the first folder on, not only from the moment one opens: a popup
+    // window needs its size and place before it shows (BUG-098).
+    Loader {
         id: popup
+        property bool made: false
+        readonly property bool wanted: grid.entries.some(FavoriteLayout.isFolder)
+        onWantedChanged: if (wanted) made = true
         parent: grid.overlay
-        owner: grid
+        anchors.fill: parent
+        active: made
+        sourceComponent: FolderPopup {
+            owner: grid
+        }
     }
 
     // The drop line between tiles.

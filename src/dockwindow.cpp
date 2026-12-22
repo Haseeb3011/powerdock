@@ -24,6 +24,11 @@ DockWindow::DockWindow(QWindow *parent)
     layer->setActivateOnShow(false);
 #endif
 
+    connect(this, &QQuickWindow::afterAnimating, this, [this] {
+        if (m_maskOutdated) {
+            updateInputMask();
+        }
+    });
     connect(this, &QWindow::screenChanged, this, [this](QScreen *newScreen) {
         if (newScreen) {
             connect(newScreen, &QScreen::geometryChanged, this, &DockWindow::handleScreenGeometryChanged, Qt::UniqueConnection);
@@ -102,7 +107,7 @@ void DockWindow::setInputRect(const QRect &rect)
         return;
     }
     m_inputRect = rect;
-    updateInputMask();
+    updateInputMaskSoon();
     Q_EMIT inputRectChanged();
 }
 
@@ -117,7 +122,7 @@ void DockWindow::setPopupRect(const QRect &rect)
         return;
     }
     m_popupRect = rect;
-    updateInputMask();
+    updateInputMaskSoon();
     Q_EMIT popupRectChanged();
 }
 
@@ -238,8 +243,17 @@ void DockWindow::fitToScreen()
     }
 }
 
+// The rectangle's sides change one after the other, and the mask is applied with the
+// next frame anyway: set it once, for that frame.
+void DockWindow::updateInputMaskSoon()
+{
+    m_maskOutdated = true;
+    update();
+}
+
 void DockWindow::updateInputMask()
 {
+    m_maskOutdated = false;
     QRegion region;
     if (!m_inputRect.isEmpty()) {
         region += m_inputRect;

@@ -11,6 +11,7 @@
 
 #include "powerdocksettings.h"
 #include "savenow.h"
+#include "shellwindow.h"
 
 #include <QCoreApplication>
 #include <QDBusConnection>
@@ -187,6 +188,19 @@ void DockApp::trimMemorySoon()
 #ifdef __GLIBC__
             malloc_trim(0);
 #endif
+            // The graphics driver's turn, once what was freed counts as old (over a second).
+            // It works by the second: the first time it finds what is old, the next it
+            // gives that back, unless the graphics chip was still at it.
+            for (const int wait : {2500, 4000, 6000}) {
+                QTimer::singleShot(wait, this, [] {
+                    const QWindowList windows = QGuiApplication::allWindows();
+                    for (QWindow *window : windows) {
+                        if (auto *shell = qobject_cast<ShellWindow *>(window)) {
+                            shell->drainGraphicsCache();
+                        }
+                    }
+                });
+            }
         });
     }
     m_trim->start();

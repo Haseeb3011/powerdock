@@ -87,9 +87,9 @@ DockWindow {
     readonly property int popupSpace: {
         if (vertical) {
             const label = Kirigami.Units.gridUnit * 14;
-            return DockSettings.showPreviews ? Math.max(label, windowPreview.columnWidth + Kirigami.Units.smallSpacing) : label;
+            return DockSettings.showPreviews ? Math.max(label, previewSizes.columnWidth + Kirigami.Units.smallSpacing) : label;
         }
-        return DockSettings.showPreviews ? Math.max(labelSpace, windowPreview.implicitHeight + Kirigami.Units.smallSpacing)
+        return DockSettings.showPreviews ? Math.max(labelSpace, previewSizes.rowHeight + Kirigami.Units.smallSpacing)
                                          : labelSpace;
     }
     // Set to "instant", Kirigami still reports 1 ms, never 0 (BUG-065).
@@ -125,7 +125,7 @@ DockWindow {
     inputRect: Qt.rect(hoverZone.x, hoverZone.y, hoverZone.width, hoverZone.height)
     // The open preview card, plus the strip between it and the icons.
     popupRect: {
-        if (!previewControl.open) {
+        if (!previewControl.open || !windowPreview) {
             return Qt.rect(0, 0, 0, 0);
         }
         const x = Math.min(windowPreview.x, previewBridge.x);
@@ -451,7 +451,9 @@ DockWindow {
             trashSlot = list.length;
             list.push({ type: "trash", width: slotSize, zoomable: true });
         }
-        return { list: list, taskSlot: taskSlot, recentSlot: recentSlot, separatorSlots: separatorSlots, trashSlot: trashSlot, launcherSlot: launcherSlot };
+        return { list: list, taskSlot: taskSlot, recentSlot: recentSlot, separatorSlots: separatorSlots, trashSlot: trashSlot, launcherSlot: launcherSlot,
+                 // For Magnifier.layout, which runs for every frame of the zoom.
+                 widths: list.map(s => s.width), zoomable: list.map(s => s.zoomable) };
     }
 
     // ---- Magnification state ----------------------------------------------
@@ -465,7 +467,7 @@ DockWindow {
 
     // Pointer position along the dock in rest coordinates (0 = start of the first slot).
     property real pointerX: 0
-    readonly property bool previewHovered: windowPreview.hovered || bridgeHover.hovered
+    readonly property bool previewHovered: (windowPreview?.hovered ?? false) || bridgeHover.hovered
     // While the pointer is on the preview card the icons stay as they were, zoomed.
     // An icon dragged off the dock lets it rest, though the window still has the pointer.
     readonly property bool pointerInside: !dragOutside && (hoverHandler.hovered || previewHovered
@@ -483,10 +485,10 @@ DockWindow {
     // Render icons at their largest size while zooming so they stay sharp, and
     // at their exact rest size otherwise.
     readonly property bool hiResIcons: pointerInside || zoomAmount > 0 || dragActive
+    readonly property int zoomedIconSize: Math.ceil(iconSize * maxZoom)
 
-    readonly property var dockLayout: Magnifier.layout(slots.list.map(s => s.width), pointerX,
-                                                       DockSettings.zoomRange * slotSize, maxZoom, zoomAmount,
-                                                       slots.list.map(s => s.zoomable))
+    readonly property var dockLayout: Magnifier.layout(slots.widths, pointerX, DockSettings.zoomRange * slotSize,
+                                                       maxZoom, zoomAmount, slots.zoomable)
 
     readonly property int hoveredSlot: pointerInside ? Magnifier.slotAt(dockLayout, pointerX) : -1
     readonly property int hoveredIndex: hoveredSlot >= 0 && slots.list[hoveredSlot].type === "task"
@@ -741,11 +743,9 @@ DockWindow {
     readonly property real impactStep: Kirigami.Units.longDuration * 0.16
     readonly property real impactHump: Kirigami.Units.longDuration * 1.0
 
-    // The icon hit sinks a little; the others rise, less the further they are.
+    // The icon hit sinks a little; the others rise, less the further they are. Only asked
+    // while a wave runs (impactClock >= 0): the zoom moves every icon in every frame.
     function impactLift(centre) {
-        if (impactClock < 0) {
-            return 0;
-        }
         const d = Math.abs(centre - impactOrigin) / slotSize;
         const t = (impactClock - impactLead - d * impactStep) / impactHump;
         if (t <= 0 || t >= 1) {
@@ -1144,6 +1144,13 @@ DockWindow {
         openDelay: DockSettings.previewDelay
     }
 
+    // The card, once there is one.
+    readonly property Item windowPreview: previewLoader.item
+    PreviewSizes {
+        id: previewSizes
+        margins: hoverLabel.margins // the same frame
+    }
+
     function dismissPreview() {
         previewControl.dismiss();
     }
@@ -1533,43 +1540,38 @@ DockWindow {
         // Lets the pointer travel from an icon across to the card.
         Item {
             id: previewBridge
-            visible: previewControl.open
-            x: !root.vertical ? windowPreview.x : root.onRight ? windowPreview.x + windowPreview.width : root.zoomedEnd
-            y: root.vertical ? windowPreview.y : windowPreview.y + windowPreview.height
-            width: !root.vertical ? windowPreview.width
-                   : root.onRight ? Math.max(0, root.zoomedEnd - x) : Math.max(0, windowPreview.x - x)
-            height: root.vertical ? windowPreview.height : Math.max(0, root.zoomedEnd - y)
+            visible: previewControl.open && windowPreview !== null
+            readonly property rect card: windowPreview ? Qt.rect(windowPreview.x, windowPreview.y, windowPreview.width, windowPreview.height)
+                                                       : Qt.rect(0, 0, 0, 0)
+            x: !root.vertical ? card.x : root.onRight ? card.x + card.width : root.zoomedEnd
+            y: root.vertical ? card.y : card.y + card.height
+            width: !root.vertical ? card.width
+                   : root.onRight ? Math.max(0, root.zoomedEnd - x) : Math.max(0, card.x - x)
+            height: root.vertical ? card.height : Math.max(0, root.zoomedEnd - y)
 
             HoverHandler {
                 id: bridgeHover
             }
         }
 
-        WindowPreview {
-            id: windowPreview
-            tasks: tasksModel
-            appItem: previewControl.current
-            candidate: previewControl.target
-            streams: soundLoader.item
-            vertical: root.vertical
-            maximumWidth: root.width - Kirigami.Units.largeSpacing * 2
-            maximumHeight: root.height - Kirigami.Units.largeSpacing * 2
-            // Centred on the icon's resting position, so it doesn't move with the
-            // zoom, and kept on the screen.
-            function placeAlong(length, room) {
-                if (!shownItem) {
-                    return 0;
+        // The card brings KWin's window streams (PipeWire) with it. It is loaded in the
+        // background when the pointer first rests on an app with windows, well before
+        // it is due (DockSettings.previewDelay), and then kept.
+        Loader {
+            id: previewLoader
+            readonly property bool wanted: previewControl.target !== null || previewControl.current !== null
+            asynchronous: true
+            onWantedChanged: {
+                if (wanted && status === Loader.Null) {
+                    setSource("DockPreview.qml", { dock: root, control: previewControl, tasks: tasksModel, sizes: previewSizes });
                 }
-                const centre = root.contentStart + root.restCentre(shownItem.index);
-                return Math.round(Math.max(Kirigami.Units.largeSpacing,
-                                           Math.min(room - length - Kirigami.Units.largeSpacing, centre - length / 2)));
             }
-            x: !root.vertical ? placeAlong(width, root.width)
-               : root.onRight ? Math.round(root.zoomedEnd - Kirigami.Units.smallSpacing - width)
-                              : Math.round(root.zoomedEnd + Kirigami.Units.smallSpacing)
-            y: root.vertical ? placeAlong(height, root.height)
-                             : Math.round(root.zoomedEnd - Kirigami.Units.smallSpacing - height)
-            onWindowActivated: previewControl.dismiss()
+        }
+        Binding {
+            target: root.windowPreview
+            when: root.windowPreview !== null
+            property: "streams"
+            value: soundLoader.item
         }
 
         // "Remove" hint above an icon dragged off the dock.

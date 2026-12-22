@@ -47,3 +47,11 @@ qt_add_executable(tst_launcherbadges tst_launcherbadges.cpp ${CMAKE_SOURCE_DIR}/
 target_include_directories(tst_launcherbadges PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(tst_launcherbadges PRIVATE Qt6::Test Qt6::DBus Qt6::Qml)
 add_test(NAME launcherbadges COMMAND tst_launcherbadges)
+
+# The blur's shape: the same as KSvg's, for every Plasma Style on this computer.
+find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS Svg)
+qt_add_executable(tst_frameshape tst_frameshape.cpp ${CMAKE_SOURCE_DIR}/src/frameshape.cpp)
+target_include_directories(tst_frameshape PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(tst_frameshape PRIVATE Qt6::Test KF6::Svg)
+add_test(NAME frameshape COMMAND tst_frameshape)
+set_tests_properties(frameshape PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

@@ -11,6 +11,7 @@ Approved on 2026-12-22, with their numbers in the [feature review](proposals/fea
 - 16: the dock on the left or right edge ([ADR-090](DECISIONS.md#adr-090-the-dock-can-stand-on-the-left-or-right-edge))
 - 17: a different size or hide mode per screen (approved 2026-12-22, not released, [ADR-093](DECISIONS.md#adr-093-each-screen-can-have-its-own-icon-size-and-visibility))
 - 18: file-copy progress on the file manager's icon (already worked, [ADR-095](DECISIONS.md#adr-095-file-copy-progress-comes-from-plasmas-job-server))
+- Performance: a fast mouse, memory after the launcher, opening and start-up times (built, [ADR-098](DECISIONS.md#adr-098-the-launcher-goes-whole-after-20-seconds-and-loads-on-demand), [ADR-099](DECISIONS.md#adr-099-one-pointer-report-a-frame))
 - 20: categories in "All apps" (built, list view by default, [ADR-096](DECISIONS.md#adr-096-all-apps-can-be-a-list-or-a-box-per-category))
 
 ## Waiting for a choice

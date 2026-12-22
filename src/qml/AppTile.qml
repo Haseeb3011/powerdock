@@ -19,11 +19,10 @@ Item {
     // Something dragged would go into this tile.
     property bool marked: false
 
-    KSvg.FrameSvgItem {
+    ItemFrame {
         anchors.fill: parent
-        imagePath: "widgets/viewitem"
         prefix: tile.marked ? "selected+hover" : "hover"
-        visible: tile.highlighted || tile.marked
+        shown: tile.highlighted || tile.marked
     }
 
     Item {
@@ -39,27 +38,29 @@ Item {
             visible: !tile.folderIcons
         }
 
-        KSvg.FrameSvgItem {
+        Loader {
             anchors.fill: parent
-            visible: !!tile.folderIcons
-            imagePath: "widgets/button"
-            prefix: "normal"
+            active: !!tile.folderIcons
+            sourceComponent: KSvg.FrameSvgItem {
+                imagePath: "widgets/button"
+                prefix: "normal"
 
-            Grid {
-                id: minis
-                readonly property int miniSize: Math.floor((tile.iconSize - 10) / 2)
-                anchors.centerIn: parent
-                columns: 2
-                spacing: 2
+                Grid {
+                    id: minis
+                    readonly property int miniSize: Math.floor((tile.iconSize - 10) / 2)
+                    anchors.centerIn: parent
+                    columns: 2
+                    spacing: 2
 
-                Repeater {
-                    model: tile.folderIcons ? tile.folderIcons.slice(0, 4) : []
-                    delegate: Kirigami.Icon {
-                        required property var modelData
-                        width: minis.miniSize
-                        height: width
-                        source: modelData
-                        roundToIconSize: false
+                    Repeater {
+                        model: tile.folderIcons ? tile.folderIcons.slice(0, 4) : []
+                        delegate: Kirigami.Icon {
+                            required property var modelData
+                            width: minis.miniSize
+                            height: width
+                            source: modelData
+                            roundToIconSize: false
+                        }
                     }
                 }
             }

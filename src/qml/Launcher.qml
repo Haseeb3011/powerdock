@@ -118,17 +118,6 @@ LauncherWindow {
     // Set once the window has had focus, so losing it can close the launcher.
     property bool wasActive: false
 
-    function releaseContent() {
-        if (opened || visible) {
-            return;
-        }
-        if (search) {
-            search.destroy();
-            search = null;
-        }
-        view.active = false;
-    }
-
     function open() {
         shrink.stop();
         view.active = true;
@@ -350,8 +339,7 @@ LauncherWindow {
         onClicked: launcherWindow.close()
     }
 
-    // Built when the launcher opens and let go of when it has been shut for a
-    // while (releaseContent): the window stays, see Main.qml.
+    // Built when the launcher first opens.
     Loader {
         id: view
         anchors.fill: parent

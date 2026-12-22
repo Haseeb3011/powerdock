@@ -766,3 +766,24 @@ Asked for because the installed dock's service had reported memory peaks of 465 
 - `scripts/test-distros.sh`: arch and fedora passed. Stopped during tumbleweed at the owner's request, before a performance pass. Not run: tumbleweed, ubuntu, debian, neon, alpine, void, nixos.
 - Test desktop, no `powerdockrc`: the dock, both launchers and Settings open; only the known log warnings.
 - These must be run again after further code changes.
+
+## Performance overhaul (2026-12-23)
+
+Test desktop, 1920x1080, ten pinned apps, release build of both versions, same steps. "Before" is commit `0716f9b`. The figures are in [ARCHITECTURE.md §20](ARCHITECTURE.md#20-performance-and-memory).
+
+| Check | Result |
+|---|---|
+| Look, compared pixel by pixel with the version before | 28 states: at rest, three places zoomed, badge, progress bar at rest and zoomed, left and right edge at rest and zoomed, preview card; compact panel, its list, a hovered row, scrolled, search, category boxes, an open category; the full-screen grid, keyboard choice, second page, boxes, an open category; a folder closed and open; settings. All the same but for the blinking text cursor |
+| Blur outline | the same as KSvg's for the 16 Plasma Styles installed here, at seven sizes each (`tst_frameshape`) |
+| Input at 1000 reports a second | a click at the end of a sweep starts the right app; reordering; dragging off; click beside the launcher |
+| Minimising | filmed with the dock shown and hidden: same target, ripple and icon drop as before |
+| Launcher's first opening after a pause, and closing | filmed, both styles: appears 50 to 90 ms sooner, no flash |
+| Preview with a live window | the same picture; the card's code is ready 31 ms after the first hover, the card due after 400 |
+| Two screens | zoom, launcher and auto-hide on each |
+| Making and destroying the launcher | 24 rounds with folders, search and categories, then 90 more: no crash; own memory 62 to 72 MB, level from the 45th of the 90 on |
+| A window changing its title 20 times a second | no more wake-ups than before |
+| `ctest` | 10/10 |
+
+Not covered: another graphics driver, a 4K or fast screen, scaling, a real 1000 Hz mouse, hours of use, Debian 13 and the other distributions (to be run before the release).
+
+How: the sampler, scripts and pictures were temporary. `nest input sweep X Y MS HZ` moves as a mouse of that rate does.

@@ -70,7 +70,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [060](#adr-060-fading-things-keep-their-contents-and-lose-their-blur-early) | Fading things keep their contents and lose their blur early | Accepted |
 | [061](#adr-061-the-trash-also-looks-in-the-home-folders-trash) | The Trash also looks in the home folder's trash | Accepted |
 | [062](#adr-062-a-short-guide-for-maintenance-read-first) | A short guide for maintenance, read first | Accepted |
-| [063](#adr-063-the-launcher-is-built-on-demand-and-taken-down-when-idle) | The launcher is built on demand and taken down when idle | Accepted |
+| [063](#adr-063-the-launcher-is-built-on-demand-and-taken-down-when-idle) | The launcher is built on demand and taken down when idle | Accepted; amended by ADR-098 |
 | [064](#adr-064-the-progress-bar-is-the-plasma-styles) | The progress bar is the Plasma Style's | Accepted |
 | [065](#adr-065-performance-is-measured-and-what-did-not-help-is-left-alone) | Performance is measured, and what did not help is left alone | Accepted |
 | [066](#adr-066-a-window-always-names-a-blur-region) | A window always names a blur region | Accepted |
@@ -105,6 +105,8 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [095](#adr-095-file-copy-progress-comes-from-plasmas-job-server) | File-copy progress comes from Plasma's job server | Accepted |
 | [096](#adr-096-all-apps-can-be-a-list-or-a-box-per-category) | "All apps" can be a list or a box per category | Accepted |
 | [097](#adr-097-full-screen-pages-turn-by-dragging-and-at-their-side-edges) | Full-screen pages turn by dragging and at their side edges | Accepted |
+| [098](#adr-098-the-launcher-goes-whole-after-20-seconds-and-loads-on-demand) | The launcher goes whole after 20 seconds, and loads on demand | Accepted; amends ADR-063 |
+| [099](#adr-099-one-pointer-report-a-frame) | One pointer report a frame | Accepted |
 
 ---
 
@@ -969,3 +971,27 @@ Every significant decision in KDock, written as an Architecture Decision Record 
   - Up and down are unchanged.
 - **How:** Qt's flickable `ListView` does the following; only its glide after release is replaced (`settleOn`), because it takes the same time at every speed. A custom drag handler was not needed.
 - **Consequences:** there is nothing to drag but the pages, as apps cannot be reordered there. If that is ever added, a drag on an app will have to move the app.
+
+## ADR-098: The launcher goes whole after 20 seconds, and loads on demand
+
+- **Status:** Accepted, 2026-12-23, from the owner's request for a heavy optimisation without loss of quality or function. Amends [ADR-063](#adr-063-the-launcher-is-built-on-demand-and-taken-down-when-idle).
+- **Context:** the empty window was kept five minutes to spare the next opening a hitch. Measured again, that saved 0 to 30 ms in the compact style, made the full-screen one slower (its pages were laid out twice: 163 to 186 ms against 104 ms with a new window) and held about 60 MB of graphics memory.
+- **Decision:**
+  - 20 s after it closes the launcher's window is destroyed. One timer, no half-released state.
+  - The code of the launcher, the settings window and the preview card is loaded when wanted, not with the dock. The launcher's is loaded in the background 4 s after start, so the first opening does not wait for it.
+  - Inside the launcher only what is shown is made. The compact panel used to build the hidden list of all apps, about 70% of its 1,900 objects.
+  - The application list is kept: it is a few dozen kilobytes and takes 4 ms to read.
+- **Not chosen:**
+  - Keeping the window but releasing its graphics: as slow as a new window, with more code.
+  - Loading the launcher's code only at the first click: 4 MB less, but that opening was 0.1 to 0.15 s slower.
+  - A smaller texture sheet per window (`QSG_ATLAS_WIDTH`): 12 to 26 MB less while the launcher is open, but Qt takes it only from the environment, which every app started from the dock would inherit.
+  - Keeping Qt from loading every image codec when an icon theme's SVG holds a picture (59 libraries): 1.8 MB, and there is no setting for it.
+- **Consequences:** a missing package that only the launcher, settings or preview needs no longer keeps the dock from starting; it is reported when that part is asked for.
+
+## ADR-099: One pointer report a frame
+
+- **Status:** Accepted, 2026-12-23 (BUG-107).
+- **Decision:** PowerDock's windows pass on at most one pointer move per frame, the latest, as the frame is made ([ARCHITECTURE.md §7](ARCHITECTURE.md#7-pointer-input-and-hover)).
+- **Why:** every move lays the dock out anew, and only the last before a frame is ever seen. Qt joins moves on X11 but not on Wayland.
+- **Not chosen:** joining them in `Dock.qml` alone (the launcher's and the popups' hovering profit too); asking for a frame with every move (the still launcher would then redraw while the pointer crosses it).
+- **Consequences:** the place a frame is drawn for is as fresh as before. Where nothing is being drawn, a move that follows another at once can wait half a frame.

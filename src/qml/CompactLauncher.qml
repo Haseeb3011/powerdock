@@ -25,11 +25,11 @@ Item {
 
     // All apps as boxes per category, or as a list under a row of categories.
     readonly property bool byCategory: DockSettings.allAppsView === 1
-    readonly property var groups: Categories.groups(AppLauncher.apps, i18nc("@title apps of no other category", "Other"), [])
+    readonly property var groups: allApps && !byCategory ? Categories.groups(AppLauncher.apps, i18nc("@title apps of no other category", "Other"), []) : []
     // The category the list is narrowed to, or "".
     property string category: ""
     onGroupsChanged: if (category !== "" && !groups.some(group => group.name === category)) category = ""
-    onCategoryChanged: appList.reset()
+    onCategoryChanged: appList.item?.reset()
 
     // At once, as the launcher goes.
     function closeFolder() {
@@ -43,7 +43,7 @@ Item {
         category = "";
         boxes.item?.reset();
         tiles.reset();
-        appList.reset();
+        appList.item?.reset();
         favoritesArea.contentY = 0;
     }
 
@@ -55,7 +55,7 @@ Item {
         allApps = show;
         category = "";
         boxes.item?.reset();
-        appList.reset();
+        appList.item?.reset();
         focusSearch();
     }
 
@@ -171,8 +171,8 @@ Item {
                         } else if (view.allApps && rows === 0) {
                             categoryBar.step(columns);
                         } else if (view.allApps) {
-                            appList.step(rows);
-                            appList.positionViewAtIndex(appList.currentIndex, ListView.Contain);
+                            appList.item?.step(rows);
+                            appList.item?.positionViewAtIndex(appList.item.currentIndex, ListView.Contain);
                         } else {
                             tiles.navigate(columns, rows);
                             favoritesArea.showCurrent();
@@ -184,7 +184,7 @@ Item {
                         } else if (view.allApps && view.byCategory) {
                             boxes.item?.activate();
                         } else if (view.allApps) {
-                            appList.activate();
+                            appList.item?.activate();
                         } else {
                             tiles.activate();
                         }
@@ -281,14 +281,21 @@ Item {
                         }
                     }
 
-                    AppList {
+                    // Made when first shown, too: it is most of what there is in here.
+                    Loader {
                         id: appList
+                        property bool made: false
+                        readonly property bool wanted: view.allApps && !view.byCategory
+                        onWantedChanged: if (wanted) made = true
                         anchors.fill: parent
                         anchors.topMargin: categoryBar.height + Kirigami.Units.smallSpacing
-                        apps: view.category === "" ? AppLauncher.apps : Categories.within(AppLauncher.apps, view.groups, view.category)
-                        visible: !view.searching && view.allApps && !view.byCategory
-                        onLaunched: appId => view.launcher.launch(appId)
-                        onMenuRequested: (appId, item, position) => view.launcher.showMenu(appId, null, item, position)
+                        active: made || wanted
+                        visible: !view.searching && wanted
+                        sourceComponent: AppList {
+                            apps: view.category === "" ? AppLauncher.apps : Categories.within(AppLauncher.apps, view.groups, view.category)
+                            onLaunched: appId => view.launcher.launch(appId)
+                            onMenuRequested: (appId, item, position) => view.launcher.showMenu(appId, null, item, position)
+                        }
                     }
 
                     Item {
@@ -380,11 +387,9 @@ Item {
                                         width: Math.floor(recent.width / 2)
                                         height: Kirigami.Units.gridUnit * 2.6
 
-                                        KSvg.FrameSvgItem {
+                                        ItemFrame {
                                             anchors.fill: parent
-                                            imagePath: "widgets/viewitem"
-                                            prefix: "hover"
-                                            visible: fileArea.containsMouse
+                                            shown: fileArea.containsMouse
                                         }
                                         Kirigami.Icon {
                                             id: fileIcon

@@ -3,7 +3,6 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
-import org.kde.ksvg as KSvg
 import org.kde.plasma.components as PlasmaComponents
 import io.github.haseeb3011.powerdock
 
@@ -63,21 +62,22 @@ ListView {
 
         width: list.rowWidth
 
-        SectionHeader {
-            visible: row.index === 0 || list.letterOf(row.index - 1) !== row.letter
-            width: parent.width
-            text: row.letter
+        // Over the first app of each letter only (empty, it takes no room).
+        Loader {
+            active: row.index === 0 || list.letterOf(row.index - 1) !== row.letter
+            width: active ? parent.width : 0
+            sourceComponent: SectionHeader {
+                text: row.letter
+            }
         }
         Item {
             width: parent.width
             height: Kirigami.Units.gridUnit * 2.1
 
-            KSvg.FrameSvgItem {
+            ItemFrame {
                 anchors.fill: parent
-                imagePath: "widgets/viewitem"
-                prefix: "hover"
                 // One row only: the keyboard's while it has one (BUG-057).
-                visible: list.currentIndex >= 0 ? list.currentIndex === row.index : area.containsMouse
+                shown: list.currentIndex >= 0 ? list.currentIndex === row.index : area.containsMouse
             }
             Kirigami.Icon {
                 id: appIcon

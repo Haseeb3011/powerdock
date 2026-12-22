@@ -8,7 +8,8 @@ import io.github.haseeb3011.powerdock
 
 // One app in the dock: icon, running indicator, bounce, click handling.
 DockTile {
-    id: item
+    // Not `item`: inside a Loader that is the loader's own.
+    id: tile
 
     required property int index
     required property var model
@@ -48,7 +49,7 @@ DockTile {
     property real appear: dock.animationsEnabled ? 0 : 1
     NumberAnimation {
         id: grow
-        target: item
+        target: tile
         property: "appear"
         to: 1
         duration: Kirigami.Units.longDuration
@@ -94,13 +95,13 @@ DockTile {
         // Give up bouncing if the app never shows a window.
         id: launchTimeout
         interval: 10000
-        onTriggered: item.launching = false
+        onTriggered: tile.launching = false
     }
 
     // Finishes a bounce taken over from a row that has gone.
     NumberAnimation {
         id: land
-        target: item
+        target: tile
         property: "bounce"
         to: 0
         duration: Kirigami.Units.longDuration * 1.4
@@ -109,16 +110,16 @@ DockTile {
 
     SequentialAnimation {
         id: launchAnimation
-        running: item.launchBounce
+        running: tile.launchBounce
         loops: Animation.Infinite
         alwaysRunToEnd: true
 
         NumberAnimation {
-            target: item; property: "bounce"; to: 1
+            target: tile; property: "bounce"; to: 1
             duration: Kirigami.Units.longDuration * 1.4; easing.type: Easing.OutQuad
         }
         NumberAnimation {
-            target: item; property: "bounce"; to: 0
+            target: tile; property: "bounce"; to: 0
             duration: Kirigami.Units.longDuration * 1.4; easing.type: Easing.InQuad
         }
     }
@@ -129,11 +130,11 @@ DockTile {
         alwaysRunToEnd: true
 
         NumberAnimation {
-            target: item; property: "bounce"; to: 1
+            target: tile; property: "bounce"; to: 1
             duration: Kirigami.Units.longDuration * 1.2; easing.type: Easing.OutQuad
         }
         NumberAnimation {
-            target: item; property: "bounce"; to: 0
+            target: tile; property: "bounce"; to: 0
             duration: Kirigami.Units.longDuration * 1.2; easing.type: Easing.InQuad
         }
     }
@@ -155,8 +156,8 @@ DockTile {
         // Keep nudging every few seconds until the app gets attention.
         interval: 5000
         repeat: true
-        running: item.demandsAttention
-        onTriggered: item.bounceForAttention()
+        running: tile.demandsAttention
+        onTriggered: tile.bounceForAttention()
     }
 
     // ---- Visuals -------------------------------------------------------------
@@ -165,74 +166,86 @@ DockTile {
         id: icon
 
         // Rendered at the largest zoomed size while zooming, at rest size otherwise.
-        readonly property int renderSize: dock.hiResIcons ? Math.ceil(dock.iconSize * dock.maxZoom) : dock.iconSize
+        readonly property int renderSize: dock.hiResIcons ? dock.zoomedIconSize : dock.iconSize
 
         width: renderSize
         height: renderSize
-        x: item.iconX(renderSize)
-        y: item.iconY(renderSize)
+        x: tile.iconX(renderSize)
+        y: tile.iconY(renderSize)
 
-        source: item.model.decoration
+        source: tile.model.decoration
         roundToIconSize: false
         animated: false
         smooth: true
 
-        transformOrigin: item.iconOrigin
-        scale: item.side * item.appear / renderSize
-        visible: !item.dragged
+        transformOrigin: tile.iconOrigin
+        scale: tile.side * tile.appear / renderSize
+        visible: !tile.dragged
         transform: Translate {
-            x: item.awayX(item.lift)
-            y: item.awayY(item.lift)
+            x: tile.awayX(tile.lift)
+            y: tile.awayY(tile.lift)
         }
 
         opacity: mouseArea.pressed ? 0.7 : 1
 
-        // Unread count, top-right of the icon. Children of the icon, so they zoom with it.
-        Rectangle {
+        // Unread count, top-right of the icon. Inside the icon, so it zooms with it. Made
+        // only while there is one.
+        Loader {
             readonly property real size: Math.round(icon.renderSize * 0.36)
 
-            visible: item.badgeCount > 0
-            height: size
-            width: Math.max(size, badgeText.implicitWidth + size * 0.5)
-            radius: size / 2
+            active: tile.badgeCount > 0
             anchors {
                 top: parent.top
                 right: parent.right
                 topMargin: -size * 0.15
                 rightMargin: -size * 0.15
             }
-            color: DockTheme.negativeTextColor
 
-            Text {
-                id: badgeText
-                anchors.centerIn: parent
-                text: item.badgeCount > 99 ? "99+" : item.badgeCount
-                color: "white"
-                font.pixelSize: Math.round(parent.size * 0.62)
-                font.bold: true
+            sourceComponent: Rectangle {
+                readonly property real size: Math.round(icon.renderSize * 0.36)
+
+                implicitHeight: size
+                implicitWidth: Math.max(size, badgeText.implicitWidth + size * 0.5)
+                radius: size / 2
+                color: DockTheme.negativeTextColor
+
+                Text {
+                    id: badgeText
+                    anchors.centerIn: parent
+                    text: tile.badgeCount > 99 ? "99+" : tile.badgeCount
+                    color: "white"
+                    font.pixelSize: Math.round(parent.size * 0.62)
+                    font.bold: true
+                }
             }
         }
     }
 
+    IconAhead {
+        like: icon
+        size: dock.zoomedIconSize
+        idle: !dock.hiResIcons
+    }
+
     // How far the bounce and the ripple have the icon off its place just now.
-    readonly property real lift: bounce * dock.bounceHeight + dock.impactLift(slotStart + slotLength / 2)
+    readonly property real lift: bounce * dock.bounceHeight + (dock.impactClock < 0 ? 0 : dock.impactLift(slotStart + slotLength / 2))
 
     // Progress, e.g. a download: the Plasma Style's own bar, as Plasma's progress
     // bars draw it, at the foot of the zoomed icon. Made only while there is one.
     Loader {
-        active: item.progressVisible && !item.dragged
-        visible: active
-        // Not scaled with the icon: the style's frames are drawn at their own size.
-        x: Math.round(item.iconX(item.side) + (item.side - width) / 2)
-        y: Math.round(item.iconY(item.side) + item.side * item.appear - height - dock.iconSize * 0.06 * item.zoom)
-        width: Math.round(item.side * item.appear * 0.8)
-        height: dock.progressBarHeight
-        transform: Translate {
-            x: item.awayX(item.lift)
-            y: item.awayY(item.lift)
-        }
+        active: tile.progressVisible && !tile.dragged
 
         sourceComponent: Item {
+            // Not scaled with the icon: the style's frames are drawn at their own size.
+            x: Math.round(tile.iconX(tile.side) + (tile.side - width) / 2)
+            y: Math.round(tile.iconY(tile.side) + tile.side * tile.appear - height - dock.iconSize * 0.06 * tile.zoom)
+            width: Math.round(tile.side * tile.appear * 0.8)
+            height: dock.progressBarHeight
+            transform: Translate {
+                x: tile.awayX(tile.lift)
+                y: tile.awayY(tile.lift)
+            }
+
             KSvg.FrameSvgItem {
                 anchors.fill: parent
                 imagePath: "widgets/bar_meter_horizontal"
@@ -251,41 +264,39 @@ DockTile {
     }
 
     // Rest-size, rest-position stand-in for the icon. Plasma reads this item's
-    // geometry as the target of the Magic Lamp minimise animation.
+    // geometry as the target of the Magic Lamp minimise animation. It is put in its
+    // place when it is published (publishGeometry): nothing else looks at it.
     Item {
         id: minimizeTarget
         width: dock.iconSize
         height: dock.iconSize
-        // Where a minimised window flies: the icon's place with the dock shown, whatever the
-        // dock is doing now (the backend reads this item's own place when it is published,
-        // not the rectangle it is given, so a republish while the dock is hidden must not
-        // pick up the slide).
-        x: item.iconX(dock.iconSize) + (dock.vertical ? (dock.onRight ? -dock.hideOffset : dock.hideOffset) : 0)
-        y: item.iconY(dock.iconSize) - (dock.vertical ? 0 : dock.hideOffset)
     }
 
     // One dot per window, at most three, between the icon and the screen edge.
-    Grid {
-        id: indicator
-        readonly property int size: Math.max(4, Math.round(dock.iconSize / 12))
-        readonly property real inSpace: (dock.indicatorSpace - size) / 2
+    Loader {
+        active: DockSettings.showIndicators && tile.isRunning
 
-        visible: DockSettings.showIndicators && item.isRunning
-        rows: dock.vertical ? 3 : 1
-        columns: dock.vertical ? 1 : 3
-        spacing: Math.max(2, Math.round(size * 0.6))
-        x: !dock.vertical ? Math.round((item.width - width) / 2)
-           : dock.onRight ? item.side + inSpace : item.width - item.side - size - inSpace
-        y: dock.vertical ? Math.round((item.height - height) / 2) : item.side + inSpace
+        sourceComponent: Grid {
+            id: indicator
+            readonly property int size: Math.max(4, Math.round(dock.iconSize / 12))
+            readonly property real inSpace: (dock.indicatorSpace - size) / 2
 
-        Repeater {
-            model: Math.min(Math.max(item.windowCount, 1), 3)
-            delegate: Rectangle {
-                width: indicator.size
-                height: indicator.size
-                radius: indicator.size / 2
-                color: item.isActive ? DockTheme.highlightColor : DockTheme.textColor
-                opacity: item.isActive ? 1 : 0.75
+            rows: dock.vertical ? 3 : 1
+            columns: dock.vertical ? 1 : 3
+            spacing: Math.max(2, Math.round(size * 0.6))
+            x: !dock.vertical ? Math.round((tile.width - width) / 2)
+               : dock.onRight ? tile.side + inSpace : tile.width - tile.side - size - inSpace
+            y: dock.vertical ? Math.round((tile.height - height) / 2) : tile.side + inSpace
+
+            Repeater {
+                model: Math.min(Math.max(tile.windowCount, 1), 3)
+                delegate: Rectangle {
+                    width: indicator.size
+                    height: indicator.size
+                    radius: indicator.size / 2
+                    color: tile.isActive ? DockTheme.highlightColor : DockTheme.textColor
+                    opacity: tile.isActive ? 1 : 0.75
+                }
             }
         }
     }
@@ -302,7 +313,7 @@ DockTile {
         property bool dragStarted: false
 
         onPressed: mouse => {
-            item.dock.dismissPreview();
+            tile.dock.dismissPreview();
             pressPos = Qt.point(mouse.x, mouse.y);
             dragStarted = false;
         }
@@ -319,20 +330,20 @@ DockTile {
                     return;
                 }
                 dragStarted = true;
-                item.dock.beginDrag(item.index, scenePos);
+                tile.dock.beginDrag(tile.index, scenePos);
             }
-            item.dock.moveDrag(scenePos);
+            tile.dock.moveDrag(scenePos);
         }
 
         onReleased: mouse => {
             if (dragStarted) {
-                item.dock.endDrag(mapToItem(null, mouse.x, mouse.y));
+                tile.dock.endDrag(mapToItem(null, mouse.x, mouse.y));
             }
         }
 
         onCanceled: {
             if (dragStarted) {
-                item.dock.cancelDrag();
+                tile.dock.cancelDrag();
             }
             dragStarted = false;
         }
@@ -342,19 +353,19 @@ DockTile {
                 dragStarted = false;
                 return;
             }
-            const idx = item.tasks.makeModelIndex(item.index);
+            const idx = tile.tasks.makeModelIndex(tile.index);
             if (mouse.button === Qt.RightButton) {
-                DockMenus.showTaskMenu(item.tasks, item.index, item);
+                DockMenus.showTaskMenu(tile.tasks, tile.index, tile);
                 return;
             }
-            item.dock.closeLauncher();
+            tile.dock.closeLauncher();
             if (mouse.button === Qt.MiddleButton) {
-                item.tasks.requestNewInstance(idx);
-                item.startLaunching();
+                tile.tasks.requestNewInstance(idx);
+                tile.startLaunching();
                 return;
             }
-            if (item.dock.activate(item.index)) {
-                item.startLaunching();
+            if (tile.dock.activate(tile.index)) {
+                tile.startLaunching();
             }
         }
     }
@@ -374,6 +385,12 @@ DockTile {
         if (!isRunning) {
             return;
         }
+        // Where a minimised window flies: the icon's place with the dock shown, whatever the
+        // dock is doing now (the backend reads this item's own place when it is published,
+        // not the rectangle it is given, so a republish while the dock is hidden must not
+        // pick up the slide).
+        minimizeTarget.x = iconX(dock.iconSize) + (dock.vertical ? (dock.onRight ? -dock.hideOffset : dock.hideOffset) : 0);
+        minimizeTarget.y = iconY(dock.iconSize) - (dock.vertical ? 0 : dock.hideOffset);
         const pos = minimizeTarget.mapToGlobal(0, 0);
         tasks.requestPublishDelegateGeometry(tasks.makeModelIndex(index),
                                              Qt.rect(pos.x, pos.y, minimizeTarget.width, minimizeTarget.height),
@@ -385,15 +402,16 @@ DockTile {
         interval: 250
         // Never published mid-zoom. When it is, the timer starts again once the
         // zoom has settled (not by polling).
-        onTriggered: if (item.dock.zoomAmount === 0) item.publishGeometry()
+        onTriggered: if (tile.dock.zoomAmount === 0) tile.publishGeometry()
     }
 
     readonly property bool restingShown: dock.zoomAmount === 0
     onRestingShownChanged: if (restingShown) publishTimer.restart()
     // The row is centred: an icon's place on the screen moves when others come or go.
     readonly property real rowStart: dock.contentStart
-    onRowStartChanged: publishTimer.restart()
-    onSlotStartChanged: publishTimer.restart()
+    // (While the dock is zoomed every icon moves in every frame: it waits for the end.)
+    onRowStartChanged: if (restingShown) publishTimer.restart()
+    onSlotStartChanged: if (restingShown) publishTimer.restart()
     onIsRunningChanged: {
         if (isRunning) {
             launching = false;
@@ -405,6 +423,6 @@ DockTile {
         if (appear < 1) {
             grow.start();
         }
-        Qt.callLater(item.settle);
+        Qt.callLater(tile.settle);
     }
 }

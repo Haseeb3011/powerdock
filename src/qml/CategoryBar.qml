@@ -2,7 +2,6 @@
 
 import QtQuick
 import org.kde.kirigami as Kirigami
-import org.kde.ksvg as KSvg
 import io.github.haseeb3011.powerdock
 
 // The row of categories over "All apps": "All" and one for each, the chosen one marked as the
@@ -42,11 +41,10 @@ Flow {
             width: label.implicitWidth + Kirigami.Units.largeSpacing * 2
             height: Kirigami.Units.gridUnit * 1.6
 
-            KSvg.FrameSvgItem {
+            ItemFrame {
                 anchors.fill: parent
-                imagePath: "widgets/viewitem"
                 prefix: bar.current === chip.modelData ? "selected" : "hover"
-                visible: bar.current === chip.modelData || area.containsMouse
+                shown: bar.current === chip.modelData || area.containsMouse
             }
             LauncherLabel {
                 id: label

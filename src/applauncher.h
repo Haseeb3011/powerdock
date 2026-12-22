@@ -33,9 +33,6 @@ public:
     QString userName() const;
     QString userPicture() const;
 
-    /// Let go of the list (a few hundred entries) until it is asked for again.
-    Q_INVOKABLE void releaseApps();
-
     Q_INVOKABLE void launch(const QString &storageId);
 
     /// Ids of the applications used most, the most used first, as KDE's activity history has it.

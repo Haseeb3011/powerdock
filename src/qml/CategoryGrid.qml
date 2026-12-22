@@ -120,11 +120,9 @@ Item {
                         imagePath: "widgets/button"
                         prefix: "normal"
 
-                        KSvg.FrameSvgItem {
+                        ItemFrame {
                             anchors.fill: parent
-                            imagePath: "widgets/viewitem"
-                            prefix: "hover"
-                            visible: root.currentIndex === card.index
+                            shown: root.currentIndex === card.index
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -147,13 +145,11 @@ Item {
                                     width: icons.cell
                                     height: width
 
-                                    KSvg.FrameSvgItem {
+                                    ItemFrame {
                                         anchors.centerIn: parent
                                         width: root.iconSize + Kirigami.Units.smallSpacing * 2
                                         height: width
-                                        imagePath: "widgets/viewitem"
-                                        prefix: "hover"
-                                        visible: slotArea.containsMouse
+                                        shown: slotArea.containsMouse
                                     }
                                     Kirigami.Icon {
                                         anchors.centerIn: parent
@@ -175,9 +171,17 @@ Item {
                                         }
                                     }
                                     // There is no name in the box: it is said on hovering.
-                                    PlasmaComponents.ToolTip {
-                                        visible: slotArea.containsMouse
-                                        text: slot.modelData.name
+                                    // (Made when the pointer first comes, and then kept.)
+                                    Loader {
+                                        property bool made: false
+                                        readonly property bool wanted: slotArea.containsMouse
+                                        onWantedChanged: if (wanted) made = true
+                                        anchors.fill: parent
+                                        active: made
+                                        sourceComponent: PlasmaComponents.ToolTip {
+                                            visible: slotArea.containsMouse
+                                            text: slot.modelData.name
+                                        }
                                     }
                                 }
                             }
@@ -188,13 +192,11 @@ Item {
                                 width: icons.cell
                                 height: width
 
-                                KSvg.FrameSvgItem {
+                                ItemFrame {
                                     anchors.centerIn: parent
                                     width: root.iconSize + Kirigami.Units.smallSpacing * 2
                                     height: width
-                                    imagePath: "widgets/viewitem"
-                                    prefix: "hover"
-                                    visible: moreArea.containsMouse
+                                    shown: moreArea.containsMouse
                                 }
                                 Grid {
                                     anchors.centerIn: parent

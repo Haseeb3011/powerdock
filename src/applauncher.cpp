@@ -73,21 +73,13 @@ AppLauncher::AppLauncher(QObject *parent)
     connect(KSycoca::self(), &KSycoca::databaseChanged, this, &AppLauncher::reload);
 }
 
-// Built when the launcher first asks, not at start-up: most sessions open it
-// rarely, and it is let go of when the launcher is taken down.
+// Built when the launcher first asks, and then kept: it is a few dozen kilobytes.
 QVariantList AppLauncher::apps() const
 {
     if (!m_loaded) {
         load();
     }
     return m_apps;
-}
-
-void AppLauncher::releaseApps()
-{
-    m_apps.clear();
-    m_apps.squeeze();
-    m_loaded = false;
 }
 
 QString AppLauncher::userName() const
@@ -105,9 +97,9 @@ QString AppLauncher::userPicture() const
 
 void AppLauncher::reload()
 {
-    // Nobody has the list: it is read afresh when somebody asks.
+    // Read afresh when somebody asks: at once by an open launcher, else by the next one.
     if (m_loaded) {
-        load();
+        m_loaded = false;
         Q_EMIT appsChanged();
     }
 }

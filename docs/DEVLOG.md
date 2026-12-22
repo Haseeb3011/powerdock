@@ -733,3 +733,16 @@ The owner then asked for the commit, side edges and panels together.
 - The Debian 13 check found that the dock did not build on Qt 6.8 (BUG-106); fixed.
 - README feature list brought up to date, including that Plasma panels can stay.
 - Container checks stopped partway: the owner wants a performance pass first. Results are in TESTING.md.
+
+## 2026-12-23: Performance overhaul
+
+**Request:** go through the whole app, measure every aspect and optimise heavily, with no loss of quality, function or looks.
+
+- Measured first: CPU per thread, graphics memory, opening and start-up times, frame times, QML evaluations, loaded libraries.
+- Found and fixed: BUG-107 (fast mice), BUG-108 (graphics memory kept), BUG-109 (late first frame). Decided: ADR-098, ADR-099.
+- Caught by comparing pictures: inside a `Loader` the name `item` is the loader's own, so dots and badges had broken. The icon's id is `tile` now.
+- Caught on the owner's PC after installing: a binding loop warning from the tooltips of the category boxes, which the tests had not hovered over. No visible fault; the tooltip is now made at the first hover and kept.
+- Caught in review: Qt's settings for buffers were first given as environment variables, which every app started from the dock would have inherited. They are set on the windows instead.
+- The test desktop builds only what changed and with optimisation (it had been unoptimised), no longer repeats the last `nest js` when the dock restarts, and can move the pointer at a mouse's rate.
+
+**Left:** installed on the owner's PC on their request, tooltip fix included, then committed. The release checks again before the release.

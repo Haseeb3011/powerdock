@@ -14,6 +14,7 @@ KSvg.FrameSvgItem {
     id: preview
 
     required property var tasks       // the TasksModel
+    required property PreviewSizes sizes
     property Item appItem: null       // DockItem whose windows are shown
     // What the card shows: kept after appItem goes, while it fades out.
     property Item shownItem: null
@@ -35,31 +36,25 @@ KSvg.FrameSvgItem {
     property int revision: 0
     property string hoveredId: ""
 
-    readonly property int gap: Kirigami.Units.smallSpacing
-    readonly property int thumbHeight: Kirigami.Units.gridUnit * 7
-    readonly property int naturalThumbWidth: Kirigami.Units.gridUnit * 11
-    readonly property int minimumThumbWidth: Kirigami.Units.gridUnit * 6
-    readonly property int titleHeight: Math.max(Kirigami.Units.iconSizes.smallMedium, Math.ceil(fontMetrics.height))
-    readonly property int cellHeight: titleHeight + thumbHeight + gap * 3
-    // The width of the card with its windows one under the other.
-    readonly property real columnWidth: naturalThumbWidth + gap * 2 + margins.left + margins.right
+    readonly property int gap: sizes.gap
+    readonly property int thumbHeight: sizes.thumbHeight
+    readonly property int titleHeight: sizes.titleHeight
+    readonly property int cellHeight: sizes.cellHeight
     readonly property int thumbWidth: {
         if (vertical) {
-            return naturalThumbWidth;
+            return sizes.naturalThumbWidth;
         }
         const n = Math.max(1, windowIds.length);
         const fit = Math.floor((maximumWidth - margins.left - margins.right - gap * (n - 1)) / n) - gap * 2;
-        return Math.max(minimumThumbWidth, Math.min(naturalThumbWidth, fit));
+        return Math.max(sizes.minimumThumbWidth, Math.min(sizes.naturalThumbWidth, fit));
     }
 
-    // The music row (ADR-077): reserved by the dock window whenever the setting is on,
-    // shown only for an app that has a player.
-    readonly property bool mediaOn: DockSettings.showMediaControls
-    readonly property int mediaButtonSize: Kirigami.Units.iconSizes.smallMedium + gap * 3
-    readonly property int seekRowHeight: Math.max(Kirigami.Units.gridUnit, Kirigami.Units.iconSizes.small)
-    // The seek bar's part of the music row, there only for a player that can seek.
-    readonly property int seekSpace: mediaOn ? gap + seekRowHeight : 0
-    readonly property int mediaRowHeight: mediaOn ? seekSpace + gap + Math.max(titleHeight, mediaButtonSize) : 0
+    // The music row (ADR-077), shown only for an app that has a player.
+    readonly property bool mediaOn: sizes.mediaOn
+    readonly property int mediaButtonSize: sizes.mediaButtonSize
+    readonly property int seekRowHeight: sizes.seekRowHeight
+    readonly property int seekSpace: sizes.seekSpace
+    readonly property int mediaRowHeight: sizes.mediaRowHeight
     readonly property bool hasMedia: mediaOn && player.available && player.canPlayPause
     readonly property bool hasSeek: hasMedia && player.seekable
 
@@ -82,14 +77,14 @@ KSvg.FrameSvgItem {
             return cellHeight;
         }
         const n = Math.max(1, windowIds.length);
-        const room = maximumHeight - margins.top - margins.bottom - Math.ceil(fontMetrics.height) - gap - mediaRowHeight;
+        const room = maximumHeight - margins.top - margins.bottom - sizes.headerHeight - gap - mediaRowHeight;
         return Math.max(cellHeight, Math.min(n * cellHeight + (n - 1) * gap, room));
     }
     // Below the dock's edge: constant for a given font, theme and setting, and the
     // dock window reserves this height.
-    implicitHeight: margins.top + Math.ceil(fontMetrics.height) + gap + listHeight + mediaRowHeight + margins.bottom
+    implicitHeight: sizes.heightWith(listHeight)
     height: implicitHeight - (!hasRow ? mediaRowHeight : hasSeek ? 0 : seekSpace)
-    width: vertical ? columnWidth : Math.min(maximumWidth, windowList.contentWidth + margins.left + margins.right)
+    width: vertical ? sizes.columnWidth : Math.min(maximumWidth, windowList.contentWidth + margins.left + margins.right)
 
     visible: shownItem !== null && windowIds.length > 0
     // On its way out it takes no pointer: it is closed already.
@@ -177,11 +172,6 @@ KSvg.FrameSvgItem {
         pid: preview.mediaOn ? (preview.shownItem ?? preview.candidate)?.appPid ?? 0 : 0
     }
 
-    FontMetrics {
-        id: fontMetrics
-        font: Kirigami.Theme.defaultFont
-    }
-
     HoverHandler {
         id: cardHover
     }
@@ -215,7 +205,7 @@ KSvg.FrameSvgItem {
     ListView {
         id: windowList
         x: preview.margins.left
-        y: header.y + Math.ceil(fontMetrics.height) + preview.gap
+        y: header.y + preview.sizes.headerHeight + preview.gap
         width: preview.width - preview.margins.left - preview.margins.right
         height: preview.listHeight
         orientation: preview.vertical ? ListView.Vertical : ListView.Horizontal

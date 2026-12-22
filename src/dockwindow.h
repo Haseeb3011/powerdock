@@ -112,6 +112,7 @@ private:
     void handleScreenGeometryChanged();
     void fitToScreen();
     void updateInputMask();
+    void updateInputMaskSoon();
     void applyEdge();
     void applyThickness();
 
@@ -126,5 +127,6 @@ private:
     int m_edgeOffset = 0;
     int m_surfaceZone = 0;
     bool m_overlay = false;
+    bool m_maskOutdated = false;
     std::unique_ptr<PanelSpace> m_panelSpace; // last: it goes before the rest
 };

@@ -2,12 +2,14 @@
 
 #pragma once
 
+#include <QElapsedTimer>
 #include <QHash>
 #include <QPointer>
 #include <QRegion>
 #include <QQmlParserStatus>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QTimer>
 #include <QtQml/qqmlregistration.h>
 
 #include <memory>
@@ -17,10 +19,9 @@ namespace Plasma
 class Theme;
 }
 
-namespace KSvg
-{
-class FrameSvg;
-}
+class FrameShape;
+class QMouseEvent;
+class QPointingDevice;
 
 namespace LayerShellQt
 {
@@ -31,6 +32,10 @@ class Window;
  * Common base of PowerDock's surfaces: a transparent window that applies the
  * Plasma Style's blur and contrast behind chosen items. A Wayland layer-shell
  * surface, except for popups.
+ *
+ * A mouse may report its place a thousand times a second and each report would lay
+ * the dock out anew, though a screen shows sixty. The window passes on one report a
+ * frame, the latest (as Qt itself does on X11).
  */
 class ShellWindow : public QQuickWindow, public QQmlParserStatus
 {
@@ -61,6 +66,9 @@ public:
     /// Re-send the blur region, e.g. while blurred items move by a transform.
     Q_INVOKABLE void scheduleEffectsUpdate();
 
+    /// Have the graphics driver let go of the buffers it keeps for reuse (see DockApp).
+    void drainGraphicsCache(int frames = 8);
+
     void classBegin() override;
     void componentComplete() override;
 
@@ -72,7 +80,13 @@ protected:
     /// Configured by subclasses in their constructors. Null for a popup.
     LayerShellQt::Window *layerWindow() const;
 
+    bool event(QEvent *event) override;
+
 private:
+    bool holdMove(QMouseEvent *move);
+    void passHeldMove();
+    qint64 frameTime() const;
+
     QRegion blurRegion();
     void sendEffects();
     void blurNothing();
@@ -80,11 +94,19 @@ private:
     LayerShellQt::Window *m_layerWindow = nullptr;
     std::unique_ptr<Plasma::Theme> m_theme;
     QList<QPointer<QQuickItem>> m_blurItems;
-    QHash<QString, KSvg::FrameSvg *> m_frameSvgs;
+    QHash<QString, FrameShape *> m_shapes;
     bool m_effectsUpdatePending = false;
     // The blur region of the frame being drawn, until it is sent.
     QRegion m_region;
     QRegion m_sentRegion;
     bool m_regionReady = false;
+    bool m_sendAgain = false;
     QMetaObject::Connection m_visibleConnection;
+
+    // The last pointer report, waiting for the next frame.
+    std::unique_ptr<QMouseEvent> m_heldMove;
+    QPointer<const QPointingDevice> m_heldDevice;
+    QElapsedTimer m_sinceMove;
+    QElapsedTimer m_sinceFrame;
+    QTimer m_moveTimer;
 };

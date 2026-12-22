@@ -22,11 +22,14 @@ qt_add_qml_module(powerdock
         qml/Dock.qml
         qml/DockItem.qml
         qml/DockTile.qml
+        qml/IconAhead.qml
         qml/HoverLabel.qml
         qml/Poof.qml
         qml/TrashItem.qml
         qml/SettingsWindow.qml
         qml/PreviewController.qml
+        qml/PreviewSizes.qml
+        qml/DockPreview.qml
         qml/WindowPreview.qml
         qml/Launcher.qml
         qml/LauncherButton.qml
@@ -35,6 +38,7 @@ qt_add_qml_module(powerdock
         qml/FavoritesGrid.qml
         qml/SearchField.qml
         qml/SearchResults.qml
+        qml/ItemFrame.qml
         qml/AppTile.qml
         qml/AppList.qml
         qml/PowerButtons.qml
@@ -59,6 +63,7 @@ qt_add_qml_module(powerdock
         qml/Categories.js
     SOURCES
         shellwindow.cpp shellwindow.h
+        frameshape.cpp frameshape.h
         dockwindow.cpp dockwindow.h
         panelspace.cpp panelspace.h
         launcherwindow.cpp launcherwindow.h

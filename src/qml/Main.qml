@@ -112,18 +112,8 @@ QtObject {
     property var launcherWindow: null
     readonly property bool launcherOpen: launcherWindow !== null && launcherWindow.opened
 
-    // The launcher takes some fifty megabytes while it is open. Shut for 20 seconds,
-    // it lets go of its contents (view, search, app list: most of that). The window
-    // itself stays for five minutes more: making a window is what costs a visible
-    // hitch on the next opening (about 100 ms, and the card pops in), making the
-    // contents is not. After five minutes the window goes too.
-    function releaseLauncher() {
-        if (launcherWindow && !launcherWindow.opened && !launcherWindow.visible) {
-            launcherWindow.releaseContent();
-            AppLauncher.releaseApps();
-            DockApp.trimMemorySoon();
-        }
-    }
+    // The launcher takes some ninety megabytes while it is open. Shut for 20 seconds, it
+    // is taken down (ADR-098): until then, opening it again is instant.
     function destroyLauncher() {
         if (launcherWindow && !launcherWindow.opened && !launcherWindow.visible) {
             launcherWindow.destroy();
@@ -133,10 +123,6 @@ QtObject {
     }
     property Timer launcherIdle: Timer {
         interval: 20000
-        onTriggered: application.releaseLauncher()
-    }
-    property Timer launcherLongIdle: Timer {
-        interval: 300000
         onTriggered: application.destroyLauncher()
     }
     property Connections launcherVisibility: Connections {
@@ -144,11 +130,30 @@ QtObject {
         function onVisibleChanged() {
             if (application.launcherWindow.visible) {
                 application.launcherIdle.stop();
-                application.launcherLongIdle.stop();
             } else {
                 application.launcherIdle.restart();
-                application.launcherLongIdle.restart();
             }
+        }
+    }
+
+    // The launcher and the settings window bring Plasma's and Kirigami's controls with
+    // them, so their code is loaded when first wanted, not when the dock starts.
+    property var launcherComponent: null
+    function load(name, mode) {
+        return Qt.createComponent("io.github.haseeb3011.powerdock", name, mode);
+    }
+    // Null if it can't be loaded: a package it needs is missing, say.
+    function make(component, parent, properties) {
+        if (component.status === Component.Error) {
+            console.warn(component.errorString());
+            return null;
+        }
+        return component.createObject(parent, properties);
+    }
+    // In the background, once the dock is up: the first opening need not wait for it.
+    function prepareLauncher() {
+        if (!launcherComponent) {
+            launcherComponent = load("Launcher", Component.Asynchronous);
         }
     }
 
@@ -163,7 +168,13 @@ QtObject {
             return;
         }
         if (!launcherWindow) {
-            launcherWindow = launcherComponent.createObject(null);
+            if (launcherComponent?.status !== Component.Ready) {
+                launcherComponent = load("Launcher", Component.PreferSynchronous);
+            }
+            launcherWindow = make(launcherComponent, null, { buttonPos: launcherButtonPos });
+            if (!launcherWindow) {
+                return;
+            }
         }
         const screen = dock ? dock.screenName : "";
         // Still closing on another screen: a window that is up cannot move.
@@ -188,27 +199,20 @@ QtObject {
         return dock ? dock.launcherButtonPos() : -1;
     }
 
-    property Component launcherComponent: Component {
-        Launcher {
-            buttonPos: screen => application.launcherButtonPos(screen)
-        }
-    }
-
     // ---- Settings window ---------------------------------------------------------
 
     property var settingsWindow: null
 
     function openSettings() {
         if (!settingsWindow) {
-            settingsWindow = settingsComponent.createObject(application);
+            settingsWindow = make(load("SettingsWindow", Component.PreferSynchronous), application, {});
+            if (!settingsWindow) {
+                return;
+            }
         }
         settingsWindow.show();
         settingsWindow.raise();
         settingsWindow.requestActivate();
-    }
-
-    property Component settingsComponent: Component {
-        SettingsWindow {}
     }
 
     // ---- Command line -------------------------------------------------------------
@@ -261,6 +265,12 @@ QtObject {
         function onToggleRequested() {
             application.toggleLauncher(null);
         }
+    }
+
+    property Timer startupPrepare: Timer {
+        interval: 4000
+        running: application.enabled && (DockSettings.showLauncher || DockSettings.launcherOnSuperKey)
+        onTriggered: application.prepareLauncher()
     }
 
     // Start-up leaves freed memory behind (parsing, first layouts).

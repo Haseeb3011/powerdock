@@ -4,15 +4,22 @@
 
 #include <QGuiApplication>
 #include <QMetaMethod>
+#include <QMouseEvent>
+#include <QOpenGLContext>
+#include <QOpenGLFunctions>
+#include <QPointingDevice>
+#include <QQuickGraphicsConfiguration>
 #include <QRegion>
+#include <QRunnable>
 #include <QScreen>
 #include <QThread>
 #include <QTransform>
 
-#include <KSvg/FrameSvg>
 #include <KWindowEffects>
 #include <LayerShellQt/Window>
 #include <Plasma/Theme>
+
+#include "frameshape.h"
 
 ShellWindow::ShellWindow(QWindow *parent, bool layerShell)
     : QQuickWindow(parent)
@@ -20,6 +27,18 @@ ShellWindow::ShellWindow(QWindow *parent, bool layerShell)
 {
     setColor(Qt::transparent);
     setFlag(Qt::FramelessWindowHint);
+
+    // Every window would get a depth and a stencil buffer as large as itself. Qt Quick
+    // draws flat, back to front, without the first, and clips straight rectangles, the only
+    // ones here, without the second. (Set here and not with Qt's environment variables:
+    // apps started from the dock would inherit those.)
+    QQuickGraphicsConfiguration graphics = graphicsConfiguration();
+    graphics.setDepthBufferFor2D(false);
+    setGraphicsConfiguration(graphics);
+    QSurfaceFormat buffers = format();
+    buffers.setDepthBufferSize(0);
+    buffers.setStencilBufferSize(0);
+    setFormat(buffers);
 
     // Must be configured before the platform window is created (i.e. before show()).
     if (layerShell) {
@@ -29,8 +48,15 @@ ShellWindow::ShellWindow(QWindow *parent, bool layerShell)
 #endif
     }
 
+    m_moveTimer.setSingleShot(true);
+    m_moveTimer.setTimerType(Qt::PreciseTimer);
+    connect(&m_moveTimer, &QTimer::timeout, this, &ShellWindow::passHeldMove);
+
     connect(this, &QWindow::screenChanged, this, &ShellWindow::screenNameChanged);
-    connect(m_theme.get(), &Plasma::Theme::themeChanged, this, &ShellWindow::scheduleEffectsUpdate);
+    connect(m_theme.get(), &Plasma::Theme::themeChanged, this, [this] {
+        m_sendAgain = true; // the same shape may be blurred differently now
+        scheduleEffectsUpdate();
+    });
     // The compositor applies a blur region with the next frame it is handed, so it
     // has to leave with the frame it was measured for (BUG-051, BUG-063). It is
     // measured when that frame's animations have run, and sent once the scene is
@@ -74,6 +100,69 @@ ShellWindow::~ShellWindow()
     // Deleting a window hides it, which signals after this class's members are
     // gone: the handler must not run then (BUG-079).
     disconnect(m_visibleConnection);
+}
+
+bool ShellWindow::event(QEvent *event)
+{
+    switch (event->type()) {
+    case QEvent::MouseMove:
+        if (holdMove(static_cast<QMouseEvent *>(event))) {
+            return true;
+        }
+        break;
+    case QEvent::UpdateRequest:
+        // A frame is about to be made: with the pointer where it is by now.
+        passHeldMove();
+        m_sinceFrame.start();
+        break;
+    default:
+        // Nothing overtakes a move: a click lands where the pointer is.
+        if (m_heldMove && (event->isInputEvent() || event->type() == QEvent::Enter || event->type() == QEvent::Leave
+                           || event->type() == QEvent::DragEnter || event->type() == QEvent::Hide || event->type() == QEvent::Close
+                           || event->type() == QEvent::FocusOut)) {
+            passHeldMove();
+        }
+        break;
+    }
+    return QQuickWindow::event(event);
+}
+
+qint64 ShellWindow::frameTime() const
+{
+    const qreal rate = screen() ? screen()->refreshRate() : 60;
+    return qRound64(1e9 / qBound(30.0, rate, 1000.0));
+}
+
+// Keeps a move that follows another within the same frame. True if it was kept.
+bool ShellWindow::holdMove(QMouseEvent *move)
+{
+    const qint64 frame = frameTime();
+    if (!m_heldMove && (!m_sinceMove.isValid() || m_sinceMove.nsecsElapsed() >= frame)) {
+        m_sinceMove.start();
+        return false;
+    }
+    m_heldMove.reset(move->clone());
+    m_heldDevice = move->pointingDevice();
+    if (!m_moveTimer.isActive()) {
+        // While frames are being made, the next one passes it on. If none comes (the
+        // pointer changed nothing so far), it must not wait for one.
+        const bool drawing = m_sinceFrame.isValid() && m_sinceFrame.nsecsElapsed() < 2 * frame;
+        m_moveTimer.start(qMax(1, qRound((drawing ? 1.5 : 0.5) * frame / 1e6)));
+    }
+    return true;
+}
+
+void ShellWindow::passHeldMove()
+{
+    if (!m_heldMove) {
+        return;
+    }
+    m_moveTimer.stop();
+    const std::unique_ptr<QMouseEvent> move = std::move(m_heldMove);
+    m_sinceMove.start();
+    if (m_heldDevice) { // still plugged in
+        QQuickWindow::event(move.get());
+    }
 }
 
 LayerShellQt::Window *ShellWindow::layerWindow() const
@@ -173,6 +262,41 @@ void ShellWindow::scheduleEffectsUpdate()
     update();
 }
 
+// Mesa keeps freed buffers for reuse and looks for old ones only when another is freed. A
+// dock at rest draws nothing, so the tens of megabytes of a launcher that is gone would
+// stay until somebody points at the dock. A texture is made and freed to have it look, for
+// a few frames in a row: what one frame frees is in use until some frames later.
+void ShellWindow::drainGraphicsCache(int frames)
+{
+    if (!isExposed() || frames <= 0) {
+        return;
+    }
+    scheduleRenderJob(QRunnable::create([this] {
+                          QOpenGLContext *context = QOpenGLContext::currentContext();
+                          if (!context) {
+                              return; // not drawn with OpenGL
+                          }
+                          beginExternalCommands();
+                          QOpenGLFunctions *gl = context->functions();
+                          GLuint texture = 0;
+                          gl->glGenTextures(1, &texture);
+                          gl->glBindTexture(GL_TEXTURE_2D, texture);
+                          // Large enough to be a buffer of its own.
+                          gl->glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 512, 512, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+                          gl->glBindTexture(GL_TEXTURE_2D, 0);
+                          gl->glDeleteTextures(1, &texture);
+                          endExternalCommands();
+                      }),
+                      QQuickWindow::AfterRenderingStage);
+    connect(
+        this, &QQuickWindow::frameSwapped, this,
+        [this, frames] {
+            drainGraphicsCache(frames - 1);
+        },
+        static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection));
+    update();
+}
+
 QRegion ShellWindow::blurRegion()
 {
     QRegion region;
@@ -184,21 +308,14 @@ QRegion ShellWindow::blurRegion()
         }
         const QSizeF size(item->width(), item->height());
         QRegion itemMask;
-        const QVariant imagePath = item->property("imagePath");
-        if (imagePath.isValid() && !imagePath.toString().isEmpty()) {
-            // Like Plasma's PanelView: compute the shape from our own FrameSvg
-            // resized to the item's exact size. FrameSvgItem's mask() lags behind resizes.
+        const QString imagePath = item->property("imagePath").toString();
+        if (!imagePath.isEmpty()) {
             const QString prefix = item->property("prefix").toString();
-            const QString key = imagePath.toString() + u'|' + prefix;
-            KSvg::FrameSvg *svg = m_frameSvgs.value(key);
-            if (!svg) {
-                svg = new KSvg::FrameSvg(this);
-                svg->setImagePath(imagePath.toString());
-                svg->setElementPrefix(prefix);
-                m_frameSvgs.insert(key, svg);
+            FrameShape *&shape = m_shapes[imagePath + u'|' + prefix];
+            if (!shape) {
+                shape = new FrameShape(imagePath, prefix, this);
             }
-            svg->resizeFrame(size);
-            itemMask = svg->mask();
+            itemMask = shape->at(size);
         }
         if (itemMask.isEmpty()) {
             itemMask = QRegion(QRect(QPoint(0, 0), size.toSize()));
@@ -234,11 +351,13 @@ void ShellWindow::sendEffects()
         return;
     }
     const QRegion region = m_region;
-    // Should this frame have been handed over first, the next one carries it.
-    if (region != m_sentRegion) {
-        m_sentRegion = region;
-        update();
+    if (region == m_sentRegion && !m_sendAgain) {
+        return; // asking again would have the compositor do its work again
     }
+    m_sendAgain = false;
+    m_sentRegion = region;
+    // Should this frame have been handed over first, the next one carries it.
+    update();
 
     if (region.isEmpty() || !m_theme->blurBehindEnabled()) {
         blurNothing();

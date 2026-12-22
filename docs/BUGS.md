@@ -114,6 +114,9 @@ Every bug found while building KDock, including ones caught in review before the
 | [104](#bug-104-a-drag-beside-the-full-screen-grid-closed-the-launcher) | A drag beside the full-screen grid closed the launcher | Fixed |
 | [105](#bug-105-after-a-drag-the-glide-ignored-the-animation-speed-and-a-tile-flashed) | After a drag: glide ignored the speed, a tile flashed | Fixed |
 | [106](#bug-106-did-not-build-on-qt-68-after-the-seek-bar) | Did not build on Qt 6.8 after the seek bar | Fixed |
+| [107](#bug-107-a-fast-mouse-made-the-zoom-cost-three-times-as-much) | A fast mouse made the zoom cost three times as much | Fixed |
+| [108](#bug-108-graphics-memory-stayed-after-the-launcher-was-gone) | Graphics memory stayed after the launcher was gone | Fixed |
+| [109](#bug-109-a-late-frame-the-first-time-the-pointer-entered) | A late frame the first time the pointer entered | Fixed |
 
 ---
 
@@ -959,3 +962,27 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** `MediaPlayer::timeText` (since `6147672`) gave the fill character as `u'0'`. Qt 6.12 accepts it for a 64-bit number; Qt 6.8 cannot choose an `arg()`.
 - **Fix:** the fill character is a `QChar`.
 - **Status:** Fixed; the Debian 13 check passes.
+
+## BUG-107: A fast mouse made the zoom cost three times as much
+
+- **Found:** 2026-12-23, measuring for the performance overhaul.
+- **Symptom:** zooming took 42% of a core with a mouse reporting 1000 times a second, 12 to 15% with one at 60 to 125.
+- **Cause:** each report laid the whole dock out, though a screen shows 60 of them. In every one, each icon also restarted a timer and asked for a ripple that wasn't running.
+- **Fix:** one report a frame ([ADR-099](DECISIONS.md#adr-099-one-pointer-report-a-frame)); less recalculated per icon.
+- **Status:** Fixed; 15% at 1000 a second, 11% at 125. A click at the end of a fast sweep, reordering and dragging off at 1000 a second checked in the test desktop.
+
+## BUG-108: Graphics memory stayed after the launcher was gone
+
+- **Found:** 2026-12-23. The 94 MB of [TESTING.md](TESTING.md#memory-with-graphics-memory-counted-2026-12-23), then not looked into.
+- **Symptom:** minutes after the launcher's window was destroyed its graphics memory was still held.
+- **Cause:** not a leak. Mesa keeps freed buffers for reuse and looks for old ones only when another is freed; a dock at rest draws nothing. It went as soon as the dock was zoomed. The hidden window held about 60 MB more for five minutes.
+- **Fix:** `ShellWindow::drainGraphicsCache` after each trim, and [ADR-098](DECISIONS.md#adr-098-the-launcher-goes-whole-after-20-seconds-and-loads-on-demand).
+- **Status:** Fixed on Intel graphics: 25 MB 30 s after closing (24 at start), where it was 126. Other drivers not tried.
+
+## BUG-109: A late frame the first time the pointer entered
+
+- **Found:** 2026-12-23, in the frame times.
+- **Symptom:** the first frame of the first zoom took 18 to 20 ms to prepare; at 60 Hz there are 16.7.
+- **Cause:** every icon was drawn from its SVG at the zoomed size in that frame.
+- **Fix:** drawn ahead of time (`IconAhead.qml`). Calling `QIcon::pixmap` for it did not help: Kirigami asks in the theme's colours, which the cache keeps apart.
+- **Status:** Fixed; 4 to 9 ms.

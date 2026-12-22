@@ -12,6 +12,7 @@ DockTile {
     readonly property alias pressed: mouseArea.pressed
 
     Kirigami.Icon {
+        id: icon
         // Icon themes draw symbolic icons with a wide empty margin (the grid fills 60 to
         // 80% of its square): drawn larger, it looks the apps' size. Not their full 90%: a
         // square out to its corners looks bigger than a circle or shield as wide.
@@ -43,11 +44,17 @@ DockTile {
         transformOrigin: button.iconOrigin
         scale: restSize * button.zoom / renderSize
         transform: Translate {
-            readonly property real lift: dock.impactLift(button.slotStart + button.slotLength / 2)
+            readonly property real lift: dock.impactClock < 0 ? 0 : dock.impactLift(button.slotStart + button.slotLength / 2)
             x: button.awayX(lift)
             y: button.awayY(lift)
         }
         opacity: mouseArea.pressed ? 0.7 : 1
+    }
+
+    IconAhead {
+        like: icon
+        size: Math.ceil(icon.restSize * dock.maxZoom)
+        idle: !dock.hiResIcons
     }
 
     MouseArea {

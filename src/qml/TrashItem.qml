@@ -14,7 +14,7 @@ DockTile {
 
     Kirigami.Icon {
         id: icon
-        readonly property int renderSize: dock.hiResIcons ? Math.ceil(dock.iconSize * dock.maxZoom) : dock.iconSize
+        readonly property int renderSize: dock.hiResIcons ? dock.zoomedIconSize : dock.iconSize
 
         width: renderSize
         height: renderSize
@@ -27,11 +27,17 @@ DockTile {
         transformOrigin: trashItem.iconOrigin
         scale: trashItem.side / renderSize
         transform: Translate {
-            readonly property real lift: dock.impactLift(trashItem.slotStart + trashItem.slotLength / 2)
+            readonly property real lift: dock.impactClock < 0 ? 0 : dock.impactLift(trashItem.slotStart + trashItem.slotLength / 2)
             x: trashItem.awayX(lift)
             y: trashItem.awayY(lift)
         }
         opacity: mouseArea.pressed ? 0.7 : 1
+    }
+
+    IconAhead {
+        like: icon
+        size: dock.zoomedIconSize
+        idle: !dock.hiResIcons
     }
 
     MouseArea {
