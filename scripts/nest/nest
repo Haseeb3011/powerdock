@@ -87,7 +87,8 @@ build() {
     mkdir -p "$N"
     rm -rf "$N/src"
     mkdir -p "$N/src"
-    cp -r "$repo/CMakeLists.txt" "$repo/data" "$repo/src" "$repo/tests" "$N/src/"
+    # With their times, so that only what changed is compiled again.
+    cp -rp "$repo/CMakeLists.txt" "$repo/data" "$repo/src" "$repo/tests" "$N/src/"
     # The hook runs what `nest js` writes to cmd.js. Only this copy has it.
     python3 -I - "$N" <<'PY'
 import sys
@@ -123,7 +124,7 @@ PY
     cc -O1 -I "$N" "$here/inject.c" "$N/fake-input.c" -o "$N/inject" -lwayland-client -lm
     local gen=()
     [[ ! -f $N/build/CMakeCache.txt && -x /usr/bin/ninja ]] && gen=(-G Ninja)
-    cmake -B "$N/build" -S "$N/src" "${gen[@]}" -DBUILD_TESTING=OFF > "$N/build.log" 2>&1 &&
+    cmake -B "$N/build" -S "$N/src" "${gen[@]}" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF > "$N/build.log" 2>&1 &&
         cmake --build "$N/build" --parallel >> "$N/build.log" 2>&1 &&
         cmake --install "$N/build" --prefix "$N/prefix" >> "$N/build.log" 2>&1 ||
         die "build failed, see $N/build.log"
@@ -165,6 +166,7 @@ sleep 1"
 }
 
 dock() {
+    rm -f "$N/cmd.js" # or the new dock would do the last `nest js` again
     inside "pkill -f '^$N/prefix/bin/powerdock' && sleep 0.5
 : > $N/dock.log
 env ${POWERDOCK_NEST_ENV:-} $N/prefix/bin/powerdock > $N/dock.log 2>&1 &

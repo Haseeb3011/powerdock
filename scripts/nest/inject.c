@@ -9,6 +9,8 @@
 //
 //   move X Y          jump the pointer there
 //   glide X Y         travel there in small steps, as a hand would
+//   sweep X Y MS HZ   travel there in MS milliseconds, reporting HZ times a second, as
+//                     a mouse does (125 to 1000): for measuring
 //   down|up BUTTON    left or right; a press ends when this program does
 //   scroll N          N wheel notches, positive is down
 //   key NAME          press and release; keydown/keyup NAME hold and let go
@@ -17,6 +19,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 #include <wayland-client.h>
 #include "fake-input.h"
@@ -95,6 +98,26 @@ static void act(int argc, char **argv) {
             }
             x = tx;
             y = ty;
+        } else if (!strcmp(c, "sweep") && i + 4 < argc) {
+            const double tx = atof(argv[++i]), ty = atof(argv[++i]);
+            const int ms = atoi(argv[++i]), hz = atoi(argv[++i]);
+            const int steps = ms * hz / 1000 > 0 ? ms * hz / 1000 : 1;
+            struct timespec next;
+            clock_gettime(CLOCK_MONOTONIC, &next);
+            for (int s = 1; s <= steps; ++s) {
+                org_kde_kwin_fake_input_pointer_motion_absolute(fake, wl_fixed_from_double(x + (tx - x) * s / steps),
+                                                                wl_fixed_from_double(y + (ty - y) * s / steps));
+                wl_display_flush(display);
+                next.tv_nsec += 1000000000L / hz;
+                if (next.tv_nsec >= 1000000000L) {
+                    next.tv_nsec -= 1000000000L;
+                    ++next.tv_sec;
+                }
+                clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &next, NULL);
+            }
+            x = tx;
+            y = ty;
+            continue; // no pause: the next sweep follows on
         } else if ((!strcmp(c, "down") || !strcmp(c, "up")) && i + 1 < argc) {
             const uint32_t button = strcmp(argv[++i], "right") ? 0x110 : 0x111;
             org_kde_kwin_fake_input_button(fake, button, c[0] == 'd');

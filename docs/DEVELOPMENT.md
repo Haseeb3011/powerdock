@@ -113,6 +113,7 @@ scripts/nest/nest stop
 
 ```sh
 scripts/nest/nest input glide 640 690 sleep 500                     # hover
+scripts/nest/nest input sweep 900 690 1000 1000                      # 1 s along the dock, as a 1000 Hz mouse
 scripts/nest/nest input down left up left                           # click
 scripts/nest/nest input move 640 690 down left glide 640 300 sleep 300 up left    # drag off
 scripts/nest/nest input type kate key enter                         # search and start, launcher open
