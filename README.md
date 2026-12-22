@@ -11,11 +11,13 @@ It adds what Plasma's panels lack, such as icons that zoom under the pointer, an
 ## Features
 
 - **Zoom and motion:** icons grow smoothly under the pointer and stay sharp. Apps bounce while they open or want attention.
-- **Apps and windows:** pinned and running apps, a dot for each open window, live window previews, unread badges and download progress.
+- **Apps and windows:** pinned and running apps, a dot for each open window, unread badges and download progress. Each app's recent files are in its right-click menu, and recently closed apps can stay on the dock.
+- **Window previews:** live pictures of an app's windows, with music controls, a seek bar and a mute button for apps that play sound.
 - **Drag and drop:** reorder icons, drag one off to unpin it, drop files on an app to open them or on the Trash to delete them.
-- **App launcher:** a compact panel or a full-screen grid, on the dock and the **Super** key. It has your KDE favorites, folders and KRunner's search.
-- **Out of the way:** always visible, auto-hide, or dodge windows.
-- **Several screens:** a dock on each, or only on the ones you choose.
+- **App launcher:** a compact panel or a full-screen grid, on the dock and the **Super** key. It has your KDE favorites, folders and KRunner's search, and shows all apps as a list or as category boxes.
+- **Where you want it:** bottom, left or right. It works alongside Plasma's panels, and shrinks its icons when there are too many to fit.
+- **Out of the way:** always visible, auto-hide, or dodge windows, with your own show and hide delays.
+- **Several screens:** a dock on each, or only on the ones you choose, each with its own icon size and hiding.
 
 ## Install
 
@@ -35,7 +37,7 @@ Apart from Arch (CachyOS), these have been built and started in containers, not 
 
 ## Using it
 
-- **First start:** the command above starts it; with Nix or the Arch package, open **PowerDock** from your applications. Hide or remove your bottom panel, or the two will overlap.
+- **First start:** the command above starts it; with Nix or the Arch package, open **PowerDock** from your applications. Your Plasma panels can stay, and the dock makes room for one on the same edge. Remove your bottom panel if you only want the dock.
 - **Settings:** right-click the dock → **Dock Settings…**. Tick **Start PowerDock when I log in** there.
 - **Pin an app:** right-click it → **Keep in Dock**.
 - **Super key:** PowerDock takes it from Plasma's launcher. Untick **Open it with the Super key** to give it back.

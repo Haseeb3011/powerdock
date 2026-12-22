@@ -758,3 +758,11 @@ Asked for because the installed dock's service had reported memory peaks of 465 
 - **Also in the last commit:** about 94 MB of graphics memory still held 5.5 minutes after closing (25 MB at start). Not looked into.
 - **The installed copy**, 35 minutes in, with the owner's own use: 126 MB resident and 48 MB swapped, peaks of 319 MB and 156 MB swapped (service figures, file cache included).
 - **Not reproduced:** the 465 and 556 MB. Not covered: window previews, the settings window, hours of use.
+
+## Release checks after 0.3.0, stopped partway (2026-12-23)
+
+- `ctest` 9/9 here.
+- `scripts/test-old-kde.sh` (Debian 13): failed to build ([BUG-106](BUGS.md#bug-106-did-not-build-on-qt-68-after-the-seek-bar)); after the fix it built, passed 8/8, installed and started with both launcher styles.
+- `scripts/test-distros.sh`: arch and fedora passed. Stopped during tumbleweed at the owner's request, before a performance pass. Not run: tumbleweed, ubuntu, debian, neon, alpine, void, nixos.
+- Test desktop, no `powerdockrc`: the dock, both launchers and Settings open; only the known log warnings.
+- These must be run again after further code changes.

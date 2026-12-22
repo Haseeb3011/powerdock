@@ -727,3 +727,9 @@ The owner then asked for the commit, side edges and panels together.
 - Worse than recorded: a pinned Gwenview gets a second icon when opened.
 - A local copy of the importer's entry without `StartupWMClass` gives one icon in the test desktop. Not applied to the owner's computer.
 - Seen on a Plasma panel too (two icons, "Gwenview Importer"). Added to the README as a known issue, with the workaround; its commands were run in the test desktop.
+
+## 2026-12-23: Release checks started, then stopped
+
+- The Debian 13 check found that the dock did not build on Qt 6.8 (BUG-106); fixed.
+- README feature list brought up to date, including that Plasma panels can stay.
+- Container checks stopped partway: the owner wants a performance pass first. Results are in TESTING.md.
