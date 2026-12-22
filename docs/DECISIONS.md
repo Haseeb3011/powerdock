@@ -101,6 +101,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [091](#adr-091-the-dock-shares-its-edge-with-plasmas-panels) | The dock shares its edge with Plasma's panels | Accepted |
 | [092](#adr-092-a-dock-too-long-for-its-edge-shrinks-its-icons) | A dock too long for its edge shrinks its icons | Accepted |
 | [093](#adr-093-each-screen-can-have-its-own-icon-size-and-visibility) | Each screen can have its own icon size and visibility | Accepted |
+| [094](#adr-094-a-seek-bar-in-the-preview-card) | A seek bar in the preview card | Accepted |
 
 ---
 
@@ -912,3 +913,19 @@ Every significant decision in KDock, written as an Architecture Decision Record 
   - A launcher opened by the keyboard keeps clear of the largest dock, since KWin picks its screen.
 - **Alternatives:** a "Settings for: screen" selector over the whole window (most settings would have nothing per screen); KConfig groups per screen (more machinery for two values); zoom, edge and the rest per screen too (not asked for; the edge would need the launcher and settings to follow).
 - **Consequences:** the two controls add four rows per screen on a page that already scrolls.
+
+## ADR-094: A seek bar in the preview card
+
+- **Status:** Accepted: the look was approved from a mock-up (option A, with times), and the owner tried the built one on 2026-12-22. Not released.
+- **Context:** the owner missed a seek bar in the media controls and remembered Plasma's panel having one. In Plasma 6.8.4 the Media Player widget has one; the task manager's hover preview does not. [ADR-077](#adr-077-music-controls-in-the-window-preview) had left a progress bar out as more to build for little gain.
+- **Decision:**
+  - A row between the thumbnails and the buttons: elapsed time, Plasma's slider, total time. A bar without times was shown as well.
+  - Part of the music controls (`ShowMediaControls`), with no setting of its own.
+  - Only for a player that says `CanSeek` and gives a length under a week (live streams give none or an enormous one).
+  - A click or a drag jumps when released: `SetPosition` with the track's id, or `Seek` by the difference for a player that names no track.
+  - MPRIS players don't announce their position, so it is asked every 500 ms while the card is up and the player plays, on a change of track or state, and 300 ms after a jump.
+  - The row is a file of its own (`SeekBar.qml`), loaded while a card shows such a player.
+  - The card stays open while the bar is held, even with the pointer outside it.
+  - The mouse wheel does nothing on it ([BUG-095](BUGS.md#bug-095-scrolling-the-settings-window-changes-settings)'s lesson).
+- **Alternatives:** the bar without times; estimating the position from the last answer and the clock instead of asking (wrong after jumps in players that don't send `Seeked`).
+- **Consequences:** the card is one row taller for such players, and the dock window reserves that row whenever the music controls are on. About 2 MB more memory once such a card has been shown.

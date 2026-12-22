@@ -645,3 +645,13 @@ The owner then asked for the commit, side edges and panels together.
 **For the next test:** `nest start 1280x720 2`. A shot then holds both screens side by side. The mouse wheel over a KDE drop-down changes it: scroll from an empty spot, or check the config afterwards.
 
 **Left:** approved and committed the same day, after the seek bar below was added. Judged from the test desktop: the owner has one screen. Not pushed or released.
+
+## 2026-12-22: A seek bar in the preview
+
+**Request:** "the media control preview doesnt have a seek bar … plasma panel had that. check if that is true and give me a visualization on it", then "A is good."
+
+**Done:** checked Plasma 6.8.4's source (the Media Player widget has one, the task manager's preview doesn't), showed two layouts on the test desktop, built the approved one ([ADR-094](DECISIONS.md#adr-094-a-seek-bar-in-the-preview-card)). BUG-096 found and fixed on the way.
+
+**For the next test:** a fake MPRIS player is a short python-gobject script that owns a window, so that the dock matches it by process.
+
+**Then:** installed on the owner's PC ("install it on my pc"): "it works, commit both and start 18". Not pushed or released.

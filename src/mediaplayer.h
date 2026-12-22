@@ -29,6 +29,12 @@ class MediaPlayer : public QObject
     Q_PROPERTY(bool canPrevious READ canPrevious NOTIFY stateChanged)
     Q_PROPERTY(bool canNext READ canNext NOTIFY stateChanged)
     Q_PROPERTY(bool canPlayPause READ canPlayPause NOTIFY stateChanged)
+    /// Whether the player can jump within a track of known length (not a live stream).
+    Q_PROPERTY(bool seekable READ seekable NOTIFY stateChanged)
+    /// Of the track, in microseconds (0 when not told).
+    Q_PROPERTY(qint64 length READ length NOTIFY stateChanged)
+    /// Where the track is, in microseconds, as last asked: players don't announce it (see updatePosition).
+    Q_PROPERTY(qint64 position READ position NOTIFY positionChanged)
 
 public:
     explicit MediaPlayer(QObject *parent = nullptr);
@@ -44,10 +50,19 @@ public:
     bool canPrevious() const { return m_canPrevious; }
     bool canNext() const { return m_canNext; }
     bool canPlayPause() const { return m_canPlayPause; }
+    bool seekable() const;
+    qint64 length() const { return m_length; }
+    qint64 position() const { return m_position; }
 
     Q_INVOKABLE void playPause();
     Q_INVOKABLE void previous();
     Q_INVOKABLE void next();
+    /// Ask the player where its track is.
+    Q_INVOKABLE void updatePosition();
+    /// Jump to a position in the track, in microseconds.
+    Q_INVOKABLE void seek(qint64 position);
+    /// "1:17", or "1:02:03" from an hour on.
+    Q_INVOKABLE static QString timeText(qint64 microseconds);
 
     /// Whether a player with this MPRIS desktop entry and bus name belongs to the app.
     /// When the app's process and the player's are both known, they decide; otherwise the names do.
@@ -58,10 +73,12 @@ Q_SIGNALS:
     void desktopIdChanged();
     void pidChanged();
     void stateChanged();
+    void positionChanged();
 
 private Q_SLOTS:
     void propertiesChanged(const QString &interface, const QVariantMap &changed, const QStringList &invalidated);
     void ownerChanged(const QString &name, const QString &oldOwner, const QString &newOwner);
+    void seeked(qlonglong position);
 
 private:
     void search();
@@ -69,7 +86,8 @@ private:
     void use(const QString &service);
     void letGo();
     void read(const QVariantMap &properties);
-    void call(const QString &method);
+    void call(const QString &method, const QVariantList &arguments = {});
+    void setPosition(qint64 position);
 
     QString m_desktopId;
     int m_pid = 0;
@@ -81,5 +99,10 @@ private:
     bool m_canPrevious = false;
     bool m_canNext = false;
     bool m_canPlayPause = false;
+    bool m_canSeek = false;
+    qint64 m_length = 0;
+    qint64 m_position = 0;
+    QString m_trackId;
+    int m_positionGeneration = 0; // an answer asked before a seek is out of date
     int m_generation = 0; // answers from an older search are dropped
 };

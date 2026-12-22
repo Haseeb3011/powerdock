@@ -23,7 +23,8 @@ KSvg.FrameSvgItem {
     property real maximumHeight: 600
     // The app the pointer is on, before its card opens: its player is looked up by then.
     property Item candidate: null
-    readonly property alias hovered: cardHover.hovered
+    // Also while the seek bar is held: the pointer may leave the card as it drags.
+    readonly property bool hovered: cardHover.hovered || (seekLoader.item?.pressed ?? false)
 
     imagePath: "widgets/tooltip"
 
@@ -55,8 +56,12 @@ KSvg.FrameSvgItem {
     // shown only for an app that has a player.
     readonly property bool mediaOn: DockSettings.showMediaControls
     readonly property int mediaButtonSize: Kirigami.Units.iconSizes.smallMedium + gap * 3
-    readonly property int mediaRowHeight: mediaOn ? gap + Math.max(titleHeight, mediaButtonSize) : 0
+    readonly property int seekRowHeight: Math.max(Kirigami.Units.gridUnit, Kirigami.Units.iconSizes.small)
+    // The seek bar's part of the music row, there only for a player that can seek.
+    readonly property int seekSpace: mediaOn ? gap + seekRowHeight : 0
+    readonly property int mediaRowHeight: mediaOn ? seekSpace + gap + Math.max(titleHeight, mediaButtonSize) : 0
     readonly property bool hasMedia: mediaOn && player.available && player.canPlayPause
+    readonly property bool hasSeek: hasMedia && player.seekable
 
     // The app's sound, for the mute button (from Dock's SoundStreams; null without it).
     property var streams: null
@@ -83,7 +88,7 @@ KSvg.FrameSvgItem {
     // Below the dock's edge: constant for a given font, theme and setting, and the
     // dock window reserves this height.
     implicitHeight: margins.top + Math.ceil(fontMetrics.height) + gap + listHeight + mediaRowHeight + margins.bottom
-    height: implicitHeight - (hasRow ? 0 : mediaRowHeight)
+    height: implicitHeight - (!hasRow ? mediaRowHeight : hasSeek ? 0 : seekSpace)
     width: vertical ? columnWidth : Math.min(maximumWidth, windowList.contentWidth + margins.left + margins.right)
 
     visible: shownItem !== null && windowIds.length > 0
@@ -347,15 +352,32 @@ KSvg.FrameSvgItem {
         }
     }
 
+    // Brings Plasma's controls with it, so it is there only while a card shows it.
+    Loader {
+        id: seekLoader
+        readonly property bool wanted: preview.hasSeek && preview.visible
+        x: preview.margins.left + preview.gap
+        y: windowList.y + preview.listHeight + preview.gap
+        width: preview.width - preview.margins.left - preview.margins.right - preview.gap * 2
+        height: preview.seekRowHeight
+        onWantedChanged: {
+            if (wanted) {
+                setSource("SeekBar.qml", { player: player });
+            } else {
+                source = "";
+            }
+        }
+    }
+
     // Previous, play/pause and next, centred under the windows; the app's mute button
     // apart at the right, or centred where there are no player buttons.
     Item {
         id: mediaRow
         visible: preview.hasRow
         x: preview.margins.left
-        y: windowList.y + preview.listHeight + preview.gap
+        y: windowList.y + preview.listHeight + preview.gap + (preview.hasSeek ? preview.seekSpace : 0)
         width: preview.width - preview.margins.left - preview.margins.right
-        height: preview.mediaRowHeight - preview.gap
+        height: preview.mediaRowHeight - preview.seekSpace - preview.gap
 
         // The Style's own item frame, as on the window thumbnails: solid on play/pause,
         // and under the pointer on the others.

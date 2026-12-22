@@ -680,3 +680,18 @@ Test desktop, two screens of 1280x720. `ctest` 7/7 (new: `tst_screenvalues`).
 - One screen: the settings page has no new controls.
 - Scrolling the Dock page changed a setting ([BUG-095](BUGS.md#bug-095-scrolling-the-settings-window-changes-settings)); fixed and scrolled again.
 - Not tried: a real second screen, unplugging one, dodge actually hiding on only one screen, the launcher opened by the keyboard with unequal docks.
+
+## The seek bar (2026-12-22)
+
+Test desktop, Haruna playing a 3:42 test video. `ctest` 7/7 (`tst_mediaplayer` now checks the time format).
+
+- The card showed the player's time and length. A click on the bar moved the player from 0:13 to 2:52.
+- Dragging the handle far outside the card: the card stayed; the player jumped to 0:00 on release, then the card closed.
+- Paused: a click moved the player, and both showed the same time ([BUG-096](BUGS.md#bug-096-the-seek-bar-shows-another-time-than-the-player-after-a-jump)).
+- Mouse wheel over the bar: the position did not change.
+- D-Bus calls in 5 s: 10 with the card up and playing, 0 with it closed.
+- A fake MPRIS player: no bar with `CanSeek` false, or with no length; without a track id a click sent `Seek` with the difference and the card showed the new time; quitting it removed the card.
+- Dock on the left edge: the row fits the narrow card.
+- Memory against the same build without the bar, two runs each: the same before any preview (39.7 MB private); after three previews 42.8 to 42.9 MB without, 44.4 to 45.0 MB with. Idle CPU the same (0.2 to 0.3%).
+- Installed on the owner's PC: the owner reports that it works. Which players they tried was not said.
+- Not tried: a track changing while the bar is held.

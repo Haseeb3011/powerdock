@@ -48,6 +48,16 @@ private Q_SLOTS:
         QFETCH(bool, expected);
         QCOMPARE(MediaPlayer::matches(app, entry, bus, appPid, playerPid), expected);
     }
+
+    void timeText()
+    {
+        QCOMPARE(MediaPlayer::timeText(0), u"0:00"_s);
+        QCOMPARE(MediaPlayer::timeText(-5000000), u"0:00"_s);
+        QCOMPARE(MediaPlayer::timeText(9999999), u"0:09"_s);
+        QCOMPARE(MediaPlayer::timeText(77000000), u"1:17"_s);
+        QCOMPARE(MediaPlayer::timeText(3599000000), u"59:59"_s);
+        QCOMPARE(MediaPlayer::timeText(3723000000), u"1:02:03"_s);
+    }
 };
 
 QTEST_GUILESS_MAIN(MediaPlayerTest)

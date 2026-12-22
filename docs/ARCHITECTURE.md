@@ -74,6 +74,7 @@ PowerDock/
 │       ├── Magnifier.js        Pure zoom/layout maths (unit-tested)
 │       ├── PreviewController.qml, WindowPreview.qml    Window previews (§16)
 │       ├── SoundStreams.qml    The apps' sound streams, from Plasma's volume module (§16.1)
+│       ├── SeekBar.qml         The preview card's seek row (§16)
 │       ├── Launcher.qml …      The app launcher (§17): Compact/FullScreenLauncher, AppList, SearchResults,
 │       │                       Favorites*, FolderPopup; footer: PowerButtons, FooterButton, ProfileButton
 │       └── SettingsWindow.qml  Kirigami settings window (sidebar, four pages)
@@ -455,7 +456,7 @@ See [ADR-027](DECISIONS.md#adr-027-window-previews-and-multi-window-indicator).
 |---|---|
 | `PreviewController.qml` | Which app's card is open, and when: open, switch and close delays; hold while the card is hovered; `dismiss()` after a click until the pointer leaves; `pin()` for `--preview` |
 | `WindowPreview.qml` | The card: app name, then a horizontal list with each window's title, close button and live thumbnail |
-| `MediaPlayer` (`mediaplayer.cpp`) | MPRIS lookup and control for the music row ([ADR-077](DECISIONS.md#adr-077-music-controls-in-the-window-preview)): `desktopId` and `pid` in; `available`, `playing`, `title`, `artist` and `can…` out; `playPause()`, `previous()`, `next()`. A change of either input starts one search (a 0 ms timer): `ListNames`, then for each player its `DesktopEntry`, state and process, and `matches()` decides. It listens to the chosen player's `PropertiesChanged` and to `NameOwnerChanged`, and drops both when cleared. The card sets the inputs from the app it shows, or the one the pointer is on (`candidate`); `DockItem.appPid` is `AppPid` of the task |
+| `MediaPlayer` (`mediaplayer.cpp`) | MPRIS lookup and control for the music row ([ADR-077](DECISIONS.md#adr-077-music-controls-in-the-window-preview)): `desktopId` and `pid` in; `available`, `playing`, `title`, `artist` and `can…` out; `playPause()`, `previous()`, `next()`. For the seek bar ([ADR-094](DECISIONS.md#adr-094-a-seek-bar-in-the-preview-card)): `seekable`, `length` and `position` (microseconds), `updatePosition()`, `seek()`, `timeText()`; it also follows `Seeked`. `position` is only as fresh as the last question: `SeekBar.qml`, loaded by the card's `Loader` while the player is seekable, asks every 500 ms while it plays. A change of either input starts one search (a 0 ms timer): `ListNames`, then for each player its `DesktopEntry`, state and process, and `matches()` decides. It listens to the chosen player's `PropertiesChanged` and to `NameOwnerChanged`, and drops both when cleared. The card sets the inputs from the app it shows, or the one the pointer is on (`candidate`); `DockItem.appPid` is `AppPid` of the task |
 | `Dock.qml` | Places the card above fully zoomed icons, centred on the icon's **resting** position so it doesn't drift with the zoom; adds a "bridge" hover area between icons and card |
 | `DockWindow.popupRect` | Second input rectangle (card plus bridge), merged with `inputRect` into the input mask |
 | `DockApp.highlightWindows` | Calls `org.kde.KWin.HighlightWindow.highlightWindows` over D-Bus |

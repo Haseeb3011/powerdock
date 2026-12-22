@@ -103,6 +103,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [093](#bug-093-a-full-dock-snaps-smaller-before-the-new-icon-grows) | A full dock snaps smaller before the new icon grows | Fixed |
 | [094](#bug-094-a-faint-blur-edge-while-a-full-dock-eases-smaller) | A faint blur edge while a full dock eases smaller | Open |
 | [095](#bug-095-scrolling-the-settings-window-changes-settings) | Scrolling the settings window changes settings | Fixed |
+| [096](#bug-096-the-seek-bar-shows-another-time-than-the-player-after-a-jump) | The seek bar shows another time than the player after a jump | Fixed |
 
 ---
 
@@ -860,3 +861,11 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** Plasma's controls (`qqc2-desktop-style`) have `wheelEnabled: true`.
 - **Fix:** `wheelEnabled: false` on the nine drop-downs and number boxes of `SettingsWindow.qml`. Sliders not looked at.
 - **Status:** Fixed; the Dock page scrolled to its end left every setting alone.
+
+## BUG-096: The seek bar shows another time than the player after a jump
+
+- **Found:** 2026-12-22, testing [ADR-094](DECISIONS.md#adr-094-a-seek-bar-in-the-preview-card) with Haruna, before the owner had it.
+- **Symptom:** paused, after a click on the bar, the card showed 1:07 and the player 1:08.
+- **Cause:** the card showed the position it asked for; Haruna moved to a whole second, and a paused player is not asked again.
+- **Fix:** ask the player 300 ms after a jump.
+- **Status:** Fixed; both showed 1:08.

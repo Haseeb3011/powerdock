@@ -6,9 +6,11 @@
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
 #include <QDBusMessage>
+#include <QDBusObjectPath>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 #include <QDBusServiceWatcher>
+#include <QDBusVariant>
 #include <QFile>
 #include <memory>
 
@@ -132,14 +134,19 @@ void MediaPlayer::letGo()
     if (!m_service.isEmpty()) {
         QDBusConnection::sessionBus().disconnect(m_service, objectPath, u"org.freedesktop.DBus.Properties"_s, u"PropertiesChanged"_s,
                                                  this, SLOT(propertiesChanged(QString, QVariantMap, QStringList)));
+        QDBusConnection::sessionBus().disconnect(m_service, objectPath, playerInterface, u"Seeked"_s, this, SLOT(seeked(qlonglong)));
         QDBusConnection::sessionBus().disconnect(u"org.freedesktop.DBus"_s, u"/org/freedesktop/DBus"_s, u"org.freedesktop.DBus"_s, u"NameOwnerChanged"_s,
                                                  this, SLOT(ownerChanged(QString, QString, QString)));
     }
     const bool had = available();
     m_service.clear();
-    m_playing = m_canPrevious = m_canNext = m_canPlayPause = false;
+    m_playing = m_canPrevious = m_canNext = m_canPlayPause = m_canSeek = false;
     m_title.clear();
     m_artist.clear();
+    m_trackId.clear();
+    m_length = 0;
+    ++m_positionGeneration;
+    setPosition(0);
     if (had) {
         Q_EMIT stateChanged();
     }
@@ -246,6 +253,7 @@ void MediaPlayer::use(const QString &service)
     auto bus = QDBusConnection::sessionBus();
     bus.connect(service, objectPath, u"org.freedesktop.DBus.Properties"_s, u"PropertiesChanged"_s, this,
                 SLOT(propertiesChanged(QString, QVariantMap, QStringList)));
+    bus.connect(service, objectPath, playerInterface, u"Seeked"_s, this, SLOT(seeked(qlonglong)));
     bus.connect(u"org.freedesktop.DBus"_s, u"/org/freedesktop/DBus"_s, u"org.freedesktop.DBus"_s, u"NameOwnerChanged"_s, this,
                 SLOT(ownerChanged(QString, QString, QString)));
     const int generation = m_generation;
@@ -262,8 +270,11 @@ void MediaPlayer::use(const QString &service)
 
 void MediaPlayer::read(const QVariantMap &properties)
 {
+    // Where the track is goes stale with a new track, a pause or a start.
+    bool moved = false;
     if (properties.contains(u"PlaybackStatus"_s)) {
         m_playing = properties.value(u"PlaybackStatus"_s).toString() == u"Playing"_s;
+        moved = true;
     }
     if (properties.contains(u"Metadata"_s)) {
         const QVariant raw = properties.value(u"Metadata"_s);
@@ -271,6 +282,11 @@ void MediaPlayer::read(const QVariantMap &properties)
         m_title = metadata.value(u"xesam:title"_s).toString();
         const QVariant artist = metadata.value(u"xesam:artist"_s);
         m_artist = artist.typeId() == QMetaType::QStringList ? artist.toStringList().join(u", "_s) : artist.toString();
+        m_length = metadata.value(u"mpris:length"_s).toLongLong();
+        // An object path, though some players send a string.
+        const QVariant track = metadata.value(u"mpris:trackid"_s);
+        m_trackId = track.typeId() == qMetaTypeId<QDBusObjectPath>() ? track.value<QDBusObjectPath>().path() : track.toString();
+        moved = true;
     }
     if (properties.contains(u"CanGoPrevious"_s)) {
         m_canPrevious = properties.value(u"CanGoPrevious"_s).toBool();
@@ -281,7 +297,83 @@ void MediaPlayer::read(const QVariantMap &properties)
     if (properties.contains(u"CanPause"_s) || properties.contains(u"CanPlay"_s)) {
         m_canPlayPause = properties.value(u"CanPause"_s, m_canPlayPause).toBool() || properties.value(u"CanPlay"_s, m_canPlayPause).toBool();
     }
+    if (properties.contains(u"CanSeek"_s)) {
+        m_canSeek = properties.value(u"CanSeek"_s).toBool();
+    }
     Q_EMIT stateChanged();
+    // All the properties at once come with the position; a change of some does not.
+    if (properties.contains(u"Position"_s)) {
+        setPosition(properties.value(u"Position"_s).toLongLong());
+    } else if (moved) {
+        updatePosition();
+    }
+}
+
+bool MediaPlayer::seekable() const
+{
+    // A live stream says no length, or an enormous one.
+    constexpr qint64 week = 7LL * 24 * 3600 * 1000000;
+    return m_canSeek && m_length > 0 && m_length < week;
+}
+
+QString MediaPlayer::timeText(qint64 microseconds)
+{
+    const qint64 seconds = qMax<qint64>(0, microseconds) / 1000000;
+    const QString minutes = u"%1:%2"_s.arg(seconds / 60 % 60, seconds >= 3600 ? 2 : 1, 10, u'0').arg(seconds % 60, 2, 10, u'0');
+    return seconds >= 3600 ? u"%1:%2"_s.arg(seconds / 3600).arg(minutes) : minutes;
+}
+
+void MediaPlayer::setPosition(qint64 position)
+{
+    if (position != m_position) {
+        m_position = position;
+        Q_EMIT positionChanged();
+    }
+}
+
+void MediaPlayer::updatePosition()
+{
+    if (m_service.isEmpty()) {
+        return;
+    }
+    auto message = QDBusMessage::createMethodCall(m_service, objectPath, u"org.freedesktop.DBus.Properties"_s, u"Get"_s);
+    message << playerInterface << u"Position"_s;
+    const int generation = m_positionGeneration;
+    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(message), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, generation](QDBusPendingCallWatcher *w) {
+        w->deleteLater();
+        QDBusPendingReply<QDBusVariant> r = *w;
+        if (generation == m_positionGeneration && !r.isError()) {
+            setPosition(r.value().variant().toLongLong());
+        }
+    });
+}
+
+void MediaPlayer::seeked(qlonglong position)
+{
+    ++m_positionGeneration;
+    setPosition(position);
+}
+
+void MediaPlayer::seek(qint64 position)
+{
+    if (!seekable()) {
+        return;
+    }
+    const qint64 target = qBound<qint64>(0, position, m_length);
+    // By track, so that a jump asked for one track can't land in the next; a player
+    // that names no track can only be moved from where it is.
+    if (m_trackId.isEmpty()) {
+        call(u"Seek"_s, {target - m_position});
+    } else {
+        call(u"SetPosition"_s, {QVariant::fromValue(QDBusObjectPath(m_trackId)), target});
+    }
+    // Shown at once; the next question to the player corrects it.
+    ++m_positionGeneration;
+    setPosition(target);
+    // Players round, or stop at the nearest frame they can, and a paused one is not
+    // asked again otherwise.
+    QTimer::singleShot(300, this, &MediaPlayer::updatePosition);
 }
 
 void MediaPlayer::propertiesChanged(const QString &interface, const QVariantMap &changed, const QStringList &)
@@ -306,12 +398,14 @@ void MediaPlayer::ownerChanged(const QString &name, const QString &, const QStri
     }
 }
 
-void MediaPlayer::call(const QString &method)
+void MediaPlayer::call(const QString &method, const QVariantList &arguments)
 {
     if (m_service.isEmpty()) {
         return;
     }
-    QDBusConnection::sessionBus().asyncCall(QDBusMessage::createMethodCall(m_service, objectPath, playerInterface, method));
+    auto message = QDBusMessage::createMethodCall(m_service, objectPath, playerInterface, method);
+    message.setArguments(arguments);
+    QDBusConnection::sessionBus().asyncCall(message);
 }
 
 void MediaPlayer::playPause()

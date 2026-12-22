@@ -65,7 +65,7 @@ Editing the file by hand: quit PowerDock first, because it doesn't watch the fil
 | Key | Type | Default | Range | UI | Meaning |
 |---|---|---|---|---|---|
 | `ShowPreviews` | bool | true | | ✅ | Live window thumbnails on hover |
-| `ShowMediaControls` | bool | **true** | | ✅ | Previous, play/pause and next in the preview card of an app that has an MPRIS player, and a mute button for an app that plays sound (with plasma-pa; [ADR-088](DECISIONS.md#adr-088-an-app-playing-sound-can-be-muted-from-its-preview)). On by default, approved by the owner ([ADR-077](DECISIONS.md#adr-077-music-controls-in-the-window-preview)) |
+| `ShowMediaControls` | bool | **true** | | ✅ | Previous, play/pause and next in the preview card of an app that has an MPRIS player, a seek bar with times for a player that can seek ([ADR-094](DECISIONS.md#adr-094-a-seek-bar-in-the-preview-card)), and a mute button for an app that plays sound (with plasma-pa; [ADR-088](DECISIONS.md#adr-088-an-app-playing-sound-can-be-muted-from-its-preview)). On by default, approved by the owner ([ADR-077](DECISIONS.md#adr-077-music-controls-in-the-window-preview)) |
 | `PreviewDelay` | int | 400 | 0–2000 ms | ✅ | How long to rest on an app before its windows show |
 
 ## [Indicators]

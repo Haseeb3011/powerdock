@@ -51,6 +51,7 @@ qt_add_qml_module(powerdock
         qml/ScreenValues.js
         qml/SoundStreams.qml
         qml/RecentItem.qml
+        qml/SeekBar.qml
     SOURCES
         shellwindow.cpp shellwindow.h
         dockwindow.cpp dockwindow.h
