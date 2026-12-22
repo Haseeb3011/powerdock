@@ -2,13 +2,13 @@
 
 ## Next release
 
-Approved on 2026-12-22, with their numbers in the [feature review](proposals/feature-review-2026-12.md). Built so far: 7, 9, 13 and 15 (not released).
+Approved on 2026-12-22, with their numbers in the [feature review](proposals/feature-review-2026-12.md). Built so far: 7, 9, 13, 15 and 16 (not released).
 
 - 7: recent files in an app's right-click menu (built, on by default, [ADR-086](DECISIONS.md#adr-086-an-apps-recent-files-in-its-right-click-menu))
 - 9: mute an app playing sound, from its preview (built; no speaker on the icons, [ADR-088](DECISIONS.md#adr-088-an-app-playing-sound-can-be-muted-from-its-preview))
 - 13: a recent apps section after the pinned ones (built, off by default, [ADR-089](DECISIONS.md#adr-089-recently-used-apps-share-the-section-after-the-pinned-ones))
 - 15: settings for the show and hide delays (built, [ADR-087](DECISIONS.md#adr-087-the-show-and-hide-delays-are-settings))
-- 16: the dock on the left or right edge
+- 16: the dock on the left or right edge ([ADR-090](DECISIONS.md#adr-090-the-dock-can-stand-on-the-left-or-right-edge))
 - 17: a different size or hide mode per screen
 - 18: file-copy progress on the file manager's icon, if it can be done (trial first)
 - 20: categories in "All apps"

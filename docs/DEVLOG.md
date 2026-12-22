@@ -611,3 +611,27 @@ Then installed on the development PC at the user's request.
 Then installed on the development PC at the owner's request; the owner asked for the commit, with the setting staying off by default.
 
 **Left:** dragging these icons. Not pushed or released.
+
+## 2026-12-22: Left and right edges
+
+**Request:** "start on 16".
+
+**Done:** [ADR-090](DECISIONS.md#adr-090-the-dock-can-stand-on-the-left-or-right-edge): the setting `ScreenEdge`, `DockTile.qml`, `edge` and `thickness` in `DockWindow`, the stacked preview card, the launcher beside the dock. [BUG-088](BUGS.md#bug-088-opening-the-full-screen-launcher-logs-a-warning) (open, older than this) found on the way.
+
+**For the next test:** `nest input` releases the button and the pointer when it exits, so a drag is one call (film it), and a click needs its `move` in the same call. A window can be minimised or maximised with `qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut "Window Minimize"` (or `"Window Maximize"`).
+
+**Left:** committed with the next entry, where icons also learnt to shrink to fit.
+
+## 2026-12-22: Panels and overflow
+
+**Request:** with a screenshot of the dock floating above two corner panels: "check how do panels behave with each other, incase of overflow and conflicts as well and make the dock behave the same way". Before trying the side edges.
+
+**Done:** read `plasma-workspace` and KWin 6.8.4; [ADR-091](DECISIONS.md#adr-091-the-dock-shares-its-edge-with-plasmas-panels) (`panelspace.{h,cpp}`) and [ADR-092](DECISIONS.md#adr-092-a-dock-too-long-for-its-edge-shrinks-its-icons). BUG-089 to 094. One departure from Plasma: the dock does not overlap a panel in the middle of its edge.
+
+**For the next test:** `plasmashell` runs inside the nest (`nest sh 'plasmashell > … 2>&1 &'`) and takes panels by script. Remove its `plasmashellrc` and `appletsrc` from the nest's home afterwards. Konsole remembers being maximised, so "Window Maximize" may restore it.
+
+Then installed on the development PC at the owner's request, with the side edges. There, at rest: 0.1% of a core or less over 30 s; `plasmashell` was asked only in bursts while the dock was in use (up to 5 times in 30 s, none in others).
+
+The owner then asked for the commit, side edges and panels together.
+
+**Left:** not pushed or released. Before a release: the distribution check, and the README's line about removing the bottom panel.

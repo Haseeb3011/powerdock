@@ -10,8 +10,9 @@ Editing the file by hand: quit PowerDock first, because it doesn't watch the fil
 |---|---|---|---|---|---|
 | `DockEnabled` | bool | true | | ✅ | Off: no dock, the Super key goes back, and PowerDock quits when the settings close |
 | `Launchers` | string list | file manager, browser, Konsole, System Settings (or imported from Plasma on first run) | | by dragging or menus | Pinned apps, in order, as launcher URLs (`applications:x.desktop`, `preferred://browser`, …) |
-| `IconSize` | int | 48 | 24–128 | ✅ | Resting icon size in pixels |
+| `IconSize` | int | 48 | 24–128 | ✅ | Resting icon size in pixels. Smaller while the dock would not fit its edge ([ADR-092](DECISIONS.md#adr-092-a-dock-too-long-for-its-edge-shrinks-its-icons)) |
 | `IconSpacing` | double | 12 | 0–100 | ✅ | Space between two icons, in percent of the icon size. The settings window shows it in pixels |
+| `ScreenEdge` | enum | `BottomEdge` | `BottomEdge`, `LeftEdge`, `RightEdge` | ✅ | The side of the screen the dock stands on, on every screen. Settings → Dock → "Screen edge" ([ADR-090](DECISIONS.md#adr-090-the-dock-can-stand-on-the-left-or-right-edge)) |
 | `FloatingGap` | int | 6 | 0–64 | ✅ | Space between the dock and the screen edge |
 | `HideMode` | enum | `DodgeWindows` | `AlwaysVisible`, `AutoHide`, `DodgeWindows`, `DodgeActiveWindow` | ✅ | When the dock gets out of the way |
 | `ShowDelay` | int | **40** | 0 to 1000 | ✅ | Milliseconds the pointer rests at the screen edge before a hidden dock shows. Settings → Dock → "Show after" ([ADR-087](DECISIONS.md#adr-087-the-show-and-hide-delays-are-settings)) |

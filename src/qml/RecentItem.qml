@@ -5,17 +5,13 @@ import org.kde.kirigami as Kirigami
 import io.github.haseeb3011.powerdock
 
 // An app that was open and is not pinned: its icon, with no dot; a click opens it.
-Item {
+DockTile {
     id: recent
 
     required property int index
     required property var model
 
-    required property var dock
-
-    property real slotX: 0
-    property real slotWidth: dock.slotSize
-    property real zoom: 1
+    slides: placed && appear >= 1
 
     readonly property string url: model.url
     readonly property string title: model.name
@@ -69,17 +65,6 @@ Item {
         AppLauncher.launch(model.storageId);
     }
 
-    x: slotX
-    Behavior on x {
-        enabled: recent.dock.animateLayout && recent.placed && recent.appear >= 1
-        NumberAnimation {
-            duration: Kirigami.Units.longDuration
-            easing.type: Easing.OutCubic
-        }
-    }
-    width: slotWidth
-    y: dock.baselineY - dock.iconSize * zoom
-    height: dock.height - y
     visible: !replaced
 
     Kirigami.Icon {
@@ -87,17 +72,20 @@ Item {
 
         width: renderSize
         height: renderSize
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: dock.iconSize * recent.zoom - renderSize
+        x: recent.iconX(renderSize)
+        y: recent.iconY(renderSize)
 
         source: DockApp.icon(recent.model.icon)
         animated: false
         roundToIconSize: false
         smooth: true
-        transformOrigin: Item.Bottom
-        scale: dock.iconSize * recent.zoom * recent.appear / renderSize
+        transformOrigin: recent.iconOrigin
+        scale: recent.side * recent.appear / renderSize
         transform: Translate {
-            y: -recent.bounce * dock.bounceHeight - dock.impactLift(recent.slotX + recent.slotWidth / 2)
+            readonly property real lift: recent.bounce * dock.bounceHeight
+                                         + dock.impactLift(recent.slotStart + recent.slotLength / 2)
+            x: recent.awayX(lift)
+            y: recent.awayY(lift)
         }
         opacity: mouseArea.pressed ? 0.7 : 1
     }

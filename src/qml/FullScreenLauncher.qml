@@ -24,7 +24,8 @@ Item {
     // spread over the screen, with icons that grow with it. Small screens get
     // fewer.
     readonly property bool upright: height > width
-    readonly property real spreadWidth: width * 0.86
+    // Centred, and clear of a dock on a side edge.
+    readonly property real spreadWidth: Math.min(width * 0.86, width - 2 * (launcher.besideDock ? launcher.dockSpace : 0))
     readonly property real leastCell: Kirigami.Units.gridUnit * 7
     readonly property int columns: Math.max(1, Math.min(upright ? 5 : 7, Math.floor(spreadWidth / leastCell)))
     readonly property int rows: Math.max(1, Math.min(upright ? 7 : 5, Math.floor(gridSpace / leastCell)))

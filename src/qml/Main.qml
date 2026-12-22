@@ -49,6 +49,20 @@ QtObject {
         onObjectAdded: (index, dock) => Qt.callLater(application.joinOrder, dock)
     }
 
+    // A dock's edge is fixed when its surface is made: on another edge, the docks
+    // are made anew.
+    readonly property int screenEdge: DockSettings.screenEdge
+    onScreenEdgeChanged: {
+        if (dockModel.count === 0) {
+            return;
+        }
+        if (launcherOpen) {
+            launcherWindow.close();
+        }
+        dockModel.clear();
+        syncDocks();
+    }
+
     // ---- One order on every dock ----------------------------------------------
 
     // Only while every dock shows every app. With each showing its own screen's
@@ -160,20 +174,21 @@ QtObject {
             launcherWindow.screenName = screen;
         }
         const any = dock || dockList()[0];
-        launcherWindow.bottomOffset = (any ? any.restHeight : 0) + Kirigami.Units.largeSpacing;
+        launcherWindow.dockEdge = DockSettings.screenEdge;
+        launcherWindow.dockSpace = (any ? any.restThickness + any.edgeOffset : 0) + Kirigami.Units.largeSpacing;
         launcherWindow.open();
     }
 
     // Where the launcher grows from: the button on that screen's dock.
-    function launcherButtonX(screen) {
+    function launcherButtonPos(screen) {
         const list = dockList();
         const dock = list.find(other => other.screenName === screen) ?? list[0];
-        return dock ? dock.launcherButtonX() : -1;
+        return dock ? dock.launcherButtonPos() : -1;
     }
 
     property Component launcherComponent: Component {
         Launcher {
-            buttonX: screen => application.launcherButtonX(screen)
+            buttonPos: screen => application.launcherButtonPos(screen)
         }
     }
 

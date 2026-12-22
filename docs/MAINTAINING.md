@@ -28,13 +28,14 @@ QML is in `src/qml/`, C++ in `src/`. § is the section of [ARCHITECTURE.md](ARCH
 
 | Feature | Files | § | Check with |
 |---|---|---|---|
-| Layout and zoom | `Dock.qml` (`slots`, `dockLayout`), `Magnifier.js` | 5, 7 | `tst_magnifier`; film |
+| Layout and zoom, screen edge | `Dock.qml` (`slots`, `dockLayout`, `baseline`), `DockTile.qml`, `Magnifier.js`, `dockwindow.cpp` | 5, 7 | `tst_magnifier`; film; anything placed on screen: all three edges |
 | One icon: dots, badge, progress, bounce, clicks | `DockItem.qml`, `Dock.qml` (`activate`), `launcherbadges.cpp` | 6, 9, 11 | `scripts/test-badges.py`; film |
 | Apps arriving and leaving | `Dock.qml` (`replaceRow`, `leaveGap`), `DockItem.qml` (`takeOver`) | 4, 5.2 | film a launch and a quit, pinned and not |
 | Recently used apps | `Dock.qml` (`syncRecent`, `rememberRecent`, `everywhere`), `RecentItem.qml`, `dockmenus.cpp` (`showRecentMenu`), `dockapp.cpp` (`appInfo`, `icon`) | 5.6 | close the last running app and one before it, and reopen: film all three; the switch; two virtual desktops |
 | Hiding | `Dock.qml` (`wantsHidden`, `hideOffset`, `pointerWantsShown`, `updateOverlap`, `dropLoader`, `impactLift`), `DockItem.qml` (`minimizeTarget`, the icon's `Translate`), `LauncherButton.qml` and `TrashItem.qml` (their `Translate`), `dockwindow.cpp` | 8 | each hide mode; a window over the dock; minimise a window with the dock hidden and film it (Magic Lamp is on in the nest) |
 | Drag and drop | `Dock.qml` (`beginDrag`…, `dropArea`), `Poof.qml` | 10 | drag by hand or with `nest input` |
 | Blur, surfaces, screens | `shellwindow.cpp`, `dockwindow.cpp`, `launcherwindow.cpp`, `popupwindow.cpp`, `screens.cpp`, `Main.qml` | 3, 18 | film over the wallpaper; `nest start 1280x720 2` |
+| Panels, reserved space, fitting | `panelspace.cpp`, `dockwindow.cpp` (`place`), `Dock.qml` (`fittingSize`, `lengthAt`, `reservedSpace`) | 3.5, 5.1 | `plasmashell` in the nest with panels added by `evaluateScript`; read KWin's maximise area (TESTING.md) |
 | Restart after a crash | `main.cpp` (`countStart`, `KCrash::setFlags`) | 15 | in the nest: `kill -ABRT` the dock's own process (never `-SEGV`: a signal sent by hand lets the handler return and the process lives on); watch the starts file |
 | Super+1 to 9, the Super key | `appkeys.cpp`, `applauncher.cpp` (`setSuperKeyEnabled`), `Main.qml`, `Dock.qml` (`openAppNumber`) | 15 | the test desktop has its own shortcut service: check take, press, give back, `--cleanup` |
 | Window previews, music row | `PreviewController.qml`, `WindowPreview.qml`, `mediaplayer.cpp`, `Dock.qml` | 16 | `tst_previewcontroller`; thumbnails only on a real desktop |
@@ -99,6 +100,7 @@ Test recipes: [DEVELOPMENT.md §6](DEVELOPMENT.md#6-the-test-desktop-scriptsnest
 | Plasma's scroll bars and list headings draw the theme's lines. Use `SectionHeader.qml`, and insets of 0 on a `ScrollBar` | ADR-072 |
 | A KRunner result's app is the `.desktop` file in `urls[0]`, not its id | BUG-080 |
 | A window's `visibleChanged(false)` also fires while it is being deleted, after the derived class's members are gone. Disconnect such handlers in the destructor | BUG-079 |
+| A layer surface that windows cover gets no frames: a changed exclusive zone or size is not sent. Make it anew | BUG-090 |
 
 ## 6. Records to write
 

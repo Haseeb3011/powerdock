@@ -21,6 +21,7 @@ qt_add_qml_module(powerdock
         qml/Main.qml
         qml/Dock.qml
         qml/DockItem.qml
+        qml/DockTile.qml
         qml/HoverLabel.qml
         qml/Poof.qml
         qml/TrashItem.qml
@@ -52,6 +53,7 @@ qt_add_qml_module(powerdock
     SOURCES
         shellwindow.cpp shellwindow.h
         dockwindow.cpp dockwindow.h
+        panelspace.cpp panelspace.h
         launcherwindow.cpp launcherwindow.h
         popupwindow.cpp popupwindow.h
         applauncher.cpp applauncher.h

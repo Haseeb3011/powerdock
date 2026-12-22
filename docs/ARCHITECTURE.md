@@ -47,6 +47,7 @@ PowerDock/
 │   ├── main.cpp                App setup, command line, importing pins on first run
 │   ├── shellwindow.{h,cpp}     ShellWindow: base of every surface; blur, contrast, input mask, screen placement
 │   ├── dockwindow.{h,cpp}      DockWindow: the dock's layer-shell surface
+│   ├── panelspace.{h,cpp}      PanelSpace: sharing the edge with Plasma's panels (§3.5)
 │   ├── launcherwindow.{h,cpp}  LauncherWindow: the launcher's layer-shell surface
 │   ├── popupwindow.{h,cpp}     PopupWindow: a popup with the style's blur (the open folder)
 │   ├── docktheme.{h,cpp}       DockTheme: Plasma Style colours for QML
@@ -67,6 +68,7 @@ PowerDock/
 │       ├── Main.qml            Root: one Dock per screen, launcher, settings window, Super key
 │       ├── Dock.qml            One screen's dock: metrics, slots, zoom, visibility, drag & drop, tasks model
 │       ├── DockItem.qml        One app: icon, dots, badge, progress, bounce, clicks, drag start
+│       ├── DockTile.qml         The place of one icon, on any edge: the base of the four kinds (§5.0)
 │       ├── RecentItem.qml       A recently used app that is closed (§5.6)
 │       ├── LauncherButton.qml, TrashItem.qml, HoverLabel.qml, Poof.qml, FlatButton.qml
 │       ├── Magnifier.js        Pure zoom/layout maths (unit-tested)
@@ -101,14 +103,14 @@ This happens in the constructor, because it must be done before the platform win
 |---|---|---|
 | Scope | `dock` | Identifies the surface to KWin |
 | Layer | `LayerTop` | Above normal windows. Fullscreen windows still cover it, which is correct. `LayerOverlay` while the launcher is open on its screen (§17). |
-| Anchors | Bottom + Left + Right | Full-width strip along the bottom edge. Full width means zoom can widen the dock without resizing the surface. |
-| Exclusive edge | Bottom | Space is reserved at the bottom when the exclusive zone is > 0 |
-| Exclusive zone | from QML | Above 0 only in "Always visible" mode |
+| Anchors | the dock's edge and both sides next to it (Bottom + Left + Right; Left or Right + Top + Bottom) | A strip the whole length of the edge, so zoom can lengthen the dock without resizing the surface. Set from `edge`, which is fixed once the window is shown (§5.0). |
+| Exclusive edge | the dock's edge | Space is reserved there when the exclusive zone is > 0 |
+| Exclusive zone | from `PanelSpace` (§3.5) | QML's `reservedSpace` (above 0 only in "Always visible" mode) when no panel reserves on the edge; -1 when one does |
 | Keyboard | None | The dock never takes keyboard focus |
 | Activate on show | false | Showing the dock never steals focus |
 | `wantsToBeOnActiveScreen` | false | Stays on the screen it was made for (§18) |
 
-The window's **width** is set to the screen width (`fitToScreen()`). Its **height** comes from QML and is tall enough for a fully zoomed icon, plus bounce height, plus the hover label (see §5.1). Most of that height is transparent and click-through.
+The window's **length** along its edge is set to the screen's (`fitToScreen()`); the compositor shortens it to what panels leave free. Its **thickness** comes from QML: enough for a fully zoomed icon, plus bounce height, plus the label or preview card (see §5.1). Most of it is transparent and click-through.
 
 The window is shown in `componentComplete()`, after QML has set all properties, so the surface is created with the right size and mask.
 
@@ -144,6 +146,20 @@ Sending earlier put the blur one frame ahead of everything that moves (BUG-063);
 
 `screenGeometry` exposes the screen rectangle in global compositor coordinates. QML uses it to find windows overlapping the dock (§8.3). It updates when the window moves to another screen or the screen's geometry changes. Signals connect with `Qt::UniqueConnection` through a member slot; see [BUG-013](BUGS.md#bug-013-qtuniqueconnection-with-a-lambda).
 
+### 3.5 Sharing the edge with Plasma's panels (`PanelSpace`)
+
+[ADR-091](DECISIONS.md#adr-091-the-dock-shares-its-edge-with-plasmas-panels). QML says how much to keep clear (`reservedSpace`) and how short the dock can get (`shortestLength`); `PanelSpace` decides:
+
+| Panels reserving on the dock's edge | Dock's zone | Margin | Strip reserves | `lengthLimit` |
+|---|---|---|---|---|
+| none | `reservedSpace` | 0 | nothing | 0 |
+| leaving room in the middle | -1 | 0 | what `reservedSpace` exceeds the panel by | that room |
+| in the middle | -1 | the panel's zone (`edgeOffset`) | `reservedSpace` | 0 |
+
+Two `SpaceStrip`s (1 px, transparent, no input, bottom layer, scope `powerdock-space`): the **gauge**, stretched across the screen, whose size KWin changes with every reservation; and the **strut**, made anew for each change ([BUG-090](BUGS.md#bug-090-a-change-to-the-reserving-strip-is-not-sent-while-windows-cover-it)). The gauge's resize, `plasmashell` registering, its settings being saved and the dock's length changing start a 100 ms timer; then `plasmashell` is asked, asynchronously and without being started for it.
+
+`edgeOffset` is added to the dodge rectangle (`dockRect`) and to the room the launcher keeps.
+
 ## 4. Tasks: where the icons come from
 
 `Dock.qml` creates a `TaskManager.TasksModel`, the same model Plasma's own task manager uses, configured like Plasma's Icons-only Task Manager in manual-sort mode. Decision: [ADR-003](DECISIONS.md#adr-003-reuse-plasmas-tasksmodel-from-libtaskmanager).
@@ -170,9 +186,19 @@ Rows expose roles such as `IsLauncher`, `IsWindow`, `IsStartup`, `IsActive`, `Is
 
 ## 5. Layout
 
+### 5.0 Along and across
+
+[ADR-090](DECISIONS.md#adr-090-the-dock-can-stand-on-the-left-or-right-edge). The sections below describe the bottom edge; on a side edge the same is turned:
+
+- **Along the dock** is x at the bottom and y at a side. `Magnifier.layout`, the slots and `pointerX` know only this direction (`Dock.alongOf` picks it from a point; `contentStart` is where the resting row starts).
+- **Across** is the distance from the screen edge. `Dock.baseline` is where a resting icon's side nearest the edge is, and `zoomedEnd` how far the largest icon reaches. Everything is placed from these two.
+- `DockTile` places an icon's slot, gives the position and `transformOrigin` for its icon (`iconX`, `iconY`, `iconOrigin`), turns a lift into a move away from the edge (`awayX`, `awayY`) and slides on the axis along the dock only.
+- `Main.qml` makes the docks anew when the edge changes.
+- On a side edge the preview card stacks its windows (`WindowPreview.vertical`), and the launcher is told the edge and the room the dock takes (`Launcher.dockEdge`, `dockSpace`).
+
 ### 5.1 Metrics
 
-All are derived from `DockSettings.iconSize` (default 48) and zoom settings:
+All are derived from the icon size and zoom settings. `Dock.iconSize` is `DockSettings.iconSize` (default 48), or less when the dock would not fit: `fittingSize` is the largest size at which `lengthAt(size)` (icons, lines, zoom and frame) fits `lengthLimit` or the window's length; `shownSize` eases to it ([ADR-092](DECISIONS.md#adr-092-a-dock-too-long-for-its-edge-shrinks-its-icons)). The surface's thickness and `reservedSpace` use the set size.
 
 | Name | Formula | At 48 px |
 |---|---|---|
@@ -182,9 +208,9 @@ All are derived from `DockSettings.iconSize` (default 48) and zoom settings:
 | `indicatorSpace` (strip below icons for dots) | max(5, round(iconSize / 8)) | 6 |
 | `bounceHeight` | round(iconSize × 0.5) | 24 |
 | background height | svg top margin + iconSize + indicatorSpace + svg bottom margin | depends on the Plasma Style |
-| window height | gap + svg bottom margin + indicatorSpace + iconSize × maxZoom + bounceHeight + label height + small spacing | ≈ 160–170 |
+| window thickness | gap + svg edge margin + indicatorSpace + iconSize × maxZoom + bounceHeight + label or card (its height at the bottom, its width at a side) + small spacing | depends on the card |
 
-`baselineY` is the bottom edge of a resting icon in window coordinates. Every icon is positioned relative to it and grows **upwards** from it.
+`baseline` is the edge-side of a resting icon in window coordinates (its bottom, at the bottom edge). Every icon is positioned relative to it and grows **away from the screen edge** from it.
 
 ### 5.2 Slots
 
@@ -235,7 +261,7 @@ When the pointer is outside the row, the zoomed point is extrapolated linearly f
 ### 5.4 Positioning items
 
 - `content` is an `Item` whose `x` is the left edge of the **resting** row, centred on the screen: `(window.width − restWidth) / 2`. It never moves while zooming, so the rest coordinates stay stable.
-- Each `DockItem` is placed at `x = layout.x[slot]`, `width = layout.width[slot]`, `y = baselineY − iconSize × zoom`, with its height reaching down to the window bottom. So the clickable area runs from the top of the zoomed icon down to the screen edge, including the gap (Fitts's law: slamming the pointer into the edge still hits the icon).
+- Each `DockItem` is placed at `x = layout.x[slot]`, `width = layout.width[slot]`, `y = baseline − iconSize × zoom`, with its height reaching down to the window bottom. So the clickable area runs from the top of the zoomed icon down to the screen edge, including the gap (Fitts's law: slamming the pointer into the edge still hits the icon).
 - The background `FrameSvgItem` is placed at `content.x + layout.start − svg left margin` and is `(end − start) + both margins` wide.
 
 ### 5.5 Rendering icons sharply
@@ -292,7 +318,7 @@ The result: one re-rasterisation per icon when the pointer enters, smooth GPU sc
 Decision: [ADR-010](DECISIONS.md#adr-010-visibility-modes-and-how-dodging-works).
 
 - **`wantsHidden`** is false whenever the pointer is over the zone, a file is being dragged over the dock, an icon is being dragged, a menu is open (`visibilityLocks`), or an attention reveal is active. Otherwise it depends on the mode:
-  - **Always visible:** never hidden. `exclusiveZone = gap + background height`, so maximised windows stop above the dock.
+  - **Always visible:** never hidden. `reservedSpace = gap + background height` at the set icon size, so maximised windows stop above the dock (shared with Plasma's panels, §3.5).
   - **Auto-hide:** hidden.
   - **Dodge windows:** hidden while any window overlaps the dock.
   - **Dodge active window:** hidden while the active window overlaps it.

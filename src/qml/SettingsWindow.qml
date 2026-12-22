@@ -209,11 +209,25 @@ Kirigami.ApplicationWindow {
                             }
 
                             QQC2.CheckBox {
-                                text: i18nc("@option:check", "An icon drops below the edge when the dock stays hidden")
+                                text: i18nc("@option:check", "An icon drops off the edge when the dock stays hidden")
                                 enabled: DockSettings.hideMode !== 0
                                 checked: DockSettings.dropIconWhenMinimized
                                 onToggled: {
                                     DockSettings.dropIconWhenMinimized = checked;
+                                    settingsWindow.save();
+                                }
+                            }
+
+                            QQC2.ComboBox {
+                                Kirigami.FormData.label: i18nc("@label:listbox", "Screen edge:")
+                                model: [
+                                    i18nc("@item:inlistbox", "Bottom"),
+                                    i18nc("@item:inlistbox", "Left"),
+                                    i18nc("@item:inlistbox", "Right")
+                                ]
+                                currentIndex: DockSettings.screenEdge
+                                onActivated: index => {
+                                    DockSettings.screenEdge = index;
                                     settingsWindow.save();
                                 }
                             }

@@ -17,7 +17,48 @@ DockWindow {
 
     // ---- Metrics -----------------------------------------------------------
 
-    readonly property int iconSize: DockSettings.iconSize
+    // The set size, or less when the dock wouldn't fit its edge (ADR-092). It
+    // eases there as the icon that brought the change grows in. The surface and
+    // the reserved space stay at the set size, as a panel keeps its thickness.
+    property real shownSize: fittingSize
+    Behavior on shownSize {
+        enabled: root.animationsEnabled
+        NumberAnimation {
+            duration: Kirigami.Units.longDuration
+            easing.type: Easing.OutCubic
+        }
+    }
+    readonly property int iconSize: Math.round(shownSize)
+    readonly property int setIndicatorSpace: Math.max(5, Math.round(DockSettings.iconSize / 8))
+    readonly property int fittingSize: {
+        const along = vertical ? height : width;
+        const room = lengthLimit > 0 ? Math.min(lengthLimit, along) : along;
+        let size = DockSettings.iconSize;
+        while (room > 0 && size > smallestIconSize && lengthAt(size) > room) {
+            --size;
+        }
+        return size;
+    }
+    readonly property int smallestIconSize: 24 // IconSize's minimum
+    // Icons and separator lines the dock holds, whether or not they have finished
+    // opening or closing.
+    readonly property int iconCount: {
+        itemsRevision;
+        return (DockSettings.showLauncher ? 1 : 0) + tasksRepeater.count + recentRepeater.count + (DockSettings.showTrash ? 1 : 0);
+    }
+    readonly property int separatorCount: (separatorAfter >= 0 ? 1 : 0) + (DockSettings.showTrash ? 1 : 0)
+    // The dock's length with icons of `size`, zoomed.
+    function lengthAt(size) {
+        const gap = Math.round(size * DockSettings.iconSpacing / 100);
+        const line = Math.max(2, Math.min(gap, Math.round(size * 0.12))) * 2 + 1;
+        const zoomed = (maxZoom - 1) * DockSettings.zoomRange * (size + gap);
+        const ends = vertical ? background.margins.top + background.margins.bottom
+                              : background.margins.left + background.margins.right;
+        return Math.ceil(iconCount * (size + gap) + separatorCount * line + zoomed + ends + 2 * Kirigami.Units.smallSpacing);
+    }
+    // Between panels, the icons shrink no further than this before the dock
+    // moves inside them instead (PanelSpace).
+    shortestLength: lengthAt(Math.min(DockSettings.iconSize, Math.max(smallestIconSize, Math.round(DockSettings.iconSize * 2 / 3))))
     readonly property real maxZoom: DockSettings.magnification ? Math.max(1, DockSettings.maxZoom) : 1
     readonly property int spacing: Math.round(iconSize * DockSettings.iconSpacing / 100)
     readonly property int slotSize: iconSize + spacing
@@ -27,27 +68,58 @@ DockWindow {
     readonly property int floatingGap: DockSettings.floatingGap
     readonly property int bounceHeight: Math.round(iconSize * 0.5)
     readonly property int labelSpace: hoverLabel.implicitHeight + Kirigami.Units.smallSpacing
-    // Room above zoomed icons for the label or the window preview card.
-    readonly property int popupSpace: DockSettings.showPreviews
-                                      ? Math.max(labelSpace, windowPreview.implicitHeight + Kirigami.Units.smallSpacing)
-                                      : labelSpace
+    // Room beyond zoomed icons for the label or the window preview card. Beside
+    // the dock a label needs its width, and names run long.
+    readonly property int popupSpace: {
+        if (vertical) {
+            const label = Kirigami.Units.gridUnit * 14;
+            return DockSettings.showPreviews ? Math.max(label, windowPreview.columnWidth + Kirigami.Units.smallSpacing) : label;
+        }
+        return DockSettings.showPreviews ? Math.max(labelSpace, windowPreview.implicitHeight + Kirigami.Units.smallSpacing)
+                                         : labelSpace;
+    }
     // Set to "instant", Kirigami still reports 1 ms, never 0 (BUG-065).
     readonly property bool animationsEnabled: Kirigami.Units.longDuration > 1
     readonly property int revealStrip: 2
 
-    // Bottom of a resting icon, in window coordinates. Icons grow upwards from here.
-    readonly property real baselineY: background.y + background.margins.top + iconSize
+    // ---- The edge the dock is on --------------------------------------------
 
-    height: Math.ceil(floatingGap + background.margins.bottom + indicatorSpace
-                      + iconSize * maxZoom + bounceHeight + popupSpace + Kirigami.Units.smallSpacing)
+    // Everything is laid out along the dock ("start" and "length") and across it,
+    // from the screen edge inwards. `edge` is fixed for a dock's life (Main.qml).
+    edge: DockSettings.screenEdge
+    readonly property bool vertical: edge !== 0
+    readonly property bool onRight: edge === 2
+
+    // Where a resting icon's side nearest the screen edge is, in window
+    // coordinates. Icons grow away from the edge from here.
+    readonly property real baseline: !vertical ? background.y + background.margins.top + iconSize
+                                     : onRight ? background.x + background.width - background.margins.right - indicatorSpace
+                                               : background.x + background.margins.left + indicatorSpace
+    // As far in from the edge as the largest icon reaches (a coordinate across the dock).
+    readonly property real zoomedEnd: baseline + (onRight || !vertical ? -1 : 1) * iconSize * maxZoom
+
+    thickness: Math.ceil(floatingGap + setIndicatorSpace + DockSettings.iconSize * (maxZoom + 0.5) + popupSpace
+                         + Kirigami.Units.smallSpacing
+                         + (!vertical ? background.margins.bottom : onRight ? background.margins.right : background.margins.left))
+
+    function alongOf(point) {
+        return vertical ? point.y : point.x;
+    }
 
     title: "PowerDock"
     blurItems: [background, hoverLabel, removeLabel, windowPreview]
     inputRect: Qt.rect(hoverZone.x, hoverZone.y, hoverZone.width, hoverZone.height)
     // The open preview card, plus the strip between it and the icons.
-    popupRect: previewControl.open ? Qt.rect(windowPreview.x, windowPreview.y, windowPreview.width,
-                                             previewBridge.y + previewBridge.height - windowPreview.y)
-                                   : Qt.rect(0, 0, 0, 0)
+    popupRect: {
+        if (!previewControl.open) {
+            return Qt.rect(0, 0, 0, 0);
+        }
+        const x = Math.min(windowPreview.x, previewBridge.x);
+        const y = Math.min(windowPreview.y, previewBridge.y);
+        return Qt.rect(x, y,
+                       Math.max(windowPreview.x + windowPreview.width, previewBridge.x + previewBridge.width) - x,
+                       Math.max(windowPreview.y + windowPreview.height, previewBridge.y + previewBridge.height) - y);
+    }
 
     // ---- Slots: the things laid out along the dock ---------------------------
 
@@ -377,7 +449,7 @@ DockWindow {
     }
     readonly property real progressBarHeight: Math.max(4, barSvg.hasElement("hint-bar-size") ? barSvg.elementSize("hint-bar-size").height : 0)
 
-    // Pointer position along the dock in rest coordinates (0 = left edge of the first slot).
+    // Pointer position along the dock in rest coordinates (0 = start of the first slot).
     property real pointerX: 0
     readonly property bool previewHovered: windowPreview.hovered || bridgeHover.hovered
     // While the pointer is on the preview card the icons stay as they were, zoomed.
@@ -386,7 +458,7 @@ DockWindow {
                                                            || dropArea.containsDrag || dragActive)
     property real zoomAmount: pointerInside ? 1 : 0
     // Where the resting row starts: it is centred, so it moves as apps come and go.
-    readonly property real contentX: content.x
+    readonly property real contentStart: vertical ? content.y : content.x
     Behavior on zoomAmount {
         NumberAnimation {
             duration: Kirigami.Units.longDuration
@@ -463,14 +535,20 @@ DockWindow {
         }
     }
 
-    // The middle of the launcher button on the screen, or -1 without one.
-    function launcherButtonX() {
+    // The middle of the launcher button along the screen, or -1 without one. A
+    // side dock's surface may be shorter than the screen (panels): it is taken to
+    // be in the middle of it.
+    function launcherButtonPos() {
         const button = launcherLoader.item;
-        return button ? button.mapToItem(null, button.width / 2, 0).x : -1;
+        if (!button) {
+            return -1;
+        }
+        const along = alongOf(button.mapToItem(null, button.width / 2, button.height / 2));
+        return vertical ? along + (screenGeometry.height - height) / 2 : along;
     }
 
-    // Height of the resting dock and the gap below it.
-    readonly property real restHeight: floatingGap + background.height
+    // The resting dock and the gap between it and the screen edge.
+    readonly property real restThickness: floatingGap + (vertical ? background.width : background.height)
 
     property bool windowsOverlap: false
     property bool activeWindowOverlap: false
@@ -512,7 +590,9 @@ DockWindow {
     }
 
     // How far the dock has slid off the screen edge.
-    readonly property real hiddenOffset: height - background.y + shadow.margins.top
+    readonly property real hiddenOffset: !vertical ? height - background.y + shadow.margins.top
+                                         : onRight ? width - background.x + shadow.margins.left
+                                                   : background.x + background.width + shadow.margins.right
     property real hideOffset: dockHidden ? hiddenOffset : 0
     Behavior on hideOffset {
         NumberAnimation {
@@ -522,7 +602,8 @@ DockWindow {
     }
 
     // In "Always visible" mode, maximised windows stop above the dock.
-    exclusiveZone: DockSettings.hideMode === hideModeAlwaysVisible ? floatingGap + background.height : 0
+    reservedSpace: DockSettings.hideMode === hideModeAlwaysVisible
+                   ? restThickness + DockSettings.iconSize - iconSize + setIndicatorSpace - indicatorSpace : 0
 
     // Briefly show a hidden dock when an app asks for attention.
     property bool attentionReveal: false
@@ -584,14 +665,16 @@ DockWindow {
         onTriggered: root.updateOverlap()
     }
 
-    // The resting dock, plus the gap below it, in global coordinates.
+    // The resting dock, plus the gap between it and the edge, in global coordinates.
     function dockRect() {
         const sg = screenGeometry;
-        const left = content.x - background.margins.left;
-        const top = height - floatingGap - background.height;
-        return Qt.rect(sg.x + left, sg.y + sg.height - height + top,
-                       dockLayout.restWidth + background.margins.left + background.margins.right,
-                       floatingGap + background.height);
+        if (vertical) {
+            const top = sg.y + (sg.height - height) / 2 + content.y - background.margins.top;
+            return Qt.rect(onRight ? sg.x + sg.width - edgeOffset - restThickness : sg.x + edgeOffset, top,
+                           restThickness, dockLayout.restWidth + background.margins.top + background.margins.bottom);
+        }
+        return Qt.rect(sg.x + content.x - background.margins.left, sg.y + sg.height - edgeOffset - restThickness,
+                       dockLayout.restWidth + background.margins.left + background.margins.right, restThickness);
     }
 
     function updateOverlap() {
@@ -684,7 +767,7 @@ DockWindow {
         if (!DockSettings.rippleWhenMinimized || !animationsEnabled || !item) {
             return;
         }
-        impactNoted = item.slotX + item.slotWidth / 2;
+        impactNoted = item.slotStart + item.slotLength / 2;
         // With the dock hidden: does it come back for this window? (Not in auto-hide.)
         impactCheck.restart();
     }
@@ -710,7 +793,7 @@ DockWindow {
         onFinished: root.impactClock = -1
     }
 
-    // ---- An icon drops below the edge when a window is minimised with the dock hidden ----
+    // ---- An icon drops off the edge when a window is minimised with the dock hidden ----
 
     // The app whose window was minimised while the dock was out of sight and stays so.
     property var dropApp: null
@@ -743,7 +826,8 @@ DockWindow {
                 // Waits for the window as long as it takes (0.3 of a normal animation, more or less
                 // as the lamp is longer or shorter than 250 ms).
                 const wait = Math.max(0, Kirigami.Units.longDuration * 0.3 + root.lampMs() - 250 * root.speedFactor);
-                root.dropApp = { icon: item.icon, x: item.mapToItem(null, item.width / 2, 0).x, wait: wait };
+                const along = root.alongOf(item.mapToItem(null, item.width / 2, item.height / 2));
+                root.dropApp = { icon: item.icon, along: along, wait: wait };
             }
         }
     }
@@ -781,13 +865,18 @@ DockWindow {
         active: root.dropApp !== null
         sourceComponent: Kirigami.Icon {
             id: dropIcon
-            readonly property real restY: root.baselineY - root.iconSize / 2
+            // Where its middle is across the dock: at rest, and gone off the edge.
+            readonly property real restAcross: root.baseline + (root.vertical && !root.onRight ? 1 : -1) * root.iconSize / 2
+            readonly property real goneAcross: !root.vertical ? root.height + height / 2
+                                               : root.onRight ? root.width + width / 2 : -width / 2
+            property real fall: 0
+            readonly property real across: restAcross + (goneAcross - restAcross) * fall
             width: root.iconSize
             height: width
             source: root.dropApp.icon
             roundToIconSize: false
-            x: root.dropApp.x - width / 2
-            y: restY - height / 2
+            x: (root.vertical ? across : root.dropApp.along) - width / 2
+            y: (root.vertical ? root.dropApp.along : across) - height / 2
             opacity: 0
             transformOrigin: Item.Center
 
@@ -799,8 +888,8 @@ DockWindow {
                 PauseAnimation { duration: Math.round(root.dropApp.wait) }
                 ParallelAnimation {
                     NumberAnimation {
-                        target: dropIcon; property: "y"
-                        to: root.height
+                        target: dropIcon; property: "fall"
+                        to: 1
                         duration: Kirigami.Units.longDuration
                         easing.type: Easing.InCubic
                     }
@@ -999,8 +1088,9 @@ DockWindow {
     property bool dragWasPinned: false
     property url dragUrl
     readonly property bool dragActive: dragRow >= 0
-    // Dragged above the zoomed icons: releasing here removes the app from the dock.
-    readonly property bool dragOutside: dragActive && dragScenePos.y < baselineY - iconSize * maxZoom
+    // Dragged past the zoomed icons: releasing here removes the app from the dock.
+    readonly property bool dragOutside: dragActive && (!vertical ? dragScenePos.y < zoomedEnd
+                                                       : onRight ? dragScenePos.x < zoomedEnd : dragScenePos.x > zoomedEnd)
     // A pinned app dragged off will go when it is let go: its room closes at
     // once, and opens again if it comes back (ADR-076).
     property real dragClose: dragOutside && dragWasPinned ? 1 : 0
@@ -1087,7 +1177,7 @@ DockWindow {
             return;
         }
         dragScenePos = scenePos;
-        pointerX = scenePos.x - content.x;
+        pointerX = alongOf(scenePos) - contentStart;
         // Back from outside: the room opens first, then the icon takes its place.
         if (dragOutside || dragClose > 0) {
             return;
@@ -1148,7 +1238,7 @@ DockWindow {
         }
         const size = iconSize * 1.2;
         poofComponent.createObject(root.contentItem, {
-            x: scenePos.x - size / 2,
+            x: Math.max(0, Math.min(root.width - size, scenePos.x - size / 2)),
             y: Math.max(0, scenePos.y - size / 2),
             size: size,
             iconSource: icon
@@ -1225,7 +1315,9 @@ DockWindow {
         id: slider
         width: root.width
         height: root.height
-        y: root.hideOffset
+        x: !root.vertical ? 0 : root.onRight ? root.hideOffset : -root.hideOffset
+        y: root.vertical ? 0 : root.hideOffset
+        onXChanged: root.scheduleEffectsUpdate()
         onYChanged: root.scheduleEffectsUpdate()
 
         // Plasma's own panel shadow, drawn from the active Plasma Style.
@@ -1246,10 +1338,15 @@ DockWindow {
             id: background
             imagePath: "widgets/panel-background"
 
-            x: content.x + root.dockLayout.start - margins.left
-            width: (root.dockLayout.end - root.dockLayout.start) + margins.left + margins.right
-            height: margins.top + root.iconSize + root.indicatorSpace + margins.bottom
-            y: root.height - root.floatingGap - height
+            // The zoomed row's length, and one icon (with its dots) across.
+            readonly property real length: root.dockLayout.end - root.dockLayout.start
+            readonly property real across: root.iconSize + root.indicatorSpace
+
+            x: !root.vertical ? content.x + root.dockLayout.start - margins.left
+               : root.onRight ? root.width - root.floatingGap - width : root.floatingGap
+            y: !root.vertical ? root.height - root.floatingGap - height : content.y + root.dockLayout.start - margins.top
+            width: margins.left + margins.right + (root.vertical ? across : length)
+            height: margins.top + margins.bottom + (root.vertical ? length : across)
         }
 
         // Right-click on the dock's empty space.
@@ -1262,10 +1359,10 @@ DockWindow {
         // Origin of the rest layout, centred on the screen.
         Item {
             id: content
-            x: Math.round((root.width - root.dockLayout.restWidth) / 2)
-            y: 0
-            width: root.dockLayout.restWidth
-            height: root.height
+            x: root.vertical ? 0 : Math.round((root.width - root.dockLayout.restWidth) / 2)
+            y: root.vertical ? Math.round((root.height - root.dockLayout.restWidth) / 2) : 0
+            width: root.vertical ? root.width : root.dockLayout.restWidth
+            height: root.vertical ? root.dockLayout.restWidth : root.height
 
             Loader {
                 // Watches the sound streams only while the pointer is on an app whose
@@ -1309,8 +1406,8 @@ DockWindow {
                     dock: root
                     tasks: tasksModel
                     readonly property int slot: root.slots.taskSlot[index] ?? -1
-                    slotX: root.dockLayout.x[slot] ?? 0
-                    slotWidth: root.dockLayout.width[slot] ?? root.slotSize
+                    slotStart: root.dockLayout.x[slot] ?? 0
+                    slotLength: root.dockLayout.width[slot] ?? root.slotSize
                     zoom: root.dockLayout.scale[slot] ?? 1
                 }
             }
@@ -1340,8 +1437,8 @@ DockWindow {
                 delegate: RecentItem {
                     dock: root
                     readonly property int slot: root.slots.recentSlot[index] ?? -1
-                    slotX: root.dockLayout.x[slot] ?? 0
-                    slotWidth: root.dockLayout.width[slot] ?? root.slotSize
+                    slotStart: root.dockLayout.x[slot] ?? 0
+                    slotLength: root.dockLayout.width[slot] ?? root.slotSize
                     zoom: root.dockLayout.scale[slot] ?? 1
                 }
             }
@@ -1351,10 +1448,15 @@ DockWindow {
                 model: root.slots.separatorSlots
                 delegate: Rectangle {
                     required property int modelData
-                    width: 1
-                    height: Math.round(root.iconSize * 0.75)
-                    x: Math.round((root.dockLayout.x[modelData] ?? 0) + (root.dockLayout.width[modelData] ?? 0) / 2)
-                    y: Math.round(root.baselineY - root.iconSize / 2 - height / 2)
+                    readonly property int reach: Math.round(root.iconSize * 0.75)
+                    readonly property int along: Math.round((root.dockLayout.x[modelData] ?? 0)
+                                                            + (root.dockLayout.width[modelData] ?? 0) / 2)
+                    // The middle of a resting icon, across the dock.
+                    readonly property real across: root.baseline + (root.vertical && !root.onRight ? 1 : -1) * root.iconSize / 2
+                    width: root.vertical ? reach : 1
+                    height: root.vertical ? 1 : reach
+                    x: root.vertical ? Math.round(across - width / 2) : along
+                    y: root.vertical ? along : Math.round(across - height / 2)
                     color: DockTheme.textColor
                     opacity: 0.35
                 }
@@ -1365,8 +1467,8 @@ DockWindow {
                 active: DockSettings.showLauncher
                 sourceComponent: LauncherButton {
                     dock: root
-                    slotX: root.dockLayout.x[root.slots.launcherSlot] ?? 0
-                    slotWidth: root.dockLayout.width[root.slots.launcherSlot] ?? root.slotSize
+                    slotStart: root.dockLayout.x[root.slots.launcherSlot] ?? 0
+                    slotLength: root.dockLayout.width[root.slots.launcherSlot] ?? root.slotSize
                     zoom: root.dockLayout.scale[root.slots.launcherSlot] ?? 1
                 }
             }
@@ -1376,8 +1478,8 @@ DockWindow {
                 active: DockSettings.showTrash
                 sourceComponent: TrashItem {
                     dock: root
-                    slotX: root.dockLayout.x[root.slots.trashSlot] ?? 0
-                    slotWidth: root.dockLayout.width[root.slots.trashSlot] ?? root.slotSize
+                    slotStart: root.dockLayout.x[root.slots.trashSlot] ?? 0
+                    slotLength: root.dockLayout.width[root.slots.trashSlot] ?? root.slotSize
                     zoom: root.dockLayout.scale[root.slots.trashSlot] ?? 1
                 }
             }
@@ -1395,8 +1497,14 @@ DockWindow {
             text: target ? target.title : lastText
             onTextChanged: if (target) lastText = text
 
-            x: target ? Math.round(content.x + target.x + (target.width - width) / 2) : x
-            y: target ? Math.round(root.baselineY - root.iconSize * target.zoom - height - Kirigami.Units.smallSpacing) : y
+            // Beyond the icon, level with its middle.
+            x: !target ? x
+               : !root.vertical ? Math.round(content.x + target.x + (target.width - width) / 2)
+               : root.onRight ? Math.round(root.baseline - target.side - width - Kirigami.Units.smallSpacing)
+                              : Math.round(root.baseline + target.side + Kirigami.Units.smallSpacing)
+            y: !target ? y
+               : !root.vertical ? Math.round(root.baseline - target.side - height - Kirigami.Units.smallSpacing)
+                                : Math.round(content.y + target.y + (target.height - height) / 2)
             opacity: target && root.zoomAmount > 0.6 && !target.pressed ? 1 : 0
             // An open card names the app itself; a label would lie across it.
             visible: opacity > 0 && !previewControl.open
@@ -1408,14 +1516,15 @@ DockWindow {
             }
         }
 
-        // Lets the pointer travel from an icon up to the card.
+        // Lets the pointer travel from an icon across to the card.
         Item {
             id: previewBridge
             visible: previewControl.open
-            x: windowPreview.x
-            y: windowPreview.y + windowPreview.height
-            width: windowPreview.width
-            height: Math.max(0, root.baselineY - root.iconSize * root.maxZoom - y)
+            x: !root.vertical ? windowPreview.x : root.onRight ? windowPreview.x + windowPreview.width : root.zoomedEnd
+            y: root.vertical ? windowPreview.y : windowPreview.y + windowPreview.height
+            width: !root.vertical ? windowPreview.width
+                   : root.onRight ? Math.max(0, root.zoomedEnd - x) : Math.max(0, windowPreview.x - x)
+            height: root.vertical ? windowPreview.height : Math.max(0, root.zoomedEnd - y)
 
             HoverHandler {
                 id: bridgeHover
@@ -1428,17 +1537,24 @@ DockWindow {
             appItem: previewControl.current
             candidate: previewControl.target
             streams: soundLoader.item
+            vertical: root.vertical
             maximumWidth: root.width - Kirigami.Units.largeSpacing * 2
-            // Centred on the icon's resting position, so it doesn't move with the zoom.
-            x: {
+            maximumHeight: root.height - Kirigami.Units.largeSpacing * 2
+            // Centred on the icon's resting position, so it doesn't move with the
+            // zoom, and kept on the screen.
+            function placeAlong(length, room) {
                 if (!shownItem) {
                     return 0;
                 }
-                const centre = content.x + root.restCentre(shownItem.index);
+                const centre = root.contentStart + root.restCentre(shownItem.index);
                 return Math.round(Math.max(Kirigami.Units.largeSpacing,
-                                           Math.min(root.width - width - Kirigami.Units.largeSpacing, centre - width / 2)));
+                                           Math.min(room - length - Kirigami.Units.largeSpacing, centre - length / 2)));
             }
-            y: Math.round(root.baselineY - root.iconSize * root.maxZoom - Kirigami.Units.smallSpacing - height)
+            x: !root.vertical ? placeAlong(width, root.width)
+               : root.onRight ? Math.round(root.zoomedEnd - Kirigami.Units.smallSpacing - width)
+                              : Math.round(root.zoomedEnd + Kirigami.Units.smallSpacing)
+            y: root.vertical ? placeAlong(height, root.height)
+                             : Math.round(root.zoomedEnd - Kirigami.Units.smallSpacing - height)
             onWindowActivated: previewControl.dismiss()
         }
 
@@ -1446,7 +1562,7 @@ DockWindow {
         HoverLabel {
             id: removeLabel
             text: i18nc("@info:tooltip shown when dragging an app off the dock", "Remove")
-            x: Math.round(dragGhost.x + (dragGhost.width - width) / 2)
+            x: Math.max(0, Math.min(root.width - width, Math.round(dragGhost.x + (dragGhost.width - width) / 2)))
             y: Math.max(0, Math.round(dragGhost.y - height - Kirigami.Units.smallSpacing))
             opacity: root.dragOutside && root.dragWasPinned ? 1 : 0
             visible: opacity > 0
@@ -1455,22 +1571,26 @@ DockWindow {
 
 
     // Pointer-sensitive area: the dock plus, while zoomed, the space the grown
-    // icons occupy, plus the gap down to the screen edge (so slamming the
-    // pointer into the edge still hits the dock).
+    // icons occupy, plus the gap to the screen edge (so slamming the pointer into
+    // the edge still hits the dock). When hidden, only a thin strip at the screen
+    // edge reveals the dock.
     Item {
         id: hoverZone
-        x: background.x
-        width: background.width
-        // When hidden, only a thin strip at the screen edge reveals the dock.
-        y: root.dockHidden ? root.height - root.revealStrip
-           : root.hiResIcons ? root.baselineY - root.iconSize * root.maxZoom : background.y
-        height: root.height - y
+        // How far in from the edge a bottom or right dock's area starts.
+        readonly property real from: root.dockHidden ? (root.onRight ? root.width : root.height) - root.revealStrip
+                                     : root.hiResIcons ? root.zoomedEnd : root.onRight ? background.x : background.y
+        x: !root.vertical ? background.x : root.onRight ? from : 0
+        y: root.vertical ? background.y : from
+        width: !root.vertical ? background.width
+               : root.onRight ? root.width - x
+               : root.dockHidden ? root.revealStrip : root.hiResIcons ? root.zoomedEnd : background.x + background.width
+        height: root.vertical ? background.height : root.height - y
 
         HoverHandler {
             id: hoverHandler
             onPointChanged: {
                 if (hovered && !root.dragActive) {
-                    root.pointerX = point.scenePosition.x - content.x;
+                    root.pointerX = root.alongOf(point.scenePosition) - root.contentStart;
                 }
             }
         }
@@ -1481,10 +1601,10 @@ DockWindow {
 
             onEntered: drag => {
                 drag.accept(Qt.CopyAction);
-                root.pointerX = drag.x + hoverZone.x - content.x;
+                root.pointerX = root.alongOf(Qt.point(drag.x + hoverZone.x, drag.y + hoverZone.y)) - root.contentStart;
             }
             onPositionChanged: drag => {
-                root.pointerX = drag.x + hoverZone.x - content.x;
+                root.pointerX = root.alongOf(Qt.point(drag.x + hoverZone.x, drag.y + hoverZone.y)) - root.contentStart;
             }
             onDropped: drop => root.handleDrop(drop)
         }
@@ -1521,28 +1641,38 @@ DockWindow {
         // may still be changing, so the target is read live).
         property real settle: 0
         property real fromSize: size
-        property real fromCentreY: 0
+        property point fromCentre
         readonly property point landing: {
             const it = root.settleItem;
             if (!it) {
                 return Qt.point(0, 0);
             }
-            it.x; it.zoom; it.appear; content.x; content.y;
-            return it.mapToItem(null, it.width / 2, root.baselineY - root.iconSize * it.zoom * it.appear / 2 - it.y);
+            it.x; it.y; it.zoom; it.appear; content.x; content.y;
+            const half = it.side * it.appear / 2;
+            return !root.vertical ? it.mapToItem(null, it.width / 2, root.baseline - half - it.y)
+                                  : it.mapToItem(null, root.baseline + (root.onRight ? -half : half) - it.x, it.height / 2);
         }
         readonly property real landingSize: root.settleItem ? root.iconSize * root.settleItem.zoom : size
+        // Under the pointer, but not over the surface's top or its sides.
+        function held(position, length) {
+            const x = root.vertical ? Math.max(length / 2, Math.min(root.width - length / 2, position.x)) : position.x;
+            return Qt.point(x, Math.max(length / 2, position.y));
+        }
         function startSettle(url) {
             fromSize = width;
-            fromCentreY = Math.max(fromSize / 2, root.dragScenePos.y);
+            fromCentre = held(root.dragScenePos, fromSize);
             settle = 0;
             root.settleUrl = url;
             settleAnimation.restart();
         }
         width: root.settling ? fromSize + (landingSize - fromSize) * settle : size
         height: width
-        x: (root.settling ? root.dragScenePos.x + (landing.x - root.dragScenePos.x) * settle : root.dragScenePos.x) - width / 2
-        y: root.settling ? fromCentreY + (landing.y - fromCentreY) * settle - height / 2
-                         : Math.max(0, root.dragScenePos.y - height / 2)
+        readonly property point centre: root.settling
+                                        ? Qt.point(fromCentre.x + (landing.x - fromCentre.x) * settle,
+                                                   fromCentre.y + (landing.y - fromCentre.y) * settle)
+                                        : held(root.dragScenePos, height)
+        x: centre.x - width / 2
+        y: centre.y - height / 2
         source: (root.settleItem ? root.settleItem.icon : root.dragIcon) ?? ""
         roundToIconSize: false
         opacity: root.settling ? 0.9 + 0.1 * settle : (root.dragOutside && !root.dragWasPinned ? 0.4 : 0.9)

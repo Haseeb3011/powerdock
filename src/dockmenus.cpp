@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "dockmenus.h"
+#include "dockwindow.h"
 
 #include "powerdocksettings.h"
 #include "trash.h"
@@ -458,14 +459,20 @@ void DockMenus::popup(QMenu *menu, QQuickItem *anchor, const std::optional<QPoin
         menu->windowHandle()->setTransientParent(parentWindow);
     }
 
-    // Centred above the anchor, like a macOS dock menu.
+    // Centred above the anchor, like a macOS dock menu; beside it on a side dock.
+    const int edge = parentWindow ? parentWindow->property("edge").toInt() : DockWindow::BottomEdge;
     QPoint pos;
     const QSize size = menu->sizeHint();
     if (anchor && position) {
         pos = anchor->mapToGlobal(*position).toPoint();
     } else if (anchor) {
         const QPointF topLeft = anchor->mapToGlobal(QPointF(0, 0));
-        pos = QPoint(qRound(topLeft.x() + anchor->width() / 2 - size.width() / 2.0), qRound(topLeft.y()) - size.height());
+        if (edge == DockWindow::BottomEdge) {
+            pos = QPoint(qRound(topLeft.x() + anchor->width() / 2 - size.width() / 2.0), qRound(topLeft.y()) - size.height());
+        } else {
+            const qreal x = edge == DockWindow::LeftEdge ? topLeft.x() + anchor->width() : topLeft.x() - size.width();
+            pos = QPoint(qRound(x), qRound(topLeft.y() + anchor->height() / 2 - size.height() / 2.0));
+        }
     } else {
         pos = QCursor::pos();
     }

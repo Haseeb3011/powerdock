@@ -97,6 +97,9 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [087](#adr-087-the-show-and-hide-delays-are-settings) | The show and hide delays are settings | Accepted |
 | [088](#adr-088-an-app-playing-sound-can-be-muted-from-its-preview) | An app playing sound can be muted from its preview | Accepted |
 | [089](#adr-089-recently-used-apps-share-the-section-after-the-pinned-ones) | Recently used apps share the section after the pinned ones | Accepted (off by default) |
+| [090](#adr-090-the-dock-can-stand-on-the-left-or-right-edge) | The dock can stand on the left or right edge | Accepted (bottom by default) |
+| [091](#adr-091-the-dock-shares-its-edge-with-plasmas-panels) | The dock shares its edge with Plasma's panels | Accepted |
+| [092](#adr-092-a-dock-too-long-for-its-edge-shrinks-its-icons) | A dock too long for its edge shrinks its icons | Accepted |
 
 ---
 
@@ -287,7 +290,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 
 ## ADR-018: Bottom edge only in v1
 
-- **Status:** Accepted for the bottom edge. Since [ADR-040](#adr-040-one-dock-per-screen) there is a dock per screen.
+- **Status:** Superseded for the side edges by [ADR-090](#adr-090-the-dock-can-stand-on-the-left-or-right-edge). Since [ADR-040](#adr-040-one-dock-per-screen) there is a dock per screen.
 - **Decision:** v1 supports the bottom edge on one (primary) screen. The layout maths works along one axis, so left and right edges mainly need the axis and anchors swapped.
 - **Consequences:** Left and right edges and multiple monitors are on the [roadmap](ROADMAP.md).
 
@@ -855,3 +858,43 @@ Every significant decision in KDock, written as an Architecture Decision Record 
   - A dock that shows only its desktop's or screen's apps (or with several activities) keeps a second, unfiltered list of windows while the setting is on, so that an app open elsewhere isn't called closed.
 - **Alternatives:** the closed apps behind a line of their own (built and shown with many apps; the owner chose one section, as macOS does); Plasma's history of used apps (it records what the dock can't see, but nothing with history off); counting running apps among the three (not done: the three are closed apps).
 - **Consequences:** an app that was open before the setting was switched on is listed once it closes. These icons can't be dragged yet, so they are pinned from the menu, and files dropped on them do nothing. Super+1 to 9 count the task icons only. About 0.7 MB of private memory with three recent apps.
+
+## ADR-090: The dock can stand on the left or right edge
+
+- **Status:** Accepted 2026-12-22 (feature 16 of the [review](proposals/feature-review-2026-12.md)): the owner asked for the commit after installing it. The default is the bottom. Not released.
+- **Context:** the dock was made for the bottom edge ([ADR-018](#adr-018-bottom-edge-only-in-v1)).
+- **Decision:**
+  - A setting, `ScreenEdge` (Settings → Dock → "Screen edge": Bottom, Left, Right), one for all screens.
+  - The layout maths is unchanged. It runs *along* the dock; the position of everything is that plus a distance *across* it from the screen edge. `DockTile.qml` holds this for the four kinds of icon (app, recent app, launcher button, Trash).
+  - On a side edge the surface is anchored to that edge, top and bottom. A surface's edge is not changed while it lives: the docks are made anew.
+  - What pointed up points away from the edge: zoom, bounce, ripple, labels, menus, the preview card, dragging off. Dots sit between the icon and the edge.
+  - The preview card beside a dock stacks the windows one under the other, as Plasma's task manager does on a side panel. This also keeps the surface narrow.
+  - The launcher opens beside the dock: the compact panel near its button, the full screen grid clear of the dock.
+- **Alternatives:** rotating the whole dock (icons and text would turn); changing the anchors of a live surface (more states to get wrong for a setting that is rarely changed); the card's windows side by side (needs a surface as wide as the screen, many times the buffer memory).
+- **Consequences:** a side edge is shorter than the bottom, so its icons shrink sooner ([ADR-092](#adr-092-a-dock-too-long-for-its-edge-shrinks-its-icons)). A surface cannot ask where it is: where KWin fits a side dock between panels above and below, the dodge rectangle and the compact launcher's place can be off by up to half their height. A side edge shared by two screens lets the pointer pass through.
+
+## ADR-091: The dock shares its edge with Plasma's panels
+
+- **Status:** Built 2026-12-22 at the owner's request ("check how do panels behave with each other … and make the dock behave the same way"). Checked in the test desktop with real `plasmashell` panels, then installed on the owner's desktop; they asked for the commit. Not released.
+- **Context:** the dock reserved its own space like any other surface, so KWin stacked it and Plasma's panels and windows lost the height of both ([BUG-089](BUGS.md#bug-089-the-dock-and-plasmas-panels-stack-and-windows-lose-the-height-of-both)). Plasma does it differently (6.8.4, `ShellCorona::shouldPanelReserveSpace`, `PanelView::updateExclusiveZone`): on each edge only the **thickest** always-visible panel reserves space; every other one, and every hiding or dodging one, takes exclusive zone -1, which puts it at the screen edge whatever else reserves there. Panels on one edge may overlap; Plasma does nothing about it.
+- **Decision** (`panelspace.{h,cpp}`, one per dock):
+  - While a panel reserves on the dock's edge, the dock's surface takes -1.
+  - A dock thicker than the panel reserves the difference with an invisible one-pixel surface on the bottom layer, which KWin places after the panels. Windows stop above the thicker of the two, not their sum. A thinner dock reserves nothing.
+  - **A panel in the middle of the edge** (full width, or centred: the free length around the middle is less than the dock needs with its smallest icons) is the exception to copying Plasma. The dock stands just inside it, by a margin, and the strip reserves the whole dock. Otherwise one of the two would cover the other.
+  - With no reserving panel on the edge, everything is as before.
+  - What a panel holds is found by asking `plasmashell` (`evaluateScript`: location, hiding, height, length, alignment, offset) and by measuring: a second one-pixel surface stretched across the screen gets the length that reserving surfaces leave free. The smaller of the two answers counts, which covers "windows go below", that Plasma's script calls always visible.
+  - Asked only when something may have changed: the free length, `plasmashell` appearing, its settings files being saved, or the dock's own length. Nothing runs at rest.
+- **Alternatives:** overlap a full-width panel as Plasma's panels would (the dock or the taskbar is buried); reserve nothing and stay at the edge always (windows would cover a dock thicker than the panel); read `plasmashellrc` alone (saved late, and not the panel's actual length); `StrutManager.availableScreenRect` over D-Bus (includes dodging panels, which reserve nothing); KWin scripting (runs code in the compositor).
+- **Consequences:** `plasmashell` is asked to run a small script at those moments. With widgets locked by an administrator it refuses, and the dock behaves as before. Other bars (not Plasma's) are stacked with, as before. A panel only re-aligned is noticed when Plasma next saves or an app opens or closes. Desktop icons still don't keep clear of the dock, as before. The strips are layer surfaces with their own scope, `powerdock-space`, so that effects (Magic Lamp) don't take them for panels.
+
+## ADR-092: A dock too long for its edge shrinks its icons
+
+- **Status:** Built 2026-12-22, with [ADR-091](#adr-091-the-dock-shares-its-edge-with-plasmas-panels) ("incase of overflow"). Not released.
+- **Context:** a dock with more icons than its edge holds ran off the screen, or would lie over the panels beside it ([BUG-092](BUGS.md#bug-092-a-dock-with-more-icons-than-its-edge-holds-is-not-fitted)).
+- **Decision:**
+  - Icons take the set size, or the largest smaller one at which the zoomed dock fits the room: between the panels beside it, else the whole edge. Not below 24 px.
+  - Between panels they shrink to no less than two thirds of the set size; beyond that the dock moves inside them and uses the whole edge.
+  - The size eases over `longDuration`, as the icon that caused it grows in; a jump left one frame with a narrower dock and the old blur behind it ([BUG-093](BUGS.md#bug-093-a-full-dock-snaps-smaller-before-the-new-icon-grows)).
+  - The surface and the reserved space stay at the set size, as a panel keeps its thickness: windows don't resize when an app opens.
+- **Alternatives:** scrolling (hides apps); a second row (another layout everywhere); an overflow menu.
+- **Consequences:** with shrunk icons there is a few pixels more space between a maximised window and the dock.

@@ -7,18 +7,17 @@ import org.kde.taskmanager as TaskManager
 import io.github.haseeb3011.powerdock
 
 // One app in the dock: icon, running indicator, bounce, click handling.
-Item {
+DockTile {
     id: item
 
     required property int index
     required property var model
 
-    required property var dock      // the Dock window
     required property var tasks     // the TasksModel
 
-    property real slotX: 0
-    property real slotWidth: dock.slotSize
-    property real zoom: 1
+    // A new icon has no place until the dock has laid it out: it grows where
+    // it belongs, and only then slides with the others (BUG-058).
+    slides: placed && appear >= 1
 
     readonly property string title: model.AppName || model.display || ""
     readonly property bool isLauncher: model.IsLauncher === true
@@ -81,22 +80,6 @@ Item {
             }
         }
     }
-
-    // Spans from the top of the (zoomed) icon down to the screen edge.
-    x: slotX
-    Behavior on x {
-        // Slide when items are added, removed or reordered (not while zooming).
-        // A new icon has no place until the dock has laid it out: it grows where
-        // it belongs, and only then slides with the others (BUG-058).
-        enabled: item.dock.animateLayout && item.placed && item.appear >= 1
-        NumberAnimation {
-            duration: Kirigami.Units.longDuration
-            easing.type: Easing.OutCubic
-        }
-    }
-    width: slotWidth
-    y: dock.baselineY - dock.iconSize * zoom
-    height: dock.height - y
 
     // ---- Bounce --------------------------------------------------------------
 
@@ -186,19 +169,20 @@ Item {
 
         width: renderSize
         height: renderSize
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: dock.iconSize * item.zoom - renderSize
+        x: item.iconX(renderSize)
+        y: item.iconY(renderSize)
 
         source: item.model.decoration
         roundToIconSize: false
         animated: false
         smooth: true
 
-        transformOrigin: Item.Bottom
-        scale: dock.iconSize * item.zoom * item.appear / renderSize
+        transformOrigin: item.iconOrigin
+        scale: item.side * item.appear / renderSize
         visible: !item.dragged
         transform: Translate {
-            y: -item.bounce * dock.bounceHeight - dock.impactLift(item.slotX + item.slotWidth / 2)
+            x: item.awayX(item.lift)
+            y: item.awayY(item.lift)
         }
 
         opacity: mouseArea.pressed ? 0.7 : 1
@@ -230,18 +214,22 @@ Item {
         }
     }
 
+    // How far the bounce and the ripple have the icon off its place just now.
+    readonly property real lift: bounce * dock.bounceHeight + dock.impactLift(slotStart + slotLength / 2)
+
     // Progress, e.g. a download: the Plasma Style's own bar, as Plasma's progress
     // bars draw it, at the foot of the zoomed icon. Made only while there is one.
     Loader {
         active: item.progressVisible && !item.dragged
         visible: active
         // Not scaled with the icon: the style's frames are drawn at their own size.
-        x: Math.round((item.width - width) / 2)
-        y: Math.round(dock.iconSize * item.zoom * item.appear - height - dock.iconSize * 0.06 * item.zoom)
-        width: Math.round(dock.iconSize * item.zoom * item.appear * 0.8)
+        x: Math.round(item.iconX(item.side) + (item.side - width) / 2)
+        y: Math.round(item.iconY(item.side) + item.side * item.appear - height - dock.iconSize * 0.06 * item.zoom)
+        width: Math.round(item.side * item.appear * 0.8)
         height: dock.progressBarHeight
         transform: Translate {
-            y: -item.bounce * dock.bounceHeight - dock.impactLift(item.slotX + item.slotWidth / 2)
+            x: item.awayX(item.lift)
+            y: item.awayY(item.lift)
         }
 
         sourceComponent: Item {
@@ -268,23 +256,27 @@ Item {
         id: minimizeTarget
         width: dock.iconSize
         height: dock.iconSize
-        anchors.horizontalCenter: parent.horizontalCenter
         // Where a minimised window flies: the icon's place with the dock shown, whatever the
         // dock is doing now (the backend reads this item's own place when it is published,
         // not the rectangle it is given, so a republish while the dock is hidden must not
         // pick up the slide).
-        y: dock.iconSize * item.zoom - dock.iconSize - dock.hideOffset
+        x: item.iconX(dock.iconSize) + (dock.vertical ? (dock.onRight ? -dock.hideOffset : dock.hideOffset) : 0)
+        y: item.iconY(dock.iconSize) - (dock.vertical ? 0 : dock.hideOffset)
     }
 
-    // One dot per window, at most three.
-    Row {
+    // One dot per window, at most three, between the icon and the screen edge.
+    Grid {
         id: indicator
         readonly property int size: Math.max(4, Math.round(dock.iconSize / 12))
+        readonly property real inSpace: (dock.indicatorSpace - size) / 2
 
         visible: DockSettings.showIndicators && item.isRunning
+        rows: dock.vertical ? 3 : 1
+        columns: dock.vertical ? 1 : 3
         spacing: Math.max(2, Math.round(size * 0.6))
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: dock.iconSize * item.zoom + (dock.indicatorSpace - size) / 2
+        x: !dock.vertical ? Math.round((item.width - width) / 2)
+           : dock.onRight ? item.side + inSpace : item.width - item.side - size - inSpace
+        y: dock.vertical ? Math.round((item.height - height) / 2) : item.side + inSpace
 
         Repeater {
             model: Math.min(Math.max(item.windowCount, 1), 3)
@@ -399,9 +391,9 @@ Item {
     readonly property bool restingShown: dock.zoomAmount === 0
     onRestingShownChanged: if (restingShown) publishTimer.restart()
     // The row is centred: an icon's place on the screen moves when others come or go.
-    readonly property real rowStart: dock.contentX
+    readonly property real rowStart: dock.contentStart
     onRowStartChanged: publishTimer.restart()
-    onSlotXChanged: publishTimer.restart()
+    onSlotStartChanged: publishTimer.restart()
     onIsRunningChanged: {
         if (isRunning) {
             launching = false;

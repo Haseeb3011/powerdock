@@ -5,30 +5,11 @@ import org.kde.kirigami as Kirigami
 import io.github.haseeb3011.powerdock
 
 // The app launcher's button at the start of the dock.
-Item {
+DockTile {
     id: button
-
-    required property var dock
-
-    property real slotX: 0
-    property real slotWidth: dock.slotSize
-    property real zoom: 1
 
     readonly property string title: i18nc("@info:tooltip", "Applications")
     readonly property alias pressed: mouseArea.pressed
-
-    x: slotX
-    width: slotWidth
-    y: dock.baselineY - dock.iconSize * zoom
-    height: dock.height - y
-
-    Behavior on x {
-        enabled: button.dock.animateLayout
-        NumberAnimation {
-            duration: Kirigami.Units.longDuration
-            easing.type: Easing.OutCubic
-        }
-    }
 
     Kirigami.Icon {
         // Icon themes draw symbolic icons with a wide empty margin (the grid fills 60 to
@@ -44,9 +25,10 @@ Item {
 
         width: renderSize
         height: renderSize
-        anchors.horizontalCenter: parent.horizontalCenter
         // Its middle where an app icon's is.
-        y: (dock.iconSize + restSize) / 2 * button.zoom - renderSize
+        readonly property real beyond: (restSize - dock.iconSize) / 2 * button.zoom
+        x: button.iconX(renderSize, beyond)
+        y: button.iconY(renderSize, beyond)
 
         // The user's choice, or a plain app grid: not a distribution or vendor
         // logo (icon themes turn "start-here" into one).
@@ -58,10 +40,12 @@ Item {
         color: isMask ? DockTheme.textColor : "transparent"
         roundToIconSize: false
         smooth: true
-        transformOrigin: Item.Bottom
+        transformOrigin: button.iconOrigin
         scale: restSize * button.zoom / renderSize
         transform: Translate {
-            y: -dock.impactLift(button.slotX + button.slotWidth / 2)
+            readonly property real lift: dock.impactLift(button.slotStart + button.slotLength / 2)
+            x: button.awayX(lift)
+            y: button.awayY(lift)
         }
         opacity: mouseArea.pressed ? 0.7 : 1
     }

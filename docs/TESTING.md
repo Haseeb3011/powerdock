@@ -629,3 +629,42 @@ Test desktop, Magic Lamp, speed 1.
 - Memory (`nest mem`), two runs each, three recent apps against the setting off: private 44.2 and 44.3 MB against 43.5 MB. Idle CPU 0.6 to 1.0% of a core both ways.
 - Installed on the development PC at the owner's request; it built and the dock started. The owner then asked for the commit, with the setting off by default.
 - Not tried: two screens, several activities, the hide modes, instant animation speed, a real desktop.
+
+## Left and right edges (2026-12-22)
+
+Test desktop, 1280x720, 48 px icons. `ctest` 6/6.
+
+- Seen on the left and right edges: dock, dots, zoom, label, preview card with one and two windows (stacked), an icon's right-click menu, the compact launcher, the full screen launcher (left), recent apps (left).
+- Filmed: auto-hide showing and hiding (right), a Magic Lamp minimise into the dock with the ripple (left), the dropping icon with the dock hidden (right), dragging to reorder and dragging off with the poof (left). A hidden left dock came back when the pointer touched the edge.
+- Dodge windows (left): maximising a window hid the dock, restoring it brought it back.
+- Two screens: a left dock on each, set in the config file before starting.
+- The edge changed from the settings window and while running; the bottom dock looked as before.
+- Memory and CPU at rest, the same on all three edges: private 37.1 to 37.2 MB, 0.3% of a core.
+- Not tried: a real desktop, real thumbnails (the test desktop has no PipeWire), a panel above or below the dock, dropping files on the dock or the Trash, more icons than fit, instant animation speed, the music and mute buttons in the stacked card. (Panels and more icons than fit were tried later: below.)
+
+## Sharing the edge with Plasma's panels, and fitting (2026-12-22)
+
+Test desktop, 1920x1080, with `plasmashell` running in it and panels made through `qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript`. "Area" is `workspace.clientArea(KWin.MaximizeArea, …)`, read by a KWin script after each change. `ctest` 6/6.
+
+| Case | Result |
+|---|---|
+| Two floating corner panels, 56 px; dock 68 px; before the fix | area 956 high (124 reserved) |
+| The same, after | 1012; dock and panels on one line |
+| Panels 30, 40, 48, 56, 90 px, changed with the dock running | 1012, except 990 at 90 |
+| Panels dodging, auto-hiding, windows go below | 1012 |
+| Panels removed and added; top panel alone and with bottom ones | as expected (1012; y 30, 982) |
+| `plasmashell` quit and started again | 1012 both times, panels at the edge |
+| Dock icons 96 and 32 px; auto-hide and dodge | 958, 1024; 1024 |
+| Full-width and centred 44 px panel | dock 44 px in, 968; 1036 with the dock auto-hiding |
+| Full width made from corner panels, and back | noticed within 14 s; re-centring seen when an app opened |
+| Left dock: bottom panels only; left panel 40 and 90 px | x 68; 68, 90; bottom panels unmoved |
+| Two screens, panels on one | each dock right; only that screen's limited in length |
+| 14, 20, 24 pins between corner panels | 48, 41, 35 px icons |
+| 45 pins there | dock inside the panels, 30 px |
+| 24 and 60 pins, no panels | 48 px; 24 px, whole width |
+| 24 pins on the left edge | 28 px, fits the height |
+
+- Seen: the launcher above a dock inside a full-width panel; dodge there hid the dock under a maximised window; Overview showed no trace of the strips.
+- Filmed: an app opening in a full dock ([BUG-093](BUGS.md#bug-093-a-full-dock-snaps-smaller-before-the-new-icon-grows), fixed; BUG-094, open).
+- At rest with panels, with `PanelSpace` switched off and on: private 42.7 and 43.0 MB, 0.7–0.8% of a core both; no queries in 20 idle seconds (before the settings watch was added).
+- Not tried: the owner's desktop, scaled screens, panels of other themes (a fitting floating panel is taken as 16 px longer than Plasma says), widgets locked by an administrator, another dock or bar on the same edge.

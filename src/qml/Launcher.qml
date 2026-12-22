@@ -11,8 +11,11 @@ import "FavoriteLayout.js" as FavoriteLayout
 LauncherWindow {
     id: launcherWindow
 
-    // Space between the panel and the bottom of the screen (the dock's height).
-    property int bottomOffset: 0
+    // The edge the dock is on (DockSettings.screenEdge), and the room it takes there.
+    property int dockEdge: 0
+    property int dockSpace: 0
+    readonly property bool besideDock: dockEdge !== 0
+    readonly property int bottomOffset: besideDock ? Kirigami.Units.largeSpacing : dockSpace
 
     readonly property bool fullScreen: DockSettings.launcherStyle === 1
     // Open, as far as the user is concerned: false while it is closing.
@@ -27,10 +30,11 @@ LauncherWindow {
     readonly property int introLength: 440
     // Plasma's animation speed setting; 0 is "instant".
     readonly property real speed: Kirigami.Units.longDuration / 200
-    // Where the dock's launcher button is, and how to find it: (screen name) => x.
-    property real originX: -1
-    property var buttonX: null
-    onScreenNameChanged: if (opened && buttonX) originX = buttonX(screenName)
+    // Where the dock's launcher button is along its edge, and how to find it:
+    // (screen name) => position.
+    property real originAlong: -1
+    property var buttonPos: null
+    onScreenNameChanged: if (opened && buttonPos) originAlong = buttonPos(screenName)
     onShownChanged: scheduleEffectsUpdate()
 
     // For the `order`th of `count` icons: 0 not there yet, 1 in place. However
@@ -139,7 +143,7 @@ LauncherWindow {
         show();
         requestActivate();
         view.item.focusSearch();
-        originX = buttonX ? buttonX(screenName) : -1;
+        originAlong = buttonPos ? buttonPos(screenName) : -1;
         if (speed <= 0) {
             shown = 1;
             clock = introLength;

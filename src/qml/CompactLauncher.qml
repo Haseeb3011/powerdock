@@ -8,7 +8,7 @@ import org.kde.ksvg as KSvg
 import org.kde.plasma.components as PlasmaComponents
 import io.github.haseeb3011.powerdock
 
-// The compact panel above the dock: search, favorites with folders, recent
+// The compact panel above the dock, or beside one on a side edge: search, favorites with folders, recent
 // files, the session buttons, and a list of every app.
 Item {
     id: view
@@ -61,16 +61,30 @@ Item {
     Item {
         id: panel
 
-        width: Math.min(Kirigami.Units.gridUnit * 36, view.width - Kirigami.Units.gridUnit * 2)
+        width: Math.min(Kirigami.Units.gridUnit * 36,
+                        view.width - (view.launcher.besideDock ? view.launcher.dockSpace : 0) - Kirigami.Units.gridUnit * 2)
         height: Math.min(Kirigami.Units.gridUnit * 33, view.height - view.launcher.bottomOffset - Kirigami.Units.gridUnit * 2)
-        x: Math.round((view.width - width) / 2)
-        y: view.height - view.launcher.bottomOffset - height
+        // Above a bottom dock in the middle; beside a side dock, near its button.
+        x: !view.launcher.besideDock ? Math.round((view.width - width) / 2)
+           : view.launcher.dockEdge === 2 ? view.width - view.launcher.dockSpace - width : view.launcher.dockSpace
+        y: {
+            if (!view.launcher.besideDock) {
+                return view.height - view.launcher.bottomOffset - height;
+            }
+            const near = view.launcher.originAlong < 0 ? (view.height - height) / 2
+                                                       : view.launcher.originAlong - Kirigami.Units.gridUnit * 3;
+            return Math.round(Math.max(Kirigami.Units.gridUnit, Math.min(view.height - height - Kirigami.Units.gridUnit, near)));
+        }
         onXChanged: view.launcher.scheduleEffectsUpdate()
         onYChanged: view.launcher.scheduleEffectsUpdate()
         opacity: Math.min(1, view.launcher.shown * 2.2)
         transform: Scale {
-            origin.x: view.launcher.originX < 0 ? panel.width / 2 : view.launcher.originX - panel.x
-            origin.y: panel.height + Kirigami.Units.largeSpacing
+            readonly property real along: view.launcher.originAlong
+            origin.x: view.launcher.besideDock
+                      ? (view.launcher.dockEdge === 2 ? panel.width + Kirigami.Units.largeSpacing : -Kirigami.Units.largeSpacing)
+                      : along < 0 ? panel.width / 2 : along - panel.x
+            origin.y: !view.launcher.besideDock ? panel.height + Kirigami.Units.largeSpacing
+                      : along < 0 ? panel.height / 2 : along - panel.y
             xScale: 0.35 + 0.65 * view.launcher.shown
             yScale: xScale
         }

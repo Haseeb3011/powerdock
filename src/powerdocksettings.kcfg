@@ -25,6 +25,15 @@
       <min>0</min>
       <max>100</max>
     </entry>
+    <entry name="ScreenEdge" type="Enum">
+      <label>The side of the screen the dock stands on.</label>
+      <choices>
+        <choice name="BottomEdge"/>
+        <choice name="LeftEdge"/>
+        <choice name="RightEdge"/>
+      </choices>
+      <default>BottomEdge</default>
+    </entry>
     <entry name="FloatingGap" type="Int">
       <label>Distance between the dock and the screen edge.</label>
       <default>6</default>

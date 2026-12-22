@@ -95,6 +95,13 @@ Every bug found while building KDock, including ones caught in review before the
 | [085](#bug-085-gwenviews-window-is-shown-as-gwenview-importer) | Gwenview's window is shown as "Gwenview Importer" | Open |
 | [086](#bug-086-closing-the-last-running-app-blinked-its-new-recent-icon) | Closing the last running app blinked its new recent icon | Fixed (before commit) |
 | [087](#bug-087-recent-apps-listed-things-that-were-not-closed) | Recent apps listed things that were not closed | Fixed (before commit) |
+| [088](#bug-088-opening-the-full-screen-launcher-logs-a-warning) | Opening the full-screen launcher logs a warning | Open |
+| [089](#bug-089-the-dock-and-plasmas-panels-stack-and-windows-lose-the-height-of-both) | The dock and Plasma's panels stack, and windows lose the height of both | Fixed |
+| [090](#bug-090-a-change-to-the-reserving-strip-is-not-sent-while-windows-cover-it) | A change to the reserving strip is not sent while windows cover it | Fixed |
+| [091](#bug-091-a-panel-made-longer-goes-unnoticed) | A panel made longer goes unnoticed | Fixed |
+| [092](#bug-092-a-dock-with-more-icons-than-its-edge-holds-is-not-fitted) | A dock with more icons than its edge holds is not fitted | Fixed |
+| [093](#bug-093-a-full-dock-snaps-smaller-before-the-new-icon-grows) | A full dock snaps smaller before the new icon grows | Fixed |
+| [094](#bug-094-a-faint-blur-edge-while-a-full-dock-eases-smaller) | A faint blur edge while a full dock eases smaller | Open |
 
 ---
 
@@ -788,3 +795,59 @@ Every bug found while building KDock, including ones caught in review before the
 - **Cause:** "not in this dock's task list" was taken to mean closed.
 - **Fix:** a second, unfiltered task list while a filter is on; the dock's own desktop file is left out.
 - **Status:** Fixed; with two virtual desktops, an app open on the other one was not listed and appeared once closed. The settings window exclusion is in the code and was not watched on screen. Screen filtering was not tried with two screens.
+
+## BUG-088: Opening the full-screen launcher logs a warning
+
+- **Found:** 2026-12-22, in the test desktop's log, while checking the side edges.
+- **Symptom:** `QQmlContext: Cannot set property on internal context.`, four or five times, when the full screen launcher's view is made. Nothing is seen on screen.
+- **Cause:** not looked for.
+- **Fix:** none yet.
+- **Status:** Open. It happens with the commit before the side edges too (`62f1505`, built and run in the test desktop), so it did not come with them.
+
+## BUG-089: The dock and Plasma's panels stack, and windows lose the height of both
+
+- **Found:** 2026-12-22, by the owner: "The dock is not getting along well with other panels", with a screenshot of the dock floating above two corner panels.
+- **Symptom:** dock and panels don't share a line, although their lengths leave room; maximised windows stop above the sum of both (124 px for 68 and 56 in the test desktop). Which of them was pushed up depended on which KWin placed first.
+- **Cause:** the dock reserved with an exclusive zone like any surface, and KWin adds reservations up. Plasma's panels avoid this among themselves: only the thickest reserves, the rest take -1.
+- **Fix:** [ADR-091](DECISIONS.md#adr-091-the-dock-shares-its-edge-with-plasmas-panels), `panelspace.cpp`.
+- **Status:** Fixed; checked in the test desktop (TESTING.md), then installed on the owner's desktop, and they asked for the commit.
+
+## BUG-090: A change to the reserving strip is not sent while windows cover it
+
+- **Found:** 2026-12-22, testing ADR-091: panels made taller and shorter again left windows 16 px too short.
+- **Symptom:** the space the strip reserves stays at its old size.
+- **Cause:** the strip is on the bottom layer. Covered, it gets no frame callback, so Qt never commits the new exclusive zone.
+- **Fix:** a new strip for every change; the first commit of a surface needs no frame.
+- **Status:** Fixed; the same changes then gave the expected area each time.
+
+## BUG-091: A panel made longer goes unnoticed
+
+- **Found:** 2026-12-22, testing ADR-091 on two screens.
+- **Symptom:** corner panels changed to full width; the dock stayed at the edge, over them.
+- **Cause:** a panel's length doesn't change what it reserves, so the free height the dock watches didn't change.
+- **Fix:** also ask when `plasmashellrc` or the panels' `appletsrc` is saved (`KDirWatch`), and when the dock's own length changes.
+- **Status:** Fixed; full width and back were noticed within 14 s. Plasma doesn't save a changed alignment at once: seen noticed when an app opened.
+
+## BUG-092: A dock with more icons than its edge holds is not fitted
+
+- **Found:** 2026-12-22, known from the side edges ([ADR-090](DECISIONS.md#adr-090-the-dock-can-stand-on-the-left-or-right-edge)); the owner asked about overflow. From the code; not run before the fix.
+- **Symptom:** the ends of the dock would be off the screen, or over the panels beside it.
+- **Cause:** the icon size was always the set one.
+- **Fix:** [ADR-092](DECISIONS.md#adr-092-a-dock-too-long-for-its-edge-shrinks-its-icons).
+- **Status:** Fixed; checked in the test desktop up to 60 pinned apps, and on the left edge with 24.
+
+## BUG-093: A full dock snaps smaller before the new icon grows
+
+- **Found:** 2026-12-22, filming an app opening in a full dock.
+- **Symptom:** for a frame all icons are smaller, the dock is narrower and the old blur shows around it.
+- **Cause:** the new icon counts for the size at once, but takes its room by growing.
+- **Fix:** the size eases over the same time (`shownSize` in `Dock.qml`).
+- **Status:** Fixed; filmed again.
+
+## BUG-094: A faint blur edge while a full dock eases smaller
+
+- **Found:** 2026-12-22, in the film of BUG-093's fix.
+- **Symptom:** in two frames the blur reaches some 20 px past each end of the dock.
+- **Cause:** not looked for. Each whole step of icon size changes a full dock's length by about 25 px.
+- **Fix:** none yet.
+- **Status:** Open. Only while a dock already too long for its edge changes size; seen in the test desktop's film, not on a real screen.
