@@ -609,3 +609,13 @@ Test desktop, Magic Lamp, speed 1.
 - Test desktop, auto-hide, one screen. Timed from the pointer reaching or leaving the dock's zone to `dockHidden` changing, for show/hide of 120/600, 800/2000, 0/0 and 1000/3000 ms: 102/591, 794/2001, 0/0 and 1001/3001 ms, with one show and one hide each (no flicker at 0). With a 0 ms hide delay the pointer moved from an icon up into its preview card and back without the dock hiding.
 - The owner tried the build on their desktop ("looks fine") and set the defaults to 40 and 400 ms. Those two values themselves were not timed again.
 - Not tried: the dodge modes with other delays, two screens, a touch screen.
+
+## Sound indicator and mute button (2026-12-22)
+
+- `ctest` 6/6, with the new `tst_soundmatch`.
+- Test desktop, one screen, its own PipeWire with every hardware monitor off (only "Dummy Output"), silent audio.
+  - Matching (with the speaker on icons that was later removed): `konsole -e mpv --no-video` gave the sound to mpv, not to Konsole.
+  - Preview button: Haruna muted and unmuted, playing and paused, and play/pause still worked; mpv, which has no player controls, had the button alone; with both playing, muting mpv left Haruna unmuted.
+- Memory (`nest mem`), a fresh dock and one playing app, previews opened and closed, media controls on against off: after one preview private 46.8 against 45.6 MB, after ten more 48.2 against 46.8 MB. Idle CPU 0.4% of a core both ways, with the preview closed.
+- Installed on the owner's PC; they tried it and approved the preview button. The speaker on the icon was removed after that.
+- Not tried: a real browser, Spotify, a Flatpak app, two screens, a system without plasma-pa, NixOS. The distribution check (`scripts/test-distros.sh`) has not run since the new import.

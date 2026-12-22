@@ -589,3 +589,13 @@ Then installed on the development PC at the user's request.
 **Done:** [ADR-087](DECISIONS.md#adr-087-the-show-and-hide-delays-are-settings): settings `ShowDelay` and `HideDelay`, two spin boxes under Visibility. Installed on the owner's PC at their request before the commit.
 
 **Left:** not pushed or released. ADR-086 is taken by recent files, so the update check on the branch `update-check` needs another number when it is merged.
+
+## 2026-12-22: Sound indicator and mute button
+
+**Request:** feature 9; first the speaker at the top left of the icon and off by default, and "it would show in preview of media control"; of the two preview layouts, B; "install it and I'll test it". After testing: "this one is good", and they did not like the speaker on the icon.
+
+**Done:** [ADR-088](DECISIONS.md#adr-088-an-app-playing-sound-can-be-muted-from-its-preview): `SoundStreams.qml`, `soundmatch.cpp` and its test, the mute button in the preview. The speaker on the icon and its setting were built and then removed before the commit. [BUG-084](BUGS.md#bug-084-the-speaker-on-an-icon-had-no-symbol-and-did-not-mute) was found on the way. Also moved `RecentFilesInMenu` to `[General]` in [CONFIGURATION.md](CONFIGURATION.md), where the file has it.
+
+**For the next test:** `nest input down up` with no `sleep` between is not always taken as a click; use `down sleep 150 up`.
+
+**Left:** not pushed or released. Before a release: the distribution check.

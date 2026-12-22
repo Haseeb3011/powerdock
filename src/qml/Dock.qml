@@ -1086,6 +1086,15 @@ DockWindow {
             width: root.dockLayout.restWidth
             height: root.height
 
+            Loader {
+                // Watches the sound streams only while the pointer is on an app whose
+                // preview may offer to mute it.
+                id: soundLoader
+                active: DockSettings.showPreviews && DockSettings.showMediaControls
+                        && (previewControl.target !== null || previewControl.current !== null)
+                source: "SoundStreams.qml"
+            }
+
             Repeater {
                 id: tasksRepeater
                 model: tasksModel
@@ -1198,6 +1207,7 @@ DockWindow {
             tasks: tasksModel
             appItem: previewControl.current
             candidate: previewControl.target
+            streams: soundLoader.item
             maximumWidth: root.width - Kirigami.Units.largeSpacing * 2
             // Centred on the icon's resting position, so it doesn't move with the zoom.
             x: {

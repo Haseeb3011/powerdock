@@ -59,6 +59,7 @@ PowerDock/
 │   ├── applauncher.{h,cpp}     AppLauncher: application list, launching, session actions (lock, log out, restart, shut down, sleep), account settings, user folders, Super key
 │   ├── favorites.{h,cpp}       Favorites: KDE's favorites
 │   ├── recentfiles.{h,cpp}     RecentFiles: Plasma's recent files
+│   ├── soundmatch.{h,cpp}      SoundMatch: whether a sound stream belongs to an app (§16.1)
 │   ├── searchmodel.h           SearchModel: KRunner's search
 │   ├── savenow.h               Writes a changed setting out at once
 │   ├── powerdocksettings.kcfg  Settings schema → generated DockSettings class
@@ -69,6 +70,7 @@ PowerDock/
 │       ├── LauncherButton.qml, TrashItem.qml, HoverLabel.qml, Poof.qml, FlatButton.qml
 │       ├── Magnifier.js        Pure zoom/layout maths (unit-tested)
 │       ├── PreviewController.qml, WindowPreview.qml    Window previews (§16)
+│       ├── SoundStreams.qml    The apps' sound streams, from Plasma's volume module (§16.1)
 │       ├── Launcher.qml …      The app launcher (§17): Compact/FullScreenLauncher, AppList, SearchResults,
 │       │                       Favorites*, FolderPopup; footer: PowerButtons, FooterButton, ProfileButton
 │       └── SettingsWindow.qml  Kirigami settings window (sidebar, four pages)
@@ -80,7 +82,7 @@ PowerDock/
 │   ├── test-badges.py          Publishes fake badges
 │   ├── test-old-kde.sh         Builds and starts on an older KDE, in Docker
 │   └── test-distros.sh         The same, plus the install, on each supported distribution
-├── tests/                      Unit tests: magnifier, preview timing, favorites arrangement
+├── tests/                      Unit tests: magnifier, preview timing, favorites arrangement, sound matching
 └── docs/                       This documentation
 ```
 
@@ -429,6 +431,15 @@ See [ADR-027](DECISIONS.md#adr-027-window-previews-and-multi-window-indicator).
 - **While the card is open:** the dock won't hide, icons stay as zoomed as they were, and no name label is drawn. It closes on click, drag, menu, or when the app's last window goes.
 - **Fading** (`shortDuration`): `appItem` is the app the controller wants, `shownItem` what the card draws. Closing clears only `appItem`, so the contents stay while they fade, and the card takes no pointer then. Changing from one app's card to another keeps it solid. Its blur goes once it is under a quarter visible (§3.3).
 
+### 16.1 Sound and muting
+
+[ADR-088](DECISIONS.md#adr-088-an-app-playing-sound-can-be-muted-from-its-preview).
+
+- `Dock.qml` loads `SoundStreams.qml` (a `Loader`) while a preview with media controls is open; otherwise nothing of it exists. It is a file of its own so that the dock starts without plasma-pa.
+- `SoundStreams.qml` watches `SinkInputModel`: for each stream its process, program, name, portal app id, `corked` and `muted`. A counter (`revision`) goes up on each change, and the card's bindings read it. `stateFor(appId, appPid)` gives `present`, `sounding` and `muted`; `toggleMute` sets every stream of the app. Event sounds (`virtualStream`) are left out.
+- `SoundMatch` (`soundmatch.cpp`) decides whose a stream is: the portal's id; else the app's process or a child with the same program name up to it (read from `/proc`); else a fitting name. `tst_soundmatch` covers it.
+- The preview card's button stands at the right of the media row, or in its middle for an app with no player (`hasSound`, `hasRow`).
+
 ## 17. App launcher
 
 See [ADR-044](DECISIONS.md#adr-044-two-launcher-layouts-chosen-in-the-settings) to [ADR-051](DECISIONS.md#adr-051-the-launcher-is-built-from-the-plasma-styles-parts).
@@ -539,7 +550,7 @@ Measured in the test desktop (`nest mem`, `nest cpu`), one 1280x720 screen, `Mac
 What the dock does to stay this small:
 
 - **Nothing runs at rest.** No polling timers (BUG-071); animations stop at "instant" speed; a hidden or idle dock draws no frames.
-- **Things exist while they are used:** the launcher and its search (§17), the settings window, the progress bar (`Loader`), the dodge window list (§8.3), the preview streams (§16), the Poof.
+- **Things exist while they are used:** the launcher and its search (§17), the settings window, the progress bar (`Loader`), the dodge window list (§8.3), the preview streams (§16), the sound streams (§16.1), the Poof.
 - **Caches are bounded:** icons are drawn at two sizes only (§5.5); Qt's pixmap cache is emptied when a window goes.
 - **Freed memory is handed back** after a window is taken down (`DockApp.trimMemorySoon`: QML component cache, garbage collection, pixmap cache, `malloc_trim`), and once 8 s after start.
 - **Changes arrive in bursts:** blur is computed once per frame (§3.3), badge updates are joined (§11), window changes are filtered by role (§8.3).

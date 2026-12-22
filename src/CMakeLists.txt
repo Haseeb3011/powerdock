@@ -47,6 +47,7 @@ qt_add_qml_module(powerdock
         qml/PointerWatch.qml
         qml/FavoriteLayout.js
         qml/Magnifier.js
+        qml/SoundStreams.qml
     SOURCES
         shellwindow.cpp shellwindow.h
         dockwindow.cpp dockwindow.h
@@ -58,6 +59,7 @@ qt_add_qml_module(powerdock
         launcherbadges.cpp launcherbadges.h
         trash.cpp trash.h
         mediaplayer.cpp mediaplayer.h
+        soundmatch.cpp soundmatch.h
         appkeys.cpp appkeys.h
         dockapp.cpp dockapp.h
         screens.cpp screens.h

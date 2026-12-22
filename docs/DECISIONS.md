@@ -95,6 +95,7 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 | [085](#adr-085-both-minimise-effects-on-by-default-and-the-launcher-does-not-ripple) | Both minimise effects on by default, and the launcher does not ripple | Accepted |
 | [086](#adr-086-an-apps-recent-files-in-its-right-click-menu) | An app's recent files in its right-click menu | Accepted (on by default) |
 | [087](#adr-087-the-show-and-hide-delays-are-settings) | The show and hide delays are settings | Accepted |
+| [088](#adr-088-an-app-playing-sound-can-be-muted-from-its-preview) | An app playing sound can be muted from its preview | Accepted |
 
 ---
 
@@ -829,3 +830,15 @@ Every significant decision in KDock, written as an Architecture Decision Record 
 - **Decision:** `ShowDelay` and `HideDelay`, two spin boxes under "Visibility" on the Dock page, disabled with "Always visible". The owner tried the first build on their desktop and chose new defaults: **40 ms** to show and **400 ms** to hide. The wait for a dock that returns because the window in its way has gone stays none ([ADR-080](#adr-080-the-dock-reads-a-minimise-at-once)).
 - **Alternatives:** keeping 120 and 600 as the defaults; a single "speed" slider (hides what it does).
 - **Consequences:** an install that never saved the keys gets the new defaults, so it shows and hides sooner than 0.3.0. A shorter show delay makes it likelier to bring the dock up by accident when working at the bottom edge; only the 2 px strip under the dock's own width reacts, which limits it.
+
+## ADR-088: An app playing sound can be muted from its preview
+
+- **Status:** Accepted, 2026-12-22 (feature 9 of the [review](proposals/feature-review-2026-12.md)). The owner tested it on their desktop ("this one is good"). Not released.
+- **Context:** muting one app meant opening the volume applet. The feature was proposed as a speaker on the icon of an app playing sound, click to mute. The owner saw that, then asked for the control in the preview, with the media controls, and after trying the result did not want the speaker on the icon.
+- **Decision:**
+  - In the preview card's media row, a mute button for the app: **at the right edge**, so play/pause stays in the middle; centred when the app has no player buttons. It follows `ShowMediaControls` (on by default), and is offered while the app plays, while it is muted, and next to a paused player's buttons.
+  - **Nothing on the dock's icons**, and no setting of its own.
+  - The streams come from Plasma's own volume module (`org.kde.plasma.private.volume`, package plasma-pa), loaded by a `Loader` from a file of its own, so the dock starts without the package. It is loaded only while a preview with media controls is open.
+  - A stream belongs to an app if, in this order: the portal names it (Flatpak and others); the process is the app's, or a child of it with the same program name all the way up; or the program's or stream's name fits the app's id. Names that many programs share (`electron`, `python`, `java`, `wine`) are not used.
+- **Alternatives:** a speaker on the icon (built at the top left and at the bottom right, behind a setting that was off; removed, never committed); the preview button as a fourth button beside previous, play and next (built and shown; play moved off centre); talking to PulseAudio from C++ (a second copy of what plasma-pa does); any child process counting as the app's (a terminal would be given the sound of what runs in it).
+- **Consequences:** which app is making sound shows only in its preview. Without plasma-pa there is no button. The module is private to Plasma and may change with an upgrade. A stream that names neither a process nor a fitting name is not matched. About 1.2 to 1.4 MB of private memory once a preview has been opened.

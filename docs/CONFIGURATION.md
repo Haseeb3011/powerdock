@@ -22,6 +22,7 @@ Editing the file by hand: quit PowerDock first, because it doesn't watch the fil
 | `AppsOnSuperNumber` | bool | **true** | | ✅ | Super+1 to Super+9 open the first nine apps of the dock (the same as a click). Takes those keys from Plasma's "Activate Task Manager Entry" actions while on ([ADR-078](DECISIONS.md#adr-078-super1-to-9-open-the-first-nine-apps)) |
 | `RippleWhenMinimized` | bool | **true** | | ✅ | A window landing in the dock (minimise) makes the icon hit sink and a ripple run along the other icons; also when the dock comes back for it. On since 0.3.0 (approved by the owner); needs animations ([ADR-083](DECISIONS.md#adr-083-the-dock-ripples-when-a-window-lands-in-it)) |
 | `DropIconWhenMinimized` | bool | **true** | | ✅ | With the dock out of sight and staying so, the app's icon drops below the screen edge at the end of the minimise animation. On since 0.3.0 (approved by the owner); needs animations ([ADR-081](DECISIONS.md#adr-081-an-icon-drops-below-the-edge-when-a-window-is-minimised-with-the-dock-hidden)) |
+| `RecentFilesInMenu` | bool | **true** | | ✅ | An app's right-click menu (dock and launcher) has a "Recent Files" submenu with up to five files it used last, from Plasma's history. Settings → Apps → "Right-click menu". Nothing is listed for an app that records no history, or with history off in System Settings ([ADR-086](DECISIONS.md#adr-086-an-apps-recent-files-in-its-right-click-menu)) |
 
 ## [Displays]
 
@@ -58,9 +59,8 @@ Editing the file by hand: quit PowerDock first, because it doesn't watch the fil
 
 | Key | Type | Default | Range | UI | Meaning |
 |---|---|---|---|---|---|
-| `RecentFilesInMenu` | bool | **true** | | ✅ | An app's right-click menu (dock and launcher) has a "Recent Files" submenu with up to five files it used last, from Plasma's history. Settings → Apps → "Right-click menu". Nothing is listed for an app that records no history, or with history off in System Settings ([ADR-086](DECISIONS.md#adr-086-an-apps-recent-files-in-its-right-click-menu)) |
 | `ShowPreviews` | bool | true | | ✅ | Live window thumbnails on hover |
-| `ShowMediaControls` | bool | **true** | | ✅ | Previous, play/pause and next in the preview card of an app that has an MPRIS player. On by default, approved by the owner ([ADR-077](DECISIONS.md#adr-077-music-controls-in-the-window-preview)) |
+| `ShowMediaControls` | bool | **true** | | ✅ | Previous, play/pause and next in the preview card of an app that has an MPRIS player, and a mute button for an app that plays sound (with plasma-pa; [ADR-088](DECISIONS.md#adr-088-an-app-playing-sound-can-be-muted-from-its-preview)). On by default, approved by the owner ([ADR-077](DECISIONS.md#adr-077-music-controls-in-the-window-preview)) |
 | `PreviewDelay` | int | 400 | 0–2000 ms | ✅ | How long to rest on an app before its windows show |
 
 ## [Indicators]

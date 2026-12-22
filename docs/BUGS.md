@@ -91,6 +91,7 @@ Every bug found while building KDock, including ones caught in review before the
 | [081](#bug-081-the-dock-could-not-be-clicked-while-the-compact-launcher-was-open) | The dock could not be clicked while the compact launcher was open | Fixed |
 | [082](#bug-082-the-installer-only-worked-properly-on-arch) | The installer only worked properly on Arch | Fixed |
 | [083](#bug-083-a-minimised-window-flew-into-an-empty-place-when-the-dock-was-hidden) | A minimised window flew into an empty place when the dock was hidden | Fixed (the dock comes back in time) |
+| [084](#bug-084-the-speaker-on-an-icon-had-no-symbol-and-did-not-mute) | The speaker on an icon had no symbol and did not mute | Fixed (before commit) |
 
 ---
 
@@ -752,3 +753,11 @@ Every bug found while building KDock, including ones caught in review before the
 - **Fix:** ([ADR-080](DECISIONS.md#adr-080-the-dock-reads-a-minimise-at-once)) the dock reads a minimise at once (no 50 ms timer, no 120 ms wait unless the pointer asks for it), so it slides in while the window flies. Found on the way: libtaskmanager reads the stand-in item's own place when it is published; the rectangle passed in is ignored, so a republish while the dock was hidden (a layout change) sent the window to the hidden place. The stand-in's `y` now takes the slide away, so it always stands at the icon's place with the dock shown.
 - **A first fix that was wrong:** the stand-in was put below the screen edge when the dock would stay hidden, so the window "sank" off the screen. In dodge mode the dock stays hidden whenever another window is open (not minimised), so this was the usual case, and Magic Lamp swept in from the right towards a target outside the screen. The owner saw it after installing and wanted the old look; it was removed the same day.
 - **Status:** Fixed; the owner confirmed on their desktop that the dock comes in time (2026-12-21). Filmed in the test desktop: one window; after a republish while hidden; two maximised windows, one minimised (funnel to the icon's place).
+
+## BUG-084: The speaker on an icon had no symbol and did not mute
+
+- **Found:** 2026-12-22, while building the sound indicator (ADR-088), in the test desktop. Never committed or released: the speaker on the icon was later removed.
+- **Symptom:** an empty circle on the icon; a click on it did nothing. The log had `TypeError: Cannot read property 'muted' of undefined`.
+- **Cause:** inside the `Loader`'s `sourceComponent`, `item` meant the Loader's own `item` property, not the `DockItem` whose id is `item`.
+- **Fix:** what the component needs is read on the Loader (`id: speaker`), and the component refers to `speaker`.
+- **Status:** Fixed; the symbol was seen, and the click muted and unmuted a playing app.

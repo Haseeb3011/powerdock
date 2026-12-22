@@ -50,9 +50,22 @@ KSvg.FrameSvgItem {
     readonly property int mediaRowHeight: mediaOn ? gap + Math.max(titleHeight, mediaButtonSize) : 0
     readonly property bool hasMedia: mediaOn && player.available && player.canPlayPause
 
+    // The app's sound, for the mute button (from Dock's SoundStreams; null without it).
+    property var streams: null
+    readonly property var sound: {
+        if (!mediaOn || !streams || !shownItem) {
+            return null;
+        }
+        streams.revision;
+        return streams.stateFor(shownItem.appId, shownItem.appPid);
+    }
+    // Offered while it plays, while it is muted, and next to a paused player's buttons.
+    readonly property bool hasSound: sound !== null && sound.present && (sound.sounding || sound.muted || hasMedia)
+    readonly property bool hasRow: hasMedia || hasSound
+
     // Constant for a given font, theme and setting: the dock window reserves this height.
     implicitHeight: margins.top + Math.ceil(fontMetrics.height) + gap + cellHeight + mediaRowHeight + margins.bottom
-    height: implicitHeight - (hasMedia ? 0 : mediaRowHeight)
+    height: implicitHeight - (hasRow ? 0 : mediaRowHeight)
     width: Math.min(maximumWidth, windowList.contentWidth + margins.left + margins.right)
 
     visible: shownItem !== null && windowIds.length > 0
@@ -315,59 +328,80 @@ KSvg.FrameSvgItem {
         }
     }
 
-    // Previous, play/pause and next, centred under the windows.
+    // Previous, play/pause and next, centred under the windows; the app's mute button
+    // apart at the right, or centred where there are no player buttons.
     Item {
         id: mediaRow
-        visible: preview.hasMedia
+        visible: preview.hasRow
         x: preview.margins.left
         y: windowList.y + preview.cellHeight + preview.gap
         width: preview.width - preview.margins.left - preview.margins.right
         height: preview.mediaRowHeight - preview.gap
+
+        // The Style's own item frame, as on the window thumbnails: solid on play/pause,
+        // and under the pointer on the others.
+        component MediaButton: Item {
+            id: button
+
+            property string icon
+            property bool main: false
+            signal clicked
+
+            width: preview.mediaButtonSize
+            height: width
+            opacity: enabled ? 1 : 0.4
+
+            KSvg.FrameSvgItem {
+                anchors.fill: parent
+                imagePath: "widgets/viewitem"
+                prefix: button.main ? "selected" : "hover"
+                visible: button.main || (buttonArea.containsMouse && button.enabled)
+            }
+            Kirigami.Icon {
+                anchors.centerIn: parent
+                width: Kirigami.Units.iconSizes.smallMedium
+                height: width
+                source: button.icon
+                active: buttonArea.containsMouse && button.enabled
+            }
+            MouseArea {
+                id: buttonArea
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: button.clicked()
+            }
+        }
 
         Row {
             anchors.centerIn: parent
             spacing: preview.gap
 
             Repeater {
-                model: [
+                model: preview.hasMedia ? [
                     { icon: "media-skip-backward", enabled: player.canPrevious, action: "previous" },
                     { icon: player.playing ? "media-playback-pause" : "media-playback-start", enabled: player.canPlayPause, action: "playPause" },
                     { icon: "media-skip-forward", enabled: player.canNext, action: "next" }
-                ]
-                delegate: Item {
-                    id: button
+                ] : []
+                delegate: MediaButton {
                     required property var modelData
                     required property int index
-                    readonly property bool main: index === 1
 
-                    width: preview.mediaButtonSize
-                    height: width
-                    opacity: modelData.enabled ? 1 : 0.4
-
-                    // The Style's own item frame, as on the window thumbnails: solid on
-                    // play/pause, and under the pointer on the others.
-                    KSvg.FrameSvgItem {
-                        anchors.fill: parent
-                        imagePath: "widgets/viewitem"
-                        prefix: button.main ? "selected" : "hover"
-                        visible: button.main || (buttonArea.containsMouse && button.modelData.enabled)
-                    }
-                    Kirigami.Icon {
-                        anchors.centerIn: parent
-                        width: Kirigami.Units.iconSizes.smallMedium
-                        height: width
-                        source: button.modelData.icon
-                        active: buttonArea.containsMouse && button.modelData.enabled
-                    }
-                    MouseArea {
-                        id: buttonArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        enabled: button.modelData.enabled
-                        onClicked: player[button.modelData.action]()
-                    }
+                    icon: modelData.icon
+                    main: index === 1
+                    enabled: modelData.enabled
+                    onClicked: player[modelData.action]()
                 }
             }
+        }
+
+        // Muting the app is not one of the player's controls, so it keeps its distance,
+        // and play/pause stays in the middle.
+        MediaButton {
+            visible: preview.hasSound
+            x: preview.hasMedia ? parent.width - width : Math.round((parent.width - width) / 2)
+            anchors.verticalCenter: parent.verticalCenter
+            icon: preview.sound !== null && preview.sound.muted ? "audio-volume-muted" : "audio-volume-high"
+            onClicked: preview.streams.toggleMute(preview.shownItem.appId, preview.shownItem.appPid)
         }
     }
 }

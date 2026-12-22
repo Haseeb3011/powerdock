@@ -1,6 +1,6 @@
 # Installing PowerDock
 
-PowerDock needs **KDE Plasma 6 on Wayland**, with KDE Frameworks 6.10 and Qt 6.8 or newer. X11 is not supported.
+PowerDock needs **KDE Plasma 6 on Wayland**, with KDE Frameworks 6.10 and Qt 6.8 or newer. X11 is not supported. Plasma's volume module (**plasma-pa**, part of a usual Plasma desktop) is optional: without it there is no mute button in previews.
 
 Every way of installing builds it from source against your own Plasma, because the Plasma libraries it uses change between releases ([ADR-071](DECISIONS.md#adr-071-one-installer-that-builds-from-source-on-every-distribution)). After a major Plasma upgrade, install it again.
 

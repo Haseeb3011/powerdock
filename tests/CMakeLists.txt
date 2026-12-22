@@ -27,3 +27,9 @@ qt_add_executable(tst_mediaplayer tst_mediaplayer.cpp ${CMAKE_SOURCE_DIR}/src/me
 target_include_directories(tst_mediaplayer PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(tst_mediaplayer PRIVATE Qt6::Test Qt6::DBus Qt6::Qml)
 add_test(NAME mediaplayer COMMAND tst_mediaplayer)
+
+# The rule that decides which app a sound stream belongs to (no sound server needed).
+qt_add_executable(tst_soundmatch tst_soundmatch.cpp ${CMAKE_SOURCE_DIR}/src/soundmatch.cpp)
+target_include_directories(tst_soundmatch PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(tst_soundmatch PRIVATE Qt6::Test Qt6::Qml)
+add_test(NAME soundmatch COMMAND tst_soundmatch)

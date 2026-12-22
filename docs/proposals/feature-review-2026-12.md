@@ -23,7 +23,7 @@ Sizes: S small, M medium, L large. To decide, name the numbers; they stay fixed.
 | 6 | Folders on the dock: drop one on it, click to see its files | L | |
 | 7 | Recent files in an app's right-click menu | S | Approved 2026-12-22; built as a submenu, on by default ([ADR-086](../DECISIONS.md#adr-086-an-apps-recent-files-in-its-right-click-menu)) |
 | 8 | Music controls in the hover preview | M | Approved; built, on by default ([ADR-077](../DECISIONS.md#adr-077-music-controls-in-the-window-preview)) |
-| 9 | Speaker icon on apps playing sound, click to mute | M | Approved 2026-12-22; not built yet |
+| 9 | Speaker icon on apps playing sound, click to mute | M | Approved 2026-12-22; built as a mute button in previews; the speaker on the icon was tried and not wanted ([ADR-088](../DECISIONS.md#adr-088-an-app-playing-sound-can-be-muted-from-its-preview)) |
 | 10 | More window actions in the menu: maximise, keep above, move to another desktop | S | |
 | 11 | Show All Windows of an app | S | |
 | 12 | Scroll on an icon to switch between its windows | S | |
