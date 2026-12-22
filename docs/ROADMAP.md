@@ -2,11 +2,20 @@
 
 ## Next release
 
-Nothing is waiting: 0.3.0 has everything approved on 2026-12-21 (features 21, 24, 14, 8, 1 and 2 of the [feature review](proposals/feature-review-2026-12.md)), the minimise fixes ([ADR-080](DECISIONS.md#adr-080-the-dock-reads-a-minimise-at-once)), the landing ripple and the icon drop ([ADR-083](DECISIONS.md#adr-083-the-dock-ripples-when-a-window-lands-in-it), [ADR-081](DECISIONS.md#adr-081-an-icon-drops-below-the-edge-when-a-window-is-minimised-with-the-dock-hidden), both on by default) and the reading of KWin's minimise length ([ADR-084](DECISIONS.md#adr-084-the-dock-reads-the-length-of-kwins-minimise-animation)).
+Approved on 2026-12-22, with their numbers in the [feature review](proposals/feature-review-2026-12.md); none built yet:
+
+- 7: recent files in an app's right-click menu
+- 9: a speaker icon on apps playing sound, click to mute
+- 13: a recent apps section after the pinned ones
+- 15: settings for the show and hide delays
+- 16: the dock on the left or right edge
+- 17: a different size or hide mode per screen
+- 18: file-copy progress on the file manager's icon, if it can be done (trial first)
+- 20: categories in "All apps"
 
 ## Waiting for a choice
 
-[proposals/feature-review-2026-12.md](proposals/feature-review-2026-12.md) lists 24 ideas, with sizes and what each needs: other screen edges, folders on the dock, notification counts, translations and more. Those not named above are not approved. New ideas go there, so that there is one list.
+[proposals/feature-review-2026-12.md](proposals/feature-review-2026-12.md) lists 25 ideas, with sizes and what each needs: other screen edges, folders on the dock, notification counts, translations and more. Those not named above are undecided, not rejected. New ideas go there, so that there is one list.
 
 ## Open
 

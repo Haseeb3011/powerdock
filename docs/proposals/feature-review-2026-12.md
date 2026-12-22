@@ -1,6 +1,6 @@
 # Proposal: what PowerDock could add next
 
-- **Status:** 1, 2, 8, 14, 21 and 24 were approved on 2026-12-21; the rest wait for the owner's choice. All six are built (not released yet). What an approved item looks like is shown to the owner before it is switched on.
+- **Status:** 1, 2, 8, 14, 21 and 24 were approved on 2026-12-21 and released in 0.3.0. 7, 9, 13, 15, 16, 17, 18 and 20 were approved on 2026-12-22 and are not built yet. The rest are **undecided, not rejected**. What an approved item looks like is shown to the owner before it is switched on.
 - **Date:** 2026-12-21, at v0.2.6.
 - **How it was made:** a read through the code and records, a comparison with Plasma's own task manager and the macOS dock, and read-only checks of a running Plasma 6.8.4 for what each idea would need.
 
@@ -21,9 +21,9 @@ Sizes: S small, M medium, L large. To decide, name the numbers; they stay fixed.
 |---|---|---|---|
 | 5 | Unread counts for apps that only send notifications | M | |
 | 6 | Folders on the dock: drop one on it, click to see its files | L | |
-| 7 | Recent files in an app's right-click menu | S | |
+| 7 | Recent files in an app's right-click menu | S | Approved 2026-12-22; not built yet |
 | 8 | Music controls in the hover preview | M | Approved; built, on by default ([ADR-077](../DECISIONS.md#adr-077-music-controls-in-the-window-preview)) |
-| 9 | Speaker icon on apps playing sound, click to mute | M | |
+| 9 | Speaker icon on apps playing sound, click to mute | M | Approved 2026-12-22; not built yet |
 | 10 | More window actions in the menu: maximise, keep above, move to another desktop | S | |
 | 11 | Show All Windows of an app | S | |
 | 12 | Scroll on an icon to switch between its windows | S | |
@@ -32,14 +32,14 @@ Sizes: S small, M medium, L large. To decide, name the numbers; they stay fixed.
 
 | # | What | Size | Decision |
 |---|---|---|---|
-| 13 | Recent apps section after the pinned ones | M | |
+| 13 | Recent apps section after the pinned ones | M | Approved 2026-12-22; not built yet |
 | 14 | Smoother drag: the icon settles into place; the gap closes while dragging off | S | Approved; built ([ADR-076](../DECISIONS.md#adr-076-the-dragged-icon-lands-and-its-room-closes-when-dragged-off)) |
-| 15 | Settings for the show and hide delays | S | |
-| 16 | Dock on the left or right edge | L | |
-| 17 | Different size or hide mode per screen | M | |
-| 18 | File-copy progress on the file manager's icon | M, trial first | |
+| 15 | Settings for the show and hide delays | S | Approved 2026-12-22; not built yet |
+| 16 | Dock on the left or right edge | L | Approved 2026-12-22; not built yet |
+| 17 | Different size or hide mode per screen | M | Approved 2026-12-22; not built yet |
+| 18 | File-copy progress on the file manager's icon | M, trial first | Approved 2026-12-22, if it can be done (trial first); not built yet |
 | 19 | Minimised windows as their own small tiles | M | |
-| 20 | Categories in "All apps" | M | |
+| 20 | Categories in "All apps" | M | Approved 2026-12-22; not built yet |
 
 ## 4. For other people using it
 
