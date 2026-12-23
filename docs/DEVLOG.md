@@ -792,3 +792,10 @@ The owner then asked for the commit, side edges and panels together.
 - Then, at the owner's asking: installed once more with the BUG-116 fix, and committed the settings window and the updater as two commits.
 
 **Left:** not pushed or released.
+
+## 2026-12-23: Release checks for 0.4.0
+
+**Request:** run the checks still owed before the release.
+
+- Tested an update with a package missing, the uninstaller and a packaged copy. The uninstaller left the icons behind, as 0.3.0 does (BUG-117, fixed).
+- The distributions and NixOS are recorded when they finish.

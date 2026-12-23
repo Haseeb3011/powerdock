@@ -44,7 +44,8 @@ main() {
 
     rm -f "$HOME/.local/bin/powerdock" \
         "$HOME/.local/share/applications/io.github.haseeb3011.powerdock.desktop" \
-        "$config/autostart/io.github.haseeb3011.powerdock.desktop"
+        "$config/autostart/io.github.haseeb3011.powerdock.desktop" \
+        "$HOME"/.local/share/icons/hicolor/{scalable,16x16,22x22}/apps/io.github.haseeb3011.powerdock.svg
     rm -rf "$cache/powerdock" "$HOME/.local/share/powerdock" "${XDG_STATE_HOME:-$HOME/.local/state}/powerdock"
     kbuildsycoca6 >/dev/null 2>&1 || true
 

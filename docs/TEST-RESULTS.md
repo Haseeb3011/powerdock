@@ -820,3 +820,16 @@ On the owner's PC, `install.sh` run in a systemd unit, over the installed 0.3.0,
 | After the test settings were taken away | the first check reached the real GitHub, found 0.3.0, said nothing; 52.1 MB |
 | Update or Repair's script with a copy newer than every release (throwaway `HOME`) | nothing downloaded or changed (BUG-116) |
 | `install.sh` once more, with that fix, over 0.3.0.1 | 0.3.0 running in its app service, none of the test settings |
+
+## Release checks for 0.4.0: missing packages, uninstaller, packaged copy (2026-12-23)
+
+In the Debian 13 test image, as an ordinary user, with local releases:
+
+| Check | Result |
+|---|---|
+| `update.sh` with `ninja-build` removed, no terminal | state failed, 0.3.0 kept, the log gives the `apt-get` command |
+| The same in a terminal, answering yes (what **Retry in Terminal** runs) | package installed, 0.3.1 built and installed, 0.3.0 kept for Go Back |
+| `uninstall.sh` with a dock running | dock stopped, settings kept; the three icons were left (BUG-117), fixed and run again: nothing else of PowerDock left |
+| `uninstall.sh --purge` | settings removed too |
+
+In the test desktop, with a dock the updater cannot replace (not in `~/.local`, as a packaged copy): a newer version is offered with "Update it with your package manager" and What's New; no Update button and no daily-check switch.

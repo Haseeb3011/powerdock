@@ -137,6 +137,7 @@ Entries up to 2026-12-17 use the old name, **KDock** ([ADR-035](DECISIONS.md#adr
 | [114](#bug-114-the-settings-window-shows-the-wrong-update-state) | The settings window shows the wrong update state | Fixed before release |
 | [115](#bug-115-after-a-failed-update-three-buttons-squeeze-the-version-line) | After a failed update, three buttons squeeze the version line | Fixed before release |
 | [116](#bug-116-update-or-repair-could-put-an-older-release-over-a-newer-copy) | Update or Repair could put an older release over a newer copy | Fixed before release |
+| [117](#bug-117-uninstalling-leaves-the-icons-behind) | Uninstalling leaves the icons behind | Fixed |
 
 ---
 
@@ -1051,6 +1052,14 @@ Entries up to 2026-12-17 use the old name, **KDock** ([ADR-035](DECISIONS.md#adr
 - **Cause:** `update.sh` with no version took the newest tag without comparing it with what is installed.
 - **Fix:** it leaves a newer copy alone and says so (`older` in `swap.sh`, checked by `tst_swap.sh`).
 - **Status:** Fixed for released versions. A build that is not released yet, still carrying the last release's number (the owner's, until the number is raised), is replaced by that release.
+
+## BUG-117: Uninstalling leaves the icons behind
+
+- **Found:** 2026-12-23, running `uninstall.sh` in a Debian 13 container for the release checks and listing what was left.
+- **Symptom:** the three `io.github.haseeb3011.powerdock.svg` icons stayed in `~/.local/share/icons/hicolor`. 0.3.0 does the same.
+- **Cause:** `install.sh` installs them; `uninstall.sh` never removed them.
+- **Fix:** removed with the rest.
+- **Status:** Fixed; the same run left nothing of PowerDock but the settings.
 
 ## Known limitations
 
