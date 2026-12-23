@@ -9,6 +9,7 @@ Entries up to 2026-12-17 use the old name, **KDock** ([ADR-035](DECISIONS.md#adr
 | # | What | Whose |
 |---|---|---|
 | [094](#bug-094-a-faint-blur-edge-while-a-full-dock-eases-smaller) | Two frames of faint blur past the ends of an overfull dock as it shrinks | PowerDock's; cosmetic |
+| [111](#bug-111-each-opening-of-the-settings-keeps-about-half-a-megabyte) | Each opening of the settings window keeps about 0.5 MB | Not known |
 | [085](#bug-085-gwenviews-window-is-shown-as-gwenview-importer) | Gwenview is shown as "Gwenview Importer" | Plasma's; fixed upstream, workaround in the README |
 | [018](#bug-018-badges-sent-before-kdock-started-are-missing) | Badges sent before the dock started are missing | The badge protocol's |
 | [088](#bug-088-opening-the-full-screen-launcher-logs-a-warning), [101](#bug-101-the-full-screen-grid-logs-a-warning-for-each-page) | A harmless log line for each page dot of the full-screen launcher | Plasma's |
@@ -129,6 +130,8 @@ Entries up to 2026-12-17 use the old name, **KDock** ([ADR-035](DECISIONS.md#adr
 | [107](#bug-107-a-fast-mouse-made-the-zoom-cost-three-times-as-much) | A fast mouse made the zoom cost three times as much | Fixed |
 | [108](#bug-108-graphics-memory-stayed-after-the-launcher-was-gone) | Graphics memory stayed after the launcher was gone | Fixed |
 | [109](#bug-109-a-late-frame-the-first-time-the-pointer-entered) | A late frame the first time the pointer entered | Fixed |
+| [110](#bug-110-scrolling-the-settings-window-changes-its-sliders) | Scrolling the settings window changes its sliders | Fixed |
+| [111](#bug-111-each-opening-of-the-settings-keeps-about-half-a-megabyte) | Each opening of the settings keeps about half a megabyte | Open |
 
 ---
 
@@ -988,6 +991,21 @@ Entries up to 2026-12-17 use the old name, **KDock** ([ADR-035](DECISIONS.md#adr
 - **Cause:** every icon was drawn from its SVG at the zoomed size in that frame.
 - **Fix:** drawn ahead of time (`IconAhead.qml`). Calling `QIcon::pixmap` for it did not help: Kirigami asks in the theme's colours, which the cache keeps apart.
 - **Status:** Fixed; 4 to 9 ms.
+
+## BUG-110: Scrolling the settings window changes its sliders
+
+- **Found:** 2026-12-23, reading Plasma's `Slider.qml` for ADR-101; BUG-095 had left sliders unchecked. Reproduced in the window of before: the wheel over the Size and Zoom page took the icon size from 48 to 36 and the spacing from 12% to 3%.
+- **Symptom:** the mouse wheel, passing over a slider on its way down the page, changes its value, and it is saved.
+- **Cause:** Plasma's slider handles the wheel in a `MouseArea` of its own, so `wheelEnabled: false` does nothing.
+- **Fix:** a `MouseArea` over each slider takes the wheel and scrolls the page (`SliderRow` in `SettingsWindow.qml`).
+- **Status:** Fixed; the wheel over a slider left its value alone, and scrolled the page in a window too short for it.
+
+## BUG-111: Each opening of the settings keeps about half a megabyte
+
+- **Found:** 2026-12-23, `nest mem` while checking ADR-101.
+- **Symptom:** ten more openings of the settings window, then 20 s of waiting: 4.8 MB more (PSS). The window of before ADR-101, measured the same way: 3.8 MB more. Threads and open files stay level.
+- **Cause:** not looked for. It is older than ADR-101.
+- **Status:** Open. Small: it takes dozens of openings to matter.
 
 ## Known limitations
 

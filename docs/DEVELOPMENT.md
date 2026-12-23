@@ -176,7 +176,7 @@ The repository's path may have a space in it: quote it when a command inside `sh
 **A new setting**
 1. Add an `<entry>` to `src/powerdocksettings.kcfg`.
 2. Use `DockSettings.myKey` in QML (it has a change signal).
-3. Add a control to `src/qml/SettingsWindow.qml` that writes the value and calls `settingsWindow.save()`.
+3. Add a `SwitchRow`, `SliderRow`, `ButtonsRow`, `ListRow` or `SettingRow` to a group in `src/qml/SettingsWindow.qml`. It writes the value and calls `settingsWindow.save()`. Give it `words`: what else people would type to find it.
 4. Document it in [CONFIGURATION.md](CONFIGURATION.md).
 
 **A new QML file:** add it to `QML_FILES` in `src/CMakeLists.txt`.

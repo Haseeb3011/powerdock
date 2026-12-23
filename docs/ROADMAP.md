@@ -2,7 +2,8 @@
 
 ## Next release
 
-Built, committed and approved on `main`, but not pushed or released. The version number is not decided.
+Version **0.4.0** (the owner's choice, 2026-12-23). Built, committed and approved on `main` unless the table says otherwise, but not pushed or released.
+
 
 | New | Default | Decision |
 |---|---|---|
@@ -16,9 +17,10 @@ Built, committed and approved on `main`, but not pushed or released. The version
 | Each screen's own icon size and visibility | as the rest | [ADR-093](DECISIONS.md#adr-093-each-screen-can-have-its-own-icon-size-and-visibility) |
 | "All apps" with categories, as a list or boxes | list | [ADR-096](DECISIONS.md#adr-096-all-apps-can-be-a-list-or-a-box-per-category) |
 | Full-screen pages turn by dragging, and from their edges with the arrow keys | always | [ADR-097](DECISIONS.md#adr-097-full-screen-pages-turn-by-dragging-and-at-their-side-edges) |
+| A settings window with fewer rows, clearer groups and a search | always | [ADR-101](DECISIONS.md#adr-101-settings-that-are-shorter-and-can-be-searched) |
 | Lighter: a third of the CPU with a fast mouse, far less memory after the launcher, quicker to open and start | always | [ADR-098](DECISIONS.md#adr-098-the-launcher-goes-whole-after-20-seconds-and-loads-on-demand), [099](DECISIONS.md#adr-099-one-pointer-report-a-frame) |
 
-Faults of 0.3.0 that it fixes: BUG-089, 092, 095, 097, 102, 103, 107, 108 and 109 ([BUGS.md](BUGS.md)).
+Faults of 0.3.0 that it fixes: BUG-089, 092, 095, 097, 102, 103, 107, 108, 109 and 110 ([BUGS.md](BUGS.md)).
 
 **Before it goes out:** all the checks of [DEVELOPMENT.md §10](DEVELOPMENT.md#10-releasing), from the start: Debian 13, every distribution, NixOS.
 
@@ -32,6 +34,7 @@ One question is open besides: Plasma's task bar hides badges during Do Not Distu
 
 - **Testing on real hardware:** see [TESTING.md](TESTING.md).
 - **BUG-094:** a faint blur edge for two frames, only while an overfull dock shrinks.
+- **BUG-111:** each opening of the settings window keeps about 0.5 MB.
 - **Dragging a recently used app** to pin it: only its menu can do that now.
 - **Package lists** for Gentoo and Solus ([ADR-071](DECISIONS.md#adr-071-one-installer-that-builds-from-source-on-every-distribution)), and an AppStream file for software centres.
 

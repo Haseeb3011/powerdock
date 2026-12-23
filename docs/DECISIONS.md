@@ -81,7 +81,7 @@ Records up to 034 use the old name, **KDock** ([ADR-035](#adr-035-the-name-power
 | [071](#adr-071-one-installer-that-builds-from-source-on-every-distribution) | One installer that builds from source on every distribution | Accepted |
 | [072](#adr-072-no-lines-beside-scroll-bars-or-after-headings) | No lines beside scroll bars or after headings | Accepted |
 | [073](#adr-073-a-short-readme) | A short README | Accepted |
-| [074](#adr-074-the-settings-window-in-four-pages) | The settings window in four pages | Accepted |
+| [074](#adr-074-the-settings-window-in-four-pages) | The settings window in four pages | Superseded by ADR-101 |
 | [075](#adr-075-powerdocks-own-icon) | PowerDock's own icon | Accepted |
 | [076](#adr-076-the-dragged-icon-lands-and-its-room-closes-when-dragged-off) | The dragged icon lands, and its room closes when dragged off | Accepted |
 | [077](#adr-077-music-controls-in-the-window-preview) | Music controls in the window preview | Accepted (on by default since 2026-12-21) |
@@ -108,6 +108,7 @@ Records up to 034 use the old name, **KDock** ([ADR-035](#adr-035-the-name-power
 | [098](#adr-098-the-launcher-goes-whole-after-20-seconds-and-loads-on-demand) | The launcher goes whole after 20 seconds, and loads on demand | Accepted; amends ADR-063 |
 | [099](#adr-099-one-pointer-report-a-frame) | One pointer report a frame | Accepted |
 | [100](#adr-100-current-documents-and-records-are-kept-apart) | Current documents and records are kept apart | Accepted |
+| [101](#adr-101-settings-that-are-shorter-and-can-be-searched) | Settings that are shorter and can be searched | Accepted |
 
 ---
 
@@ -725,7 +726,7 @@ Records up to 034 use the old name, **KDock** ([ADR-035](#adr-035-the-name-power
 
 ## ADR-074: The settings window in four pages
 
-- **Status:** Accepted, 2026-12-21, from the user's choice of design A among three mock-ups ([proposals/settings-window](proposals/settings-window/README.md)). Item 24 of the feature review.
+- **Status:** Superseded by [ADR-101](#adr-101-settings-that-are-shorter-and-can-be-searched), 2026-12-23. Accepted, 2026-12-21, from the user's choice of design A among three mock-ups ([proposals/settings-window](proposals/settings-window/README.md)). Item 24 of the feature review.
 - **Context:** the window was one long form of 25 settings that had to scroll on a small screen. The owner asked for a shorter, better arranged window that stays native to Plasma.
 - **Decision:** `SettingsWindow.qml` has a sidebar with four pages (Dock, Size and Zoom, Apps, App Launcher) and a "Defaults" entry below them. Each page is a `Kirigami.FormLayout` in a `ScrollView`; the sidebar is a `Pane` with the View colour set and plain `ItemDelegate`s, so colours, fonts and icons come from the theme. The window is 40 × 27 grid units, so every page fits without scrolling. The settings and their bindings are the same as before; three things changed: "Distance from edge" is a slider like the others, the launcher shortcuts sit in two columns and show only with the "Profile and Power menu" footer, and **Defaults now asks for confirmation** (a `PromptDialog`) because it is one click away from the pages.
 - **Alternatives:** B, one short page with groups (about 1100 px tall, so it scrolls); C, cards from `kirigami-addons` (a new dependency in every installer list, and the launcher page still scrolls).
@@ -1002,3 +1003,17 @@ Records up to 034 use the old name, **KDock** ([ADR-035](#adr-035-the-name-power
   - `TESTING.md` is one table of what has been seen working and what still needs a try. The dated results moved to the new `TEST-RESULTS.md`, unshortened.
 - **Not chosen:** cutting the records down (the owner asked for detail, [ADR-062](#adr-062-a-short-guide-for-maintenance-read-first)); a file per decision or bug (over two hundred files, and every link in them changes).
 - **Consequences:** a test result is written in two places: the record, and one cell of the table.
+
+## ADR-101: Settings that are shorter and can be searched
+
+- **Status:** Accepted, 2026-12-23: the owner chose design A of [two mock-ups](proposals/settings-overhaul/README.md) and asked for the ripple and the icon drop to stay separate. The owner then saw the built window and said they were happy with its look. Replaces ADR-074.
+- **Context:** the owner found the options too wordy and had "a lot of difficulty finding things". With one screen there were 33 rows on four pages, animations and the dock's contents each on two of them, and no search.
+- **Decision:**
+  - Pages: **General** (on, start at login, version, reset), **Dock** (position, hiding, contents), **Look** (size, zoom, effects), **Apps**, **Launcher**, and **Screens** only with two or more.
+  - A search field over the sidebar. It also knows other words for a setting ("autohide", "thumbnails") and shows the settings themselves, ready to change, under the page they are on.
+  - Every setting is one `SettingRow` in a `SettingsGroup`, written once. A page and a search only decide which rows are seen, so a setting cannot be missing from the search.
+  - What belongs together is one row: launcher button, recent apps and Trash; the two bounces; ripple and icon drop; the two delays. The zoom's switch and size are one slider with "Off" at its left end.
+  - A row without effect is left out of its page (the delays when the dock never hides) and greyed in a search.
+  - No key in `powerdockrc` changed.
+- **Not chosen:** B, one overview whose groups open in place (an open one pushes the others away and scrolls); an "About" page for the version and updates (nobody looks there, so an update would go unseen); one checkbox for ripple and icon drop; cards from `kirigami-addons` (a new package on every distribution).
+- **Consequences:** a new setting is a `SettingRow` with its `words`. Zoom switched off and on again starts from the slider's new place, not from the size it had.

@@ -39,9 +39,9 @@ Apart from Arch (CachyOS), these have been built and started in containers, not 
 ## Using it
 
 - **First start:** the command above starts it; with Nix or the Arch package, open **PowerDock** from your applications. Your Plasma panels can stay, and the dock makes room for one on the same edge. Remove your bottom panel if you only want the dock.
-- **Settings:** right-click the dock → **Dock Settings…**. Tick **Start when I log in** there. [Every setting](docs/CONFIGURATION.md)
+- **Settings:** right-click the dock → **Dock Settings…**. Turn on **Start at login** there. [Every setting](docs/CONFIGURATION.md)
 - **Pin an app:** right-click it → **Keep in Dock**.
-- **Super key:** PowerDock takes it from Plasma's launcher, and Super+1 to 9 from Plasma's task manager. Untick **The Super key** (App Launcher page) or **Super+1 to 9 open the first nine apps** (Dock page) to give them back.
+- **Super key:** PowerDock takes it from Plasma's launcher, and Super+1 to 9 from Plasma's task manager. Turn off **Open with the Super key** (Launcher page) or **Super+1 to 9 open the first nine apps** (Apps page) to give them back.
 
 ## Known issues
 

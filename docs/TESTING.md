@@ -29,6 +29,7 @@ ctest --test-dir build --output-on-failure
 | `previewcontroller` | When a preview opens, switches, holds and closes |
 | `favoritelayout` | Favorites: merging with KDE's list, folders, every kind of drag, damaged data |
 | `screenvalues` | The lists of settings per screen |
+| `settingssearch` | Which settings a search finds |
 | `categories` | Which box each app is in, and the order in it |
 | `mediaplayer` | Which music player belongs to which app; how times are written |
 | `soundmatch` | Which sound stream belongs to which app |
@@ -36,7 +37,7 @@ ctest --test-dir build --output-on-failure
 | `frameshape` | The blur outline against KSvg's own, for every Plasma Style installed |
 | `appstreamtest` | Added by KDE's build settings; nothing to check yet |
 
-All ten passed on 2026-12-23. A container without some of the tools runs fewer.
+All eleven passed on 2026-12-23. A container without some of the tools runs fewer.
 
 The interface has no automated tests. It is driven and filmed by hand in the test desktop.
 
@@ -61,7 +62,7 @@ The interface has no automated tests. It is driven and filmed by hand in the tes
 | **File jobs** | Copying in Dolphin; one and two jobs, compared with Plasma's panel | A paused job; Ark; a browser download |
 | **Launcher** | Both styles, search, favorites, folders, categories in both views, paging by drag, wheel and keys, the Super key | Tab; Super with another key (Super+E); Sleep, Restart, Shut Down and Log Out; the menu of a file result; the Downloads and System Settings shortcuts; a very long user name; a right-to-left language |
 | **The dock while the launcher is open** | Clicks, right-click, Trash | Middle click, previews, dropping a file |
-| **Settings** | Four pages; most settings apply at once; Defaults; switching the dock off and on | Every setting once; the icon picker's OK button; starting at login after a real login |
+| **Settings** | Every page, also with two screens; the search; sliders by mouse and keys; Reset; switching the dock off and on | Every setting once; the icon picker's OK button; starting at login after a real login |
 | **Theming** | Another Plasma Style and colour scheme while running, in light and dark | Another accent colour or icon theme while running; styles with very wide panel margins |
 | **After a crash** | Starts again, and gives up at the fourth start in a minute | With the DrKonqi crash dialog installed; a crash during logout |
 | **Memory over time** | 90 launcher rounds with no growth | A whole day of use with the current version |

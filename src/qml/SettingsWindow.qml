@@ -9,26 +9,54 @@ import io.github.haseeb3011.powerdock
 
 import "ScreenValues.js" as ScreenValues
 
-// Dock settings, in four pages chosen from a sidebar (ADR-074). Every change
-// applies (and is saved) immediately.
+// Dock settings: pages in a sidebar, and a search through all of them (ADR-101). Every
+// setting is one SettingRow, written once; a page and a search only decide which rows
+// are seen. Every change applies (and is saved) immediately.
 Kirigami.ApplicationWindow {
     id: settingsWindow
 
     title: i18nc("@title:window", "Dock Settings")
-    width: Kirigami.Units.gridUnit * 40
-    height: Kirigami.Units.gridUnit * 27
-    minimumWidth: Kirigami.Units.gridUnit * 32
-    minimumHeight: Kirigami.Units.gridUnit * 22
+    width: Kirigami.Units.gridUnit * 43
+    height: Kirigami.Units.gridUnit * 29
+    minimumWidth: Kirigami.Units.gridUnit * 40
+    minimumHeight: Kirigami.Units.gridUnit * 20
 
     // A normal top-level window, not a child of the dock's layer surface.
     transientParent: null
 
     pageStack.globalToolBar.style: Kirigami.ApplicationHeaderStyle.None
 
-    property int currentPage: 0
+    property string currentPage: "general"
+    readonly property string query: searchField.text.trim()
+    readonly property bool severalScreens: Screens.list.length > 1
+
+    readonly property var pages: [
+        { id: "general", text: i18nc("@title settings page", "General"), icon: "configure" },
+        { id: "dock", text: i18nc("@title settings page", "Dock"), icon: "preferences-desktop-display" },
+        { id: "look", text: i18nc("@title settings page", "Look"), icon: "preferences-desktop-theme-global" },
+        { id: "apps", text: i18nc("@title settings page", "Apps"), icon: "preferences-system-windows" },
+        { id: "launcher", text: i18nc("@title settings page", "Launcher"), icon: "view-app-grid-symbolic" }
+    ].concat(severalScreens ? [{ id: "screens", text: i18nc("@title settings page", "Screens"), icon: "video-display" }] : [])
+
+    onSeveralScreensChanged: {
+        if (!severalScreens && currentPage === "screens") {
+            currentPage = "general";
+        }
+    }
+    onCurrentPageChanged: scrollTo(0)
+    onQueryChanged: scrollTo(0)
+
+    function pageTitle(id) {
+        return pages.find(page => page.id === id)?.text ?? "";
+    }
 
     function save() {
         DockSettings.save();
+    }
+
+    function scrollTo(y) {
+        const view = scroll.contentItem;
+        view.contentY = Math.max(0, Math.min(y, view.contentHeight - view.height));
     }
 
     // Whether the dock hides on any screen: the settings about hiding then count.
@@ -37,25 +65,140 @@ Kirigami.ApplicationWindow {
         return own !== "" && own !== "AlwaysVisible";
     })
 
-    // A slider with its value written beside it. `moved` carries the new value.
-    component SliderRow: RowLayout {
+    // When the dock hides, in the order offered: HideMode in powerdocksettings.kcfg.
+    readonly property var hideModes: [
+        { value: 2, name: "DodgeWindows", text: i18nc("@item:inlistbox hide the dock", "When a window covers it") },
+        { value: 3, name: "DodgeActiveWindow", text: i18nc("@item:inlistbox hide the dock", "When the active window covers it") },
+        { value: 1, name: "AutoHide", text: i18nc("@item:inlistbox hide the dock", "Until the pointer is at the edge") },
+        { value: 0, name: "AlwaysVisible", text: i18nc("@item:inlistbox hide the dock", "Never") }
+    ]
+
+    component SwitchRow: SettingRow {
+        id: switchRow
+        property bool checked
+        signal toggled(bool on)
+
+        QQC2.Switch {
+            Accessible.name: switchRow.title
+            checked: switchRow.checked
+            onToggled: switchRow.toggled(checked)
+        }
+    }
+
+    // A slider with its value written beside it. It steps by itself: given a stepSize,
+    // Plasma's slider draws a tick for every step.
+    component SliderRow: SettingRow {
         id: sliderRow
         property alias from: slider.from
         property alias to: slider.to
-        property alias stepSize: slider.stepSize
-        property alias value: slider.value
+        property real stepSize: 1
+        property real value
         property string valueText
         signal moved(real value)
 
+        // The step nearest to a value; two decimals, so that 1.8 stays 1.8.
+        function stepped(value) {
+            const near = from + Math.round((value - from) / stepSize) * stepSize;
+            return Number(Math.max(from, Math.min(to, near)).toFixed(2));
+        }
+
+        function choose(value) {
+            const wanted = stepped(value);
+            if (wanted !== stepped(sliderRow.value)) {
+                moved(wanted);
+            }
+        }
+
         QQC2.Slider {
             id: slider
+            Accessible.name: sliderRow.title
             Layout.preferredWidth: Kirigami.Units.gridUnit * 11
-            onMoved: sliderRow.moved(value)
+            value: sliderRow.value
+            onMoved: sliderRow.choose(value)
+            // Let go of between two steps, it settles on the one that was chosen.
+            onPressedChanged: {
+                if (!pressed) {
+                    value = Qt.binding(() => sliderRow.value);
+                }
+            }
+
+            Keys.priority: Keys.BeforeItem
+            Keys.onPressed: event => {
+                const step = sliderRow.stepSize * (mirrored ? -1 : 1);
+                switch (event.key) {
+                case Qt.Key_Left: sliderRow.choose(sliderRow.value - step); break;
+                case Qt.Key_Right: sliderRow.choose(sliderRow.value + step); break;
+                case Qt.Key_Down: sliderRow.choose(sliderRow.value - sliderRow.stepSize); break;
+                case Qt.Key_Up: sliderRow.choose(sliderRow.value + sliderRow.stepSize); break;
+                case Qt.Key_Home: sliderRow.choose(from); break;
+                case Qt.Key_End: sliderRow.choose(to); break;
+                default: return;
+                }
+                event.accepted = true;
+            }
+
+            // The wheel scrolls the page, it doesn't change what it passes over (BUG-095, 110).
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.NoButton
+                onWheel: wheel => sliderRow.group.view.scrollBy(-wheel.angleDelta.y)
+            }
         }
         QQC2.Label {
-            Layout.minimumWidth: Kirigami.Units.gridUnit * 4
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 3.5
+            horizontalAlignment: Text.AlignRight
             text: sliderRow.valueText
         }
+    }
+
+    // A few choices side by side, all in sight.
+    component ButtonsRow: SettingRow {
+        id: buttonsRow
+        property var choices: []
+        property int current
+        signal chosen(int index)
+
+        Repeater {
+            model: buttonsRow.choices
+            delegate: QQC2.Button {
+                required property string modelData
+                required property int index
+                text: modelData
+                checkable: true
+                autoExclusive: true
+                checked: index === buttonsRow.current
+                onClicked: buttonsRow.chosen(index)
+            }
+        }
+    }
+
+    component ListRow: SettingRow {
+        id: listRow
+        property var choices: []
+        property int current
+        signal chosen(int index)
+
+        QQC2.ComboBox {
+            id: box
+            Accessible.name: listRow.title
+            wheelEnabled: false // the page scrolls; a value under the pointer stays
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 15
+            model: listRow.choices
+            currentIndex: listRow.current
+            // A new list starts at the top again.
+            onModelChanged: currentIndex = Qt.binding(() => listRow.current)
+            onActivated: index => listRow.chosen(index)
+        }
+    }
+
+    component DelayBox: QQC2.SpinBox {
+        wheelEnabled: false // the page scrolls; a value under the pointer stays
+        textFromValue: (value, locale) => i18nc("@label time in milliseconds", "%1 ms", value)
+        valueFromText: (text, locale) => parseInt(text) || 0
+    }
+
+    function scrollBy(distance) {
+        scrollTo(scroll.contentItem.contentY + distance);
     }
 
     // Plasma's own icon picker: theme icons or an image file.
@@ -81,13 +224,6 @@ Kirigami.ApplicationWindow {
         onAccepted: DockApp.resetToDefaults()
     }
 
-    readonly property var pages: [
-        { text: i18nc("@title", "Dock"), icon: "preferences-desktop-display" },
-        { text: i18nc("@title", "Size and Zoom"), icon: "zoom-in" },
-        { text: i18nc("@title", "Apps"), icon: "preferences-system-windows" },
-        { text: i18nc("@title", "App Launcher"), icon: "view-app-grid-symbolic" }
-    ]
-
     pageStack.initialPage: Kirigami.Page {
         padding: 0
 
@@ -111,33 +247,29 @@ Kirigami.ApplicationWindow {
                     anchors.fill: parent
                     spacing: 0
 
+                    Kirigami.SearchField {
+                        id: searchField
+                        Layout.fillWidth: true
+                        Layout.margins: Kirigami.Units.smallSpacing * 1.5
+                        Keys.onEscapePressed: clear()
+                    }
+
                     ListView {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        topMargin: Kirigami.Units.smallSpacing
                         clip: true
                         model: settingsWindow.pages
-                        currentIndex: settingsWindow.currentPage
                         delegate: QQC2.ItemDelegate {
                             required property var modelData
-                            required property int index
                             width: ListView.view.width
                             text: modelData.text
                             icon.name: modelData.icon
-                            highlighted: ListView.isCurrentItem
-                            onClicked: settingsWindow.currentPage = index
+                            highlighted: settingsWindow.query === "" && settingsWindow.currentPage === modelData.id
+                            onClicked: {
+                                searchField.clear();
+                                settingsWindow.currentPage = modelData.id;
+                            }
                         }
-                    }
-
-                    Kirigami.Separator {
-                        Layout.fillWidth: true
-                    }
-
-                    QQC2.ItemDelegate {
-                        Layout.fillWidth: true
-                        icon.name: "edit-reset"
-                        text: i18nc("@action:button", "Defaults")
-                        onClicked: resetDialog.open()
                     }
                 }
             }
@@ -146,384 +278,180 @@ Kirigami.ApplicationWindow {
                 Layout.fillHeight: true
             }
 
-            // ---- Pages -------------------------------------------------------
+            // ---- The settings ------------------------------------------------
 
-            StackLayout {
+            QQC2.ScrollView {
+                id: scroll
+                readonly property int margin: Kirigami.Units.largeSpacing * 2
+
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                currentIndex: settingsWindow.currentPage
+                contentWidth: availableWidth
+                contentHeight: content.implicitHeight + 2 * margin
 
-                // ---- Dock ------------------------------------------------
-                QQC2.ScrollView {
-                    contentWidth: availableWidth
+                ColumnLayout {
+                    id: content
+                    x: Math.round((scroll.availableWidth - width) / 2)
+                    y: scroll.margin
+                    width: Math.min(scroll.availableWidth - 2 * scroll.margin, Kirigami.Units.gridUnit * 40)
+                    spacing: Kirigami.Units.largeSpacing
 
-                    ColumnLayout {
-                        width: parent.width
+                    readonly property bool nothingFound: settingsWindow.query !== ""
+                        && !Array.from(children).some(group => group.firstShown)
 
-                        Kirigami.Heading {
-                            Layout.margins: Kirigami.Units.largeSpacing * 2
-                            Layout.bottomMargin: 0
-                            level: 2
-                            text: settingsWindow.pages[0].text
-                        }
+                    Kirigami.Heading {
+                        Layout.fillWidth: true
+                        level: 2
+                        elide: Text.ElideRight
+                        text: settingsWindow.query === "" ? settingsWindow.pageTitle(settingsWindow.currentPage)
+                                                          : i18nc("@title", "Search Results")
+                    }
 
-                        Kirigami.FormLayout {
-                            Layout.fillWidth: true
-                            Layout.margins: Kirigami.Units.largeSpacing * 2
+                    Kirigami.PlaceholderMessage {
+                        Layout.fillWidth: true
+                        Layout.topMargin: Kirigami.Units.gridUnit * 4
+                        visible: content.nothingFound
+                        icon.name: "search-symbolic"
+                        text: i18nc("@info", "No settings found")
+                    }
 
-                            QQC2.Switch {
-                                Kirigami.FormData.label: i18nc("@label:checkbox", "PowerDock:")
-                                text: DockSettings.dockEnabled ? i18nc("@option:check state", "On") : i18nc("@option:check state", "Off")
-                                checked: DockSettings.dockEnabled
-                                onToggled: {
-                                    DockSettings.dockEnabled = checked;
-                                    settingsWindow.save();
-                                }
+                    // ---- General ---------------------------------------------
+
+                    SettingsGroup {
+                        view: settingsWindow
+                        page: "general"
+
+                        SwitchRow {
+                            title: i18nc("@option:check", "Show PowerDock")
+                            note: DockSettings.dockEnabled ? ""
+                                : i18nc("@info", "Closing this window quits PowerDock. To turn it on again, open PowerDock from the application menu.")
+                            words: i18nc("@info other words for a setting, for the search", "on off enable disable quit")
+                            checked: DockSettings.dockEnabled
+                            onToggled: on => {
+                                DockSettings.dockEnabled = on;
+                                settingsWindow.save();
                             }
+                        }
+                        SwitchRow {
+                            title: i18nc("@option:check", "Start at login")
+                            words: i18nc("@info other words for a setting, for the search", "autostart log in boot startup")
+                            checked: DockApp.startAtLogin
+                            onToggled: on => DockApp.startAtLogin = on
+                        }
+                    }
+
+                    SettingsGroup {
+                        view: settingsWindow
+                        page: "general"
+
+                        SettingRow {
+                            title: i18nc("@info %1 is a number like 0.4.0", "Version %1", DockApp.version)
+                            words: i18nc("@info other words for a setting, for the search", "about update website github help")
+                            QQC2.Button {
+                                icon.name: "internet-services"
+                                text: i18nc("@action:button", "Project Page")
+                                onClicked: Qt.openUrlExternally("https://github.com/Haseeb3011/powerdock")
+                            }
+                        }
+                        SettingRow {
+                            title: i18nc("@label", "Reset every setting")
+                            words: i18nc("@info other words for a setting, for the search", "defaults restore")
+                            QQC2.Button {
+                                icon.name: "edit-reset"
+                                text: i18nc("@action:button", "Reset…")
+                                onClicked: resetDialog.open()
+                            }
+                        }
+                    }
+
+                    // ---- Dock ------------------------------------------------
+
+                    SettingsGroup {
+                        view: settingsWindow
+                        page: "dock"
+                        title: i18nc("@title:group", "Position")
+
+                        ButtonsRow {
+                            // Left, bottom, right, as on the screen; ScreenEdge has the bottom first.
+                            readonly property var edges: [1, 0, 2]
+                            title: i18nc("@label", "Screen edge")
+                            words: i18nc("@info other words for a setting, for the search", "side place vertical")
+                            choices: [
+                                i18nc("@option:radio screen edge", "Left"),
+                                i18nc("@option:radio screen edge", "Bottom"),
+                                i18nc("@option:radio screen edge", "Right")
+                            ]
+                            current: edges.indexOf(DockSettings.screenEdge)
+                            onChosen: index => {
+                                DockSettings.screenEdge = edges[index];
+                                settingsWindow.save();
+                            }
+                        }
+                        ListRow {
+                            title: i18nc("@label:listbox", "Hide the dock")
+                            words: i18nc("@info other words for a setting, for the search", "visibility autohide auto-hide dodge always visible")
+                            choices: settingsWindow.hideModes.map(mode => mode.text)
+                            current: settingsWindow.hideModes.findIndex(mode => mode.value === DockSettings.hideMode)
+                            onChosen: index => {
+                                DockSettings.hideMode = settingsWindow.hideModes[index].value;
+                                settingsWindow.save();
+                            }
+                        }
+                        SettingRow {
+                            title: i18nc("@label", "Hiding delay")
+                            words: i18nc("@info other words for a setting, for the search", "autohide auto-hide show after hide after wait time ms")
+                            available: settingsWindow.anyHides
 
                             QQC2.Label {
-                                visible: !DockSettings.dockEnabled
-                                Layout.maximumWidth: Kirigami.Units.gridUnit * 18
-                                wrapMode: Text.Wrap
-                                font: Kirigami.Theme.smallFont
-                                opacity: 0.7
-                                text: i18nc("@info", "Closing this window quits PowerDock. To turn it on again, open PowerDock from the application menu.")
+                                text: i18nc("@label:spinbox delay before a hidden dock shows", "Show")
                             }
-
-                            QQC2.CheckBox {
-                                text: i18nc("@option:check", "Start when I log in")
-                                checked: DockApp.startAtLogin
-                                onToggled: DockApp.startAtLogin = checked
-                            }
-
-                            QQC2.CheckBox {
-                                Kirigami.FormData.label: i18nc("@label:checkbox", "Keyboard:")
-                                text: i18nc("@option:check", "Super+1 to 9 open the first nine apps")
-                                checked: DockSettings.appsOnSuperNumber
-                                onToggled: {
-                                    DockSettings.appsOnSuperNumber = checked;
-                                    settingsWindow.save();
-                                }
-                            }
-
-                            QQC2.CheckBox {
-                                Kirigami.FormData.label: i18nc("@label:checkbox", "Minimising:")
-                                text: i18nc("@option:check", "The dock ripples when a window lands in it")
-                                checked: DockSettings.rippleWhenMinimized
-                                onToggled: {
-                                    DockSettings.rippleWhenMinimized = checked;
-                                    settingsWindow.save();
-                                }
-                            }
-
-                            QQC2.CheckBox {
-                                text: i18nc("@option:check", "An icon drops off the edge when the dock stays hidden")
-                                enabled: settingsWindow.anyHides
-                                checked: DockSettings.dropIconWhenMinimized
-                                onToggled: {
-                                    DockSettings.dropIconWhenMinimized = checked;
-                                    settingsWindow.save();
-                                }
-                            }
-
-                            QQC2.ComboBox {
-                                wheelEnabled: false // the page scrolls; a value under the pointer stays
-                                Kirigami.FormData.label: i18nc("@label:listbox", "Screen edge:")
-                                model: [
-                                    i18nc("@item:inlistbox", "Bottom"),
-                                    i18nc("@item:inlistbox", "Left"),
-                                    i18nc("@item:inlistbox", "Right")
-                                ]
-                                currentIndex: DockSettings.screenEdge
-                                onActivated: index => {
-                                    DockSettings.screenEdge = index;
-                                    settingsWindow.save();
-                                }
-                            }
-
-                            QQC2.ComboBox {
-                                wheelEnabled: false // the page scrolls; a value under the pointer stays
-                                Kirigami.FormData.label: i18nc("@label:listbox", "Visibility:")
-                                // Same order as HideMode in powerdocksettings.kcfg.
-                                model: [
-                                    i18nc("@item:inlistbox", "Always visible"),
-                                    i18nc("@item:inlistbox", "Auto-hide"),
-                                    i18nc("@item:inlistbox", "Dodge windows"),
-                                    i18nc("@item:inlistbox", "Dodge the active window"),
-                                ]
-                                currentIndex: DockSettings.hideMode
-                                onActivated: index => {
-                                    DockSettings.hideMode = index;
-                                    settingsWindow.save();
-                                }
-                            }
-
-                            QQC2.SpinBox {
-                                wheelEnabled: false // the page scrolls; a value under the pointer stays
-                                Kirigami.FormData.label: i18nc("@label:spinbox delay before a hidden dock shows", "Show after:")
-                                enabled: settingsWindow.anyHides
-                                from: 0
+                            DelayBox {
+                                Accessible.name: i18nc("@label:spinbox", "Delay before the dock shows")
                                 to: 1000
                                 stepSize: 20
                                 value: DockSettings.showDelay
-                                textFromValue: (value, locale) => i18nc("@label time in milliseconds", "%1 ms", value)
-                                valueFromText: (text, locale) => parseInt(text) || 0
                                 onValueModified: {
                                     DockSettings.showDelay = value;
                                     settingsWindow.save();
                                 }
                             }
-
-                            QQC2.SpinBox {
-                                wheelEnabled: false // the page scrolls; a value under the pointer stays
-                                Kirigami.FormData.label: i18nc("@label:spinbox delay before the dock hides", "Hide after:")
-                                enabled: settingsWindow.anyHides
-                                from: 0
+                            QQC2.Label {
+                                Layout.leftMargin: Kirigami.Units.largeSpacing
+                                text: i18nc("@label:spinbox delay before the dock hides", "Hide")
+                            }
+                            DelayBox {
+                                Accessible.name: i18nc("@label:spinbox", "Delay before the dock hides")
                                 to: 3000
                                 stepSize: 100
                                 value: DockSettings.hideDelay
-                                textFromValue: (value, locale) => i18nc("@label time in milliseconds", "%1 ms", value)
-                                valueFromText: (text, locale) => parseInt(text) || 0
                                 onValueModified: {
                                     DockSettings.hideDelay = value;
                                     settingsWindow.save();
                                 }
                             }
-
-                            Repeater {
-                                model: Screens.list
-                                delegate: ColumnLayout {
-                                    id: screenRow
-                                    required property var modelData
-                                    required property int index
-                                    Kirigami.FormData.label: index === 0 ? i18nc("@label:checkbox", "Show the dock on:") : ""
-                                    Kirigami.FormData.buddyFor: screenCheck
-
-                                    QQC2.CheckBox {
-                                        id: screenCheck
-                                        text: screenRow.modelData.isMain
-                                              ? i18nc("@option:check %1 connector, %2 screen details", "%1 (%2), main screen", screenRow.modelData.name, screenRow.modelData.description)
-                                              : i18nc("@option:check %1 connector, %2 screen details", "%1 (%2)", screenRow.modelData.name, screenRow.modelData.description)
-                                        enabled: !screenRow.modelData.isMain
-                                        checked: screenRow.modelData.isMain || !DockSettings.hiddenScreens.includes(screenRow.modelData.name)
-                                        onToggled: {
-                                            const others = DockSettings.hiddenScreens.filter(name => name !== screenRow.modelData.name);
-                                            DockSettings.hiddenScreens = checked ? others : others.concat([screenRow.modelData.name]);
-                                            settingsWindow.save();
-                                        }
-                                    }
-
-                                    // What this screen's dock does differently. With one
-                                    // screen, the settings for all of them say it.
-                                    GridLayout {
-                                        visible: Screens.list.length > 1 && screenCheck.checked
-                                        columns: 2
-                                        Layout.leftMargin: Kirigami.Units.gridUnit * 1.5
-
-                                        QQC2.Label {
-                                            text: i18nc("@label:listbox", "Icon size:")
-                                        }
-                                        QQC2.ComboBox {
-                                            wheelEnabled: false // the page scrolls; a value under the pointer stays
-                                            id: sizeBox
-                                            // 0: as on the Size and Zoom page.
-                                            readonly property var sizes: [0, 24, 32, 40, 48, 56, 64, 80, 96, 128]
-                                            readonly property int chosen: Math.max(0, sizes.indexOf(
-                                                Number(ScreenValues.value(DockSettings.screenIconSizes, screenRow.modelData.name))))
-                                            model: sizes.map(size => size === 0
-                                                ? i18nc("@item:inlistbox %1 size in pixels", "Default (%1 px)", DockSettings.iconSize)
-                                                : i18nc("@item:inlistbox size in pixels", "%1 px", size))
-                                            currentIndex: chosen
-                                            // A new list starts at the top again.
-                                            onModelChanged: currentIndex = Qt.binding(() => sizeBox.chosen)
-                                            onActivated: index => {
-                                                DockSettings.screenIconSizes = ScreenValues.replaced(
-                                                    DockSettings.screenIconSizes, screenRow.modelData.name,
-                                                    index > 0 ? String(sizes[index]) : "");
-                                                settingsWindow.save();
-                                            }
-                                        }
-
-                                        QQC2.Label {
-                                            text: i18nc("@label:listbox", "Visibility:")
-                                        }
-                                        QQC2.ComboBox {
-                                            wheelEnabled: false // the page scrolls; a value under the pointer stays
-                                            id: modeBox
-                                            // HideMode's names, after "the default".
-                                            readonly property var names: ["", "AlwaysVisible", "AutoHide", "DodgeWindows", "DodgeActiveWindow"]
-                                            readonly property var texts: [
-                                                i18nc("@item:inlistbox", "Always visible"),
-                                                i18nc("@item:inlistbox", "Auto-hide"),
-                                                i18nc("@item:inlistbox", "Dodge windows"),
-                                                i18nc("@item:inlistbox", "Dodge the active window"),
-                                            ]
-                                            readonly property int chosen: Math.max(0, names.indexOf(
-                                                ScreenValues.value(DockSettings.screenHideModes, screenRow.modelData.name)))
-                                            model: [i18nc("@item:inlistbox %1 visibility mode", "Default (%1)", texts[DockSettings.hideMode])].concat(texts)
-                                            currentIndex: chosen
-                                            onModelChanged: currentIndex = Qt.binding(() => modeBox.chosen)
-                                            onActivated: index => {
-                                                DockSettings.screenHideModes = ScreenValues.replaced(
-                                                    DockSettings.screenHideModes, screenRow.modelData.name, names[index]);
-                                                settingsWindow.save();
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            QQC2.CheckBox {
-                                text: i18nc("@option:check", "Each dock shows only the apps on its screen")
-                                checked: DockSettings.screenAppsOnly
-                                onToggled: {
-                                    DockSettings.screenAppsOnly = checked;
-                                    settingsWindow.save();
-                                }
-                            }
                         }
                     }
-                }
 
-                // ---- Size and zoom ---------------------------------------
-                QQC2.ScrollView {
-                    contentWidth: availableWidth
+                    SettingsGroup {
+                        view: settingsWindow
+                        page: "dock"
+                        title: i18nc("@title:group", "Contents")
 
-                    ColumnLayout {
-                        width: parent.width
-
-                        Kirigami.Heading {
-                            Layout.margins: Kirigami.Units.largeSpacing * 2
-                            Layout.bottomMargin: 0
-                            level: 2
-                            text: settingsWindow.pages[1].text
-                        }
-
-                        Kirigami.FormLayout {
-                            Layout.fillWidth: true
-                            Layout.margins: Kirigami.Units.largeSpacing * 2
-
-                            SliderRow {
-                                Kirigami.FormData.label: i18nc("@label:slider", "Icon size:")
-                                from: 24
-                                to: 128
-                                stepSize: 4
-                                value: DockSettings.iconSize
-                                valueText: i18nc("@label size in pixels", "%1 px", DockSettings.iconSize)
-                                onMoved: value => {
-                                    DockSettings.iconSize = value;
-                                    settingsWindow.save();
-                                }
-                            }
-
-                            // Chosen in pixels, kept as a share of the icon size, so it grows with the icons.
-                            SliderRow {
-                                Kirigami.FormData.label: i18nc("@label:slider", "Spacing:")
-                                from: 0
-                                to: Math.round(DockSettings.iconSize * 0.75)
-                                stepSize: 1
-                                value: Math.round(DockSettings.iconSize * DockSettings.iconSpacing / 100)
-                                valueText: i18nc("@label size in pixels", "%1 px", Math.round(value))
-                                onMoved: value => {
-                                    DockSettings.iconSpacing = value / DockSettings.iconSize * 100;
-                                    settingsWindow.save();
-                                }
-                            }
-
-                            SliderRow {
-                                Kirigami.FormData.label: i18nc("@label:slider", "Distance from edge:")
-                                from: 0
-                                to: 64
-                                stepSize: 1
-                                value: DockSettings.floatingGap
-                                valueText: i18nc("@label size in pixels", "%1 px", DockSettings.floatingGap)
-                                onMoved: value => {
-                                    DockSettings.floatingGap = value;
-                                    settingsWindow.save();
-                                }
-                            }
+                        SettingRow {
+                            title: i18nc("@label followed by checkboxes", "Show in the dock")
+                            controlSpacing: Kirigami.Units.largeSpacing
+                            words: i18nc("@info other words for a setting, for the search", "launcher button recent apps recently used trash bin")
 
                             QQC2.CheckBox {
-                                Kirigami.FormData.label: i18nc("@label:checkbox", "Zoom:")
-                                text: i18nc("@option:check", "Enlarge icons under the pointer")
-                                checked: DockSettings.magnification
+                                text: i18nc("@option:check", "Launcher button")
+                                checked: DockSettings.showLauncher
                                 onToggled: {
-                                    DockSettings.magnification = checked;
+                                    DockSettings.showLauncher = checked;
                                     settingsWindow.save();
                                 }
                             }
-
-                            SliderRow {
-                                Kirigami.FormData.label: i18nc("@label:slider", "Largest size:")
-                                enabled: DockSettings.magnification
-                                from: 1.2
-                                to: 3.0
-                                stepSize: 0.1
-                                value: DockSettings.maxZoom
-                                valueText: i18nc("@label zoom factor", "%1×", DockSettings.maxZoom.toFixed(1))
-                                onMoved: value => {
-                                    DockSettings.maxZoom = value;
-                                    settingsWindow.save();
-                                }
-                            }
-
-                            SliderRow {
-                                Kirigami.FormData.label: i18nc("@label:slider", "Spread:")
-                                enabled: DockSettings.magnification
-                                from: 1
-                                to: 6
-                                stepSize: 0.5
-                                value: DockSettings.zoomRange
-                                valueText: i18nc("@label how many neighbouring icons grow", "%1 icons",
-                                                 Number(DockSettings.zoomRange).toLocaleString(Qt.locale(), "f", 1))
-                                onMoved: value => {
-                                    DockSettings.zoomRange = value;
-                                    settingsWindow.save();
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // ---- Apps ------------------------------------------------
-                QQC2.ScrollView {
-                    contentWidth: availableWidth
-
-                    ColumnLayout {
-                        width: parent.width
-
-                        Kirigami.Heading {
-                            Layout.margins: Kirigami.Units.largeSpacing * 2
-                            Layout.bottomMargin: 0
-                            level: 2
-                            text: settingsWindow.pages[2].text
-                        }
-
-                        Kirigami.FormLayout {
-                            Layout.fillWidth: true
-                            Layout.margins: Kirigami.Units.largeSpacing * 2
-
                             QQC2.CheckBox {
-                                Kirigami.FormData.label: i18nc("@label:checkbox", "Show:")
-                                text: i18nc("@option:check", "A dot for each open window")
-                                checked: DockSettings.showIndicators
-                                onToggled: {
-                                    DockSettings.showIndicators = checked;
-                                    settingsWindow.save();
-                                }
-                            }
-
-                            QQC2.CheckBox {
-                                text: i18nc("@option:check", "Only apps on the current desktop")
-                                checked: DockSettings.currentDesktopOnly
-                                onToggled: {
-                                    DockSettings.currentDesktopOnly = checked;
-                                    settingsWindow.save();
-                                }
-                            }
-
-                            QQC2.CheckBox {
-                                text: i18nc("@option:check", "Recently used apps")
+                                text: i18nc("@option:check", "Recent apps")
                                 checked: DockSettings.showRecentApps
                                 onToggled: {
                                     DockSettings.showRecentApps = checked;
@@ -533,7 +461,6 @@ Kirigami.ApplicationWindow {
                                     settingsWindow.save();
                                 }
                             }
-
                             QQC2.CheckBox {
                                 text: i18nc("@option:check", "Trash")
                                 checked: DockSettings.showTrash
@@ -542,197 +469,330 @@ Kirigami.ApplicationWindow {
                                     settingsWindow.save();
                                 }
                             }
+                        }
+                    }
 
-                            QQC2.CheckBox {
-                                Kirigami.FormData.label: i18nc("@label:checkbox", "Clicking the active app:")
-                                text: i18nc("@option:check", "Minimizes it")
-                                checked: DockSettings.minimizeOnClick
-                                onToggled: {
-                                    DockSettings.minimizeOnClick = checked;
-                                    settingsWindow.save();
-                                }
+                    // ---- Look ------------------------------------------------
+
+                    SettingsGroup {
+                        view: settingsWindow
+                        page: "look"
+                        title: i18nc("@title:group", "Size")
+
+                        SliderRow {
+                            title: i18nc("@label:slider", "Icon size")
+                            words: i18nc("@info other words for a setting, for the search", "bigger smaller")
+                            from: 24
+                            to: 128
+                            stepSize: 4
+                            value: DockSettings.iconSize
+                            valueText: i18nc("@label size in pixels", "%1 px", DockSettings.iconSize)
+                            onMoved: value => {
+                                DockSettings.iconSize = value;
+                                settingsWindow.save();
                             }
+                        }
+                        // Chosen in pixels, kept as a share of the icon size, so it grows with the icons.
+                        SliderRow {
+                            title: i18nc("@label:slider", "Space between icons")
+                            words: i18nc("@info other words for a setting, for the search", "spacing gap")
+                            from: 0
+                            to: Math.round(DockSettings.iconSize * 0.75)
+                            stepSize: 1
+                            value: Math.round(DockSettings.iconSize * DockSettings.iconSpacing / 100)
+                            valueText: i18nc("@label size in pixels", "%1 px", Math.round(value))
+                            onMoved: value => {
+                                DockSettings.iconSpacing = value / DockSettings.iconSize * 100;
+                                settingsWindow.save();
+                            }
+                        }
+                        SliderRow {
+                            title: i18nc("@label:slider", "Space to the screen edge")
+                            words: i18nc("@info other words for a setting, for the search", "distance floating gap margin")
+                            from: 0
+                            to: 64
+                            stepSize: 1
+                            value: DockSettings.floatingGap
+                            valueText: i18nc("@label size in pixels", "%1 px", DockSettings.floatingGap)
+                            onMoved: value => {
+                                DockSettings.floatingGap = value;
+                                settingsWindow.save();
+                            }
+                        }
+                    }
+
+                    SettingsGroup {
+                        view: settingsWindow
+                        page: "look"
+                        title: i18nc("@title:group", "Zoom")
+
+                        // The left end turns it off (Magnification) and leaves MaxZoom as it was.
+                        SliderRow {
+                            title: i18nc("@label:slider", "Zoom under the pointer")
+                            words: i18nc("@info other words for a setting, for the search", "magnification enlarge largest size off")
+                            from: 1
+                            to: 3
+                            stepSize: 0.1
+                            value: DockSettings.magnification ? DockSettings.maxZoom : 1
+                            valueText: DockSettings.magnification && DockSettings.maxZoom > 1.01
+                                ? i18nc("@label zoom factor", "%1×", DockSettings.maxZoom.toFixed(1))
+                                : i18nc("@label no zoom", "Off")
+                            onMoved: value => {
+                                const on = value > 1.05;
+                                DockSettings.magnification = on;
+                                if (on) {
+                                    DockSettings.maxZoom = value;
+                                }
+                                settingsWindow.save();
+                            }
+                        }
+                        SliderRow {
+                            title: i18nc("@label:slider how many icons beside the pointer grow", "Neighbors that grow too")
+                            words: i18nc("@info other words for a setting, for the search", "spread range magnification neighbours")
+                            available: DockSettings.magnification
+                            from: 1
+                            to: 6
+                            stepSize: 0.5
+                            value: DockSettings.zoomRange
+                            valueText: Number(DockSettings.zoomRange).toLocaleString(Qt.locale(), "f", 1)
+                            onMoved: value => {
+                                DockSettings.zoomRange = value;
+                                settingsWindow.save();
+                            }
+                        }
+                    }
+
+                    SettingsGroup {
+                        view: settingsWindow
+                        page: "look"
+                        title: i18nc("@title:group", "Effects")
+
+                        SettingRow {
+                            title: i18nc("@label followed by checkboxes", "Bounce")
+                            controlSpacing: Kirigami.Units.largeSpacing
+                            words: i18nc("@info other words for a setting, for the search", "animation jump opening launch attention urgent")
 
                             QQC2.CheckBox {
-                                Kirigami.FormData.label: i18nc("@label:checkbox", "Bounce:")
-                                text: i18nc("@option:check", "While an app opens")
+                                text: i18nc("@option:check bounce", "Opening an app")
                                 checked: DockSettings.bounceOnLaunch
                                 onToggled: {
                                     DockSettings.bounceOnLaunch = checked;
                                     settingsWindow.save();
                                 }
                             }
-
                             QQC2.CheckBox {
-                                text: i18nc("@option:check", "When an app needs attention")
+                                text: i18nc("@option:check bounce", "Needing attention")
                                 checked: DockSettings.bounceOnAttention
                                 onToggled: {
                                     DockSettings.bounceOnAttention = checked;
                                     settingsWindow.save();
                                 }
                             }
+                        }
+                        SettingRow {
+                            title: i18nc("@label followed by checkboxes", "Minimizing a window")
+                            controlSpacing: Kirigami.Units.largeSpacing
+                            words: i18nc("@info other words for a setting, for the search", "animation ripple wave icon drop fall minimise")
 
                             QQC2.CheckBox {
-                                Kirigami.FormData.label: i18nc("@label:checkbox", "Right-click menu:")
-                                text: i18nc("@option:check", "List each app's recent files")
-                                checked: DockSettings.recentFilesInMenu
+                                text: i18nc("@option:check", "Ripple")
+                                checked: DockSettings.rippleWhenMinimized
                                 onToggled: {
-                                    DockSettings.recentFilesInMenu = checked;
+                                    DockSettings.rippleWhenMinimized = checked;
                                     settingsWindow.save();
                                 }
                             }
-
-                            RowLayout {
-                                Kirigami.FormData.label: i18nc("@label:checkbox", "Window previews:")
-
-                                QQC2.CheckBox {
-                                    text: i18nc("@option:check followed by a delay", "After")
-                                    checked: DockSettings.showPreviews
-                                    onToggled: {
-                                        DockSettings.showPreviews = checked;
-                                        settingsWindow.save();
-                                    }
-                                }
-                                QQC2.SpinBox {
-                                    wheelEnabled: false // the page scrolls; a value under the pointer stays
-                                    enabled: DockSettings.showPreviews
-                                    from: 0
-                                    to: 2000
-                                    stepSize: 50
-                                    value: DockSettings.previewDelay
-                                    textFromValue: (value, locale) => i18nc("@label time in milliseconds", "%1 ms", value)
-                                    valueFromText: (text, locale) => parseInt(text) || 0
-                                    onValueModified: {
-                                        DockSettings.previewDelay = value;
-                                        settingsWindow.save();
-                                    }
-                                }
-                            }
-
                             QQC2.CheckBox {
-                                text: i18nc("@option:check", "Music controls in the previews of players")
-                                enabled: DockSettings.showPreviews
-                                checked: DockSettings.showMediaControls
+                                text: i18nc("@option:check", "Icon drop while hidden")
+                                enabled: settingsWindow.anyHides
+                                checked: DockSettings.dropIconWhenMinimized
                                 onToggled: {
-                                    DockSettings.showMediaControls = checked;
+                                    DockSettings.dropIconWhenMinimized = checked;
                                     settingsWindow.save();
                                 }
                             }
-
-                            QQC2.Label {
-                                Layout.maximumWidth: Kirigami.Units.gridUnit * 20
-                                wrapMode: Text.Wrap
-                                font: Kirigami.Theme.smallFont
-                                opacity: 0.7
-                                text: i18nc("@info", "Animation speed follows Plasma's setting in System Settings.")
+                        }
+                        SwitchRow {
+                            title: i18nc("@option:check", "Dots for open windows")
+                            words: i18nc("@info other words for a setting, for the search", "indicators running apps")
+                            checked: DockSettings.showIndicators
+                            onToggled: on => {
+                                DockSettings.showIndicators = on;
+                                settingsWindow.save();
                             }
                         }
                     }
-                }
 
-                // ---- App launcher ----------------------------------------
-                QQC2.ScrollView {
-                    contentWidth: availableWidth
+                    // ---- Apps ------------------------------------------------
 
-                    ColumnLayout {
-                        width: parent.width
+                    SettingsGroup {
+                        view: settingsWindow
+                        page: "apps"
 
-                        Kirigami.Heading {
-                            Layout.margins: Kirigami.Units.largeSpacing * 2
-                            Layout.bottomMargin: 0
-                            level: 2
-                            text: settingsWindow.pages[3].text
+                        SwitchRow {
+                            title: i18nc("@option:check", "Click the active app to minimize it")
+                            words: i18nc("@info other words for a setting, for the search", "minimise")
+                            checked: DockSettings.minimizeOnClick
+                            onToggled: on => {
+                                DockSettings.minimizeOnClick = on;
+                                settingsWindow.save();
+                            }
                         }
+                        SwitchRow {
+                            title: i18nc("@option:check", "Super+1 to 9 open the first nine apps")
+                            words: i18nc("@info other words for a setting, for the search", "keyboard shortcut meta windows key number")
+                            checked: DockSettings.appsOnSuperNumber
+                            onToggled: on => {
+                                DockSettings.appsOnSuperNumber = on;
+                                settingsWindow.save();
+                            }
+                        }
+                        SwitchRow {
+                            title: i18nc("@option:check", "Recent files in right-click menus")
+                            words: i18nc("@info other words for a setting, for the search", "documents history")
+                            checked: DockSettings.recentFilesInMenu
+                            onToggled: on => {
+                                DockSettings.recentFilesInMenu = on;
+                                settingsWindow.save();
+                            }
+                        }
+                        SwitchRow {
+                            title: i18nc("@option:check", "Only apps on the current desktop")
+                            words: i18nc("@info other words for a setting, for the search", "virtual workspace")
+                            checked: DockSettings.currentDesktopOnly
+                            onToggled: on => {
+                                DockSettings.currentDesktopOnly = on;
+                                settingsWindow.save();
+                            }
+                        }
+                    }
 
-                        Kirigami.FormLayout {
-                            Layout.fillWidth: true
-                            Layout.margins: Kirigami.Units.largeSpacing * 2
+                    SettingsGroup {
+                        view: settingsWindow
+                        page: "apps"
+                        title: i18nc("@title:group", "Window previews")
 
-                            QQC2.ComboBox {
-                                wheelEnabled: false // the page scrolls; a value under the pointer stays
-                                Kirigami.FormData.label: i18nc("@label:listbox", "Style:")
-                                // Same order as LauncherStyle in powerdocksettings.kcfg.
-                                model: [
-                                    i18nc("@item:inlistbox", "Compact panel"),
-                                    i18nc("@item:inlistbox", "Full screen"),
-                                ]
-                                currentIndex: DockSettings.launcherStyle
-                                onActivated: index => {
-                                    DockSettings.launcherStyle = index;
+                        SwitchRow {
+                            title: i18nc("@option:check", "Show when pointing at an app")
+                            words: i18nc("@info other words for a setting, for the search", "thumbnails hover pictures")
+                            checked: DockSettings.showPreviews
+                            onToggled: on => {
+                                DockSettings.showPreviews = on;
+                                settingsWindow.save();
+                            }
+                        }
+                        SliderRow {
+                            title: i18nc("@label:slider delay", "Wait before showing")
+                            words: i18nc("@info other words for a setting, for the search", "delay time ms")
+                            available: DockSettings.showPreviews
+                            from: 0
+                            to: 2000
+                            stepSize: 50
+                            value: DockSettings.previewDelay
+                            valueText: i18nc("@label time in milliseconds", "%1 ms", DockSettings.previewDelay)
+                            onMoved: value => {
+                                DockSettings.previewDelay = value;
+                                settingsWindow.save();
+                            }
+                        }
+                        SwitchRow {
+                            title: i18nc("@option:check", "Music and sound controls")
+                            words: i18nc("@info other words for a setting, for the search", "media player play pause seek mute volume")
+                            available: DockSettings.showPreviews
+                            checked: DockSettings.showMediaControls
+                            onToggled: on => {
+                                DockSettings.showMediaControls = on;
+                                settingsWindow.save();
+                            }
+                        }
+                    }
+
+                    // ---- Launcher --------------------------------------------
+
+                    SettingsGroup {
+                        view: settingsWindow
+                        page: "launcher"
+
+                        ButtonsRow {
+                            title: i18nc("@label", "Style")
+                            words: i18nc("@info other words for a setting, for the search", "compact panel full screen fullscreen")
+                            // Same order as LauncherStyle in powerdocksettings.kcfg.
+                            choices: [
+                                i18nc("@option:radio launcher style", "Compact"),
+                                i18nc("@option:radio launcher style", "Full screen")
+                            ]
+                            current: DockSettings.launcherStyle
+                            onChosen: index => {
+                                DockSettings.launcherStyle = index;
+                                settingsWindow.save();
+                            }
+                        }
+                        SwitchRow {
+                            title: i18nc("@option:check", "Open with the Super key")
+                            words: i18nc("@info other words for a setting, for the search", "keyboard shortcut meta windows")
+                            checked: DockSettings.launcherOnSuperKey
+                            onToggled: on => {
+                                DockSettings.launcherOnSuperKey = on;
+                                settingsWindow.save();
+                            }
+                        }
+                        SettingRow {
+                            title: i18nc("@label", "Button icon")
+                            words: i18nc("@info other words for a setting, for the search", "logo image picture")
+                            available: DockSettings.showLauncher
+
+                            Kirigami.Icon {
+                                Layout.preferredWidth: Kirigami.Units.iconSizes.medium
+                                Layout.preferredHeight: Kirigami.Units.iconSizes.medium
+                                source: DockSettings.launcherIcon || "view-app-grid-symbolic"
+                                fallback: "view-grid"
+                            }
+                            QQC2.Button {
+                                text: i18nc("@action:button choose an icon", "Choose…")
+                                onClicked: iconDialog.open()
+                            }
+                            QQC2.Button {
+                                visible: DockSettings.launcherIcon !== ""
+                                text: i18nc("@action:button restore the default icon", "Reset")
+                                onClicked: {
+                                    DockSettings.launcherIcon = "";
                                     settingsWindow.save();
                                 }
                             }
+                        }
+                    }
 
-                            QQC2.CheckBox {
-                                Kirigami.FormData.label: i18nc("@label:checkbox", "Open with:")
-                                text: i18nc("@option:check", "The Super key")
-                                checked: DockSettings.launcherOnSuperKey
-                                onToggled: {
-                                    DockSettings.launcherOnSuperKey = checked;
-                                    settingsWindow.save();
-                                }
+                    SettingsGroup {
+                        view: settingsWindow
+                        page: "launcher"
+                        title: i18nc("@title:group of the launcher", "Bottom bar")
+
+                        ButtonsRow {
+                            title: i18nc("@label", "Power buttons")
+                            words: i18nc("@info other words for a setting, for the search", "session lock log out restart shut down sleep footer profile")
+                            // The menu first; SessionButtons has it second.
+                            choices: [
+                                i18nc("@option:radio power buttons", "One menu"),
+                                i18nc("@option:radio power buttons", "Four buttons")
+                            ]
+                            current: 1 - DockSettings.sessionButtons
+                            onChosen: index => {
+                                DockSettings.sessionButtons = 1 - index;
+                                settingsWindow.save();
                             }
-
-                            QQC2.CheckBox {
-                                Kirigami.FormData.label: i18nc("@label:checkbox", "Button:")
-                                text: i18nc("@option:check", "Show it in the dock")
-                                checked: DockSettings.showLauncher
-                                onToggled: {
-                                    DockSettings.showLauncher = checked;
-                                    settingsWindow.save();
-                                }
-                            }
-
-                            RowLayout {
-                                Kirigami.FormData.label: i18nc("@label", "Button icon:")
-                                enabled: DockSettings.showLauncher
-
-                                Kirigami.Icon {
-                                    Layout.preferredWidth: Kirigami.Units.iconSizes.medium
-                                    Layout.preferredHeight: Kirigami.Units.iconSizes.medium
-                                    source: DockSettings.launcherIcon || "view-app-grid-symbolic"
-                                    fallback: "view-grid"
-                                }
-                                QQC2.Button {
-                                    icon.name: "document-open"
-                                    text: i18nc("@action:button choose an icon", "Choose…")
-                                    onClicked: iconDialog.open()
-                                }
-                                QQC2.Button {
-                                    icon.name: "edit-reset"
-                                    text: i18nc("@action:button restore the default icon", "Reset")
-                                    enabled: DockSettings.launcherIcon !== ""
-                                    onClicked: {
-                                        DockSettings.launcherIcon = "";
-                                        settingsWindow.save();
-                                    }
-                                }
-                            }
-
-                            QQC2.ComboBox {
-                                wheelEnabled: false // the page scrolls; a value under the pointer stays
-                                Kirigami.FormData.label: i18nc("@label:listbox", "Footer:")
-                                // Same order as SessionButtons in powerdocksettings.kcfg.
-                                model: [
-                                    i18nc("@item:inlistbox", "Lock, log out, restart, shut down"),
-                                    i18nc("@item:inlistbox", "Profile and Power menu"),
-                                ]
-                                currentIndex: DockSettings.sessionButtons
-                                onActivated: index => {
-                                    DockSettings.sessionButtons = index;
-                                    settingsWindow.save();
-                                }
-                            }
+                        }
+                        SettingRow {
+                            title: i18nc("@label followed by checkboxes", "Shortcuts")
+                            words: i18nc("@info other words for a setting, for the search", "footer folders documents downloads pictures music videos home system settings")
+                            available: DockSettings.sessionButtons === 1
 
                             GridLayout {
-                                Kirigami.FormData.label: i18nc("@label", "Shortcuts:")
-                                Kirigami.FormData.labelAlignment: Qt.AlignTop
-                                visible: DockSettings.sessionButtons === 1
-                                columns: 2
+                                columns: 4
                                 columnSpacing: Kirigami.Units.largeSpacing
                                 rowSpacing: 0
 
                                 Repeater {
+                                    id: shortcuts
                                     // The order they appear in.
                                     readonly property var all: [
                                         { id: "documents", text: i18nc("@option:check", "Documents") },
@@ -740,10 +800,9 @@ Kirigami.ApplicationWindow {
                                         { id: "pictures", text: i18nc("@option:check", "Pictures") },
                                         { id: "music", text: i18nc("@option:check", "Music") },
                                         { id: "videos", text: i18nc("@option:check", "Videos") },
-                                        { id: "home", text: i18nc("@option:check", "Home folder") },
-                                        { id: "settings", text: i18nc("@option:check", "System Settings") }
+                                        { id: "home", text: i18nc("@option:check home folder", "Home") },
+                                        { id: "settings", text: i18nc("@option:check System Settings", "Settings") }
                                     ]
-                                    id: shortcuts
                                     model: all
                                     delegate: QQC2.CheckBox {
                                         required property var modelData
@@ -759,6 +818,82 @@ Kirigami.ApplicationWindow {
                                         }
                                     }
                                 }
+                            }
+                        }
+                    }
+
+                    // ---- Screens, with two or more ---------------------------
+
+                    Repeater {
+                        model: settingsWindow.severalScreens ? Screens.list : []
+                        delegate: SettingsGroup {
+                            id: screenGroup
+                            required property var modelData
+                            readonly property string name: modelData.name
+                            readonly property bool hasDock: modelData.isMain || !DockSettings.hiddenScreens.includes(name)
+
+                            view: settingsWindow
+                            page: "screens"
+                            title: modelData.isMain
+                                ? i18nc("@title:group %1 connector, %2 screen details", "%1 (%2), main screen", name, modelData.description)
+                                : i18nc("@title:group %1 connector, %2 screen details", "%1 (%2)", name, modelData.description)
+
+                            SwitchRow {
+                                title: i18nc("@option:check", "Show a dock here")
+                                words: i18nc("@info other words for a setting, for the search", "monitor display")
+                                applies: !screenGroup.modelData.isMain // which always has one
+                                checked: screenGroup.hasDock
+                                onToggled: on => {
+                                    const others = DockSettings.hiddenScreens.filter(name => name !== screenGroup.name);
+                                    DockSettings.hiddenScreens = on ? others : others.concat([screenGroup.name]);
+                                    settingsWindow.save();
+                                }
+                            }
+                            ListRow {
+                                // 0: as on the Look page.
+                                readonly property var sizes: [0, 24, 32, 40, 48, 56, 64, 80, 96, 128]
+                                title: i18nc("@label:listbox", "Icon size")
+                                words: i18nc("@info other words for a setting, for the search", "monitor display bigger smaller")
+                                available: screenGroup.hasDock
+                                choices: sizes.map(size => size === 0
+                                    ? i18nc("@item:inlistbox %1 size in pixels", "Default (%1 px)", DockSettings.iconSize)
+                                    : i18nc("@item:inlistbox size in pixels", "%1 px", size))
+                                current: Math.max(0, sizes.indexOf(Number(ScreenValues.value(DockSettings.screenIconSizes, screenGroup.name))))
+                                onChosen: index => {
+                                    DockSettings.screenIconSizes = ScreenValues.replaced(
+                                        DockSettings.screenIconSizes, screenGroup.name, index > 0 ? String(sizes[index]) : "");
+                                    settingsWindow.save();
+                                }
+                            }
+                            ListRow {
+                                title: i18nc("@label:listbox", "Hide the dock")
+                                words: i18nc("@info other words for a setting, for the search", "monitor display visibility autohide auto-hide dodge always visible")
+                                available: screenGroup.hasDock
+                                choices: [i18nc("@item:inlistbox as on the Dock page", "Default")].concat(settingsWindow.hideModes.map(mode => mode.text))
+                                current: 1 + settingsWindow.hideModes.findIndex(
+                                    mode => mode.name === ScreenValues.value(DockSettings.screenHideModes, screenGroup.name))
+                                onChosen: index => {
+                                    DockSettings.screenHideModes = ScreenValues.replaced(
+                                        DockSettings.screenHideModes, screenGroup.name, index > 0 ? settingsWindow.hideModes[index - 1].name : "");
+                                    settingsWindow.save();
+                                }
+                            }
+                        }
+                    }
+
+                    SettingsGroup {
+                        view: settingsWindow
+                        page: "screens"
+                        title: i18nc("@title:group", "All screens")
+
+                        SwitchRow {
+                            title: i18nc("@option:check", "Each dock shows only the apps on its screen")
+                            words: i18nc("@info other words for a setting, for the search", "monitor display")
+                            applies: settingsWindow.severalScreens
+                            checked: DockSettings.screenAppsOnly
+                            onToggled: on => {
+                                DockSettings.screenAppsOnly = on;
+                                settingsWindow.save();
                             }
                         }
                     }

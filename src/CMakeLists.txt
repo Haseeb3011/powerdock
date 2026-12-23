@@ -27,6 +27,9 @@ qt_add_qml_module(powerdock
         qml/Poof.qml
         qml/TrashItem.qml
         qml/SettingsWindow.qml
+        qml/SettingsGroup.qml
+        qml/SettingRow.qml
+        qml/SettingsSearch.js
         qml/PreviewController.qml
         qml/PreviewSizes.qml
         qml/DockPreview.qml

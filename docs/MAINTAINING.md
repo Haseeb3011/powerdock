@@ -46,7 +46,7 @@ QML is in `src/qml/`, C++ in `src/`. § is the section of [ARCHITECTURE.md](ARCH
 | "All apps": categories and the two views | `CategoryGrid.qml`, `CategoryPopup.qml`, `CategoryBar.qml`, `ViewButton.qml`, `Categories.js`, `CompactLauncher.qml`, `FullScreenLauncher.qml`, `applauncher.cpp` (`readCategories`, `usedApps`) | 17 | `tst_categories`; both views in both styles; open and close a category (film); keyboard; right-click in a category; an upright screen |
 | Menus, recent files | `dockmenus.cpp` (`addRecentFiles`), `Launcher.qml` | 12 | right-click each kind, dock and both launcher styles; recent files need history entries, written into the nest's own database ([how](TEST-RESULTS.md#recent-files-in-the-menu-2026-12-22)) |
 | Trash | `trash.cpp`, `TrashItem.qml` | 13 | `kioclient move` and `gio trash`, then empty |
-| Settings | `powerdocksettings.kcfg`, `SettingsWindow.qml`, `dockapp.cpp` | 15, [CONFIGURATION.md](CONFIGURATION.md) | change it with the dock running |
+| Settings | `powerdocksettings.kcfg`, `SettingsWindow.qml`, `SettingsGroup.qml`, `SettingRow.qml`, `SettingsSearch.js`, `dockapp.cpp` | 15, [CONFIGURATION.md](CONFIGURATION.md) | `tst_settingssearch`; change it with the dock running; search for it; two screens for the Screens page |
 | Colours and theme | `docktheme.cpp`, the `KSvg.FrameSvgItem`s | 14 | a light and a dark style; `nest audit` |
 | Timings | see the table | 19 | film opening **and** closing |
 | Memory and CPU | `nest mem`, `nest cpu`; what is kept and when it is let go | 20 | before and after, same steps |
@@ -104,7 +104,7 @@ Test recipes: [DEVELOPMENT.md §6](DEVELOPMENT.md#6-the-test-desktop-scriptsnest
 | Native text breaks up when scaled: draw into a layer while animating | BUG-052 |
 | A themed frame smaller than its corners draws dark lines | BUG-048 |
 | Plasma's scroll bars and list headings draw the theme's lines. Use `SectionHeader.qml`, and insets of 0 on a `ScrollBar` | ADR-072 |
-| KDE's drop-downs and number boxes change with the mouse wheel: `wheelEnabled: false` on a page that scrolls | BUG-095 |
+| KDE's drop-downs and number boxes change with the mouse wheel: `wheelEnabled: false` on a page that scrolls. Its slider ignores that: cover it with a `MouseArea` | BUG-095, 110 |
 | A new QML file must be listed in `src/CMakeLists.txt` | |
 
 **Movement and the pointer**

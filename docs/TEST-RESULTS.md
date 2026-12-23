@@ -753,3 +753,24 @@ How: the sampler, scripts and pictures were temporary. `nest input sweep X Y MS 
 ## The full-screen launcher's log warnings (2026-12-23)
 
 A window holding nothing but Plasma's `PageIndicator`, run with Qt's `qml` tool, logged `QQmlContext: Cannot set property on internal context.` 3 times with 3 dots and 5 times with 5. So the warning comes from Plasma's page dots, once per dot, and not from PowerDock (BUG-088, BUG-101).
+
+## The shorter settings window (2026-12-23)
+
+ADR-101, in the test desktop at 1280x720 with a real pointer and keys.
+
+| Check | Result |
+|---|---|
+| Every page, one and two screens | photographed; each fits the default window without scrolling |
+| Search | "autohide" finds "Hide the dock"; "zzz" says that nothing was found; Escape clears it; choosing a page leaves it |
+| Sliders | dragging, Right, Home and End; the zoom's left end turns it off and one step right turns it on at 1.1 |
+| Wheel over a slider | value unchanged; the page scrolls in a window 360 px high. In the window of before, the same wheel changed icon size and spacing (BUG-110) |
+| Other controls, each tried once | Recent apps; screen edge left and bottom; hiding by keyboard, after which the delays appear; four power buttons, after which the shortcuts go |
+| Reset, after changing five settings | all back to their defaults, and the controls follow |
+| Off and on | no dock, window stays with its note; dock back |
+| Second screen unplugged with its page open | goes to General, and the page leaves the sidebar |
+| Memory (PSS) after 5 and 15 openings, 20 s later | 110.5 and 115.1 MB; the window of before 115.6 and 119.4 (BUG-111) |
+| Log | no new warnings |
+| `ctest` | 11/11 |
+| Debian 13 (`test-old-kde.sh`) | builds, tests and starts; the settings window itself was not opened there |
+
+Not tried: every setting once, the icon picker, a light colour scheme, a real second monitor.

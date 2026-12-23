@@ -40,7 +40,7 @@ static const struct wl_registry_listener listener = { add, gone };
 static const struct { const char *name; uint32_t code; } keys[] = {
     {"esc", 1}, {"backspace", 14}, {"tab", 15}, {"enter", 28}, {"ctrl", 29}, {"shift", 42},
     {"alt", 56}, {"space", 57}, {"up", 103}, {"left", 105}, {"right", 106}, {"down", 108},
-    {"delete", 111}, {"super", 125}, {"menu", 127},
+    {"delete", 111}, {"home", 102}, {"end", 107}, {"super", 125}, {"menu", 127},
 };
 static const char *letters = "qwertyuiop\0asdfghjkl\0zxcvbnm";
 

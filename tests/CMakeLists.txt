@@ -29,6 +29,10 @@ add_test(NAME categories
     COMMAND ${QMLTESTRUNNER} -input ${CMAKE_CURRENT_SOURCE_DIR}/tst_categories.qml)
 set_tests_properties(categories PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+add_test(NAME settingssearch
+    COMMAND ${QMLTESTRUNNER} -input ${CMAKE_CURRENT_SOURCE_DIR}/tst_settingssearch.qml)
+set_tests_properties(settingssearch PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 # The rule that decides which MPRIS player belongs to which app (no bus needed).
 find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Test DBus Qml)
 qt_add_executable(tst_mediaplayer tst_mediaplayer.cpp ${CMAKE_SOURCE_DIR}/src/mediaplayer.cpp)

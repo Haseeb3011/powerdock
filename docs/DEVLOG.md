@@ -756,3 +756,14 @@ The owner then asked for the commit, side edges and panels together.
 - **Settled on the way:** BUG-088 and BUG-101, the log warnings of the full-screen launcher, come from Plasma's page dots.
 
 **Left:** only documents changed; nothing was built or installed. For the release: the checks from the start, and the version number.
+
+## 2026-12-23: The settings window, shorter and searchable
+
+**Request:** two things before 0.4.0: a proper overhaul of the settings window, and a reliable update system. The settings first. The owner's complaints: options not concise, things hard to find.
+
+- Two mock-ups with real Kirigami controls ([proposal](proposals/settings-overhaul/README.md)). The owner chose A, the sidebar with search, and kept ripple and icon drop separate.
+- The owner asked whether updates belong in "About". Answer: no, nobody looks there. The page is General and comes first; a notice at the foot of the sidebar is suggested for the updater.
+- Built ([ADR-101](DECISIONS.md#adr-101-settings-that-are-shorter-and-can-be-searched)); found on the way: BUG-110 (fixed) and BUG-111 (older, open).
+- The test desktop's input helper knows Home and End now.
+
+**Left:** the owner to look at it. Not committed, installed or pushed. Then the updater.
