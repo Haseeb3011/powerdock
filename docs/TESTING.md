@@ -6,7 +6,7 @@ What is covered today, and what still needs a try. The dated results behind it a
 
 - **On a real desktop:** only the development PC, with CachyOS, Plasma 6.8, Intel graphics and one 1920x1080 screen.
 - **In the test desktop** ([DEVELOPMENT.md §6](DEVELOPMENT.md#6-the-test-desktop-scriptsnest)): nearly everything below. It has virtual screens, real pointer and key events and films, but no real monitor.
-- **In containers:** builds, tests, installs and starts on every distribution in [INSTALL.md](INSTALL.md#distributions), without a screen. Last complete run: 0.3.0 (NixOS: 0.2.5). The code since then has passed Debian 13, Arch and Fedora, all three before the performance work, so **everything has to run again before the next release**.
+- **In containers:** builds, tests, installs and starts on every distribution in [INSTALL.md](INSTALL.md#distributions), without a screen. Last complete run: 2026-12-23, with the new settings window and updater (NixOS builds and starts; its tests are not run). The version was still 0.3.0 ([TEST-RESULTS](TEST-RESULTS.md#distributions-for-040-2026-12-23)).
 
 There is no record of it being tried on:
 

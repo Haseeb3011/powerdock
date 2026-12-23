@@ -833,3 +833,15 @@ In the Debian 13 test image, as an ordinary user, with local releases:
 | `uninstall.sh --purge` | settings removed too |
 
 In the test desktop, with a dock the updater cannot replace (not in `~/.local`, as a packaged copy): a newer version is offered with "Update it with your package manager" and What's New; no Update button and no daily-check switch.
+
+## Distributions for 0.4.0 (2026-12-23)
+
+A snapshot of commit `2ebef70` plus the uninstaller fix, one after another (`scripts/test-distros.sh`, then `nixos`):
+
+| Distribution | Result |
+|---|---|
+| Arch, Fedora 45, Alpine edge, Void | built, 13/13 tests, installed, dock started with both launcher styles |
+| openSUSE Tumbleweed, Ubuntu 26.04.1, Debian 13, KDE neon | built, 12/12 tests (`appstreamtest` not there), installed, started the same way |
+| NixOS (flake) | built; reports 0.3.0; dock and compact launcher start |
+
+The version number was still 0.3.0.

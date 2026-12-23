@@ -798,4 +798,6 @@ The owner then asked for the commit, side edges and panels together.
 **Request:** run the checks still owed before the release.
 
 - Tested an update with a package missing, the uninstaller and a packaged copy. The uninstaller left the icons behind, as 0.3.0 does (BUG-117, fixed).
-- The distributions and NixOS are recorded when they finish.
+- All eight distributions and NixOS passed ([TEST-RESULTS](TEST-RESULTS.md#distributions-for-040-2026-12-23)).
+
+**Left for 0.4.0:** the version number, push and release, each when the owner says.
