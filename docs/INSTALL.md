@@ -14,12 +14,20 @@ For every distribution in the [table below](#distributions) except NixOS:
 curl -fsSL https://raw.githubusercontent.com/Haseeb3011/powerdock/main/get.sh | bash
 ```
 
-It installs the newest release into `~/.local`; run it again to update. If packages are missing, it shows your package manager's command and asks before running it with `sudo` (or `doas`). Answer no and nothing is installed. You can [read the script](../get.sh) first.
+It installs the newest release into `~/.local`. If packages are missing, it shows your package manager's command and asks before running it with `sudo` (or `doas`). Answer no and nothing is installed. You can [read the script](../get.sh) first.
 
 | End the line with | To |
 |---|---|
 | `\| bash -s -- --autostart` | also start PowerDock at login |
 | `\| bash -s -- --print-deps` | only list the packages it needs |
+
+## Updating
+
+PowerDock looks for a new release once a day and tells you (**General** → **Check for updates automatically** turns that off). To update: right-click the dock → **Dock Settings…** → **General** → **Check for Updates**, then **Update**. Running the command above again does the same.
+
+The new version is built while your dock keeps running, then swapped in. If it does not stay up, the one you had comes back by itself. Afterwards, General also offers **Go Back** to the version before. If PowerDock no longer starts (after a Plasma upgrade, say), right-click it in the application menu → **Update or Repair**. If packages are missing, use **Retry in Terminal**, which can ask for your password.
+
+A copy installed by a package manager is updated there.
 
 ## On NixOS
 

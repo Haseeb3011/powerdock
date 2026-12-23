@@ -25,6 +25,7 @@
 #include "applauncher.h"
 #include "dockapp.h"
 #include "powerdocksettings.h"
+#include "updater.h"
 
 // After a crash KCrash starts the dock again. If it crashes again at once (a broken
 // config, say) that would loop forever, so the starts of the last minute are counted in
@@ -106,6 +107,11 @@ static void importPanelLaunchers()
 
 int main(int argc, char **argv)
 {
+    // The updater's look for a newer release: no window, no dock, gone when answered.
+    if (argc == 2 && qstrcmp(argv[1], "--latest-release") == 0) {
+        return Updater::printLatestRelease(argc, argv);
+    }
+
     // QApplication (not QGuiApplication): native QMenu context menus come later.
     QApplication app(argc, argv);
 
@@ -193,6 +199,22 @@ int main(int argc, char **argv)
     engine.loadFromModule("io.github.haseeb3011.powerdock", "Main");
     if (!DockSettings::self()->dockEnabled() && !engine.rootObjects().isEmpty()) {
         QMetaObject::invokeMethod(engine.rootObjects().constFirst(), "openSettings");
+    }
+
+    // A look for a newer release once a day, if the settings say so and this copy is
+    // one the updater can replace (ADR-103).
+    if (DockSettings::self()->dockEnabled()) {
+        Updater *updater = Updater::instance();
+        const auto apply = [updater] {
+            updater->setAutomatic(DockSettings::self()->checkForUpdates() && updater->canInstall());
+        };
+        QObject::connect(DockSettings::self(), &DockSettings::CheckForUpdatesChanged, updater, apply);
+        QObject::connect(updater, &Updater::showRequested, &engine, [&engine] {
+            if (!engine.rootObjects().isEmpty()) {
+                QMetaObject::invokeMethod(engine.rootObjects().constFirst(), "openSettings");
+            }
+        });
+        apply();
     }
 
     // Launching PowerDock again while it runs (e.g. from the app launcher) opens its

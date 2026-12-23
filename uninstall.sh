@@ -27,7 +27,7 @@ main() {
     done
     [[ $EUID -ne 0 ]] || die "run this as your own user, not as root."
 
-    pkill -x powerdock 2>/dev/null && sleep 1 || true
+    pkill -U "$(id -u)" -x powerdock 2>/dev/null && sleep 1 || true
 
     # The last one is wherever else a package put it (Nix profiles, for instance).
     for candidate in "$HOME/.local/bin/powerdock" /usr/bin/powerdock "$(command -v powerdock || true)"; do
@@ -45,7 +45,7 @@ main() {
     rm -f "$HOME/.local/bin/powerdock" \
         "$HOME/.local/share/applications/io.github.haseeb3011.powerdock.desktop" \
         "$config/autostart/io.github.haseeb3011.powerdock.desktop"
-    rm -rf "$cache/powerdock"
+    rm -rf "$cache/powerdock" "$HOME/.local/share/powerdock" "${XDG_STATE_HOME:-$HOME/.local/state}/powerdock"
     kbuildsycoca6 >/dev/null 2>&1 || true
 
     if ((purge)); then

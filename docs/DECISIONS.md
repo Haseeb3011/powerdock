@@ -109,6 +109,8 @@ Records up to 034 use the old name, **KDock** ([ADR-035](#adr-035-the-name-power
 | [099](#adr-099-one-pointer-report-a-frame) | One pointer report a frame | Accepted |
 | [100](#adr-100-current-documents-and-records-are-kept-apart) | Current documents and records are kept apart | Accepted |
 | [101](#adr-101-settings-that-are-shorter-and-can-be-searched) | Settings that are shorter and can be searched | Accepted |
+| [102](#adr-102-updating-without-ever-being-left-without-a-dock) | Updating without ever being left without a dock | Accepted |
+| [103](#adr-103-looking-for-a-new-version-once-a-day) | Looking for a new version once a day | Accepted |
 
 ---
 
@@ -436,7 +438,7 @@ Records up to 034 use the old name, **KDock** ([ADR-035](#adr-035-the-name-power
 
 ## ADR-034: Installing and updating
 
-- **Status:** Accepted, 2026-12-17, the user's choice ("go ahead with both").
+- **Status:** Accepted, 2026-12-17, the user's choice ("go ahead with both"). "No updater inside the dock" is changed by [ADR-102](#adr-102-updating-without-ever-being-left-without-a-dock).
 - **Context:** The user asked for an update system and a one-line `curl` install, and whether that would be as native.
 - **Decision:**
   - an Arch package recipe (`packaging/aur/PKGBUILD`), so the package manager handles updates and removal once it is on the AUR;
@@ -1017,3 +1019,33 @@ Records up to 034 use the old name, **KDock** ([ADR-035](#adr-035-the-name-power
   - No key in `powerdockrc` changed.
 - **Not chosen:** B, one overview whose groups open in place (an open one pushes the others away and scrolls); an "About" page for the version and updates (nobody looks there, so an update would go unseen); one checkbox for ripple and icon drop; cards from `kirigami-addons` (a new package on every distribution).
 - **Consequences:** a new setting is a `SettingRow` with its `words`. Zoom switched off and on again starts from the slider's new place, not from the size it had.
+
+## ADR-102: Updating without ever being left without a dock
+
+- **Status:** Accepted, 2026-12-23: an update was run on the owner's PC and they asked for the commit. The owner asked for "the best way for us to update without causing any problems", with a Check for Updates button on the General page. Takes the place of the update check on the branch `update-check`, which ran the installer as a child of the dock (BUG-112) and could not go back.
+- **Context:** updating meant running the README's curl command again. `install.sh` wrote over the installed files and killed every `powerdock` by name; a new version that did not start left no dock.
+- **Decision:**
+  - **One path.** The safety is in the install scripts, so the button, the application menu and the curl command all have it.
+  - **Build first.** The installed PowerDock is not touched until the new one has been built and `--version` has run.
+  - **Keep the old one.** `data/update/swap.sh` copies the installed files aside, installs, stops the dock that owns PowerDock's name on this session's bus, and starts the new one. It must own that name, from the installed file, with the same process 8 s later; otherwise the files are renamed back and the old dock starts.
+  - **By hand too.** The version before stays in `~/.local/share/powerdock/previous`; General offers **Go Back**, which swaps and watches the same way, so a version before that no longer starts is not kept either.
+  - **Apart from the dock.** `update.sh` runs in a systemd unit of its own (a session of its own without systemd).
+  - **When the program cannot start** (a Plasma upgrade, say), right-click PowerDock in the application menu → **Update or Repair**.
+  - **Asking.** One request to GitHub's "latest release" for each press of the button, and once a day by itself ([ADR-103](#adr-103-looking-for-a-new-version-once-a-day)). Nothing is downloaded or built until Update is pressed.
+  - The update is the release's own `get.sh`, from git, so it knows that release's packages. It builds on half the processors at low priority.
+  - A copy from a package manager is told to update there.
+- **Not chosen:** prebuilt downloads (they break with another Plasma, ADR-071); Flatpak or AppImage (INSTALL.md); signed releases (trust is the GitHub account, as with the curl command).
+- **Consequences:** an update's state (`running`, `done`, `back`, `rolledback`, `failed`) is written to `~/.local/state/powerdock/`, which the settings window reads when it opens or gets the focus, so an update run from the application menu shows there too. `Qt6::Network` is linked. A dock that stays up but draws nothing would pass the check; Go Back is for that. The health check needs `dbus-send`; without it the new version is taken as good. `POWERDOCK_REPO` and `POWERDOCK_UPDATE_API` point it elsewhere for tests.
+
+## ADR-103: Looking for a new version once a day
+
+- **Status:** Accepted, 2026-12-23. The owner, asked whether PowerDock should check by itself: "yes, it should check by itself". ADR-102 had left it to them.
+- **Decision:**
+  - On by default, with **Check for updates automatically** on General to switch it off.
+  - A minute after the dock starts, then whenever a day has passed since the last look (an hourly timer compares the clock, since a timer does not count time asleep).
+  - Silent unless there is something newer: then the notice at the foot of the settings' sidebar, and one desktop notification for that version. Clicking it opens the settings.
+  - Offline or refused, it says nothing and tries again within the hour.
+  - Only for a copy the updater can replace (in `~/.local`). A packaged copy is the package manager's to watch, and a build run from its folder asks nothing.
+  - It never installs by itself.
+- **Not chosen:** installing by itself (a dock that restarts unasked); looking only when the settings open (nobody would hear of a new version); off by default.
+- **Consequences:** one request a day to GitHub, which sees the computer's address. `Updater` is made in `main` and handed to QML, so the notice is there however the window is opened. Every request is made by `powerdock --latest-release`, a process that exits once answered: made inside the dock, one request left about 6 MB behind.

@@ -11,3 +11,10 @@ Categories=Qt;KDE;Utility;
 Keywords=dock;panel;taskbar;launcher;
 StartupNotify=false
 X-KDE-StartupNotify=false
+Actions=repair;
+
+# Works when the program itself no longer does, after a Plasma upgrade say.
+[Desktop Action repair]
+Name=Update or Repair PowerDock
+Icon=system-software-update
+Exec=bash "@KDE_INSTALL_FULL_DATADIR@/powerdock/update.sh"

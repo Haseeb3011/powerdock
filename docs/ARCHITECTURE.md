@@ -73,6 +73,7 @@ PowerDock/
 │   ├── favorites.*             Favorites: KDE's favorites
 │   ├── recentfiles.*           RecentFiles: Plasma's recent files
 │   ├── searchmodel.h           SearchModel: KRunner's search
+│   ├── updater.*               Updater: a newer release, and starting update.sh (§15.1)
 │   ├── savenow.h               Writes a changed setting out at once
 │   └── qml/
 │       ├── Main.qml            Root: one Dock per screen; launcher, settings window, Super key
@@ -481,6 +482,27 @@ A `Plasma::Theme` instance is created in `main()`, in `DockWindow` and in `DockT
 - `DockApp.startAtLogin` writes or removes `~/.config/autostart/io.github.haseeb3011.powerdock.desktop`, with `Exec=` set to the running binary's absolute path and `X-KDE-AutostartPhase=2`. `resetToDefaults()` restores every setting except the pinned apps, the order and folders of the favorites, and whether the dock is on.
 - `KCrash::initialize()` turns on KDE crash handling (DrKonqi). After `KDBusService` is up, `KCrash::AutoRestart` is set unless this is the fourth start within a minute (`countStart()` in `main.cpp`, the file `powerdock-starts` in the runtime folder; a clean exit removes it), so a crash starts the dock again but a crash at every start does not loop ([ADR-079](DECISIONS.md#adr-079-the-dock-starts-again-after-a-crash-but-not-in-a-loop)).
 
+### 15.1 Updating
+
+[ADR-102](DECISIONS.md#adr-102-updating-without-ever-being-left-without-a-dock).
+
+```
+Updater (updater.cpp) ── asks GitHub ── "0.4.1 is newer"
+   └─ systemd-run, its own unit ─▶ update.sh ─▶ get.sh of v0.4.1 ─▶ install.sh
+                                                                      build, --version
+                                                                      swap.sh: keep, install, stop, start, watch
+                                                                      └─ not up: put back, start the old one (exit 3)
+```
+
+- `data/update/update.sh` and `swap.sh` are installed to `~/.local/share/powerdock/`. `install.sh` sources `swap.sh` from the source tree, so a first install and the curl command behave the same.
+- `update.sh` records `state=` (`running`, `done`, `back`, `rolledback`, `failed`), `version=` and its `pid=` in `~/.local/state/powerdock/update`, and its output in `update.log`. `Updater` reads them when made, when the settings window opens or gets the focus (`refresh()`, which acts only on a record it has not read), and every 0.7 s while an update runs; a `running` record whose process is gone counts as failed. An outcome about another version than the one running is not shown.
+- A look for a release is `powerdock --latest-release`, its own short-lived process: certificates and caches would otherwise stay in the dock.
+- `main` makes the one `Updater` and QML is handed it. `setAutomatic` (the setting, and only for a copy in `~/.local`) starts the daily look; `check.ini` in the state folder holds when it looked, what it found and what it has notified ([ADR-103](DECISIONS.md#adr-103-looking-for-a-new-version-once-a-day)).
+- `update.sh --back` puts `previous` back through the same `switch_dock`, so it is watched like an update.
+- `notify-send` is given 5 s: with nothing to receive it, it can hang for half a minute before any output.
+- The dock is found by who owns `io.github.haseeb3011.powerdock` on the session bus, never by name alone: a test desktop must not stop the real dock.
+- `flock` keeps two updates apart. Descriptor 9, the lock, is closed for whatever gets started.
+
 ## 16. Window previews
 
 See [ADR-027](DECISIONS.md#adr-027-window-previews-and-multi-window-indicator).
@@ -645,7 +667,7 @@ Test desktop at 1920x1080, ten pinned apps, Intel graphics, 2026-12-23. How it w
 
 | Work | |
 |---|---|
-| At rest | no wake-ups of its own |
+| At rest | no wake-ups of its own (since ADR-103, one an hour) |
 | Zooming without a pause | 11% of a core with a mouse at 125 Hz, 15% at 1000 Hz |
 | Start to first frame | 225 to 245 ms |
 | Launcher after a pause, to first frame | 55 to 74 ms compact, 100 to 127 ms full screen |
@@ -655,7 +677,7 @@ A change that makes one of these clearly worse needs a reason. *Own* is private 
 
 What the dock does to stay this small:
 
-- **Nothing runs at rest.** No polling timers (BUG-071); animations stop at "instant" speed; a hidden or idle dock draws no frames.
+- **Nothing runs at rest.** No polling timers (BUG-071), except one an hour that asks only whether a day has passed since the last look for a new version (ADR-103); animations stop at "instant" speed; a hidden or idle dock draws no frames.
 - **Things exist while they are used:** the launcher and its search (§17), the settings window, the preview card (§16), an icon's dots, badge and progress bar (`Loader`), the dodge window list (§8.2), the preview streams (§16), the sound streams (§16.2), the recent apps' icons and second task list (§5.6), the Poof.
 - **Caches are bounded:** icons are drawn at two sizes only (§5.5); Qt's pixmap cache is emptied when a window goes.
 - **Freed memory is handed back** after a window is taken down (`DockApp.trimMemorySoon`: QML component cache, garbage collection, pixmap cache, `malloc_trim`), and once 8 s after start.

@@ -22,7 +22,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS
-    Core Gui Widgets DBus Qml Quick QuickControls2
+    Core Gui Widgets DBus Network Qml Quick QuickControls2
 )
 
 find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS

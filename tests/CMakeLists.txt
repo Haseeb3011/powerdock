@@ -59,3 +59,14 @@ target_include_directories(tst_frameshape PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(tst_frameshape PRIVATE Qt6::Test KF6::Svg)
 add_test(NAME frameshape COMMAND tst_frameshape)
 set_tests_properties(frameshape PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# Looking for a newer release, and reading what update.sh did (against a local server).
+find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Network)
+find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS I18n KIO)
+qt_add_executable(tst_updater tst_updater.cpp ${CMAKE_SOURCE_DIR}/src/updater.cpp)
+target_include_directories(tst_updater PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(tst_updater PRIVATE Qt6::Test Qt6::Network Qt6::DBus Qt6::Gui Qt6::Qml KF6::I18n KF6::KIOGui)
+add_test(NAME updater COMMAND tst_updater)
+
+# Swapping the installed dock, and going back when the new one does not stay up.
+add_test(NAME swap COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tst_swap.sh)

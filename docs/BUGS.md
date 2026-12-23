@@ -132,6 +132,11 @@ Entries up to 2026-12-17 use the old name, **KDock** ([ADR-035](DECISIONS.md#adr
 | [109](#bug-109-a-late-frame-the-first-time-the-pointer-entered) | A late frame the first time the pointer entered | Fixed |
 | [110](#bug-110-scrolling-the-settings-window-changes-its-sliders) | Scrolling the settings window changes its sliders | Fixed |
 | [111](#bug-111-each-opening-of-the-settings-keeps-about-half-a-megabyte) | Each opening of the settings keeps about half a megabyte | Open |
+| [112](#bug-112-an-installer-run-by-the-dock-would-be-ended-with-it) | An installer run by the dock would be ended with it | Fixed before release |
+| [113](#bug-113-apps-opened-after-an-update-inherit-the-installers-variables) | Apps opened after an update inherit the installer's variables | Fixed before release |
+| [114](#bug-114-the-settings-window-shows-the-wrong-update-state) | The settings window shows the wrong update state | Fixed before release |
+| [115](#bug-115-after-a-failed-update-three-buttons-squeeze-the-version-line) | After a failed update, three buttons squeeze the version line | Fixed before release |
+| [116](#bug-116-update-or-repair-could-put-an-older-release-over-a-newer-copy) | Update or Repair could put an older release over a newer copy | Fixed before release |
 
 ---
 
@@ -1006,6 +1011,46 @@ Entries up to 2026-12-17 use the old name, **KDock** ([ADR-035](DECISIONS.md#adr
 - **Symptom:** ten more openings of the settings window, then 20 s of waiting: 4.8 MB more (PSS). The window of before ADR-101, measured the same way: 3.8 MB more. Threads and open files stay level.
 - **Cause:** not looked for. It is older than ADR-101.
 - **Status:** Open. Small: it takes dozens of openings to matter.
+
+## BUG-112: An installer run by the dock would be ended with it
+
+- **Found:** 2026-12-23, reviewing the branch `update-check` against how the dock really runs: in a systemd service (`app-…powerdock@….service`). It had only been tried in the test desktop, which has no systemd.
+- **Symptom:** (would be) pressing Update would stop the dock and not start it again.
+- **Cause:** the installer was a child of the dock, so part of its service. When the dock, the service's main process, is stopped, systemd ends everything left in the service, the installer included. Shown with a throwaway service: the child was killed, a command in a unit of its own survived.
+- **Fix:** `Updater` starts `update.sh` with `systemd-run` in its own unit, with `KillMode=process` (ADR-102).
+- **Status:** Fixed; the same throwaway test with the updater's flags survived.
+
+## BUG-113: Apps opened after an update inherit the installer's variables
+
+- **Found:** 2026-12-23, reading the environment of the dock an update had started, in the test desktop.
+- **Symptom:** the new dock had `POWERDOCK_REF=v0.4.8` and `POWERDOCK_JOBS=3`, so every app opened from it did too. `get.sh` installs what `POWERDOCK_REF` names: run later from such a terminal, the README's command would have put that old version back.
+- **Cause:** `update.sh` sets them for the new release's installer, and the dock the installer starts is its child. `update.sh` also set `POWERDOCK_REPO`, whether or not the user had.
+- **Fix:** `start_dock` unsets the two; `update.sh` no longer sets the repository. `tst_swap.sh` checks what the started dock gets.
+- **Status:** Fixed.
+
+## BUG-114: The settings window shows the wrong update state
+
+- **Found:** 2026-12-23, trying a failed update with the window left open.
+- **Symptom:** an update run from the application menu did not show in an open window. Reopening the window after a check could also replace "0.4.5 is available", and its Update button, with "The update is installed."
+- **Cause:** the record was read only when the window was made, and reading it again applied an old outcome over the newer answer.
+- **Fix:** the window asks again when it gets the focus, and `refresh()` acts only on a record it has not read. `tst_updater` has the case.
+- **Status:** Fixed.
+
+## BUG-115: After a failed update, three buttons squeeze the version line
+
+- **Found:** 2026-12-23, in a screenshot.
+- **Symptom:** "Version 0.4.6" broke over two lines and the note over four.
+- **Cause:** Check for Updates, Details and Retry in Terminal shared one row.
+- **Fix:** Details and Retry in Terminal have a row of their own, "What went wrong".
+- **Status:** Fixed.
+
+## BUG-116: Update or Repair could put an older release over a newer copy
+
+- **Found:** 2026-12-23, after the update on the owner's PC, which left a copy newer than the newest real release.
+- **Symptom:** (would be) "Update or Repair" installs the newest tag, here 0.3.0 over 0.3.0.1, with its old installer and no updater.
+- **Cause:** `update.sh` with no version took the newest tag without comparing it with what is installed.
+- **Fix:** it leaves a newer copy alone and says so (`older` in `swap.sh`, checked by `tst_swap.sh`).
+- **Status:** Fixed for released versions. A build that is not released yet, still carrying the last release's number (the owner's, until the number is raised), is replaced by that release.
 
 ## Known limitations
 

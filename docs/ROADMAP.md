@@ -18,6 +18,7 @@ Version **0.4.0** (the owner's choice, 2026-12-23). Built, committed and approve
 | "All apps" with categories, as a list or boxes | list | [ADR-096](DECISIONS.md#adr-096-all-apps-can-be-a-list-or-a-box-per-category) |
 | Full-screen pages turn by dragging, and from their edges with the arrow keys | always | [ADR-097](DECISIONS.md#adr-097-full-screen-pages-turn-by-dragging-and-at-their-side-edges) |
 | A settings window with fewer rows, clearer groups and a search | always | [ADR-101](DECISIONS.md#adr-101-settings-that-are-shorter-and-can-be-searched) |
+| Check for updates (also daily), update and go back from the settings window | when asked | [ADR-102](DECISIONS.md#adr-102-updating-without-ever-being-left-without-a-dock) |
 | Lighter: a third of the CPU with a fast mouse, far less memory after the launcher, quicker to open and start | always | [ADR-098](DECISIONS.md#adr-098-the-launcher-goes-whole-after-20-seconds-and-loads-on-demand), [099](DECISIONS.md#adr-099-one-pointer-report-a-frame) |
 
 Faults of 0.3.0 that it fixes: BUG-089, 092, 095, 097, 102, 103, 107, 108, 109 and 110 ([BUGS.md](BUGS.md)).

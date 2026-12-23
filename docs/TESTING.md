@@ -30,6 +30,8 @@ ctest --test-dir build --output-on-failure
 | `favoritelayout` | Favorites: merging with KDE's list, folders, every kind of drag, damaged data |
 | `screenvalues` | The lists of settings per screen |
 | `settingssearch` | Which settings a search finds |
+| `updater` | Reading GitHub's answer and what an update left behind |
+| `swap` | Swapping the installed dock, and going back |
 | `categories` | Which box each app is in, and the order in it |
 | `mediaplayer` | Which music player belongs to which app; how times are written |
 | `soundmatch` | Which sound stream belongs to which app |
@@ -37,7 +39,7 @@ ctest --test-dir build --output-on-failure
 | `frameshape` | The blur outline against KSvg's own, for every Plasma Style installed |
 | `appstreamtest` | Added by KDE's build settings; nothing to check yet |
 
-All eleven passed on 2026-12-23. A container without some of the tools runs fewer.
+All thirteen passed on 2026-12-23. A container without some of the tools runs fewer.
 
 The interface has no automated tests. It is driven and filmed by hand in the test desktop.
 

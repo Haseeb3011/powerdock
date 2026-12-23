@@ -207,7 +207,7 @@ Every change keeps the documents true ([ADR-023](DECISIONS.md#adr-023-document-e
 **After it:**
 
 1. Put the real checksum in the recipe (`makepkg -g` on a copy), commit, push.
-2. Create the GitHub release with `gh api repos/Haseeb3011/powerdock/releases`; `gh release create` asks for a permission the sign-in lacks.
+2. Create the GitHub release (**Check for Updates** sees only published releases, not bare tags) with `gh api repos/Haseeb3011/powerdock/releases`; `gh release create` asks for a permission the sign-in lacks.
 3. **The AUR is on hold** (registration of new accounts is closed, since 2026-12-17): upload nothing. When an account exists: copy `PKGBUILD` into the AUR repository, run `makepkg --printsrcinfo > .SRCINFO` there, commit both and push. This needs the owner's AUR account and SSH key.
 
 To test `get.sh` without touching the running dock, give it a temporary `HOME`, point `POWERDOCK_REPO` at a local clone, and put stand-ins for `pkill`, `kstart` and `kbuildsycoca6` first in `PATH`.

@@ -201,6 +201,33 @@ Kirigami.ApplicationWindow {
         scrollTo(scroll.contentItem.contentY + distance);
     }
 
+    // What the version row says below its title about updates (ADR-102).
+    readonly property string updateText: {
+        switch (Updater.state) {
+        case Updater.Checking:
+            return i18nc("@info", "Looking for a newer version…");
+        case Updater.UpToDate:
+            return i18nc("@info", "This is the newest version.");
+        case Updater.Available:
+            return Updater.canInstall
+                ? i18nc("@info %1 is a number like 0.4.1", "Version %1 is available. It is built on this computer while the dock keeps running.", Updater.version)
+                : i18nc("@info %1 is a number like 0.4.1", "Version %1 is available. Update it with your package manager.", Updater.version);
+        case Updater.CheckFailed:
+            return Updater.message;
+        case Updater.Installing:
+            return i18nc("@info %1 number, %2 the installer's last line", "Installing version %1. The dock restarts when it is ready, which takes a few minutes.\n%2", Updater.version, Updater.message);
+        case Updater.Updated:
+            return i18nc("@info", "The update is installed.");
+        case Updater.WentBack:
+            return i18nc("@info", "You are back on the version from before the last update.");
+        case Updater.RolledBack:
+            return i18nc("@info %1 is a number like 0.4.1", "Version %1 did not start on this computer, so the one you had is back.", Updater.version);
+        case Updater.Failed:
+            return i18nc("@info", "The last update did not work. PowerDock is as it was.");
+        }
+        return "";
+    }
+
     // Plasma's own icon picker: theme icons or an image file.
     KIconThemes.IconDialog {
         id: iconDialog
@@ -223,6 +250,10 @@ Kirigami.ApplicationWindow {
         standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
         onAccepted: DockApp.resetToDefaults()
     }
+
+    // An update may have been run from the application menu since this was last looked at.
+    Component.onCompleted: Updater.refresh()
+    onActiveChanged: if (active) Updater.refresh()
 
     pageStack.initialPage: Kirigami.Page {
         padding: 0
@@ -269,6 +300,18 @@ Kirigami.ApplicationWindow {
                                 searchField.clear();
                                 settingsWindow.currentPage = modelData.id;
                             }
+                        }
+                    }
+
+                    // Seen from every page, and only while there is an update.
+                    QQC2.ItemDelegate {
+                        Layout.fillWidth: true
+                        visible: Updater.state === Updater.Available
+                        icon.name: "update-none"
+                        text: i18nc("@action:button %1 is a number like 0.4.1", "Update to %1", Updater.version)
+                        onClicked: {
+                            searchField.clear();
+                            settingsWindow.currentPage = "general";
                         }
                     }
                 }
@@ -346,7 +389,78 @@ Kirigami.ApplicationWindow {
 
                         SettingRow {
                             title: i18nc("@info %1 is a number like 0.4.0", "Version %1", DockApp.version)
-                            words: i18nc("@info other words for a setting, for the search", "about update website github help")
+                            note: settingsWindow.updateText
+                            words: i18nc("@info other words for a setting, for the search", "about update upgrade check for updates new release")
+
+                            QQC2.BusyIndicator {
+                                visible: Updater.state === Updater.Checking || Updater.state === Updater.Installing
+                                running: visible
+                                Layout.preferredWidth: Kirigami.Units.iconSizes.medium
+                                Layout.preferredHeight: Kirigami.Units.iconSizes.medium
+                            }
+                            QQC2.Button {
+                                // Also after an update that failed: there may be a newer one that works.
+                                visible: ![Updater.Checking, Updater.Available, Updater.Installing].includes(Updater.state)
+                                icon.name: "view-refresh"
+                                text: i18nc("@action:button", "Check for Updates")
+                                onClicked: Updater.check()
+                            }
+                            QQC2.Button {
+                                visible: Updater.state === Updater.Available
+                                text: i18nc("@action:button", "What's New")
+                                onClicked: Updater.openReleasePage()
+                            }
+                            QQC2.Button {
+                                visible: Updater.canInstall && Updater.state === Updater.Available
+                                icon.name: "update-none"
+                                text: i18nc("@action:button", "Update")
+                                onClicked: Updater.install()
+                            }
+                        }
+                        SwitchRow {
+                            title: i18nc("@option:check", "Check for updates automatically")
+                            note: i18nc("@info", "Once a day. PowerDock tells you when there is a new version.")
+                            words: i18nc("@info other words for a setting, for the search", "update automatic notify notification daily")
+                            applies: Updater.canInstall
+                            checked: DockSettings.checkForUpdates
+                            onToggled: on => {
+                                DockSettings.checkForUpdates = on;
+                                settingsWindow.save();
+                            }
+                        }
+                        SettingRow {
+                            // A line of their own: beside the version they leave its words no room.
+                            title: i18nc("@label", "What went wrong")
+                            note: Updater.state === Updater.Failed
+                                ? i18nc("@info", "If packages are missing, a terminal can ask for your password.") : ""
+                            words: i18nc("@info other words for a setting, for the search", "update failed log details retry")
+                            applies: Updater.state === Updater.Failed || Updater.state === Updater.RolledBack
+                            QQC2.Button {
+                                text: i18nc("@action:button open the installer's log", "Details")
+                                onClicked: Updater.openLog()
+                            }
+                            QQC2.Button {
+                                visible: Updater.canInstall && Updater.state === Updater.Failed
+                                icon.name: "utilities-terminal"
+                                text: i18nc("@action:button", "Retry in Terminal")
+                                onClicked: Updater.installInTerminal()
+                            }
+                        }
+                        SettingRow {
+                            title: i18nc("@label %1 is a number like 0.4.0", "Go back to version %1", Updater.previousVersion)
+                            note: i18nc("@info", "The one you had before the last update.")
+                            words: i18nc("@info other words for a setting, for the search", "undo update downgrade previous restore")
+                            applies: Updater.previousVersion !== ""
+                            available: Updater.state !== Updater.Installing
+                            QQC2.Button {
+                                icon.name: "edit-undo"
+                                text: i18nc("@action:button", "Go Back")
+                                onClicked: Updater.goBack()
+                            }
+                        }
+                        SettingRow {
+                            title: i18nc("@label", "Source code and problems")
+                            words: i18nc("@info other words for a setting, for the search", "about website github help bug project")
                             QQC2.Button {
                                 icon.name: "internet-services"
                                 text: i18nc("@action:button", "Project Page")

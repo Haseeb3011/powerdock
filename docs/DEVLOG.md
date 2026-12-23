@@ -767,3 +767,28 @@ The owner then asked for the commit, side edges and panels together.
 - The test desktop's input helper knows Home and End now.
 
 **Left:** the owner to look at it. Not committed, installed or pushed. Then the updater.
+
+## 2026-12-23: Updating from the settings window
+
+**Request:** the best way to update without causing problems, a Check for Updates button on the General page, and an explanation of the approach. The owner is happy with the look of the new settings window.
+
+- Looked at the parked branch against the running dock: its installer would have been ended with the dock's service (BUG-112).
+- Built [ADR-102](DECISIONS.md#adr-102-updating-without-ever-being-left-without-a-dock): `Updater`, `update.sh`, `swap.sh`, a safer `install.sh`, "Update or Repair" in the application menu, the rows on General and a notice at the foot of the sidebar.
+- `install.sh` no longer stops docks by name, only this session's.
+- Trying it in the test desktop with local releases (one that crashes, one that does not build) found more: the progress line stayed blank while `notify-send` hung; after a failed update there was no way to check again; Go Back had no safety net and then said "installed"; an update run from the application menu did not show in the window. All fixed; results in [TEST-RESULTS](TEST-RESULTS.md#updating-2026-12-23).
+- Then: an open window missed an update run elsewhere, and reopening it could hide a newer version found (BUG-114); the failed state squeezed the version line (BUG-115); the dock an update started handed `POWERDOCK_REF` to every app opened from it (BUG-113).
+
+**Left:** the settings window and the updater are not committed, installed or pushed. Whether to check for updates by itself is the owner's to decide.
+
+## 2026-12-23: The daily check, and a real update
+
+**Request:** install it on the owner's PC and update from a local test release; "yes, it should check by itself".
+
+- Built [ADR-103](DECISIONS.md#adr-103-looking-for-a-new-version-once-a-day). The first version left about 6 MB in the dock, so the request moved to a helper process.
+- Installed on the owner's PC, with their yes. It found the test release by itself; the owner pressed Update; 0.3.0.1 is running.
+- Then restarted the dock without the test settings, stopped the stand-in server and removed the downloaded test copy.
+- Found that "Update or Repair" would have put 0.3.0 back over it (BUG-116).
+
+- Then, at the owner's asking: installed once more with the BUG-116 fix, and committed the settings window and the updater as two commits.
+
+**Left:** not pushed or released.

@@ -84,6 +84,7 @@ qt_add_qml_module(powerdock
         favorites.cpp favorites.h
         recentfiles.cpp recentfiles.h
         searchmodel.h
+        updater.cpp updater.h
 )
 
 kconfig_target_kcfg_file(powerdock
@@ -104,6 +105,7 @@ target_link_libraries(powerdock PRIVATE
     Qt6::Gui
     Qt6::Widgets
     Qt6::DBus
+    Qt6::Network
     Qt6::Qml
     Qt6::Quick
     Qt6::QuickControls2
@@ -131,6 +133,9 @@ target_link_libraries(powerdock PRIVATE
 )
 
 install(TARGETS powerdock ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+# The updater, which has to run apart from the program it replaces (ADR-102).
+install(PROGRAMS ../data/update/update.sh DESTINATION ${KDE_INSTALL_DATADIR}/powerdock)
+install(FILES ../data/update/swap.sh DESTINATION ${KDE_INSTALL_DATADIR}/powerdock)
 # The launcher entry needs the installed binary's absolute path: ~/.local/bin
 # is not on every session's PATH, and KWin matches permissions by that path.
 configure_file(../data/io.github.haseeb3011.powerdock.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/io.github.haseeb3011.powerdock.desktop @ONLY)

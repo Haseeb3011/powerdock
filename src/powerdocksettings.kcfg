@@ -10,6 +10,10 @@
       <label>Off: no dock, and the Super key goes back to its previous owner.</label>
       <default>true</default>
     </entry>
+    <entry name="CheckForUpdates" type="Bool">
+      <label>Look for a newer release once a day.</label>
+      <default>true</default>
+    </entry>
     <entry name="Launchers" type="StringList">
       <label>Apps pinned to the dock, as launcher URLs.</label>
       <default>preferred://filemanager,preferred://browser,applications:org.kde.konsole.desktop,applications:systemsettings.desktop</default>

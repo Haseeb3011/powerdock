@@ -9,6 +9,7 @@ To edit the file by hand, quit PowerDock first, because it doesn't watch the fil
 | Key | Default | Values | In the settings | Meaning |
 |---|---|---|---|---|
 | `DockEnabled` | true | | General: Show PowerDock | Off: no dock, the Super key goes back, and PowerDock quits when the settings close |
+| `CheckForUpdates` | true | | General: Check for updates automatically (only for a copy in `~/.local`) | Once a day, ask GitHub for the newest release and say so once per version ([ADR-103](DECISIONS.md#adr-103-looking-for-a-new-version-once-a-day)) |
 | `Launchers` | file manager, browser, Konsole, System Settings; or your Plasma task manager's pins on the first start | list of launcher URLs (`applications:x.desktop`, `preferred://browser`) | drag, or **Keep in Dock** | The pinned apps, in order |
 | `ScreenEdge` | `BottomEdge` | `BottomEdge`, `LeftEdge`, `RightEdge` | Dock: Screen edge | The side of the screen, on every screen ([ADR-090](DECISIONS.md#adr-090-the-dock-can-stand-on-the-left-or-right-edge)) |
 | `HideMode` | `DodgeWindows` | `AlwaysVisible`, `AutoHide`, `DodgeWindows`, `DodgeActiveWindow` | Dock: Hide the dock (Never; Until the pointer is at the edge; When a window covers it; When the active window covers it) | When the dock gets out of the way |
@@ -88,9 +89,11 @@ Who had the Super key and Super+1 to 9 before PowerDock took them, so that they 
 | `--launcher` | Open or close the app launcher |
 | `--preview <name>` | Show a running app's window preview |
 | `--cleanup` | Give back the Super key and Super+1 to 9, and remove the login entry, before uninstalling |
+| `--latest-release` | Print the tag of the newest release on GitHub and leave; the updater runs this |
 
 ## Kept elsewhere
 
 - **Start at login** (General page): `~/.config/autostart/io.github.haseeb3011.powerdock.desktop`.
+- **When it last looked for an update**, what it found and what it has told of: `~/.local/state/powerdock/check.ini`.
 - **Animation speed, theme, icons, colours:** System Settings. PowerDock follows them.
 - **Can't be set:** a different edge or zoom per screen, and the top edge.

@@ -50,6 +50,7 @@ QML is in `src/qml/`, C++ in `src/`. § is the section of [ARCHITECTURE.md](ARCH
 | Colours and theme | `docktheme.cpp`, the `KSvg.FrameSvgItem`s | 14 | a light and a dark style; `nest audit` |
 | Timings | see the table | 19 | film opening **and** closing |
 | Memory and CPU | `nest mem`, `nest cpu`; what is kept and when it is let go | 20 | before and after, same steps |
+| Updating, going back | `updater.cpp`, `data/update/update.sh`, `swap.sh`, `install.sh`, the desktop file's action | 15.1 | `tst_updater`, `tst_swap.sh`; a local repository with a good, a crashing and an unbuildable release, in a throwaway test desktop ([how](TEST-RESULTS.md#updating-2026-12-23)) |
 | Install, uninstall, distributions | `get.sh` (`family_packages()`), `install.sh`, `uninstall.sh`, `flake.nix`, `packaging/`, `scripts/test-distros.sh`, `main.cpp` (`--cleanup`) | 15, 17.6 | temporary `HOME` ([DEVELOPMENT.md §10](DEVELOPMENT.md#10-releasing)) |
 
 ## 4. How much checking

@@ -774,3 +774,49 @@ ADR-101, in the test desktop at 1280x720 with a real pointer and keys.
 | Debian 13 (`test-old-kde.sh`) | builds, tests and starts; the settings window itself was not opened there |
 
 Not tried: every setting once, the icon picker, a light colour scheme, a real second monitor.
+
+## Updating (2026-12-23)
+
+ADR-102. In a throwaway test desktop, with releases 0.4.0 to 0.4.11 made from a local copy of the source and a stand-in for GitHub's answer. The owner's dock was not touched.
+
+| Check | Result |
+|---|---|
+| `install.sh` over the running dock | installed, the new one running |
+| Check for Updates | the newer version offered, with the notice at the foot of the sidebar |
+| Update | the old dock kept running through the build; then the new one; Go Back offered |
+| A release that crashes 3 s after it starts | the one before put back and running; the window says which version did not start |
+| A release that does not compile | the installed version and its process untouched |
+| Go Back | the version before, running; "You are back…" |
+| **Update or Repair**: the command line of the desktop file's action, run by hand | updated to the newest release |
+| A failed update while the window stayed open | shown when the window got the focus back (BUG-114) |
+| Retry in Terminal | a terminal with the build's error, then "Press Enter to close" |
+| Details | opens `update.log` (the test desktop asks with what) |
+| Environment of the dock an update started | no `POWERDOCK_REF` or `POWERDOCK_JOBS` (BUG-113) |
+| In a throwaway service of the real session | a child of the service is ended with it; a unit of its own survives (BUG-112) |
+| `ctest` | 13/13 |
+| Debian 13 (`test-old-kde.sh`) | builds, 12/12 tests, installs |
+
+Not tried (a whole update on a real desktop with systemd was, [below](#the-daily-check-and-the-owners-pc-2026-12-23)): real GitHub with a newer release than the one installed; choosing Update or Repair in the menu itself; missing packages; a copy from a package manager; a dock that is turned off (only in `tst_swap.sh`); `uninstall.sh`; `test-distros.sh`.
+
+## The daily check, and the owner's PC (2026-12-23)
+
+ADR-103. Memory in the test desktop, installed build, a real HTTPS request to GitHub:
+
+| Check | Result |
+|---|---|
+| Request made inside the dock | PSS 80.9 MB before, 86.3 and 86.5 MB after (two runs); 80.8 MB after the same time with the check off |
+| Request made by `powerdock --latest-release` | the dock's own memory (Private_Dirty) 42.2 MB at 40 s, 42.2–42.3 MB at 110 s, the same with the check off (two runs each). PSS varied from 53 to 80 MB with what else was running |
+| `ctest` | 13/13 |
+| Debian 13 (`test-old-kde.sh`) | builds, 12/12 tests, installs |
+
+On the owner's PC, `install.sh` run in a systemd unit, over the installed 0.3.0, pointed at a local test release:
+
+| Check | Result |
+|---|---|
+| Install | built, installed, the new dock started in its own app service; the version before kept in `previous` |
+| First check by itself | about a minute after the start it found 0.3.0.1; the notification was accepted by Plasma |
+| Dock's own memory afterwards | 50.6 MB |
+| **Update**, pressed by the owner | `update.sh` ran in `powerdock-update.service`; 2 min 4 s, 1.3 GB peak; the old dock's service stopped and the installer lived on; 0.3.0.1 running in a new app service; 0.3.0 kept |
+| After the test settings were taken away | the first check reached the real GitHub, found 0.3.0, said nothing; 52.1 MB |
+| Update or Repair's script with a copy newer than every release (throwaway `HOME`) | nothing downloaded or changed (BUG-116) |
+| `install.sh` once more, with that fix, over 0.3.0.1 | 0.3.0 running in its app service, none of the test settings |
