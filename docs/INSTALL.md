@@ -2,7 +2,7 @@
 
 PowerDock needs **KDE Plasma 6 on Wayland**, with KDE Frameworks 6.10 and Qt 6.8 or newer. X11 is not supported. Plasma's volume module (**plasma-pa**, part of a usual Plasma desktop) is optional: without it there is no mute button in previews.
 
-Every way of installing builds it from source against your own Plasma, because the Plasma libraries it uses change between releases ([ADR-071](DECISIONS.md#adr-071-one-installer-that-builds-from-source-on-every-distribution)). After a major Plasma upgrade, install it again.
+Every way of installing builds it from source against your own Plasma, because the Plasma libraries it uses change between releases ([ADR-071](DECISIONS.md#adr-071-one-installer-that-builds-from-source-on-every-distribution)). After a major Plasma upgrade it may need building again: [Update or Repair](#updating), or the command below.
 
 Use one way only: a copy in `~/.local` takes priority over a packaged one.
 
@@ -69,7 +69,7 @@ To update, run `git pull` and `makepkg -si` again.
 | Void | | Plasma 6.8 |
 | NixOS | | nixos-unstable, Plasma 6.8 |
 
-"Checked" means that a script installed exactly the packages `get.sh` asks for in a container of that distribution, built PowerDock, ran its unit tests, installed it and started it without a screen. NixOS builds and starts the flake instead. It does not show how the dock looks or behaves there. The relatives have not been checked, except CachyOS, where PowerDock is developed and used. The results are in [TEST-RESULTS.md](TEST-RESULTS.md#distributions-2026-12-20).
+"Checked" means that a script installed exactly the packages `get.sh` asks for in a container of that distribution, built PowerDock, ran its unit tests, installed it and started it without a screen. NixOS builds and starts the flake instead. It does not show how the dock looks or behaves there. The relatives have not been checked, except CachyOS, where PowerDock is developed and used. The results: [each Plasma version, at the first run](TEST-RESULTS.md#distributions-2026-12-20), and [the latest run](TEST-RESULTS.md#distributions-for-040-2026-12-23).
 
 - **Other distributions with Plasma 6** (Gentoo, Solus and more): `get.sh` has no package list for them. It warns and tries the build; install the development packages of whatever CMake says is missing.
 - **Image-based systems** (Fedora Kinoite, Bazzite, openSUSE Aeon): `get.sh` prints the `rpm-ostree` or `transactional-update` command that adds the packages. Run it, restart, and run `get.sh` again. Not tried.

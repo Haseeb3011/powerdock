@@ -11,7 +11,7 @@ These save time and tokens and cost nothing in quality:
 - **Attach a screenshot** for anything visual, and say which screen it was on.
 - **Batch small related things** into one request.
 - **Say how far to go:** fix only; or also install on this PC; push; release. Nothing is pushed, installed or released unless asked.
-- **After a Plasma, Qt or KDE Frameworks upgrade**, run `get.sh` or `./install.sh` again. If something broke, say which versions changed.
+- **After a Plasma, Qt or KDE Frameworks upgrade**, if the dock is gone or misbehaves, choose **Update or Repair PowerDock** in its entry's menu in the app launcher (or run `get.sh` or `./install.sh`), and say which versions changed.
 
 ## 2. Starting a change (for whoever does it)
 
@@ -50,8 +50,8 @@ QML is in `src/qml/`, C++ in `src/`. § is the section of [ARCHITECTURE.md](ARCH
 | Colours and theme | `docktheme.cpp`, the `KSvg.FrameSvgItem`s | 14 | a light and a dark style; `nest audit` |
 | Timings | see the table | 19 | film opening **and** closing |
 | Memory and CPU | `nest mem`, `nest cpu`; what is kept and when it is let go | 20 | before and after, same steps |
-| Updating, going back | `updater.cpp`, `data/update/update.sh`, `swap.sh`, `install.sh`, the desktop file's action | 15.1 | `tst_updater`, `tst_swap.sh`; a local repository with a good, a crashing and an unbuildable release, in a throwaway test desktop ([how](TEST-RESULTS.md#updating-2026-12-23)) |
-| Install, uninstall, distributions | `get.sh` (`family_packages()`), `install.sh`, `uninstall.sh`, `flake.nix`, `packaging/`, `scripts/test-distros.sh`, `main.cpp` (`--cleanup`) | 15, 17.6 | temporary `HOME` ([DEVELOPMENT.md §10](DEVELOPMENT.md#10-releasing)) |
+| Updating, going back | `updater.cpp`, `data/update/update.sh`, `swap.sh`, `install.sh`, the desktop file's action | 15.1 | `tst_updater`, `tst_swap.sh`; a good, a crashing and an unbuildable release, in a throwaway test desktop ([how](DEVELOPMENT.md#6-the-test-desktop-scriptsnest)) |
+| Install, uninstall, distributions | `get.sh` (`family_packages()`), `install.sh`, `uninstall.sh`, `flake.nix`, `packaging/`, `scripts/test-distros.sh`, `main.cpp` (`--cleanup`) | 15, 17.6 | the test desktop, or a container; a temporary `HOME` alone is not enough ([DEVELOPMENT.md §3](DEVELOPMENT.md#installing)) |
 
 ## 4. How much checking
 
@@ -123,7 +123,17 @@ Test recipes: [DEVELOPMENT.md §6](DEVELOPMENT.md#6-the-test-desktop-scriptsnest
 | A timer that starts itself again while a condition is false is polling: start it when the condition becomes true | BUG-071 |
 | Make things when used and let them go when idle; freed memory only returns after `DockApp.trimMemorySoon()` | BUG-070 |
 | Freed graphics memory stays with Mesa until something else is freed; a dock at rest frees nothing | BUG-108 |
-| Never set Qt's or Mesa's environment variables in the dock: every app started from it inherits them | ADR-098 |
+| Never set Qt's or Mesa's environment variables in the dock, or hand it an installer's: every app started from it inherits them | ADR-098, BUG-113 |
+| An HTTPS request leaves some 6 MB behind: make it in a short-lived process | ADR-103 |
+| PSS moves with what else has the same libraries loaded: compare two builds by private memory (`Private_Dirty`) | ADR-103 |
+
+**Installing and updating**
+
+| Trap | Ref |
+|---|---|
+| What the dock starts is part of its systemd service and is ended with it. Anything that stops the dock runs in a unit of its own | BUG-112 |
+| `install.sh` stops whichever dock is on the session bus, whatever its `HOME` | ADR-102 |
+| `notify-send` can hang for half a minute when nothing receives it: give it a `timeout` | ADR-102 |
 
 **Building elsewhere, and testing**
 

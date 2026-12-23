@@ -812,3 +812,13 @@ The owner then asked for the commit, side edges and panels together.
 
 **Left:** the owner's dock, still numbered 0.3.0, to update itself from GitHub.
 - The owner then updated their dock to 0.4.0 from GitHub with the button: the first update from a real release.
+
+## 2026-12-23: Documents brought up to date after 0.4.0
+
+**Request:** update and optimise all the documents before closing the session.
+
+- Checked the current documents against the code and scripts: links, index tables, setting names and labels, and whether every source file is named.
+- **Wrong and corrected:** the idea list still called 0.4.0's features "next release" and the update check undecided; DEVELOPMENT said a temporary `HOME` and a stand-in `pkill` were enough to try `get.sh`, but `install.sh` now stops the dock that is running on the session.
+- **Added** for the updater: its place in ARCHITECTURE's overview, an Updating row in TESTING, how to try an update in the test desktop, a release check that updates from the last release, its traps in MAINTAINING, and where it keeps its files.
+
+**Left:** only documents changed; nothing was built or installed.

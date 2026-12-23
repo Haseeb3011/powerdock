@@ -9,7 +9,7 @@ Please include:
 - your distribution, and your Plasma, KDE Frameworks and Qt versions (`kinfo` prints all of them);
 - your Plasma Style, and any third-party KWin effects (blur effects in particular);
 - what you did, what you expected and what happened, with a screenshot if it is visual;
-- the log: `journalctl --user -t powerdock -b`.
+- the log: `journalctl --user -t powerdock -b`; for an update that failed, also `~/.local/state/powerdock/update.log`.
 
 Check the log and screenshots for window titles, file names or anything else you don't want to publish.
 

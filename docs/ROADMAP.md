@@ -6,13 +6,14 @@ Nothing built is waiting for a release.
 
 ## Waiting for a choice
 
-[The feature review](proposals/feature-review-2026-12.md) lists eleven ideas nobody has decided on yet, with sizes and what each needs: folders on the dock, unread counts from notifications, more window actions, translations and more. They are undecided, not rejected. New ideas go there, so that there is one list.
+[The feature review](proposals/feature-review-2026-12.md) lists ten ideas nobody has decided on yet, with sizes and what each needs: folders on the dock, unread counts from notifications, more window actions, translations and more. They are undecided, not rejected. New ideas go there, so that there is one list.
 
 One question is open besides: Plasma's task bar hides badges during Do Not Disturb and has a switch for them. The dock does neither. Should it?
 
 ## Open
 
 - **Testing on real hardware:** see [TESTING.md](TESTING.md).
+- **A limit of updating:** a new version that stays up but draws nothing passes the update's check; **Go Back** is for that ([ADR-102](DECISIONS.md#adr-102-updating-without-ever-being-left-without-a-dock)).
 - **BUG-094:** a faint blur edge for two frames, only while an overfull dock shrinks.
 - **BUG-111:** each opening of the settings window keeps about 0.5 MB.
 - **Dragging a recently used app** to pin it: only its menu can do that now.

@@ -19,7 +19,8 @@ PowerDock is one process, `powerdock`:
 
 - a **C++ backend** (`src/*.cpp`) for what QML can't do or does badly: layer-shell windows, blur, D-Bus, native menus, KIO jobs, global shortcuts;
 - a **QML front end** (`src/qml/`) for everything visual: layout, zoom, animation, input;
-- **Plasma's own libraries** for the hard parts: `libtaskmanager` for windows and pinned apps, `libplasma` and `KSvg` for theming, `KWindowEffects` for blur, KRunner for search.
+- **Plasma's own libraries** for the hard parts: `libtaskmanager` for windows and pinned apps, `libplasma` and `KSvg` for theming, `KWindowEffects` for blur, KRunner for search;
+- **two shell scripts** (`data/update/`) that replace the installed copy from outside the dock ([§15.1](#151-updating)).
 
 ```
 Main.qml                        what exists once: screens, launcher, settings, Super key
@@ -39,6 +40,7 @@ C++ singletons used by the QML
    Screens         connected screens              Trash           state and actions
    LauncherBadges  badges and jobs, from D-Bus    AppLauncher     applications, session, Super key
    AppKeys         Super+1 to 9                   Favorites, RecentFiles   KDE's history
+   Updater         a newer release, updating
 ```
 
 ## 2. Source tree
@@ -87,7 +89,8 @@ PowerDock/
 │       ├── PreviewController, PreviewSizes, DockPreview, WindowPreview, SeekBar, SoundStreams   Previews (§16)
 │       ├── Launcher, CompactLauncher, FullScreenLauncher and their parts   The launcher (§17)
 │       └── SettingsWindow, SettingsGroup, SettingRow, SettingsSearch.js   The settings window (§15)
-├── data/                       The desktop file, and icons/ (scalable, 16 and 22 px, ADR-075)
+├── data/                       The desktop file (with "Update or Repair"), icons/ (ADR-075),
+│                               update/ (update.sh, swap.sh, §15.1)
 ├── flake.nix                   The NixOS package (packaging/nix/package.nix)
 ├── packaging/                  Arch recipe (not on the AUR), Nix package, container checks
 ├── scripts/

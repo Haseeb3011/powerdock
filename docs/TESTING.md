@@ -6,7 +6,7 @@ What is covered today, and what still needs a try. The dated results behind it a
 
 - **On a real desktop:** only the development PC, with CachyOS, Plasma 6.8, Intel graphics and one 1920x1080 screen.
 - **In the test desktop** ([DEVELOPMENT.md §6](DEVELOPMENT.md#6-the-test-desktop-scriptsnest)): nearly everything below. It has virtual screens, real pointer and key events and films, but no real monitor.
-- **In containers:** builds, tests, installs and starts on every distribution in [INSTALL.md](INSTALL.md#distributions), without a screen. Last complete run: 2026-12-23, with the new settings window and updater (NixOS builds and starts; its tests are not run). The version number was raised to 0.4.0 afterwards ([TEST-RESULTS](TEST-RESULTS.md#distributions-for-040-2026-12-23)).
+- **In containers:** builds, tests, installs and starts on every distribution in [INSTALL.md](INSTALL.md#distributions), without a screen. Last complete run: 2026-12-23, on the code of 0.4.0 before its number was raised; NixOS builds and starts, its tests are not run ([TEST-RESULTS](TEST-RESULTS.md#distributions-for-040-2026-12-23)).
 
 There is no record of it being tried on:
 
@@ -68,4 +68,5 @@ The interface has no automated tests. It is driven and filmed by hand in the tes
 | **Theming** | Another Plasma Style and colour scheme while running, in light and dark | Another accent colour or icon theme while running; styles with very wide panel margins |
 | **After a crash** | Starts again, and gives up at the fourth start in a minute | With the DrKonqi crash dialog installed; a crash during logout |
 | **Memory over time** | 90 launcher rounds with no growth | A whole day of use with the current version |
-| **Installing** | The one-line install, updating, uninstalling, the Nix flake | Image-based systems; ARM; the Arch package installed with pacman |
+| **Installing** | The one-line install, uninstalling, the Nix flake | Image-based systems; ARM; the Arch package installed with pacman |
+| **Updating** | The button, with a stand-in for GitHub and once from GitHub on the development PC; a version that crashes is taken back, one that does not build changes nothing; Go Back; the daily check; Retry in Terminal; a copy outside `~/.local` is left to its package manager | **Update or Repair** chosen in the application menu; a real distribution package; updating while the dock is turned off; a system without systemd |

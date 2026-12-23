@@ -62,9 +62,11 @@ QT_FORCE_STDERR_LOGGING=1 ./build/bin/powerdock
 ./install.sh --autostart   # also start at login
 ```
 
-It installs `~/.local/bin/powerdock`, the desktop file and the icons.
+It installs `~/.local/bin/powerdock`, the desktop file and the icons, and in `~/.local/share/powerdock/` the two update scripts and a `version` file. The running dock is replaced only once the new build runs; if the new one does not stay up, the old one comes back and `install.sh` exits with 3. The version before is kept in `previous` there ([ARCHITECTURE §15.1](ARCHITECTURE.md#151-updating)).
 
-To remove: `./uninstall.sh` (`--purge` deletes the settings too). To test it without touching your own dock and shortcuts, run it under `dbus-run-session` with a temporary `HOME`, a stand-in `org.kde.kglobalaccel` service and a stand-in `pkill`.
+**It stops whichever dock is running on your session**, found by its name on the session bus, so a temporary `HOME` does not protect yours. Try `install.sh` and `get.sh` inside the [test desktop](#6-the-test-desktop-scriptsnest).
+
+To remove: `./uninstall.sh` (`--purge` deletes the settings too). To test that without touching your own dock and shortcuts, run it under `dbus-run-session` with a temporary `HOME`, a stand-in `org.kde.kglobalaccel` service and a stand-in `pkill`.
 
 ## 4. Testing
 
@@ -156,6 +158,7 @@ The `sleep 0.6` gives the camera time to start.
 | A crash | `kill -ABRT` the dock's own process, never `-SEGV` ([MAINTAINING.md](MAINTAINING.md#3-where-things-are)) |
 | Frame times | `POWERDOCK_NEST_ENV='QSG_RENDER_TIMING=1 QT_LOGGING_RULES=qt.scenegraph.time.renderloop=true' scripts/nest/nest dock`, then `nest log`. The variable holds for that call only |
 | Start over | `nest stop`, then delete `~/.cache/powerdock-nest/home`. Settings, favorites and screen scaling persist until you do |
+| An update | In a desktop of its own (`POWERDOCK_NEST=<folder>`). Tag made-up versions in a local clone, and serve a file `latest` holding `{"tag_name":"v0.9.1"}` with `python3 -I -m http.server`. Inside the desktop, run the older version's `install.sh` with `POWERDOCK_REPO` (the clone) and `POWERDOCK_UPDATE_API` (the file's URL). A dock started without the two asks the real GitHub: check the one you are driving. `POWERDOCK_SETTLE` shortens the wait after the swap |
 
 The repository's path may have a space in it: quote it when a command inside `sh` names a file there.
 
@@ -194,23 +197,24 @@ Every change keeps the documents true ([ADR-023](DECISIONS.md#adr-023-document-e
 1. `ctest` passes, and what changed has been tried by hand.
 2. `./scripts/test-old-kde.sh` passes: it builds, tests and starts the dock on Debian 13, the oldest KDE supported. Needs Docker.
 3. `./scripts/test-distros.sh` passes, and then `./scripts/test-distros.sh nixos`, if the dependencies, `get.sh`, `install.sh` or CMake files changed, or a lot of code did.
-4. The results are in `TEST-RESULTS.md`, [TESTING.md](TESTING.md) says what is still untested, and `DEVLOG.md` is written.
-5. `git status` is clean.
+4. An update from the last release to this one works: installed and running in a test desktop or container, then updated.
+5. The results are in `TEST-RESULTS.md`, [TESTING.md](TESTING.md) says what is still untested, and `DEVLOG.md` is written.
+6. `git status` is clean.
 
 **The release commit:**
 
 1. The version: `CMakeLists.txt` (`project(... VERSION x.y.z)`), `pkgver` in `packaging/aur/PKGBUILD` (and `pkgrel=1`), the README's status line, `CLAUDE.md`.
-2. [ROADMAP.md](ROADMAP.md): move "Next release" into the "Released" table. `DECISIONS.md`: the line at the top that says which records are unreleased.
+2. [ROADMAP.md](ROADMAP.md): move "Next release" into the "Released" table. `DECISIONS.md`: the line at the top that says which records are released.
 3. The recipe's `sha256sums` to `('SKIP')`: a tag can't contain its own checksum.
-4. Commit, `git tag vx.y.z`, `git push origin main vx.y.z`. `get.sh` and the recipe install the tag.
+4. Commit, `git tag vx.y.z`, `git push origin main vx.y.z`. **Push a tag only when it is ready:** `get.sh`, **Update or Repair** and the recipe take the tag, published release or not.
 
 **After it:**
 
 1. Put the real checksum in the recipe (`makepkg -g` on a copy), commit, push.
-2. Create the GitHub release (**Check for Updates** sees only published releases, not bare tags) with `gh api repos/Haseeb3011/powerdock/releases`; `gh release create` asks for a permission the sign-in lacks.
+2. Create the GitHub release (**Check for Updates** sees only published releases, not bare tags) with `gh api repos/Haseeb3011/powerdock/releases`; `gh release create` asks for a permission the sign-in lacks. Then check that `powerdock --latest-release` prints the tag and that the README's install command works in a clean container.
 3. **The AUR is on hold** (registration of new accounts is closed, since 2026-12-17): upload nothing. When an account exists: copy `PKGBUILD` into the AUR repository, run `makepkg --printsrcinfo > .SRCINFO` there, commit both and push. This needs the owner's AUR account and SSH key.
 
-To test `get.sh` without touching the running dock, give it a temporary `HOME`, point `POWERDOCK_REPO` at a local clone, and put stand-ins for `pkill`, `kstart` and `kbuildsycoca6` first in `PATH`.
+To try `get.sh` before a release, run it inside the test desktop with `POWERDOCK_REPO` pointing at a local clone (`POWERDOCK_REF` picks a tag or branch).
 
 ## 11. Git
 

@@ -95,5 +95,7 @@ Who had the Super key and Super+1 to 9 before PowerDock took them, so that they 
 
 - **Start at login** (General page): `~/.config/autostart/io.github.haseeb3011.powerdock.desktop`.
 - **When it last looked for an update**, what it found and what it has told of: `~/.local/state/powerdock/check.ini`.
+- **How the last update went:** `update` and `update.log` beside it.
+- **The version before an update,** for Go Back: `~/.local/share/powerdock/previous/`. The downloaded source: `~/.cache/powerdock/source/`.
 - **Animation speed, theme, icons, colours:** System Settings. PowerDock follows them.
 - **Can't be set:** a different edge or zoom per screen, and the top edge.

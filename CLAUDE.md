@@ -1,6 +1,6 @@
 # PowerDock
 
-A macOS-style dock for KDE Plasma 6 (Qt 6/QML + C++, Wayland layer-shell). Public on GitHub; current release v0.4.0. What is built but not released, and what is planned: [docs/ROADMAP.md](docs/ROADMAP.md).
+A macOS-style dock for KDE Plasma 6 (Qt 6/QML + C++, Wayland layer-shell). Public on GitHub; current release v0.4.0. What each release brought, what waits for the next and what is planned: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Start here
 
@@ -11,7 +11,7 @@ For any change, read [docs/MAINTAINING.md](docs/MAINTAINING.md): it maps each fe
 - `scripts/nest/nest build|start|input|js|film|shot|log|mem|cpu|stop` drives, films and measures the dock in a test desktop, without touching the owner's (docs/DEVELOPMENT.md §6). Never `pkill` apps from it.
 - `ctest --test-dir build --output-on-failure` runs the tests (`cmake --build build` first)
 - `./run.sh` builds and restarts the dock (logs to stderr). It **replaces the owner's running dock**.
-- `./install.sh` updates the installed copy in ~/.local. Only when asked.
+- `./install.sh` updates the installed copy in ~/.local. Only when asked. It stops the running dock whatever its `HOME`: to try it or `get.sh`, run them inside the test desktop.
 - `scripts/test-old-kde.sh` and `scripts/test-distros.sh [name…]` build, test and start it in containers (Docker, several GB)
 
 ## Rules
