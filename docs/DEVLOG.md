@@ -801,3 +801,10 @@ The owner then asked for the commit, side edges and panels together.
 - All eight distributions and NixOS passed ([TEST-RESULTS](TEST-RESULTS.md#distributions-for-040-2026-12-23)).
 
 **Left for 0.4.0:** the version number, push and release, each when the owner says.
+
+## 2026-12-23: Release of 0.4.0
+
+**Request:** "release and push".
+
+- Scanned the commits to be pushed: no personal details, attribution lines or new author address.
+- Version 0.4.0 in `CMakeLists.txt`, the recipe, the README and `CLAUDE.md`; the roadmap's next release moved to "Released".

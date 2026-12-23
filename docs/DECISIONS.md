@@ -2,7 +2,7 @@
 
 Every significant decision in PowerDock, as an Architecture Decision Record: its context, the decision, what else was considered and the consequences. Records are never deleted: when a decision changes, the old record is marked **Superseded** and a new one says why. Look one up in the table or with `grep`; the file is not for reading through.
 
-Records up to 034 use the old name, **KDock** ([ADR-035](#adr-035-the-name-powerdock-and-the-app-id)). "The user" and "the owner" are the same person. ADR-086 and later are not in a release yet; which release has what is in [ROADMAP.md](ROADMAP.md#released).
+Records up to 034 use the old name, **KDock** ([ADR-035](#adr-035-the-name-powerdock-and-the-app-id)). "The user" and "the owner" are the same person. Which release has what is in [ROADMAP.md](ROADMAP.md#released); records up to ADR-103 are in 0.4.0 or earlier.
 
 **Statuses:** Accepted · Superseded · Withdrawn · Deferred
 

@@ -6,7 +6,7 @@ It adds what Plasma's panels lack, such as icons that zoom under the pointer, an
 
 ![PowerDock on the MacTahoe-Dark Plasma Style](docs/images/dock.png)
 
-> **Status:** v0.3.0, an early release. It has only been used on a real desktop on CachyOS with Plasma 6.8 and one monitor. [What has and hasn't been tested](docs/TESTING.md)
+> **Status:** v0.4.0, an early release. It has only been used on a real desktop on CachyOS with Plasma 6.8 and one monitor. [What has and hasn't been tested](docs/TESTING.md)
 
 ## Features
 
@@ -40,6 +40,7 @@ Apart from Arch (CachyOS), these have been built and started in containers, not 
 
 - **First start:** the command above starts it; with Nix or the Arch package, open **PowerDock** from your applications. Your Plasma panels can stay, and the dock makes room for one on the same edge. Remove your bottom panel if you only want the dock.
 - **Settings:** right-click the dock → **Dock Settings…**. Turn on **Start at login** there. [Every setting](docs/CONFIGURATION.md)
+- **Update:** **Dock Settings…** → **General** → **Check for Updates**. PowerDock also looks once a day and tells you. [How it works](docs/INSTALL.md#updating)
 - **Pin an app:** right-click it → **Keep in Dock**.
 - **Super key:** PowerDock takes it from Plasma's launcher, and Super+1 to 9 from Plasma's task manager. Turn off **Open with the Super key** (Launcher page) or **Super+1 to 9 open the first nine apps** (Apps page) to give them back.
 

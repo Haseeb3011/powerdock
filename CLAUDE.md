@@ -1,6 +1,6 @@
 # PowerDock
 
-A macOS-style dock for KDE Plasma 6 (Qt 6/QML + C++, Wayland layer-shell). Public on GitHub; current release v0.3.0. What is built but not released, and what is planned: [docs/ROADMAP.md](docs/ROADMAP.md).
+A macOS-style dock for KDE Plasma 6 (Qt 6/QML + C++, Wayland layer-shell). Public on GitHub; current release v0.4.0. What is built but not released, and what is planned: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Start here
 
