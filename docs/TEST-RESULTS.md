@@ -857,3 +857,12 @@ The version number was still 0.3.0.
 | `powerdock --latest-release` against GitHub | `v0.4.0` |
 
 Not tried yet: updating an installed dock to a newer release found on GitHub.
+
+## First update from GitHub (2026-12-23)
+
+The owner's PC, the dock built from source and still numbered 0.3.0, after 0.4.0 was published:
+
+| Check | Result |
+|---|---|
+| **Check for Updates** and **Update**, pressed by the owner | built in `powerdock-update.service` from the GitHub repository at `v0.4.0` while the old dock ran; 2 min 48 s, 1.2 GB peak |
+| Afterwards | 0.4.0 running in a new app service, no installer variables, no load errors, 0.3.0 kept for Go Back; 56.6 MB of its own |

@@ -811,3 +811,4 @@ The owner then asked for the commit, side edges and panels together.
 - Tested updating a running 0.3.0 with the install command, then pushed `v0.4.0`, pinned the recipe's checksum and published the GitHub release. The public command installs 0.4.0.
 
 **Left:** the owner's dock, still numbered 0.3.0, to update itself from GitHub.
+- The owner then updated their dock to 0.4.0 from GitHub with the button: the first update from a real release.
