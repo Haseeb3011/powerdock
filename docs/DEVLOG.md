@@ -808,3 +808,6 @@ The owner then asked for the commit, side edges and panels together.
 
 - Scanned the commits to be pushed: no personal details, attribution lines or new author address.
 - Version 0.4.0 in `CMakeLists.txt`, the recipe, the README and `CLAUDE.md`; the roadmap's next release moved to "Released".
+- Tested updating a running 0.3.0 with the install command, then pushed `v0.4.0`, pinned the recipe's checksum and published the GitHub release. The public command installs 0.4.0.
+
+**Left:** the owner's dock, still numbered 0.3.0, to update itself from GitHub.

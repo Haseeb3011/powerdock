@@ -845,3 +845,15 @@ A snapshot of commit `2ebef70` plus the uninstaller fix, one after another (`scr
 | NixOS (flake) | built; reports 0.3.0; dock and compact launcher start |
 
 The version number was still 0.3.0.
+
+## Release of 0.4.0 (2026-12-23)
+
+| Check | Result |
+|---|---|
+| Debian 13 test image: 0.3.0 installed by its own installer and running, then the install command pointed at the release commit | 0.4.0 installed, a new dock running, the old one gone, settings kept, updater installed |
+| `test-old-kde.sh` on the release commit | builds, 12/12 tests, installs, starts |
+| `makepkg` with the pinned recipe, installing nothing | checksum passed, 13/13 tests, package holds the updater scripts |
+| After publishing: the README's command from GitHub, in a clean container | installed 0.4.0 |
+| `powerdock --latest-release` against GitHub | `v0.4.0` |
+
+Not tried yet: updating an installed dock to a newer release found on GitHub.
